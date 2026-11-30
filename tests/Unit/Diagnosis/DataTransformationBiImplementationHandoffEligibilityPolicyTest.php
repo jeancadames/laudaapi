@@ -46,22 +46,24 @@ final class DataTransformationBiImplementationHandoffEligibilityPolicyTest exten
             'data_transformation_bi_evaluation_id' => 40,
             'evidence_version' => 2,
         ]);
-        $challenge->setRelation('findings', new Collection());
+        $challenge->setRelation('findings', new Collection);
+
         return compact('actor', 'request', 'session', 'evaluation', 'challenge');
     }
 
     /** @param class-string<Model> $class */
     private function model(string $class, array $attributes): Model
     {
-        $model = new $class();
+        $model = new $class;
         $model->forceFill($attributes);
         $model->exists = true;
+
         return $model;
     }
 
     private function assess(array $c): array
     {
-        return (new DataTransformationBiImplementationHandoffEligibilityPolicy())
+        return (new DataTransformationBiImplementationHandoffEligibilityPolicy)
             ->assessSelectedChallenge(
                 $c['actor'], $c['request'], $c['session'],
                 $c['evaluation'], $c['challenge']

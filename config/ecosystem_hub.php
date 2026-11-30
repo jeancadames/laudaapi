@@ -4,14 +4,12 @@ return [
     'groups' => [
         'identity_relationship' => [
             'title' => 'Identidad y Relación Digital',
-            'description' =>
-                'Presencia, conversación y relación comercial conectadas.',
+            'description' => 'Presencia, conversación y relación comercial conectadas.',
             'sort_order' => 10,
             'solutions' => [
                 'digital_presence' => [
                     'title' => 'Presencia Digital',
-                    'description' =>
-                        'Presencia digital operativa, consistente y medible.',
+                    'description' => 'Presencia digital operativa, consistente y medible.',
                     'service_key' => 'digital_presence',
                     'integration' => 'managed',
                     'launchable' => false,
@@ -21,8 +19,7 @@ return [
                 ],
                 'social' => [
                     'title' => 'Social',
-                    'description' =>
-                        'Contenido, interacciones, inbox, leads y analítica social.',
+                    'description' => 'Contenido, interacciones, inbox, leads y analítica social.',
                     'service_key' => 'social',
                     'integration' => 'external',
                     'launchable' => true,
@@ -31,10 +28,20 @@ return [
                     'first_wave' => true,
                     'sort_order' => 20,
                 ],
+                'asistente' => [
+                    'title' => 'Asistente',
+                    'description' => 'Consultas por WhatsApp y atención por el equipo.',
+                    'service_key' => 'asistente',
+                    'integration' => 'external',
+                    'launchable' => true,
+                    'target_url' => 'https://asistente.laudaapi.com',
+                    'target_launch_path' => '/launch',
+                    'first_wave' => false,
+                    'sort_order' => 40,
+                ],
                 'crm' => [
                     'title' => 'CRM',
-                    'description' =>
-                        'Clientes, leads, oportunidades y seguimiento comercial.',
+                    'description' => 'Clientes, leads, oportunidades y seguimiento comercial.',
                     'service_key' => 'crm',
                     'legacy_service_key' => 'erp_crm',
                     'integration' => 'external',
@@ -49,14 +56,12 @@ return [
 
         'sales_operations' => [
             'title' => 'Ventas y Operación',
-            'description' =>
-                'Ejecución comercial y operación transaccional.',
+            'description' => 'Ejecución comercial y operación transaccional.',
             'sort_order' => 20,
             'solutions' => [
                 'pos' => [
                     'title' => 'POS',
-                    'description' =>
-                        'Ventas, inventario, crédito, despacho y operación.',
+                    'description' => 'Ventas, inventario, crédito, despacho y operación.',
                     'service_key' => 'pos',
                     'integration' => 'external',
                     'launchable' => true,
@@ -70,14 +75,23 @@ return [
 
         'procurement_supply' => [
             'title' => 'Compras y Abastecimiento',
-            'description' =>
-                'Compras, suplidores y abastecimiento conectado.',
+            'description' => 'Compras, suplidores y abastecimiento conectado.',
             'sort_order' => 30,
             'solutions' => [
+                'tesoreria' => [
+                    'title' => 'Tesorería',
+                    'description' => 'Solicitudes de pago, fondos y seguimiento de cuentas por pagar.',
+                    'service_key' => 'tesoreria',
+                    'integration' => 'external',
+                    'launchable' => true,
+                    'target_url' => 'https://tesoreria.laudaapi.com',
+                    'target_launch_path' => '/launch',
+                    'first_wave' => false,
+                    'sort_order' => 20,
+                ],
                 'bys' => [
                     'title' => 'BYS',
-                    'description' =>
-                        'Compras, suplidores e integración de abastecimiento.',
+                    'description' => 'Compras, suplidores e integración de abastecimiento.',
                     'service_key' => 'bys',
                     'integration' => 'external',
                     'launchable' => true,
@@ -91,14 +105,12 @@ return [
 
         'fiscal_compliance' => [
             'title' => 'Fiscal y Cumplimiento',
-            'description' =>
-                'Facturación electrónica y control de obligaciones fiscales.',
+            'description' => 'Facturación electrónica y control de obligaciones fiscales.',
             'sort_order' => 40,
             'solutions' => [
                 'ecf' => [
                     'title' => 'e-CF',
-                    'description' =>
-                        'Facturación electrónica y servicios fiscales DGII.',
+                    'description' => 'Facturación electrónica y servicios fiscales DGII.',
                     'service_key' => 'ecf',
                     'integration' => 'external',
                     'launchable' => true,
@@ -109,8 +121,7 @@ return [
                 ],
                 'cumplimiento' => [
                     'title' => 'Cumplimiento',
-                    'description' =>
-                        'Obligaciones, calendario y seguimiento fiscal.',
+                    'description' => 'Obligaciones, calendario y seguimiento fiscal.',
                     'service_key' => 'cumplimiento',
                     'integration' => 'external',
                     'launchable' => true,
@@ -118,6 +129,24 @@ return [
                     'target_launch_path' => '/launch',
                     'first_wave' => false,
                     'sort_order' => 20,
+                ],
+            ],
+        ],
+        'people_operations' => [
+            'title' => 'Personas y nómina',
+            'description' => 'Expedientes, organización y nómina.',
+            'sort_order' => 50,
+            'solutions' => [
+                'rrhh' => [
+                    'title' => 'LAUDA RRHH',
+                    'description' => 'Gestión de personal y nómina.',
+                    'service_key' => 'rrhh',
+                    'integration' => 'external',
+                    'launchable' => true,
+                    'target_url' => 'https://rrhh.laudaapi.com',
+                    'target_launch_path' => '/business/identity',
+                    'first_wave' => false,
+                    'sort_order' => 10,
                 ],
             ],
         ],

@@ -16,13 +16,10 @@ use RuntimeException;
 final class DataTransformationBiImplementationDatasetOrchestrator
 {
     public function __construct(
-        private readonly TransformationImplementationAuthorizationGate
-            $authorizationGate,
+        private readonly TransformationImplementationAuthorizationGate $authorizationGate,
 
-        private readonly DataTransformationBiImplementationDatasetMaterializer
-            $materializer
-    ) {
-    }
+        private readonly DataTransformationBiImplementationDatasetMaterializer $materializer
+    ) {}
 
     /**
      * Materialize every CURRENT validated semantic mapping in one
@@ -76,10 +73,8 @@ final class DataTransformationBiImplementationDatasetOrchestrator
                 ->filter(
                     static fn (
                         DataTransformationBiSourceAssetMapping $mapping
-                    ): bool =>
-                        (string) $mapping->status
-                        !== DataTransformationBiSourceAssetMapping
-                            ::STATUS_VALIDATED
+                    ): bool => (string) $mapping->status
+                        !== DataTransformationBiSourceAssetMapping::STATUS_VALIDATED
                 )
                 ->values();
 
@@ -125,8 +120,7 @@ final class DataTransformationBiImplementationDatasetOrchestrator
                     )
                     ->where(
                         'status',
-                        DataTransformationBiImplementationDataset
-                            ::STATUS_READY
+                        DataTransformationBiImplementationDataset::STATUS_READY
                     )
                     ->first();
 
@@ -149,57 +143,42 @@ final class DataTransformationBiImplementationDatasetOrchestrator
             }
 
             $datasets[] = [
-                'dataset_id' =>
-                    (int) $dataset->getKey(),
+                'dataset_id' => (int) $dataset->getKey(),
 
-                'mapping_id' =>
-                    (int) $mapping->getKey(),
+                'mapping_id' => (int) $mapping->getKey(),
 
-                'source_asset_id' =>
-                    (int) $asset->getKey(),
+                'source_asset_id' => (int) $asset->getKey(),
 
-                'canonical_entity_key' =>
-                    (string) $dataset
-                        ->canonical_entity_key,
+                'canonical_entity_key' => (string) $dataset
+                    ->canonical_entity_key,
 
-                'mapping_version' =>
-                    (int) $dataset->mapping_version,
+                'mapping_version' => (int) $dataset->mapping_version,
 
-                'canonical_registry_version' =>
-                    (int) $dataset
-                        ->canonical_registry_version,
+                'canonical_registry_version' => (int) $dataset
+                    ->canonical_registry_version,
 
-                'status' =>
-                    (string) $dataset->status,
+                'status' => (string) $dataset->status,
 
-                'row_count' =>
-                    (int) $dataset->row_count,
+                'row_count' => (int) $dataset->row_count,
 
-                'dataset_sha256' =>
-                    (string) $dataset
-                        ->dataset_sha256,
+                'dataset_sha256' => (string) $dataset
+                    ->dataset_sha256,
 
-                'materialized_at' =>
-                    $dataset->materialized_at
-                        ?->toISOString(),
+                'materialized_at' => $dataset->materialized_at
+                    ?->toISOString(),
             ];
         }
 
         return [
-            'session_id' =>
-                (int) $session->getKey(),
+            'session_id' => (int) $session->getKey(),
 
-            'selected_mapping_count' =>
-                $currentMappings->count(),
+            'selected_mapping_count' => $currentMappings->count(),
 
-            'materialized_dataset_count' =>
-                count($datasets),
+            'materialized_dataset_count' => count($datasets),
 
-            'reused_dataset_count' =>
-                $reused,
+            'reused_dataset_count' => $reused,
 
-            'datasets' =>
-                $datasets,
+            'datasets' => $datasets,
         ];
     }
 
@@ -248,20 +227,19 @@ final class DataTransformationBiImplementationDatasetOrchestrator
             ->unique(
                 static fn (
                     DataTransformationBiSourceAssetMapping $mapping
-                ): string =>
-                    implode(
-                        ':',
-                        [
-                            (int) $mapping
-                                ->data_transformation_bi_source_asset_id,
+                ): string => implode(
+                    ':',
+                    [
+                        (int) $mapping
+                            ->data_transformation_bi_source_asset_id,
 
-                            (string) $mapping
-                                ->canonical_entity_key,
+                        (string) $mapping
+                            ->canonical_entity_key,
 
-                            (int) $mapping
-                                ->source_sheet_index,
-                        ]
-                    )
+                        (int) $mapping
+                            ->source_sheet_index,
+                    ]
+                )
             )
             ->values();
     }

@@ -8,26 +8,19 @@ class TransformationProfessionalCapabilityCatalog
     {
         return [
             'procedures_guide' => [
-                'capability_key' =>
-                    'procedures_guide',
+                'capability_key' => 'procedures_guide',
 
-                'title' =>
-                    'Guía de Procesos y Procedimientos LAUDA 360',
+                'title' => 'Guía de Procesos y Procedimientos LAUDA 360',
 
-                'kind' =>
-                    'professional_service',
+                'kind' => 'professional_service',
 
-                'category' =>
-                    'operations',
+                'category' => 'operations',
 
-                'service_key' =>
-                    null,
+                'service_key' => null,
 
-                'subscription_candidate' =>
-                    false,
+                'subscription_candidate' => false,
 
-                'requires_lauda_review' =>
-                    false,
+                'requires_lauda_review' => false,
 
                 'linked_initiative_keys' => [
                     'STR-01',
@@ -36,11 +29,9 @@ class TransformationProfessionalCapabilityCatalog
                     'GOV-01',
                 ],
 
-                'commercial_readiness' =>
-                    'implementation_plan_estimate_required',
+                'commercial_readiness' => 'implementation_plan_estimate_required',
 
-                'purpose' =>
-                    'Documentar cómo debe operar la empresa después de la transformación, reduciendo dependencia de conocimiento informal y facilitando adopción, control y continuidad.',
+                'purpose' => 'Documentar cómo debe operar la empresa después de la transformación, reduciendo dependencia de conocimiento informal y facilitando adopción, control y continuidad.',
 
                 'includes' => [
                     'Objetivo y alcance del proceso.',
@@ -54,84 +45,64 @@ class TransformationProfessionalCapabilityCatalog
                 ],
 
                 'commercial_model' => [
-                    'type' =>
-                        'implementation_project',
+                    'type' => 'implementation_project',
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'pricing_source' =>
-                        'transformation_implementation_phase_estimate',
+                    'pricing_source' => 'transformation_implementation_phase_estimate',
 
-                    'duration_source' =>
-                        'transformation_implementation_phase_estimate',
+                    'duration_source' => 'transformation_implementation_phase_estimate',
 
-                    'billing_source' =>
-                        'transformation_implementation_milestones',
+                    'billing_source' => 'transformation_implementation_milestones',
 
-                    'recurring' =>
-                        false,
+                    'recurring' => false,
                 ],
 
                 'execution' => [
-                    'tracked' =>
-                        true,
+                    'tracked' => true,
 
-                    'go_live_supported' =>
-                        false,
+                    'go_live_supported' => false,
 
-                    'creates_subscription' =>
-                        false,
+                    'creates_subscription' => false,
 
-                    'creates_subscription_item' =>
-                        false,
+                    'creates_subscription_item' => false,
                 ],
             ],
 
             'data_transformation_bi' => [
-                'capability_key' =>
-                    'data_transformation_bi',
+                'capability_key' => 'data_transformation_bi',
 
-                'title' =>
-                    'Transformación e Inteligencia de Datos para BI',
+                'title' => 'Transformación e Inteligencia de Datos para BI',
 
-                'kind' =>
-                    'professional_service',
+                'kind' => 'professional_service',
 
-                'category' =>
-                    'data',
+                'category' => 'data',
 
                 /*
                  * No existe todavía como Service comercial.
                  * La futura definición comercial pertenece a
                  * la Etapa de Implementación.
                  */
-                'service_key' =>
-                    null,
+                'service_key' => null,
 
-                'subscription_candidate' =>
-                    false,
+                'subscription_candidate' => false,
 
-                'requires_lauda_review' =>
-                    true,
+                'requires_lauda_review' => true,
 
                 'linked_initiative_keys' => [
                     'DAT-01',
                 ],
 
-                'commercial_readiness' =>
-                    'implementation_plan_estimate_required',
+                'commercial_readiness' => 'implementation_plan_estimate_required',
 
                 /*
                  * Contrato S13:
                  * esta capability NO puede utilizar el flujo
                  * gratuito de activación profesional.
                  */
-                'activation_policy' =>
-                    'implementation_only',
+                'activation_policy' => 'implementation_only',
 
-                'purpose' =>
-                    'Preparar, organizar, transformar y estructurar los datos de la empresa para convertirlos en una base analítica confiable y reutilizable por BI y por las capacidades operativas e inteligentes de LAUDA.',
+                'purpose' => 'Preparar, organizar, transformar y estructurar los datos de la empresa para convertirlos en una base analítica confiable y reutilizable por BI y por las capacidades operativas e inteligentes de LAUDA.',
 
                 'includes' => [
                     'Maestro, calidad, comportamiento histórico, segmentación e industria de clientes.',
@@ -170,37 +141,28 @@ class TransformationProfessionalCapabilityCatalog
             ],
 
             'branding_identity' => [
-                'capability_key' =>
-                    'branding_identity',
+                'capability_key' => 'branding_identity',
 
-                'title' =>
-                    'Branding e Identidad Digital',
+                'title' => 'Branding e Identidad Digital',
 
-                'kind' =>
-                    'professional_service',
+                'kind' => 'professional_service',
 
-                'category' =>
-                    'branding',
+                'category' => 'branding',
 
-                'service_key' =>
-                    null,
+                'service_key' => null,
 
-                'subscription_candidate' =>
-                    false,
+                'subscription_candidate' => false,
 
-                'requires_lauda_review' =>
-                    true,
+                'requires_lauda_review' => true,
 
                 'linked_initiative_keys' => [
                     'STR-01',
                     'PRS-01',
                 ],
 
-                'commercial_readiness' =>
-                    'implementation_plan_estimate_required',
+                'commercial_readiness' => 'implementation_plan_estimate_required',
 
-                'purpose' =>
-                    'Alinear posicionamiento, identidad y aplicación digital de la marca cuando la situación del cliente limite la experiencia, comunicación o adopción de nuevos canales.',
+                'purpose' => 'Alinear posicionamiento, identidad y aplicación digital de la marca cuando la situación del cliente limite la experiencia, comunicación o adopción de nuevos canales.',
 
                 'includes' => [
                     'Diagnóstico de marca y consistencia.',
@@ -213,37 +175,27 @@ class TransformationProfessionalCapabilityCatalog
                 ],
 
                 'commercial_model' => [
-                    'type' =>
-                        'implementation_project',
+                    'type' => 'implementation_project',
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'pricing_source' =>
-                        'transformation_implementation_phase_estimate',
+                    'pricing_source' => 'transformation_implementation_phase_estimate',
 
-                    'duration_source' =>
-                        'transformation_implementation_phase_estimate',
+                    'duration_source' => 'transformation_implementation_phase_estimate',
 
-                    'billing_source' =>
-                        'transformation_implementation_milestones',
+                    'billing_source' => 'transformation_implementation_milestones',
 
-                    'recurring' =>
-                        false,
+                    'recurring' => false,
                 ],
 
                 'execution' => [
-                    'tracked' =>
-                        true,
+                    'tracked' => true,
 
-                    'go_live_supported' =>
-                        true,
+                    'go_live_supported' => true,
 
-                    'creates_subscription' =>
-                        false,
+                    'creates_subscription' => false,
 
-                    'creates_subscription_item' =>
-                        false,
+                    'creates_subscription_item' => false,
                 ],
             ],
         ];

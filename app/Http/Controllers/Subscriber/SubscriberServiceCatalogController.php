@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Subscriber;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivationRequest;
-use App\Models\Company;
 use App\Models\Service;
 use App\Models\Subscription;
 use App\Models\SubscriptionItem;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -17,15 +17,11 @@ class SubscriberServiceCatalogController extends Controller
     public function category(Request $request, string $categorySlug)
     {
         $user = $request->user();
-        if (!$user) abort(403);
-
-        // Resolver company (igual que dashboard)
-        $company = null;
-        if (!empty($user->company_id)) $company = Company::query()->find($user->company_id);
-        if (!$company) $company = Company::query()->where('owner_user_id', $user->id)->first();
-        if (!$company && !empty($user->subscriber_id)) {
-            $company = Company::query()->where('subscriber_id', $user->subscriber_id)->first();
+        if (! $user) {
+            abort(403);
         }
+
+        $company = app(CompanyContextResolver::class)->resolve($user);
 
         // Activation Request por user
         $activationRequest = ActivationRequest::query()
@@ -195,7 +191,7 @@ class SubscriberServiceCatalogController extends Controller
      */
     private function canSelectServicesFromSubscription(?Subscription $sub): array
     {
-        if (!$sub) {
+        if (! $sub) {
             return [false, 'No tienes suscripción creada.'];
         }
 
@@ -211,6 +207,7 @@ class SubscriberServiceCatalogController extends Controller
             if ($sub->current_period_end && $sub->current_period_end->isPast()) {
                 return [false, 'La suscripción activa está fuera de período.'];
             }
+
             return [true, null];
         }
 
@@ -219,6 +216,7 @@ class SubscriberServiceCatalogController extends Controller
             if ($sub->trial_ends_at && $sub->trial_ends_at->isPast()) {
                 return [false, 'El trial ya venció.'];
             }
+
             return [true, null];
         }
 

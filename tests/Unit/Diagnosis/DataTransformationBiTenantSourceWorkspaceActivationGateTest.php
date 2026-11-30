@@ -8,13 +8,12 @@ use App\Services\Diagnosis\TransformationImplementationRequestContract;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-final class DataTransformationBiTenantSourceWorkspaceActivationGateTest
-    extends TestCase
+final class DataTransformationBiTenantSourceWorkspaceActivationGateTest extends TestCase
 {
     public function test_request_status_controls_workspace_visibility_and_management(): void
     {
         $gate =
-            new DataTransformationBiTenantSourceWorkspaceGate();
+            new DataTransformationBiTenantSourceWorkspaceGate;
 
         $notRequested =
             $gate->state(null);
@@ -34,8 +33,7 @@ final class DataTransformationBiTenantSourceWorkspaceActivationGateTest
                 TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION,
                 TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
                 TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED,
-            ]
-            as $status
+            ] as $status
         ) {
             $state =
                 $gate->state(
@@ -63,8 +61,7 @@ final class DataTransformationBiTenantSourceWorkspaceActivationGateTest
             [
                 TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
                 TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
-            ]
-            as $status
+            ] as $status
         ) {
             $state =
                 $gate->state(
@@ -105,10 +102,10 @@ final class DataTransformationBiTenantSourceWorkspaceActivationGateTest
     public function test_mutations_fail_closed_before_definition_agreement(): void
     {
         $gate =
-            new DataTransformationBiTenantSourceWorkspaceGate();
+            new DataTransformationBiTenantSourceWorkspaceGate;
 
         $request =
-            new TransformationImplementationRequest();
+            new TransformationImplementationRequest;
 
         $request->status =
             TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION;
@@ -125,10 +122,10 @@ final class DataTransformationBiTenantSourceWorkspaceActivationGateTest
     public function test_mutations_are_allowed_after_definition_agreement(): void
     {
         $gate =
-            new DataTransformationBiTenantSourceWorkspaceGate();
+            new DataTransformationBiTenantSourceWorkspaceGate;
 
         $request =
-            new TransformationImplementationRequest();
+            new TransformationImplementationRequest;
 
         $request->status =
             TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED;

@@ -11,6 +11,7 @@ use App\Services\Diagnosis\PublicDiagnosisIntakeService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 
 class ContactRequestController extends Controller
 {
@@ -28,7 +29,7 @@ class ContactRequestController extends Controller
                     'success' => true,
                     'message' => $result['message'],
                 ]);
-            } catch (\Illuminate\Validation\ValidationException $e) {
+            } catch (ValidationException $e) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No se pudo procesar la solicitud.',
@@ -43,8 +44,7 @@ class ContactRequestController extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Ocurrió un error al procesar la solicitud.',
+                    'message' => 'Ocurrió un error al procesar la solicitud.',
                 ], 500);
             }
         }
@@ -59,16 +59,20 @@ class ContactRequestController extends Controller
 
                 AuditService::log('contact_created', $contact, [
                     'email' => $contact->email,
-                    'name'  => $contact->name,
+                    'name' => $contact->name,
                     'company' => $contact->company,
                 ]);
 
                 return $contact;
             });
         } catch (\Throwable $e) {
-            Log::error('Error creando contact request: ' . $e->getMessage(), [
+            Log::error('Error creando contact request: '.$e->getMessage(), [
                 'exception' => $e,
             ]);
+
+            if ($request->header('X-Inertia')) {
+                return back()->withErrors(['message' => 'Ocurrió un error al procesar la solicitud.']);
+            }
 
             return response()->json([
                 'success' => false,
@@ -83,7 +87,7 @@ class ContactRequestController extends Controller
                 Mail::to('contacto@laudaapi.com')
                     ->send(new ContactInternalNotificationMail($contact));
             } catch (\Throwable $e) {
-                Log::warning('Falló envío de correo interno (contact notification): ' . $e->getMessage(), [
+                Log::warning('Falló envío de correo interno (contact notification): '.$e->getMessage(), [
                     'contact_request_id' => $contact->id,
                     'mailer' => config('mail.default'),
                     'exception' => $e,
@@ -97,7 +101,7 @@ class ContactRequestController extends Controller
                 Mail::to($contact->email)
                     ->send(new ContactConfirmationMail($contact));
             } catch (\Throwable $e) {
-                Log::warning('Falló envío de correo al usuario (contact confirmation): ' . $e->getMessage(), [
+                Log::warning('Falló envío de correo al usuario (contact confirmation): '.$e->getMessage(), [
                     'contact_request_id' => $contact->id,
                     'mailer' => config('mail.default'),
                     'exception' => $e,
@@ -105,10 +109,14 @@ class ContactRequestController extends Controller
             }
         } catch (\Throwable $e) {
             // Catch global por si algo inesperado ocurre en la lógica de envío
-            Log::warning('ContactRequest creada pero ocurrió un error inesperado en el flujo de correos: ' . $e->getMessage(), [
+            Log::warning('ContactRequest creada pero ocurrió un error inesperado en el flujo de correos: '.$e->getMessage(), [
                 'contact_request_id' => $contact->id,
                 'exception' => $e,
             ]);
+        }
+
+        if ($request->header('X-Inertia')) {
+            return back()->with('success', 'Formulario enviado correctamente.');
         }
 
         return response()->json([

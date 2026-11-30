@@ -61,8 +61,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
     ];
 
     /**
-     * @param iterable<int,array<string,mixed>> $sources
-     *
+     * @param  iterable<int,array<string,mixed>>  $sources
      * @return array<string,mixed>
      */
     public static function fromSources(
@@ -163,8 +162,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
                 );
 
                 foreach (
-                    $sharedQualifiers
-                    as $qualifier
+                    $sharedQualifiers as $qualifier
                 ) {
                     $leftColumns =
                         $left[
@@ -177,47 +175,41 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
                         ][$qualifier];
 
                     $candidates[] = [
-                        'candidate_key' =>
-                            self::candidateKey(
-                                $leftId,
-                                $rightId,
-                                $qualifier
-                            ),
+                        'candidate_key' => self::candidateKey(
+                            $leftId,
+                            $rightId,
+                            $qualifier
+                        ),
 
-                        'status' =>
-                            self::STATUS,
+                        'status' => self::STATUS,
 
-                        'evidence_type' =>
-                            self::EVIDENCE_TYPE,
+                        'evidence_type' => self::EVIDENCE_TYPE,
 
                         /*
                          * This qualifier is structural normalization
                          * only, never a canonical business entity.
                          */
-                        'shared_identifier_qualifier' =>
-                            $qualifier,
+                        'shared_identifier_qualifier' => $qualifier,
 
                         'source_ids' => [
-                            $leftId,
-                            $rightId,
+                        $leftId,
+                        $rightId,
                         ],
 
-                        'join_confirmed' =>
-                            false,
+                        'join_confirmed' => false,
 
-                        'requires_implementation_validation' =>
-                            true,
+                        'requires_implementation_validation' => true,
 
                         'sources' => [
-                            self::candidateSource(
-                                $left,
-                                $leftColumns
-                            ),
+                        self::candidateSource(
+                            $left,
+                            $leftColumns
+                        ),
 
-                            self::candidateSource(
-                                $right,
-                                $rightColumns
-                            ),
+                        self::candidateSource(
+                            $right,
+                            $rightColumns
+                        ),
                         ],
                     ];
                 }
@@ -263,43 +255,34 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
         );
 
         return [
-            'kind' =>
-                'data_bi_cross_source_relationship_candidates',
+            'kind' => 'data_bi_cross_source_relationship_candidates',
 
-            'schema_version' =>
-                self::SCHEMA_VERSION,
+            'schema_version' => self::SCHEMA_VERSION,
 
-            'scope' =>
-                'declared_delivery_evidence',
+            'scope' => 'declared_delivery_evidence',
 
-            'method' =>
-                self::EVIDENCE_TYPE,
+            'method' => self::EVIDENCE_TYPE,
 
-            'source_count' =>
-                count(
-                    $sourceIndex
-                ),
+            'source_count' => count(
+                $sourceIndex
+            ),
 
-            'candidate_count' =>
-                count(
-                    $candidates
-                ),
+            'candidate_count' => count(
+                $candidates
+            ),
 
             /*
              * Important diagnostic boundary:
              * candidates require commercial implementation validation.
              */
-            'join_confirmation' =>
-                'not_performed',
+            'join_confirmation' => 'not_performed',
 
-            'candidates' =>
-                $candidates,
+            'candidates' => $candidates,
         ];
     }
 
     /**
-     * @param array<string,mixed> $source
-     *
+     * @param  array<string,mixed>  $source
      * @return array<string,mixed>
      */
     private static function sourceDescriptor(
@@ -326,8 +309,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
 
         foreach (
             $structural['signals']
-            ?? []
-            as $signal
+            ?? [] as $signal
         ) {
             if (
                 ! is_array($signal)
@@ -339,8 +321,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
 
             foreach (
                 $signal['columns']
-                ?? []
-                as $column
+                ?? [] as $column
             ) {
                 if (! is_array($column)) {
                     continue;
@@ -365,8 +346,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
         }
 
         foreach (
-            $identifierGroups
-            as &$columns
+            $identifierGroups as &$columns
         ) {
             usort(
                 $columns,
@@ -426,24 +406,21 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
         );
 
         return [
-            'source_id' =>
-                $sourceId,
+            'source_id' => $sourceId,
 
-            'display_name' =>
-                isset(
-                    $source['display_name']
-                )
+            'display_name' => isset(
+                $source['display_name']
+            )
                     ? (string) $source[
                         'display_name'
                     ]
                     : null,
 
-            'source_object_name' =>
-                isset(
-                    $source[
-                        'source_object_name'
-                    ]
-                )
+            'source_object_name' => isset(
+                $source[
+                    'source_object_name'
+                ]
+            )
                     ? (string) $source[
                         'source_object_name'
                     ]
@@ -453,20 +430,17 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
              * Domain declarations are explanatory context only.
              * They are NOT used to create the candidate.
              */
-            'declared_domains' =>
-                self::declaredDomains(
-                    $source
-                ),
+            'declared_domains' => self::declaredDomains(
+                $source
+            ),
 
-            'identifier_groups' =>
-                $identifierGroups,
+            'identifier_groups' => $identifierGroups,
         ];
     }
 
     /**
-     * @param array<string,mixed> $source
-     * @param list<array<string,mixed>> $columns
-     *
+     * @param  array<string,mixed>  $source
+     * @param  list<array<string,mixed>>  $columns
      * @return array<string,mixed>
      */
     private static function candidateSource(
@@ -474,38 +448,32 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
         array $columns
     ): array {
         return [
-            'source_id' =>
-                (int) $source[
+            'source_id' => (int) $source[
                     'source_id'
                 ],
 
-            'display_name' =>
-                $source[
+            'display_name' => $source[
                     'display_name'
                 ],
 
-            'source_object_name' =>
-                $source[
+            'source_object_name' => $source[
                     'source_object_name'
                 ],
 
-            'declared_domains' =>
-                $source[
+            'declared_domains' => $source[
                     'declared_domains'
                 ],
 
-            'identifier_column_count' =>
-                count(
-                    $columns
-                ),
+            'identifier_column_count' => count(
+                $columns
+            ),
 
-            'identifier_columns' =>
-                $columns,
+            'identifier_columns' => $columns,
         ];
     }
 
     /**
-     * @param array<string,mixed> $column
+     * @param  array<string,mixed>  $column
      */
     private static function identifierQualifier(
         array $column
@@ -601,27 +569,24 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
     }
 
     /**
-     * @param array<string,mixed> $column
-     *
+     * @param  array<string,mixed>  $column
      * @return array<string,mixed>
      */
     private static function safeIdentifierColumn(
         array $column
     ): array {
         return [
-            'sheet_index' =>
-                isset(
-                    $column['sheet_index']
-                )
+            'sheet_index' => isset(
+                $column['sheet_index']
+            )
                     ? (int) $column[
                         'sheet_index'
                     ]
                     : 0,
 
-            'sheet_name' =>
-                isset(
-                    $column['sheet_name']
-                )
+            'sheet_name' => isset(
+                $column['sheet_name']
+            )
                     ? (
                         $column['sheet_name']
                         !== null
@@ -632,10 +597,9 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
                     )
                     : null,
 
-            'column_key' =>
-                isset(
-                    $column['column_key']
-                )
+            'column_key' => isset(
+                $column['column_key']
+            )
                     ? (
                         $column['column_key']
                         !== null
@@ -646,19 +610,17 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
                     )
                     : null,
 
-            'column_index' =>
-                isset(
-                    $column['column_index']
-                )
+            'column_index' => isset(
+                $column['column_index']
+            )
                     ? (int) $column[
                         'column_index'
                     ]
                     : 0,
 
-            'header' =>
-                isset(
-                    $column['header']
-                )
+            'header' => isset(
+                $column['header']
+            )
                     ? (
                         $column['header']
                         !== null
@@ -669,28 +631,25 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
                     )
                     : null,
 
-            'matched_term' =>
-                isset(
-                    $column['matched_term']
-                )
+            'matched_term' => isset(
+                $column['matched_term']
+            )
                     ? (string) $column[
                         'matched_term'
                     ]
                     : null,
 
-            'coverage_status' =>
-                isset(
-                    $column['coverage_status']
-                )
+            'coverage_status' => isset(
+                $column['coverage_status']
+            )
                     ? (string) $column[
                         'coverage_status'
                     ]
                     : null,
 
-            'non_empty_percent' =>
-                isset(
-                    $column['non_empty_percent']
-                )
+            'non_empty_percent' => isset(
+                $column['non_empty_percent']
+            )
                 && is_numeric(
                     $column['non_empty_percent']
                 )
@@ -699,19 +658,16 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
                     ]
                     : null,
 
-            'observed_type_families' =>
-                self::safeTypeFamilies(
-                    $column[
-                        'observed_type_families'
-                    ]
-                    ?? []
-                ),
+            'observed_type_families' => self::safeTypeFamilies(
+                $column[
+                    'observed_type_families'
+                ]
+                ?? []
+            ),
         ];
     }
 
     /**
-     * @param mixed $families
-     *
      * @return list<string>
      */
     private static function safeTypeFamilies(
@@ -749,8 +705,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
     }
 
     /**
-     * @param array<string,mixed> $source
-     *
+     * @param  array<string,mixed>  $source
      * @return list<array{
      *     domain:string,
      *     group:string
@@ -774,8 +729,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
         $result = [];
 
         foreach (
-            $declarations
-            as $declaration
+            $declarations as $declaration
         ) {
             if (! is_array($declaration)) {
                 continue;
@@ -803,8 +757,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
                 $domain === ''
                 || ! in_array(
                     $group,
-                    DataTransformationBiSourceAsset
-                        ::BUSINESS_GROUPS,
+                    DataTransformationBiSourceAsset::BUSINESS_GROUPS,
                     true
                 )
             ) {
@@ -812,11 +765,9 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
             }
 
             $result[] = [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'group' =>
-                    $group,
+                'group' => $group,
             ];
         }
 
@@ -905,7 +856,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModel
     }
 
     /**
-     * @param array<string,mixed> $source
+     * @param  array<string,mixed>  $source
      */
     private static function sourceId(
         array $source

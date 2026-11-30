@@ -97,6 +97,7 @@ final class DataTransformationBiImplementationCandidateService
                     ->lockForUpdate()->first();
                 if ($existing !== null) {
                     $this->assertEquivalent($existing, $companyId, $expectedHash);
+
                     return ['candidate' => $existing, 'created' => false];
                 }
 
@@ -144,6 +145,7 @@ final class DataTransformationBiImplementationCandidateService
                 throw $exception;
             }
             $this->assertEquivalent($existing, $expectedCompany, $expectedHash);
+
             return ['candidate' => $existing, 'created' => false];
         }
     }
@@ -164,6 +166,7 @@ final class DataTransformationBiImplementationCandidateService
     private function isUniqueChallengeConflict(QueryException $exception): bool
     {
         $errorInfo = $exception->errorInfo;
+
         return (string) ($errorInfo[0] ?? '') === '23000'
             && (int) ($errorInfo[1] ?? 0) === 1062
             && str_contains($exception->getMessage(), 'dtbi_h1_candidate_challenge_uq');

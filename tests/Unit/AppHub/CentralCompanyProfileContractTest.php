@@ -117,7 +117,7 @@ class CentralCompanyProfileContractTest extends TestCase
         );
 
         $this->assertStringNotContainsString(
-            "\$actor->email =",
+            '$actor->email =',
             $service
         );
 
@@ -226,7 +226,6 @@ class CentralCompanyProfileContractTest extends TestCase
             );
         }
     }
-
 
     public function test_legacy_compliance_endpoint_is_preserved(): void
     {

@@ -5,18 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\DiagnosisAssessment;
 use App\Models\TransformationImplementationPhaseCapability;
 use App\Models\TransformationImplementationPlan;
-use App\Services\Diagnosis\TransformationImplementationRequestService;
 use App\Services\Diagnosis\DataBiBusinessNeedsCatalog;
-use Illuminate\Validation\Rule;
+use App\Services\Diagnosis\TransformationImplementationRequestService;
 use App\Services\Ecosystem\SubscriberTransformation360DashboardService;
 use App\Services\Subscribers\CompanyContextResolver;
 use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\TenantAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
-final class AppHubDataTransformationBiRequestController
-    extends Controller
+final class AppHubDataTransformationBiRequestController extends Controller
 {
     public function __invoke(
         Request $request,

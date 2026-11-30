@@ -2,10 +2,12 @@
 
 namespace App\Services\Billing;
 
+use App\Models\BusinessContract;
 use App\Models\Subscription;
 use App\Models\SubscriptionBundleDiscountApplication;
 use App\Services\Entitlements\ServiceEntitlementPolicy;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class SubscriptionTotalsService
 {
@@ -23,8 +25,8 @@ class SubscriptionTotalsService
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if (\Illuminate\Support\Facades\Schema::hasTable('business_contracts')) {
-                    $contract = \App\Models\BusinessContract::where('subscription_id', $locked->id)->first();
+                if (Schema::hasTable('business_contracts')) {
+                    $contract = BusinessContract::where('subscription_id', $locked->id)->first();
                     if ($contract) {
                         return app(BusinessContractPricing::class)->recalculate($locked, $contract);
                     }
@@ -109,14 +111,10 @@ class SubscriptionTotalsService
                 }
 
                 $locked->forceFill([
-                    'subtotal_amount' =>
-                        $subtotal,
-                    'discount_amount' =>
-                        $discount,
-                    'tax_amount' =>
-                        $tax,
-                    'total_amount' =>
-                        $total,
+                    'subtotal_amount' => $subtotal,
+                    'discount_amount' => $discount,
+                    'tax_amount' => $tax,
+                    'total_amount' => $total,
                     'meta' => $meta,
                 ])->save();
 
@@ -160,29 +158,22 @@ class SubscriptionTotalsService
             'sha256',
             json_encode(
                 [
-                    'rule_id' =>
-                        $bundle['rule_id'],
-                    'bundle_service_id' =>
-                        $bundle[
+                    'rule_id' => $bundle['rule_id'],
+                    'bundle_service_id' => $bundle[
                             'bundle_service_id'
                         ],
-                    'bundle_base_amount' =>
-                        $bundle[
+                    'bundle_base_amount' => $bundle[
                             'bundle_base_amount'
                         ],
-                    'discount_amount' =>
-                        $bundle[
+                    'discount_amount' => $bundle[
                             'discount_amount'
                         ],
-                    'currency' =>
-                        $bundle['currency'],
-                    'matched_service_ids' =>
-                        $snapshot[
+                    'currency' => $bundle['currency'],
+                    'matched_service_ids' => $snapshot[
                             'matched_service_ids'
                         ]
                         ?? [],
-                    'pricing_version' =>
-                        $bundle[
+                    'pricing_version' => $bundle[
                             'pricing_version'
                         ],
                 ],
@@ -210,33 +201,24 @@ class SubscriptionTotalsService
 
         SubscriptionBundleDiscountApplication::query()
             ->create([
-                'subscription_id' =>
-                    $subscription->id,
-                'rule_id' =>
-                    $bundle['rule_id'],
-                'bundle_service_id' =>
-                    $bundle[
+                'subscription_id' => $subscription->id,
+                'rule_id' => $bundle['rule_id'],
+                'bundle_service_id' => $bundle[
                         'bundle_service_id'
                     ],
-                'bundle_base_amount' =>
-                    $bundle[
+                'bundle_base_amount' => $bundle[
                         'bundle_base_amount'
                     ],
-                'discount_amount' =>
-                    $bundle[
+                'discount_amount' => $bundle[
                         'discount_amount'
                     ],
-                'currency' =>
-                    $bundle['currency'],
-                'matched_service_ids' =>
-                    $snapshot[
+                'currency' => $bundle['currency'],
+                'matched_service_ids' => $snapshot[
                         'matched_service_ids'
                     ]
                     ?? [],
-                'fingerprint' =>
-                    $fingerprint,
-                'snapshot' =>
-                    $snapshot,
+                'fingerprint' => $fingerprint,
+                'snapshot' => $snapshot,
                 'active' => true,
                 'applied_at' => now(),
                 'superseded_at' => null,

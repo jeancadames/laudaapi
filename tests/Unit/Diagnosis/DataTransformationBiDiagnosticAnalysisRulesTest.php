@@ -6,21 +6,19 @@ use App\Services\Diagnosis\DataTransformationBiDiagnosticAnalysisReadModel;
 use App\Services\Diagnosis\DataTransformationBiSemanticDiagnosticReadModel;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisRulesTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisRulesTest extends TestCase
 {
     public function test_first_four_analyses_are_deterministic_and_evidence_based(): void
     {
         $result =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $this->evidence(),
-                    7,
-                    str_repeat(
-                        'a',
-                        64
-                    )
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $this->evidence(),
+                7,
+                str_repeat(
+                    'a',
+                    64
+                )
+            );
 
         self::assertTrue(
             $result['available']
@@ -56,8 +54,7 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
         $statuses = [];
 
         foreach (
-            $result['analyses']
-            as $analysis
+            $result['analyses'] as $analysis
         ) {
             $statuses[
                 $analysis['key']
@@ -147,15 +144,14 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
     public function test_not_supported_means_only_current_delivery_lacks_usable_evidence(): void
     {
         $result =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $this->evidence(),
-                    7,
-                    str_repeat(
-                        'b',
-                        64
-                    )
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $this->evidence(),
+                7,
+                str_repeat(
+                    'b',
+                    64
+                )
+            );
 
         $analysis =
             collect(
@@ -206,11 +202,9 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
         self::assertSame(
             [
                 [
-                    'domain' =>
-                        'Crédito',
+                    'domain' => 'Crédito',
 
-                    'group' =>
-                        'finanzas',
+                    'group' => 'finanzas',
 
                     'source_ids' => [
                         10,
@@ -218,11 +212,9 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
                 ],
 
                 [
-                    'domain' =>
-                        'Clientes',
+                    'domain' => 'Clientes',
 
-                    'group' =>
-                        'gestion',
+                    'group' => 'gestion',
 
                     'source_ids' => [
                         10,
@@ -400,19 +392,17 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
         string $key
     ): array {
         $result =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $this->evidence(),
-                    7,
-                    str_repeat(
-                        'c',
-                        64
-                    )
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $this->evidence(),
+                7,
+                str_repeat(
+                    'c',
+                    64
+                )
+            );
 
         foreach (
-            $result['analyses']
-            as $analysis
+            $result['analyses'] as $analysis
         ) {
             if (
                 $analysis['key']
@@ -434,46 +424,35 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
     {
         $sources = [
             [
-                'source_asset_id' =>
-                    10,
+                'source_asset_id' => 10,
 
-                'display_name' =>
-                    'Clientes',
+                'display_name' => 'Clientes',
 
-                'source_object_name' =>
-                    'dbo.Clientes',
+                'source_object_name' => 'dbo.Clientes',
 
                 'diagnostic_summary' => [
-                    'available' =>
-                        true,
+                    'available' => true,
                 ],
 
                 'business_domains' => [
                     [
-                        'domain' =>
-                            'Clientes',
+                        'domain' => 'Clientes',
 
-                        'group' =>
-                            'gestion',
+                        'group' => 'gestion',
                     ],
                     [
-                        'domain' =>
-                            'Crédito',
+                        'domain' => 'Crédito',
 
-                        'group' =>
-                            'finanzas',
+                        'group' => 'finanzas',
                     ],
                 ],
 
                 'structural_semantic_signals' => [
-                    'kind' =>
-                        'data_bi_structural_semantic_signals',
+                    'kind' => 'data_bi_structural_semantic_signals',
 
-                    'schema_version' =>
-                        1,
+                    'schema_version' => 1,
 
-                    'available' =>
-                        true,
+                    'available' => true,
 
                     'signals' => [
                         $this->signal(
@@ -517,44 +496,33 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
         ];
 
         return [
-            'kind' =>
-                'data_bi_diagnostic_evaluation_evidence',
+            'kind' => 'data_bi_diagnostic_evaluation_evidence',
 
-            'schema_version' =>
-                2,
+            'schema_version' => 2,
 
-            'session_id' =>
-                1,
+            'session_id' => 1,
 
-            'company_id' =>
-                1,
+            'company_id' => 1,
 
-            'transformation_implementation_request_id' =>
-                1,
+            'transformation_implementation_request_id' => 1,
 
-            'submission_manifest_sha256' =>
-                str_repeat(
-                    'f',
-                    64
-                ),
+            'submission_manifest_sha256' => str_repeat(
+                'f',
+                64
+            ),
 
-            'source_count' =>
-                1,
+            'source_count' => 1,
 
-            'sources' =>
-                $sources,
+            'sources' => $sources,
 
-            'semantic_diagnostic' =>
-                DataTransformationBiSemanticDiagnosticReadModel
-                    ::fromSources(
-                        $sources
-                    ),
+            'semantic_diagnostic' => DataTransformationBiSemanticDiagnosticReadModel::fromSources(
+                $sources
+            ),
         ];
     }
 
     /**
-     * @param list<string> $families
-     *
+     * @param  list<string>  $families
      * @return array<string,mixed>
      */
     private function signal(
@@ -566,56 +534,43 @@ final class DataTransformationBiDiagnosticAnalysisRulesTest
         array $families
     ): array {
         return [
-            'key' =>
-                $key,
+            'key' => $key,
 
-            'label' =>
-                $label,
+            'label' => $label,
 
-            'column_count' =>
-                1,
+            'column_count' => 1,
 
             'columns' => [
                 [
-                    'sheet_index' =>
-                        0,
+                    'sheet_index' => 0,
 
-                    'sheet_name' =>
-                        'Datos',
+                    'sheet_name' => 'Datos',
 
-                    'column_key' =>
-                        strtolower(
-                            $header
-                        ),
+                    'column_key' => strtolower(
+                        $header
+                    ),
 
-                    'column_index' =>
-                        0,
+                    'column_index' => 0,
 
-                    'header' =>
-                        $header,
+                    'header' => $header,
 
-                    'matched_term' =>
-                        strtolower(
-                            $header
-                        ),
+                    'matched_term' => strtolower(
+                        $header
+                    ),
 
-                    'coverage_status' =>
-                        $coverage,
+                    'coverage_status' => $coverage,
 
-                    'non_empty_percent' =>
-                        $nonEmptyPercent,
+                    'non_empty_percent' => $nonEmptyPercent,
 
-                    'observed_type_families' =>
-                        $families,
+                    'observed_type_families' => $families,
 
                     /*
                      * Deliberately ignored by the read model.
                      */
-                    'sample' =>
-                        'SECRET_RAW_VALUE',
+                    'sample' => 'SECRET_RAW_VALUE',
 
                     'values' => [
-                        'SECRET_RAW_VALUE',
+                    'SECRET_RAW_VALUE',
                     ],
                 ],
             ],

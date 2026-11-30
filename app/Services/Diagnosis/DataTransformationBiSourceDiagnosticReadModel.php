@@ -14,8 +14,7 @@ namespace App\Services\Diagnosis;
 final class DataTransformationBiSourceDiagnosticReadModel
 {
     /**
-     * @param array<string,mixed>|null $snapshot
-     *
+     * @param  array<string,mixed>|null  $snapshot
      * @return array<string,mixed>
      */
     public static function fromSnapshot(
@@ -151,18 +150,15 @@ final class DataTransformationBiSourceDiagnosticReadModel
             && $sheets !== [];
 
         return [
-            'available' =>
-                $available,
+            'available' => $available,
 
-            'profile_version' =>
-                isset($snapshot['version'])
+            'profile_version' => isset($snapshot['version'])
                     ? self::nonNegativeInteger(
                         $snapshot['version']
                     )
                     : null,
 
-            'format' =>
-                isset($snapshot['format'])
+            'format' => isset($snapshot['format'])
                 && is_string(
                     $snapshot['format']
                 )
@@ -170,76 +166,58 @@ final class DataTransformationBiSourceDiagnosticReadModel
                     : null,
 
             'volume' => [
-                'source_row_count' =>
-                    $sourceRowCount,
+                'source_row_count' => $sourceRowCount,
 
-                'profiled_row_count' =>
-                    $profiledRowCount,
+                'profiled_row_count' => $profiledRowCount,
 
-                'sheet_count' =>
-                    $sheetCount,
+                'sheet_count' => $sheetCount,
 
-                'column_count' =>
-                    $columnCount,
+                'column_count' => $columnCount,
             ],
 
             'coverage' => [
-                'profiled_cell_count' =>
-                    $profiledCellCount,
+                'profiled_cell_count' => $profiledCellCount,
 
-                'non_empty_cell_count' =>
+                'non_empty_cell_count' => $nonEmptyCellCount,
+
+                'empty_cell_count' => $emptyCellCount,
+
+                'completeness_percent' => self::percentage(
                     $nonEmptyCellCount,
+                    $profiledCellCount
+                ),
 
-                'empty_cell_count' =>
+                'missing_percent' => self::percentage(
                     $emptyCellCount,
-
-                'completeness_percent' =>
-                    self::percentage(
-                        $nonEmptyCellCount,
-                        $profiledCellCount
-                    ),
-
-                'missing_percent' =>
-                    self::percentage(
-                        $emptyCellCount,
-                        $profiledCellCount
-                    ),
+                    $profiledCellCount
+                ),
             ],
 
             'columns' => [
-                'complete_count' =>
-                    $completeColumnCount,
+                'complete_count' => $completeColumnCount,
 
-                'with_missing_count' =>
-                    $withMissingColumnCount,
+                'with_missing_count' => $withMissingColumnCount,
 
-                'fully_empty_count' =>
-                    $fullyEmptyColumnCount,
+                'fully_empty_count' => $fullyEmptyColumnCount,
 
-                'unprofiled_count' =>
-                    $unprofiledColumnCount,
+                'unprofiled_count' => $unprofiledColumnCount,
 
-                'mixed_type_count' =>
-                    $mixedTypeColumnCount,
+                'mixed_type_count' => $mixedTypeColumnCount,
 
-                'with_other_type_count' =>
-                    $otherTypeColumnCount,
+                'with_other_type_count' => $otherTypeColumnCount,
             ],
 
             'scan' => [
-                'full_scan' =>
-                    is_bool(
-                        $snapshot['full_scan']
-                        ?? null
-                    )
-                        ? $snapshot['full_scan']
-                        : null,
+                'full_scan' => is_bool(
+                    $snapshot['full_scan']
+                    ?? null
+                )
+                    ? $snapshot['full_scan']
+                    : null,
 
-                'source_row_count' =>
-                    $sourceRowCount,
+                'source_row_count' => $sourceRowCount,
 
-                'profiled_row_count' =>
-                    $profiledRowCount,
+                'profiled_row_count' => $profiledRowCount,
             ],
         ];
     }
@@ -247,8 +225,7 @@ final class DataTransformationBiSourceDiagnosticReadModel
     /**
      * Integer and decimal are one compatible numeric family.
      *
-     * @param array<string,mixed> $types
-     *
+     * @param  array<string,mixed>  $types
      * @return array<int,string>
      */
     private static function observedTypeFamilies(

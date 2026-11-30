@@ -3,8 +3,9 @@
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
+use Tests\Support\RefreshAccountDatabase;
 
-uses(\Tests\Support\RefreshAccountDatabase::class);
+uses(RefreshAccountDatabase::class);
 
 test('sends verification notification', function () {
     Notification::fake();

@@ -26,10 +26,16 @@ final class IdentityPage
                 $canManage = in_array($role, ['owner', 'admin'], true);
                 $services = [];
                 foreach (IdentityFlow::LABELS as $key => $label) {
+                    if (in_array($key, ManagedPilotAccess::SERVICES, true) && ! ManagedPilotAccess::includes($company, $key)) {
+                        continue;
+                    }
                     $service = Service::where('service_key', $key)->where('active', true)->first();
                     $configured = (bool) $service;
                     try {
                         app(CentralIdentityService::class)->peer($key);
+                        if (in_array($key, ManagedPilotAccess::SERVICES, true)) {
+                            app(ManagedPilotAccess::class)->authorize($user, $company, $key);
+                        }
                     } catch (HttpException) {
                         $configured = false;
                     }

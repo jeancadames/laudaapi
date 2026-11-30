@@ -2,8 +2,11 @@
 
 namespace App\Services\Diagnosis;
 
+use App\Models\DataTransformationBiIntakeBatch;
 use App\Models\DataTransformationBiIntakeDomainDelivery;
 use App\Models\DataTransformationBiIntakeSession;
+use App\Models\DataTransformationBiNormalizedRow;
+use App\Models\DataTransformationBiProcessingRun;
 use App\Models\TransformationImplementationRequest;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -19,15 +22,14 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
     public const SOURCE_DISK =
         'private';
 
-    private DataTransformationBiDomainIntakeValidationService
-        $validationService;
+    private DataTransformationBiDomainIntakeValidationService $validationService;
 
     public function __construct(
         ?DataTransformationBiDomainIntakeValidationService $validationService = null
     ) {
         $this->validationService =
             $validationService
-            ?? new DataTransformationBiDomainIntakeValidationService();
+            ?? new DataTransformationBiDomainIntakeValidationService;
     }
 
     /**
@@ -104,10 +106,9 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                 ];
 
             throw ValidationException::withMessages([
-                'file' =>
-                    array_values(
-                        $errors
-                    ),
+                'file' => array_values(
+                    $errors
+                ),
             ]);
         }
 
@@ -121,11 +122,9 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
             ! in_array(
                 $format,
                 [
-                    DataTransformationBiIntakeDomainDelivery
-                        ::FORMAT_XLSX,
+                    DataTransformationBiIntakeDomainDelivery::FORMAT_XLSX,
 
-                    DataTransformationBiIntakeDomainDelivery
-                        ::FORMAT_CSV,
+                    DataTransformationBiIntakeDomainDelivery::FORMAT_CSV,
                 ],
                 true
             )
@@ -270,11 +269,9 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
 
                         if (
                             $delivery->delivery_mode
-                                === DataTransformationBiIntakeDomainDelivery
-                                    ::MODE_UPLOADED
+                                === DataTransformationBiIntakeDomainDelivery::MODE_UPLOADED
                             && $delivery->status
-                                === DataTransformationBiIntakeDomainDelivery
-                                    ::STATUS_VALID
+                                === DataTransformationBiIntakeDomainDelivery::STATUS_VALID
                             && hash_equals(
                                 (string) $delivery->source_sha256,
                                 $sourceSha256
@@ -290,14 +287,11 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             )
                         ) {
                             return [
-                                'delivery' =>
-                                    $delivery,
+                                'delivery' => $delivery,
 
-                                'session' =>
-                                    $lockedSession,
+                                'session' => $lockedSession,
 
-                                'reused' =>
-                                    true,
+                                'reused' => true,
                             ];
                         }
 
@@ -312,11 +306,9 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             && $delivery->source_disk !== ''
                         ) {
                             $oldArtifact = [
-                                'disk' =>
-                                    (string) $delivery->source_disk,
+                                'disk' => (string) $delivery->source_disk,
 
-                                'path' =>
-                                    (string) $delivery->source_path,
+                                'path' => (string) $delivery->source_path,
                             ];
                         }
 
@@ -381,61 +373,42 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
 
                         $delivery
                             ->forceFill([
-                                'company_id' =>
-                                    (int) $lockedSession->company_id,
+                                'company_id' => (int) $lockedSession->company_id,
 
-                                'delivery_mode' =>
-                                    DataTransformationBiIntakeDomainDelivery
-                                        ::MODE_UPLOADED,
+                                'delivery_mode' => DataTransformationBiIntakeDomainDelivery::MODE_UPLOADED,
 
-                                'status' =>
-                                    DataTransformationBiIntakeDomainDelivery
-                                        ::STATUS_VALID,
+                                'status' => DataTransformationBiIntakeDomainDelivery::STATUS_VALID,
 
-                                'source_disk' =>
-                                    self::SOURCE_DISK,
+                                'source_disk' => self::SOURCE_DISK,
 
-                                'source_path' =>
-                                    $sourcePath,
+                                'source_path' => $sourcePath,
 
-                                'original_filename' =>
-                                    $originalName,
+                                'original_filename' => $originalName,
 
-                                'source_format' =>
-                                    $format,
+                                'source_format' => $format,
 
-                                'source_mime_type' =>
-                                    is_string($mimeType)
+                                'source_mime_type' => is_string($mimeType)
                                         && $mimeType !== ''
                                             ? $mimeType
                                             : null,
 
-                                'source_size_bytes' =>
-                                    (int) $sourceSize,
+                                'source_size_bytes' => (int) $sourceSize,
 
-                                'source_sha256' =>
-                                    $sourceSha256,
+                                'source_sha256' => $sourceSha256,
 
-                                'validation_snapshot' =>
-                                    $validation,
+                                'validation_snapshot' => $validation,
 
-                                'source_row_count' =>
-                                    $rowCount,
+                                'source_row_count' => $rowCount,
 
-                                'accepted_row_count' =>
-                                    $rowCount,
+                                'accepted_row_count' => $rowCount,
 
-                                'carry_forward_processing_run_id' =>
-                                    null,
+                                'carry_forward_processing_run_id' => null,
 
-                                'carry_forward_intake_batch_id' =>
-                                    null,
+                                'carry_forward_intake_batch_id' => null,
 
-                                'created_by_user_id' =>
-                                    (int) $actor->getKey(),
+                                'created_by_user_id' => (int) $actor->getKey(),
 
-                                'validated_at' =>
-                                    now(),
+                                'validated_at' => now(),
                             ])
                             ->save();
 
@@ -447,36 +420,26 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                          */
                         $lockedSession
                             ->forceFill([
-                                'status' =>
-                                    DataTransformationBiIntakeSession
-                                        ::STATUS_DRAFT,
+                                'status' => DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                                'resolved_manifest_sha256' =>
-                                    null,
+                                'resolved_manifest_sha256' => null,
 
-                                'relational_validation_snapshot' =>
-                                    null,
+                                'relational_validation_snapshot' => null,
 
-                                'ready_at' =>
-                                    null,
+                                'ready_at' => null,
 
-                                'failure_code' =>
-                                    null,
+                                'failure_code' => null,
 
-                                'failure_message' =>
-                                    null,
+                                'failure_message' => null,
                             ])
                             ->save();
 
                         return [
-                            'delivery' =>
-                                $delivery->fresh(),
+                            'delivery' => $delivery->fresh(),
 
-                            'session' =>
-                                $lockedSession->fresh(),
+                            'session' => $lockedSession->fresh(),
 
-                            'reused' =>
-                                false,
+                            'reused' => false,
                         ];
                     }
                 );
@@ -568,55 +531,40 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
             $result['session'];
 
         return [
-            'reused' =>
-                (bool) (
-                    $result['reused']
-                    ?? false
-                ),
+            'reused' => (bool) (
+                $result['reused']
+                ?? false
+            ),
 
-            'session_id' =>
-                (int) $resolvedSession->getKey(),
+            'session_id' => (int) $resolvedSession->getKey(),
 
-            'session_status' =>
-                (string) $resolvedSession->status,
+            'session_status' => (string) $resolvedSession->status,
 
-            'delivery_id' =>
-                (int) $delivery->getKey(),
+            'delivery_id' => (int) $delivery->getKey(),
 
-            'domain' =>
-                (string) $delivery->domain_key,
+            'domain' => (string) $delivery->domain_key,
 
-            'delivery_mode' =>
-                (string) $delivery->delivery_mode,
+            'delivery_mode' => (string) $delivery->delivery_mode,
 
-            'status' =>
-                (string) $delivery->status,
+            'status' => (string) $delivery->status,
 
-            'format' =>
-                (string) $delivery->source_format,
+            'format' => (string) $delivery->source_format,
 
-            'original_filename' =>
-                (string) $delivery->original_filename,
+            'original_filename' => (string) $delivery->original_filename,
 
-            'source_sha256' =>
-                (string) $delivery->source_sha256,
+            'source_sha256' => (string) $delivery->source_sha256,
 
-            'source_size_bytes' =>
-                (int) $delivery->source_size_bytes,
+            'source_size_bytes' => (int) $delivery->source_size_bytes,
 
-            'source_row_count' =>
-                (int) $delivery->source_row_count,
+            'source_row_count' => (int) $delivery->source_row_count,
 
-            'accepted_row_count' =>
-                (int) $delivery->accepted_row_count,
+            'accepted_row_count' => (int) $delivery->accepted_row_count,
 
-            'validated_at' =>
-                $delivery->validated_at
+            'validated_at' => $delivery->validated_at
                     ? $delivery->validated_at->toISOString()
                     : null,
         ];
     }
-
 
     /**
      * Resolve one domain explicitly as having no source rows.
@@ -625,10 +573,10 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
      * staging and it deliberately owns no private source artifact.
      */
     public function persistNoDataDomain(
-        \App\Models\TransformationImplementationRequest $request,
-        \App\Models\DataTransformationBiIntakeSession $session,
+        TransformationImplementationRequest $request,
+        DataTransformationBiIntakeSession $session,
         string $domain,
-        \App\Models\User $actor
+        User $actor
     ): array {
         $this->assertDecisionInput(
             $request,
@@ -638,7 +586,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
         );
 
         $result =
-            \Illuminate\Support\Facades\DB::transaction(
+            DB::transaction(
                 function () use (
                     $request,
                     $session,
@@ -646,8 +594,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                     $actor
                 ): array {
                     $lockedRequest =
-                        \App\Models\TransformationImplementationRequest
-                            ::query()
+                        TransformationImplementationRequest::query()
                             ->whereKey(
                                 $request->getKey()
                             )
@@ -655,8 +602,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             ->firstOrFail();
 
                     $lockedSession =
-                        \App\Models\DataTransformationBiIntakeSession
-                            ::query()
+                        DataTransformationBiIntakeSession::query()
                             ->whereKey(
                                 $session->getKey()
                             )
@@ -669,8 +615,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                     );
 
                     $delivery =
-                        \App\Models\DataTransformationBiIntakeDomainDelivery
-                            ::query()
+                        DataTransformationBiIntakeDomainDelivery::query()
                             ->where(
                                 'data_transformation_bi_intake_session_id',
                                 $lockedSession->getKey()
@@ -684,11 +629,9 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
 
                     if (
                         $delivery->delivery_mode
-                        === \App\Models\DataTransformationBiIntakeDomainDelivery
-                            ::MODE_NO_DATA
+                        === DataTransformationBiIntakeDomainDelivery::MODE_NO_DATA
                         && $delivery->status
-                        === \App\Models\DataTransformationBiIntakeDomainDelivery
-                            ::STATUS_VALID
+                        === DataTransformationBiIntakeDomainDelivery::STATUS_VALID
                     ) {
                         if (
                             $delivery->source_disk !== null
@@ -701,21 +644,18 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             || (int) $delivery->source_row_count !== 0
                             || (int) $delivery->accepted_row_count !== 0
                         ) {
-                            throw new \RuntimeException(
+                            throw new RuntimeException(
                                 'La decisión no_data persistida '
                                 .'es internamente inconsistente.'
                             );
                         }
 
                         return [
-                            'delivery' =>
-                                $delivery,
+                            'delivery' => $delivery,
 
-                            'reused' =>
-                                true,
+                            'reused' => true,
 
-                            'old_artifact' =>
-                                null,
+                            'old_artifact' => null,
                         ];
                     }
 
@@ -725,76 +665,51 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                         );
 
                     $delivery->fill([
-                        'delivery_mode' =>
-                            \App\Models\DataTransformationBiIntakeDomainDelivery
-                                ::MODE_NO_DATA,
+                        'delivery_mode' => DataTransformationBiIntakeDomainDelivery::MODE_NO_DATA,
 
-                        'status' =>
-                            \App\Models\DataTransformationBiIntakeDomainDelivery
-                                ::STATUS_VALID,
+                        'status' => DataTransformationBiIntakeDomainDelivery::STATUS_VALID,
 
-                        'source_disk' =>
-                            null,
+                        'source_disk' => null,
 
-                        'source_path' =>
-                            null,
+                        'source_path' => null,
 
-                        'original_filename' =>
-                            null,
+                        'original_filename' => null,
 
-                        'source_format' =>
-                            null,
+                        'source_format' => null,
 
-                        'source_mime_type' =>
-                            null,
+                        'source_mime_type' => null,
 
-                        'source_size_bytes' =>
-                            null,
+                        'source_size_bytes' => null,
 
-                        'source_sha256' =>
-                            null,
+                        'source_sha256' => null,
 
                         'validation_snapshot' => [
-                            'schema_version' =>
-                                (int) $lockedSession->schema_version,
+                            'schema_version' => (int) $lockedSession->schema_version,
 
-                            'domain' =>
-                                $domain,
+                            'domain' => $domain,
 
-                            'valid' =>
-                                true,
+                            'valid' => true,
 
-                            'mode' =>
-                                \App\Models\DataTransformationBiIntakeDomainDelivery
-                                    ::MODE_NO_DATA,
+                            'mode' => DataTransformationBiIntakeDomainDelivery::MODE_NO_DATA,
 
-                            'reason' =>
-                                'declared_no_data',
+                            'reason' => 'declared_no_data',
 
-                            'source_row_count' =>
-                                0,
+                            'source_row_count' => 0,
 
-                            'accepted_row_count' =>
-                                0,
+                            'accepted_row_count' => 0,
                         ],
 
-                        'source_row_count' =>
-                            0,
+                        'source_row_count' => 0,
 
-                        'accepted_row_count' =>
-                            0,
+                        'accepted_row_count' => 0,
 
-                        'carry_forward_processing_run_id' =>
-                            null,
+                        'carry_forward_processing_run_id' => null,
 
-                        'carry_forward_intake_batch_id' =>
-                            null,
+                        'carry_forward_intake_batch_id' => null,
 
-                        'created_by_user_id' =>
-                            $actor->getKey(),
+                        'created_by_user_id' => $actor->getKey(),
 
-                        'validated_at' =>
-                            now(),
+                        'validated_at' => now(),
                     ]);
 
                     $delivery->save();
@@ -804,14 +719,11 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                     );
 
                     return [
-                        'delivery' =>
-                            $delivery,
+                        'delivery' => $delivery,
 
-                        'reused' =>
-                            false,
+                        'reused' => false,
 
-                        'old_artifact' =>
-                            $oldArtifact,
+                        'old_artifact' => $oldArtifact,
                     ];
                 }
             );
@@ -841,10 +753,10 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
      * already-pinned identity instead of silently moving to a newer dataset.
      */
     public function persistCarryForwardDomain(
-        \App\Models\TransformationImplementationRequest $request,
-        \App\Models\DataTransformationBiIntakeSession $session,
+        TransformationImplementationRequest $request,
+        DataTransformationBiIntakeSession $session,
         string $domain,
-        \App\Models\User $actor
+        User $actor
     ): array {
         $this->assertDecisionInput(
             $request,
@@ -854,7 +766,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
         );
 
         $result =
-            \Illuminate\Support\Facades\DB::transaction(
+            DB::transaction(
                 function () use (
                     $request,
                     $session,
@@ -862,8 +774,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                     $actor
                 ): array {
                     $lockedRequest =
-                        \App\Models\TransformationImplementationRequest
-                            ::query()
+                        TransformationImplementationRequest::query()
                             ->whereKey(
                                 $request->getKey()
                             )
@@ -871,8 +782,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             ->firstOrFail();
 
                     $lockedSession =
-                        \App\Models\DataTransformationBiIntakeSession
-                            ::query()
+                        DataTransformationBiIntakeSession::query()
                             ->whereKey(
                                 $session->getKey()
                             )
@@ -885,8 +795,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                     );
 
                     $delivery =
-                        \App\Models\DataTransformationBiIntakeDomainDelivery
-                            ::query()
+                        DataTransformationBiIntakeDomainDelivery::query()
                             ->where(
                                 'data_transformation_bi_intake_session_id',
                                 $lockedSession->getKey()
@@ -904,11 +813,9 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                      */
                     if (
                         $delivery->delivery_mode
-                        === \App\Models\DataTransformationBiIntakeDomainDelivery
-                            ::MODE_CARRY_FORWARD
+                        === DataTransformationBiIntakeDomainDelivery::MODE_CARRY_FORWARD
                         && $delivery->status
-                        === \App\Models\DataTransformationBiIntakeDomainDelivery
-                            ::STATUS_VALID
+                        === DataTransformationBiIntakeDomainDelivery::STATUS_VALID
                     ) {
                         $runId =
                             (int) (
@@ -931,7 +838,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             || $delivery->source_path !== null
                             || $delivery->source_sha256 !== null
                         ) {
-                            throw new \RuntimeException(
+                            throw new RuntimeException(
                                 'La decisión carry_forward persistida '
                                 .'es internamente inconsistente.'
                             );
@@ -951,28 +858,24 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             (int) $delivery->accepted_row_count
                             !== (int) $pinned['domain_row_count']
                         ) {
-                            throw new \RuntimeException(
+                            throw new RuntimeException(
                                 'El conteo persistido del carry_forward '
                                 .'no coincide con el dataset fijado.'
                             );
                         }
 
                         return [
-                            'delivery' =>
-                                $delivery,
+                            'delivery' => $delivery,
 
-                            'reused' =>
-                                true,
+                            'reused' => true,
 
-                            'old_artifact' =>
-                                null,
+                            'old_artifact' => null,
                         ];
                     }
 
                     $resolved =
                         app(
-                            \App\Services\Diagnosis\DataTransformationBiUsableDatasetResolver
-                                ::class
+                            DataTransformationBiUsableDatasetResolver::class
                         )->forRequest(
                             (int) $lockedRequest->company_id,
                             (int) $lockedRequest->getKey()
@@ -984,8 +887,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                             $resolved['dataset'] ?? null
                         )
                     ) {
-                        throw \Illuminate\Validation\ValidationException
-                            ::withMessages([
+                        throw ValidationException::withMessages([
                                 'domain' => [
                                     'No existe un dataset normalizado '
                                     .'usable para aplicar carry-forward.',
@@ -1003,8 +905,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                         )
                         !== (int) $lockedSession->schema_version
                     ) {
-                        throw \Illuminate\Validation\ValidationException
-                            ::withMessages([
+                        throw ValidationException::withMessages([
                                 'domain' => [
                                     'El dataset usable no pertenece '
                                     .'a la versión de esquema de la sesión.',
@@ -1040,85 +941,58 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                         );
 
                     $delivery->fill([
-                        'delivery_mode' =>
-                            \App\Models\DataTransformationBiIntakeDomainDelivery
-                                ::MODE_CARRY_FORWARD,
+                        'delivery_mode' => DataTransformationBiIntakeDomainDelivery::MODE_CARRY_FORWARD,
 
-                        'status' =>
-                            \App\Models\DataTransformationBiIntakeDomainDelivery
-                                ::STATUS_VALID,
+                        'status' => DataTransformationBiIntakeDomainDelivery::STATUS_VALID,
 
-                        'source_disk' =>
-                            null,
+                        'source_disk' => null,
 
-                        'source_path' =>
-                            null,
+                        'source_path' => null,
 
-                        'original_filename' =>
-                            null,
+                        'original_filename' => null,
 
-                        'source_format' =>
-                            null,
+                        'source_format' => null,
 
-                        'source_mime_type' =>
-                            null,
+                        'source_mime_type' => null,
 
-                        'source_size_bytes' =>
-                            null,
+                        'source_size_bytes' => null,
 
-                        'source_sha256' =>
-                            null,
+                        'source_sha256' => null,
 
                         'validation_snapshot' => [
-                            'schema_version' =>
-                                (int) $lockedSession->schema_version,
+                            'schema_version' => (int) $lockedSession->schema_version,
 
-                            'domain' =>
-                                $domain,
+                            'domain' => $domain,
 
-                            'valid' =>
-                                true,
+                            'valid' => true,
 
-                            'mode' =>
-                                \App\Models\DataTransformationBiIntakeDomainDelivery
-                                    ::MODE_CARRY_FORWARD,
+                            'mode' => DataTransformationBiIntakeDomainDelivery::MODE_CARRY_FORWARD,
 
-                            'reason' =>
-                                (string) (
-                                    $resolved['reason']
-                                    ?? 'latest_successful_normalized_run'
-                                ),
+                            'reason' => (string) (
+                                $resolved['reason']
+                                ?? 'latest_successful_normalized_run'
+                            ),
 
-                            'processing_run_id' =>
-                                $runId,
+                            'processing_run_id' => $runId,
 
-                            'intake_batch_id' =>
-                                $batchId,
+                            'intake_batch_id' => $batchId,
 
-                            'source_row_count' =>
-                                (int) $pinned['domain_row_count'],
+                            'source_row_count' => (int) $pinned['domain_row_count'],
 
-                            'accepted_row_count' =>
-                                (int) $pinned['domain_row_count'],
+                            'accepted_row_count' => (int) $pinned['domain_row_count'],
                         ],
 
-                        'source_row_count' =>
-                            (int) $pinned['domain_row_count'],
+                        'source_row_count' => (int) $pinned['domain_row_count'],
 
-                        'accepted_row_count' =>
-                            (int) $pinned['domain_row_count'],
+                        'accepted_row_count' => (int) $pinned['domain_row_count'],
 
-                        'carry_forward_processing_run_id' =>
-                            $runId,
+                        'carry_forward_processing_run_id' => $runId,
 
-                        'carry_forward_intake_batch_id' =>
-                            $batchId,
+                        'carry_forward_intake_batch_id' => $batchId,
 
-                        'created_by_user_id' =>
-                            $actor->getKey(),
+                        'created_by_user_id' => $actor->getKey(),
 
-                        'validated_at' =>
-                            now(),
+                        'validated_at' => now(),
                     ]);
 
                     $delivery->save();
@@ -1128,14 +1002,11 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                     );
 
                     return [
-                        'delivery' =>
-                            $delivery,
+                        'delivery' => $delivery,
 
-                        'reused' =>
-                            false,
+                        'reused' => false,
 
-                        'old_artifact' =>
-                            $oldArtifact,
+                        'old_artifact' => $oldArtifact,
                     ];
                 }
             );
@@ -1158,13 +1029,13 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
     }
 
     private function assertDecisionInput(
-        \App\Models\TransformationImplementationRequest $request,
-        \App\Models\DataTransformationBiIntakeSession $session,
+        TransformationImplementationRequest $request,
+        DataTransformationBiIntakeSession $session,
         string $domain,
-        \App\Models\User $actor
+        User $actor
     ): void {
         if ((string) $actor->role !== 'admin') {
-            throw new \Illuminate\Auth\Access\AuthorizationException(
+            throw new AuthorizationException(
                 'Solo un administrador puede modificar el intake.'
             );
         }
@@ -1191,13 +1062,11 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
         if (
             ! in_array(
                 $domain,
-                \App\Services\Diagnosis\DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             )
         ) {
-            throw \Illuminate\Validation\ValidationException
-                ::withMessages([
+            throw ValidationException::withMessages([
                     'domain' => [
                         'Dominio de intake no soportado.',
                     ],
@@ -1206,15 +1075,14 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
     }
 
     private function assertLockedDecisionContext(
-        \App\Models\TransformationImplementationRequest $request,
-        \App\Models\DataTransformationBiIntakeSession $session
+        TransformationImplementationRequest $request,
+        DataTransformationBiIntakeSession $session
     ): void {
         if (
             (string) $request->capability_key
             !== 'data_transformation_bi'
         ) {
-            throw \Illuminate\Validation\ValidationException
-                ::withMessages([
+            throw ValidationException::withMessages([
                     'request' => [
                         'La solicitud no corresponde a '
                         .'Transformación de Datos para BI.',
@@ -1229,18 +1097,16 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                 ->transformation_implementation_request_id
                 !== (int) $request->getKey()
         ) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'La sesión no pertenece a la solicitud indicada.'
             );
         }
 
         if (
             (int) $session->schema_version
-            !== \App\Services\Diagnosis\DataTransformationBiStandardIntakeSchema
-                ::VERSION
+            !== DataTransformationBiStandardIntakeSchema::VERSION
         ) {
-            throw \Illuminate\Validation\ValidationException
-                ::withMessages([
+            throw ValidationException::withMessages([
                     'session' => [
                         'La sesión pertenece a otra versión '
                         .'del esquema estándar.',
@@ -1252,17 +1118,14 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
             ! in_array(
                 (string) $session->status,
                 [
-                    \App\Models\DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                    \App\Models\DataTransformationBiIntakeSession
-                        ::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_READY,
                 ],
                 true
             )
         ) {
-            throw \Illuminate\Validation\ValidationException
-                ::withMessages([
+            throw ValidationException::withMessages([
                     'session' => [
                         'La sesión ya no admite cambios '
                         .'en sus dominios.',
@@ -1292,14 +1155,13 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
             $runId <= 0
             || $batchId <= 0
         ) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'La identidad carry-forward no es válida.'
             );
         }
 
         $run =
-            \App\Models\DataTransformationBiProcessingRun
-                ::query()
+            DataTransformationBiProcessingRun::query()
                 ->whereKey(
                     $runId
                 )
@@ -1317,8 +1179,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                 )
                 ->where(
                     'status',
-                    \App\Models\DataTransformationBiProcessingRun
-                        ::STATUS_COMPLETED
+                    DataTransformationBiProcessingRun::STATUS_COMPLETED
                 )
                 ->where(
                     'blocking_issue_count',
@@ -1327,14 +1188,13 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                 ->first();
 
         if ($run === null) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'El processing run fijado dejó de ser usable.'
             );
         }
 
         $batch =
-            \App\Models\DataTransformationBiIntakeBatch
-                ::query()
+            DataTransformationBiIntakeBatch::query()
                 ->whereKey(
                     $batchId
                 )
@@ -1348,13 +1208,12 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                 )
                 ->where(
                     'status',
-                    \App\Models\DataTransformationBiIntakeBatch
-                        ::STATUS_COMPLETED
+                    DataTransformationBiIntakeBatch::STATUS_COMPLETED
                 )
                 ->first();
 
         if ($batch === null) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'El intake batch fijado dejó de ser usable.'
             );
         }
@@ -1363,15 +1222,14 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
             (int) $run->schema_version
             !== $schemaVersion
         ) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'El dataset carry-forward cambió de versión '
                 .'de esquema.'
             );
         }
 
         $persistedCount =
-            \App\Models\DataTransformationBiNormalizedRow
-                ::query()
+            DataTransformationBiNormalizedRow::query()
                 ->where(
                     'company_id',
                     $companyId
@@ -1393,69 +1251,57 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
                 (int) $run->normalized_row_count
             )
         ) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'El dataset carry-forward ya no es '
                 .'internamente consistente.'
             );
         }
 
         $dataset = [
-            'processing_run_id' =>
-                $runId,
+            'processing_run_id' => $runId,
 
-            'intake_batch_id' =>
-                $batchId,
+            'intake_batch_id' => $batchId,
 
-            'definition_version' =>
-                $run->definition_version !== null
+            'definition_version' => $run->definition_version !== null
                     ? (int) $run->definition_version
                     : null,
 
-            'schema_version' =>
-                (int) $run->schema_version,
+            'schema_version' => (int) $run->schema_version,
 
-            'profiling_version' =>
-                (int) $run->profiling_version,
+            'profiling_version' => (int) $run->profiling_version,
 
-            'normalization_version' =>
-                (int) $run->normalization_version,
+            'normalization_version' => (int) $run->normalization_version,
 
-            'normalized_row_count' =>
-                max(
-                    0,
-                    (int) $run->normalized_row_count
-                ),
+            'normalized_row_count' => max(
+                0,
+                (int) $run->normalized_row_count
+            ),
 
-            'has_rows' =>
-                (int) $run->normalized_row_count > 0,
+            'has_rows' => (int) $run->normalized_row_count > 0,
 
-            'completed_at' =>
-                $run->completed_at?->toISOString(),
+            'completed_at' => $run->completed_at?->toISOString(),
         ];
 
         $counts =
             app(
-                \App\Services\Diagnosis\DataTransformationBiPreparedDatasetReader
-                    ::class
+                DataTransformationBiPreparedDatasetReader::class
             )->domainCountsInDataset(
                 $companyId,
                 $dataset
             );
 
         return [
-            'dataset' =>
-                $dataset,
+            'dataset' => $dataset,
 
-            'domain_row_count' =>
-                (int) (
-                    $counts['domains'][$domain]
-                    ?? 0
-                ),
+            'domain_row_count' => (int) (
+                $counts['domains'][$domain]
+                ?? 0
+            ),
         ];
     }
 
     private function existingSourceArtifact(
-        \App\Models\DataTransformationBiIntakeDomainDelivery $delivery
+        DataTransformationBiIntakeDomainDelivery $delivery
     ): ?array {
         if (
             ! is_string($delivery->source_disk)
@@ -1467,36 +1313,27 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
         }
 
         return [
-            'disk' =>
-                (string) $delivery->source_disk,
+            'disk' => (string) $delivery->source_disk,
 
-            'path' =>
-                (string) $delivery->source_path,
+            'path' => (string) $delivery->source_path,
         ];
     }
 
     private function resetSessionAfterDecisionChange(
-        \App\Models\DataTransformationBiIntakeSession $session
+        DataTransformationBiIntakeSession $session
     ): void {
         $session->fill([
-            'status' =>
-                \App\Models\DataTransformationBiIntakeSession
-                    ::STATUS_DRAFT,
+            'status' => DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-            'resolved_manifest_sha256' =>
-                null,
+            'resolved_manifest_sha256' => null,
 
-            'relational_validation_snapshot' =>
-                null,
+            'relational_validation_snapshot' => null,
 
-            'ready_at' =>
-                null,
+            'ready_at' => null,
 
-            'failure_code' =>
-                null,
+            'failure_code' => null,
 
-            'failure_message' =>
-                null,
+            'failure_message' => null,
         ]);
 
         $session->save();
@@ -1507,7 +1344,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
      * at it. The reference check prevents a post-commit cleanup race from
      * deleting an artifact that has since become current again.
      *
-     * @param array{disk:string,path:string} $artifact
+     * @param  array{disk:string,path:string}  $artifact
      */
     private function deleteArtifactIfUnreferenced(
         array $artifact
@@ -1536,8 +1373,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
         }
 
         $referenced =
-            \App\Models\DataTransformationBiIntakeDomainDelivery
-                ::query()
+            DataTransformationBiIntakeDomainDelivery::query()
                 ->where(
                     'source_disk',
                     $diskName
@@ -1554,14 +1390,14 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
 
         try {
             $disk =
-                \Illuminate\Support\Facades\Storage::disk(
+                Storage::disk(
                     $diskName
                 );
 
             if ($disk->exists($path)) {
                 $disk->delete($path);
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             /*
              * The database decision is already committed.
              * Artifact cleanup is best-effort and must not invalidate it.
@@ -1570,56 +1406,41 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
     }
 
     private function decisionResult(
-        \App\Models\DataTransformationBiIntakeDomainDelivery $delivery,
+        DataTransformationBiIntakeDomainDelivery $delivery,
         bool $reused
     ): array {
         return [
-            'reused' =>
-                $reused,
+            'reused' => $reused,
 
-            'delivery_id' =>
-                (int) $delivery->getKey(),
+            'delivery_id' => (int) $delivery->getKey(),
 
-            'session_id' =>
-                (int) $delivery
-                    ->data_transformation_bi_intake_session_id,
+            'session_id' => (int) $delivery
+                ->data_transformation_bi_intake_session_id,
 
-            'company_id' =>
-                (int) $delivery->company_id,
+            'company_id' => (int) $delivery->company_id,
 
-            'domain' =>
-                (string) $delivery->domain_key,
+            'domain' => (string) $delivery->domain_key,
 
-            'mode' =>
-                $delivery->delivery_mode,
+            'mode' => $delivery->delivery_mode,
 
-            'status' =>
-                (string) $delivery->status,
+            'status' => (string) $delivery->status,
 
-            'source_format' =>
-                $delivery->source_format,
+            'source_format' => $delivery->source_format,
 
-            'original_filename' =>
-                $delivery->original_filename,
+            'original_filename' => $delivery->original_filename,
 
-            'source_sha256' =>
-                $delivery->source_sha256,
+            'source_sha256' => $delivery->source_sha256,
 
-            'source_row_count' =>
-                (int) $delivery->source_row_count,
+            'source_row_count' => (int) $delivery->source_row_count,
 
-            'accepted_row_count' =>
-                (int) $delivery->accepted_row_count,
+            'accepted_row_count' => (int) $delivery->accepted_row_count,
 
-            'carry_forward_processing_run_id' =>
-                $delivery->carry_forward_processing_run_id,
+            'carry_forward_processing_run_id' => $delivery->carry_forward_processing_run_id,
 
-            'carry_forward_intake_batch_id' =>
-                $delivery->carry_forward_intake_batch_id,
+            'carry_forward_intake_batch_id' => $delivery->carry_forward_intake_batch_id,
 
-            'validated_at' =>
-                $delivery->validated_at
-                    ?->toISOString(),
+            'validated_at' => $delivery->validated_at
+                ?->toISOString(),
         ];
     }
 
@@ -1633,8 +1454,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
     ): string {
         $extension =
             $format
-                === DataTransformationBiIntakeDomainDelivery
-                    ::FORMAT_XLSX
+                === DataTransformationBiIntakeDomainDelivery::FORMAT_XLSX
                     ? 'xlsx'
                     : 'csv';
 
@@ -1744,8 +1564,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
 
         if (
             (int) $session->schema_version
-            !== DataTransformationBiStandardIntakeSchema
-                ::VERSION
+            !== DataTransformationBiStandardIntakeSchema::VERSION
         ) {
             throw ValidationException::withMessages([
                 'intake_session' => [
@@ -1769,11 +1588,9 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
             ! in_array(
                 (string) $session->status,
                 [
-                    DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                    DataTransformationBiIntakeSession
-                        ::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_READY,
                 ],
                 true
             )
@@ -1792,8 +1609,7 @@ final class DataTransformationBiIntakeV2DomainDeliveryService
         if (
             ! in_array(
                 $domain,
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             )
         ) {

@@ -121,6 +121,27 @@ export function changeDate(
     }).format(new Date(iso));
 }
 
+/** Zona de respaldo para respuestas de compra anteriores a `timezone`. */
+export const FALLBACK_TIME_ZONE = 'America/Santo_Domingo';
+
+/**
+ * Zona contractual de una compra: la que envía el servidor (IANA) o, si falta
+ * o no es válida, Santo Domingo. «Administrar» usa `plan.timezone`; ambas
+ * pantallas deben mostrar el mismo día para la misma fecha del contrato.
+ */
+export function contractTimeZone(
+    purchase: Pick<Purchase, 'timezone'> | null | undefined,
+): string {
+    const zone = purchase?.timezone;
+    if (!zone) return FALLBACK_TIME_ZONE;
+    try {
+        new Intl.DateTimeFormat('es-DO', { timeZone: zone });
+        return zone;
+    } catch {
+        return FALLBACK_TIME_ZONE;
+    }
+}
+
 /** Identificador de la compra nueva dentro de `purchase_url` (`?compra=<uuid>`). */
 export function purchaseIdFrom(url: string | null | undefined): string | null {
     if (!url) return null;

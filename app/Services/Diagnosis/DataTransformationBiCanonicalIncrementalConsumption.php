@@ -16,8 +16,7 @@ final class DataTransformationBiCanonicalIncrementalConsumption
         private readonly DataTransformationBiCanonicalDatasetChangeSet $changeSet,
         private readonly DataTransformationBiProjectedDatasetReader $projectedDatasetReader,
         private readonly DataTransformationBiCanonicalIdentity $canonicalIdentity
-    ) {
-    }
+    ) {}
 
     /**
      * Resolve one compatible base → target pair through P19 exactly once
@@ -83,8 +82,7 @@ final class DataTransformationBiCanonicalIncrementalConsumption
      * P20 owns stable change detection. P21 owns projected row access.
      * canonical_identity_hash is used only internally to join both contracts.
      *
-     * @param array<string,mixed> $pair
-     *
+     * @param  array<string,mixed>  $pair
      * @return \Generator<int,array{
      *     domain:string,
      *     change_type:string,
@@ -119,8 +117,7 @@ final class DataTransformationBiCanonicalIncrementalConsumption
                 ->iterateResolvedPair(
                     $pair,
                     $pageSize
-                )
-            as $change
+                ) as $change
         ) {
             $change =
                 $this->stableChange(
@@ -182,8 +179,7 @@ final class DataTransformationBiCanonicalIncrementalConsumption
     }
 
     /**
-     * @param array<int,array<string,mixed>> $changes
-     *
+     * @param  array<int,array<string,mixed>>  $changes
      * @return \Generator<int,array{
      *     domain:string,
      *     change_type:string,
@@ -354,10 +350,9 @@ final class DataTransformationBiCanonicalIncrementalConsumption
     }
 
     /**
-     * @param array<string,mixed> $change
-     * @param array<string,mixed>|null $before
-     * @param array<string,mixed>|null $after
-     *
+     * @param  array<string,mixed>  $change
+     * @param  array<string,mixed>|null  $before
+     * @param  array<string,mixed>|null  $after
      * @return array{
      *     domain:string,
      *     change_type:string,
@@ -465,26 +460,20 @@ final class DataTransformationBiCanonicalIncrementalConsumption
         }
 
         return [
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'change_type' =>
-                $changeType,
+            'change_type' => $changeType,
 
-            'identity' =>
-                $identity,
+            'identity' => $identity,
 
-            'before' =>
-                $before,
+            'before' => $before,
 
-            'after' =>
-                $after,
+            'after' => $after,
         ];
     }
 
     /**
-     * @param array<string,mixed> $row
-     *
+     * @param  array<string,mixed>  $row
      * @return array{
      *     domain:string,
      *     identity:array<string,mixed>,
@@ -539,20 +528,16 @@ final class DataTransformationBiCanonicalIncrementalConsumption
         }
 
         return [
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'identity' =>
-                $row['identity'],
+            'identity' => $row['identity'],
 
-            'fields' =>
-                $row['fields'],
+            'fields' => $row['fields'],
         ];
     }
 
     /**
-     * @param array<string,mixed> $change
-     *
+     * @param  array<string,mixed>  $change
      * @return array{
      *     domain:string,
      *     canonical_identity_hash:string,
@@ -588,8 +573,7 @@ final class DataTransformationBiCanonicalIncrementalConsumption
             ! is_string($domain)
             || ! in_array(
                 $domain,
-                DataTransformationBiCanonicalDatasetContext
-                    ::domains(),
+                DataTransformationBiCanonicalDatasetContext::domains(),
                 true
             )
         ) {
@@ -642,8 +626,7 @@ final class DataTransformationBiCanonicalIncrementalConsumption
             [
                 'base_normalized_sha256',
                 'target_normalized_sha256',
-            ]
-            as $field
+            ] as $field
         ) {
             $value =
                 $change[$field];
@@ -673,8 +656,7 @@ final class DataTransformationBiCanonicalIncrementalConsumption
      * P20 remains authoritative for complete pair validation when its
      * iterateResolvedPair() stream begins.
      *
-     * @param array<string,mixed> $pair
-     *
+     * @param  array<string,mixed>  $pair
      * @return array{0:int,1:array<string,mixed>,2:array<string,mixed>}
      */
     private function pinnedPair(
@@ -724,16 +706,14 @@ final class DataTransformationBiCanonicalIncrementalConsumption
         }
 
         $baseIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $baseContext
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $baseContext
+            );
 
         $targetIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $targetContext
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $targetContext
+            );
 
         if (
             $baseIdentity['company_id']
@@ -758,15 +738,13 @@ final class DataTransformationBiCanonicalIncrementalConsumption
         return [
             $baseIdentity['company_id'],
 
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $baseContext
-                ),
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $baseContext
+            ),
 
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $targetContext
-                ),
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $targetContext
+            ),
         ];
     }
 

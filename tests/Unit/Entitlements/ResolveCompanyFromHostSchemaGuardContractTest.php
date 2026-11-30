@@ -19,7 +19,7 @@ class ResolveCompanyFromHostSchemaGuardContractTest extends TestCase
         $source = $this->source();
 
         $this->assertStringContainsString(
-            "use Illuminate\\Support\\Facades\\Schema;",
+            'use Illuminate\\Support\\Facades\\Schema;',
             $source
         );
 

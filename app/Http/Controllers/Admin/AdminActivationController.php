@@ -38,7 +38,7 @@ class AdminActivationController extends Controller
 
             return back()->with('success', 'Solicitud descartada.');
         } catch (\Throwable $e) {
-            Log::error('Error descartando activation request: ' . $e->getMessage(), [
+            Log::error('Error descartando activation request: '.$e->getMessage(), [
                 'activation_id' => $activation->id,
                 'exception' => $e,
             ]);
@@ -92,7 +92,7 @@ class AdminActivationController extends Controller
 
             return back()->with('success', 'Recordatorio enviado.');
         } catch (\Throwable $e) {
-            Log::error('Error enviando recordatorio: ' . $e->getMessage(), [
+            Log::error('Error enviando recordatorio: '.$e->getMessage(), [
                 'activation_id' => $activation->id,
                 'exception' => $e,
             ]);

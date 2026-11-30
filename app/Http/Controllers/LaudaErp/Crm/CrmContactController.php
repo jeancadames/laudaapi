@@ -4,10 +4,10 @@ namespace App\Http\Controllers\LaudaErp\Crm;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LaudaErp\Crm\CrmContactRequest;
-use App\Models\User;
 use App\Models\Company;
 use App\Models\CrmContact;
 use App\Models\CrmCustomer;
+use App\Models\User;
 use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,8 +43,8 @@ class CrmContactController extends Controller
 
         $query = CrmContact::query()
             ->where('company_id', $company->id)
-            ->when($status !== 'all', fn($q) => $q->where('status', $status))
-            ->when($assignedUserId > 0, fn($q) => $q->where('assigned_user_id', $assignedUserId))
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($assignedUserId > 0, fn ($q) => $q->where('assigned_user_id', $assignedUserId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('first_name', 'like', "%{$search}%")
@@ -67,14 +67,14 @@ class CrmContactController extends Controller
         $items = $query
             ->paginate(12)
             ->withQueryString()
-            ->through(fn(CrmContact $item) => [
+            ->through(fn (CrmContact $item) => [
                 'id' => $item->id,
                 'crm_customer_id' => $item->crm_customer_id,
                 'customer_name' => $item->customer?->name,
                 'customer_business_name' => $item->customer?->business_name,
                 'first_name' => $item->first_name,
                 'last_name' => $item->last_name,
-                'full_name' => $item->full_name ?: trim(($item->first_name ?? '') . ' ' . ($item->last_name ?? '')),
+                'full_name' => $item->full_name ?: trim(($item->first_name ?? '').' '.($item->last_name ?? '')),
                 'position' => $item->position,
                 'department' => $item->department,
                 'email' => $item->email,
@@ -93,7 +93,7 @@ class CrmContactController extends Controller
             ->where('status', 'active')
             ->orderBy('name')
             ->get(['id', 'name', 'business_name'])
-            ->map(fn(CrmCustomer $item) => [
+            ->map(fn (CrmCustomer $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
                 'business_name' => $item->business_name,
@@ -102,7 +102,7 @@ class CrmContactController extends Controller
         $users = User::query()
             ->orderBy('name')
             ->get(['id', 'name'])
-            ->map(fn(User $item) => [
+            ->map(fn (User $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
             ])
@@ -155,7 +155,7 @@ class CrmContactController extends Controller
         $data['company_id'] = $company->id;
         $data['created_by'] = $request->user()?->id;
 
-        if (!empty($data['is_primary'])) {
+        if (! empty($data['is_primary'])) {
             CrmContact::query()
                 ->where('company_id', $company->id)
                 ->where('crm_customer_id', $customer->id)
@@ -179,7 +179,7 @@ class CrmContactController extends Controller
 
         $data = $request->validated();
 
-        if (!empty($data['is_primary'])) {
+        if (! empty($data['is_primary'])) {
             CrmContact::query()
                 ->where('company_id', $company->id)
                 ->where('crm_customer_id', $customer->id)

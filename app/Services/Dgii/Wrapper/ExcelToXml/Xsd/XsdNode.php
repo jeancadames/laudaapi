@@ -5,7 +5,7 @@ namespace App\Services\Dgii\Wrapper\ExcelToXml\Xsd;
 final class XsdNode
 {
     /**
-     * @param XsdNode[] $children
+     * @param  XsdNode[]  $children
      */
     public function __construct(
         public string $name,

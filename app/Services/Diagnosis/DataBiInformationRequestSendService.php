@@ -40,7 +40,7 @@ final class DataBiInformationRequestSendService
                 ],
                 true
             )
-            && !$hasLegacyDefinition;
+            && ! $hasLegacyDefinition;
     }
 
     public function send(
@@ -51,7 +51,7 @@ final class DataBiInformationRequestSendService
 
         // Solo Admin LAUDA.
         if (
-            !$actor->exists ||
+            ! $actor->exists ||
             (int) $actor->getKey() <= 0 ||
             (string) $actor->role !== 'admin'
         ) {
@@ -62,7 +62,7 @@ final class DataBiInformationRequestSendService
 
         // Solicitud existente y de la capacidad BI.
         if (
-            !$request->exists ||
+            ! $request->exists ||
             (int) $request->getKey() <= 0 ||
             (int) $request->company_id <= 0 ||
             (string) $request->capability_key !==
@@ -84,8 +84,8 @@ final class DataBiInformationRequestSendService
 
         // Fallar cerrado mientras la migración no se ejecute.
         if (
-            !Schema::hasTable('data_bi_information_requests') ||
-            !Schema::hasColumn(
+            ! Schema::hasTable('data_bi_information_requests') ||
+            ! Schema::hasColumn(
                 'data_bi_information_requests',
                 'sent_by_user_id'
             )
@@ -118,8 +118,7 @@ final class DataBiInformationRequestSendService
 
                 if ($locked === null) {
                     throw ValidationException::withMessages([
-                        'implementation_request' =>
-                            'Solicitud no disponible.',
+                        'implementation_request' => 'Solicitud no disponible.',
                     ]);
                 }
 
@@ -132,15 +131,14 @@ final class DataBiInformationRequestSendService
                     ->exists();
 
                 if (
-                    !self::eligible(
+                    ! self::eligible(
                         (string) $locked->capability_key,
                         (string) $locked->status,
                         $hasLegacy
                     )
                 ) {
                     throw ValidationException::withMessages([
-                        'implementation_request' =>
-                            'Solicitud no elegible. La Definition V1 no se puede convertir automáticamente.',
+                        'implementation_request' => 'Solicitud no elegible. La Definition V1 no se puede convertir automáticamente.',
                     ]);
                 }
 
@@ -160,8 +158,7 @@ final class DataBiInformationRequestSendService
 
                 if ($latest === null) {
                     throw ValidationException::withMessages([
-                        'version' =>
-                            'Primero guarde un borrador revisado.',
+                        'version' => 'Primero guarde un borrador revisado.',
                     ]);
                 }
 
@@ -171,10 +168,8 @@ final class DataBiInformationRequestSendService
                         [
                             'version' => (int) $latest->version,
                             'status' => (string) $latest->status,
-                            'content_sha256' =>
-                                (string) $latest->content_sha256,
-                            'review_snapshot' =>
-                                $latest->review_snapshot,
+                            'content_sha256' => (string) $latest->content_sha256,
+                            'review_snapshot' => $latest->review_snapshot,
                         ],
                         $expectedVersion
                     );
@@ -193,8 +188,7 @@ final class DataBiInformationRequestSendService
                         ) <= 0
                     ) {
                         throw ValidationException::withMessages([
-                            'version' =>
-                                'Envío anterior incompleto: requiere revisión.',
+                            'version' => 'Envío anterior incompleto: requiere revisión.',
                         ]);
                     }
 
@@ -204,12 +198,11 @@ final class DataBiInformationRequestSendService
 
                 // Evitar publicaciones sin destinatario activo.
                 // Un reintento ya enviado conserva su auditoría.
-                if (!DataBiInformationPublicationGate::hasActiveRecipient(
+                if (! DataBiInformationPublicationGate::hasActiveRecipient(
                     (int) $locked->company_id
                 )) {
                     throw ValidationException::withMessages([
-                        'recipient' =>
-                            'La empresa no tiene un propietario o administrador con membresía activa.',
+                        'recipient' => 'La empresa no tiene un propietario o administrador con membresía activa.',
                     ]);
                 }
 
@@ -221,8 +214,7 @@ final class DataBiInformationRequestSendService
                     ) !== null
                 ) {
                     throw ValidationException::withMessages([
-                        'version' =>
-                            'Borrador con marca de envío inconsistente.',
+                        'version' => 'Borrador con marca de envío inconsistente.',
                     ]);
                 }
 

@@ -8,8 +8,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class DataTransformationBiSourceAssetRowReaderContractTest
-    extends TestCase
+class DataTransformationBiSourceAssetRowReaderContractTest extends TestCase
 {
     public function test_reader_streams_csv_with_stable_positional_keys(): void
     {
@@ -33,7 +32,7 @@ class DataTransformationBiSourceAssetRowReaderContractTest
 
         try {
             $reader =
-                new DataTransformationBiSourceAssetRowReader();
+                new DataTransformationBiSourceAssetRowReader;
 
             $rows =
                 iterator_to_array(
@@ -110,7 +109,7 @@ class DataTransformationBiSourceAssetRowReaderContractTest
 
         try {
             $reader =
-                new DataTransformationBiSourceAssetRowReader();
+                new DataTransformationBiSourceAssetRowReader;
 
             $this->expectException(
                 RuntimeException::class
@@ -149,7 +148,7 @@ class DataTransformationBiSourceAssetRowReaderContractTest
     public function test_xlsx_reader_bounds_chunks_by_rows_and_cells(): void
     {
         $reader =
-            new DataTransformationBiSourceAssetRowReader();
+            new DataTransformationBiSourceAssetRowReader;
 
         $method =
             new \ReflectionMethod(
@@ -232,7 +231,6 @@ class DataTransformationBiSourceAssetRowReaderContractTest
         );
     }
 
-
     public function test_real_wide_xlsx_crosses_dynamic_chunk_boundary_without_row_loss_or_duplication(): void
     {
         /*
@@ -272,7 +270,7 @@ class DataTransformationBiSourceAssetRowReaderContractTest
         );
 
         $spreadsheet =
-            new Spreadsheet();
+            new Spreadsheet;
 
         try {
             $sheet =
@@ -349,7 +347,7 @@ class DataTransformationBiSourceAssetRowReaderContractTest
 
         try {
             $reader =
-                new DataTransformationBiSourceAssetRowReader();
+                new DataTransformationBiSourceAssetRowReader;
 
             $sourceRowNumbers = [];
 
@@ -368,26 +366,20 @@ class DataTransformationBiSourceAssetRowReaderContractTest
                     [
                         'sheets' => [
                             [
-                                'index' =>
-                                    0,
+                                'index' => 0,
 
-                                'name' =>
-                                    'Clientes',
+                                'name' => 'Clientes',
 
-                                'total_row_count' =>
-                                    331,
+                                'total_row_count' => 331,
 
-                                'row_count' =>
-                                    330,
+                                'row_count' => 330,
 
-                                'column_count' =>
-                                    100,
+                                'column_count' => 100,
                             ],
                         ],
                     ],
                     0
-                )
-                as $row
+                ) as $row
             ) {
                 $yieldedCount++;
 
@@ -504,5 +496,4 @@ class DataTransformationBiSourceAssetRowReaderContractTest
             );
         }
     }
-
 }

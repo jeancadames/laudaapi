@@ -6,38 +6,29 @@ test(
     'canonical normalizer trims text and converts blank optional values to null',
     function () {
         $normalizer =
-            new DataTransformationBiCanonicalNormalizer();
+            new DataTransformationBiCanonicalNormalizer;
 
         $result =
             $normalizer->normalize(
                 'customers',
                 [
-                    'customer_id' =>
-                        '  C-001  ',
+                    'customer_id' => '  C-001  ',
 
-                    'customer_name' =>
-                        ' Cliente Uno ',
+                    'customer_name' => ' Cliente Uno ',
 
-                    'tax_id' =>
-                        '   ',
+                    'tax_id' => '   ',
 
-                    'customer_type' =>
-                        null,
+                    'customer_type' => null,
 
-                    'city' =>
-                        ' Santo Domingo ',
+                    'city' => ' Santo Domingo ',
 
-                    'country' =>
-                        'DO',
+                    'country' => 'DO',
 
-                    'credit_limit' =>
-                        '001000.5000',
+                    'credit_limit' => '001000.5000',
 
-                    'created_at' =>
-                        '2026-09-14 18:30:00',
+                    'created_at' => '2026-09-14 18:30:00',
 
-                    'active' =>
-                        'true',
+                    'active' => 'true',
                 ]
             );
 
@@ -72,35 +63,27 @@ test(
     'canonical normalizer preserves date and datetime contract',
     function () {
         $normalizer =
-            new DataTransformationBiCanonicalNormalizer();
+            new DataTransformationBiCanonicalNormalizer;
 
         $inventory =
             $normalizer->normalize(
                 'inventory',
                 [
-                    'snapshot_date' =>
-                        '2026-09-14',
+                    'snapshot_date' => '2026-09-14',
 
-                    'product_id' =>
-                        'P-1',
+                    'product_id' => 'P-1',
 
-                    'branch' =>
-                        null,
+                    'branch' => null,
 
-                    'warehouse' =>
-                        null,
+                    'warehouse' => null,
 
-                    'quantity_on_hand' =>
-                        '10.000',
+                    'quantity_on_hand' => '10.000',
 
-                    'quantity_available' =>
-                        null,
+                    'quantity_available' => null,
 
-                    'quantity_committed' =>
-                        null,
+                    'quantity_committed' => null,
 
-                    'unit_cost' =>
-                        null,
+                    'unit_cost' => null,
                 ]
             );
 
@@ -119,7 +102,7 @@ test(
     'canonical normalizer produces deterministic canonical json',
     function () {
         $normalizer =
-            new DataTransformationBiCanonicalNormalizer();
+            new DataTransformationBiCanonicalNormalizer;
 
         $first =
             $normalizer->normalize(
@@ -166,7 +149,7 @@ test(
     'normalization metadata never requires raw before and after samples',
     function () {
         $normalizer =
-            new DataTransformationBiCanonicalNormalizer();
+            new DataTransformationBiCanonicalNormalizer;
 
         $result =
             $normalizer->normalize(
@@ -211,7 +194,7 @@ test(
     'canonical json hash is independent of associative key order',
     function () {
         $normalizer =
-            new DataTransformationBiCanonicalNormalizer();
+            new DataTransformationBiCanonicalNormalizer;
 
         $first = [
             'z' => 'last',
@@ -275,4 +258,3 @@ test(
             ]);
     }
 );
-

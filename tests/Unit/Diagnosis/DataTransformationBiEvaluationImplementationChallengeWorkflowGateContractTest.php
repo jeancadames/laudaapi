@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiEvaluationImplementationChallengeWorkflowGateContractTest
-    extends TestCase
+final class DataTransformationBiEvaluationImplementationChallengeWorkflowGateContractTest extends TestCase
 {
     private function root(): string
     {
@@ -63,8 +62,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkflowGateCon
                 '(int) $challenge->evidence_version',
                 '!== $currentEvidenceVersion',
                 'Hay retos de implementación que no han sido confirmados contra la versión actual de la evidencia diagnóstica.',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -87,8 +85,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkflowGateCon
                 '$findings->isEmpty()',
                 'Registra al menos un hallazgo profesional antes de enviar la evaluación a revisión.',
                 'Hay hallazgos que no han sido confirmados contra la versión actual de la evidencia diagnóstica.',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -146,8 +143,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkflowGateCon
                 'lockedDraftEvaluation(',
                 'if (! $locked->isDraft())',
                 'Los retos de implementación solo pueden gestionarse mientras la evaluación está en borrador.',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -176,8 +172,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkflowGateCon
                 'implementation_challenges_snapshot',
                 'published_challenge_snapshot',
                 'challenge_snapshot_sha256',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -216,8 +211,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkflowGateCon
                 $tenant,
                 $report,
                 $tenantUi,
-            ]
-            as $source
+            ] as $source
         ) {
             self::assertStringNotContainsString(
                 'implementation_challenges',

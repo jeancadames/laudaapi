@@ -60,6 +60,7 @@ final class DataBiBusinessNeedsCatalog
                 ];
             }
         }
+
         return $map;
     }
 }

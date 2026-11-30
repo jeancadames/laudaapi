@@ -2,9 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use App\Models\Invoice;
 use App\Services\Billing\InvoiceReconciliationService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
@@ -41,7 +40,7 @@ class InvoiceItem extends Model
         'meta' => 'array',
     ];
 
-    public function servicePlan(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function servicePlan(): BelongsTo
     {
         return $this->belongsTo(
             ServicePlan::class,

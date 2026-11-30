@@ -19,7 +19,7 @@ class ServicePricingTierContractTest extends TestCase
         );
 
         foreach ([
-            "Schema::create(",
+            'Schema::create(',
             "'service_pricing_tiers'",
             "'service_id'",
             "'billing_cycle'",

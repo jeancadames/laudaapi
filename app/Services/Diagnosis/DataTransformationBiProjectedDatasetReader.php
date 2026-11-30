@@ -11,8 +11,7 @@ final class DataTransformationBiProjectedDatasetReader
     public function __construct(
         private readonly DataTransformationBiPreparedDatasetReader $preparedDatasetReader,
         private readonly DataTransformationBiCanonicalDomainProjection $projection
-    ) {
-    }
+    ) {}
 
     /**
      * Adapt one internal P14 prepared row into the storage-independent
@@ -21,8 +20,7 @@ final class DataTransformationBiProjectedDatasetReader
      * P14 technical metadata is validated here but deliberately excluded
      * from the returned consumer contract.
      *
-     * @param array<string,mixed> $preparedRow
-     *
+     * @param  array<string,mixed>  $preparedRow
      * @return array{
      *     domain:string,
      *     identity:array<string,mixed>,
@@ -113,8 +111,7 @@ final class DataTransformationBiProjectedDatasetReader
                     $implementationRequestId,
                     $domain,
                     $pageSize
-                )
-            as $preparedRow
+                ) as $preparedRow
         ) {
             if (! is_array($preparedRow)) {
                 throw new RuntimeException(
@@ -135,8 +132,7 @@ final class DataTransformationBiProjectedDatasetReader
      * No P13/P18 resolution occurs here; run + batch are frozen by the
      * supplied dataset descriptor and P14's pinned iterator.
      *
-     * @param array<string,mixed> $dataset
-     *
+     * @param  array<string,mixed>  $dataset
      * @return \Generator<int,array{
      *     domain:string,
      *     identity:array<string,mixed>,
@@ -156,8 +152,7 @@ final class DataTransformationBiProjectedDatasetReader
                     $dataset,
                     $domain,
                     $pageSize
-                )
-            as $preparedRow
+                ) as $preparedRow
         ) {
             if (! is_array($preparedRow)) {
                 throw new RuntimeException(
@@ -180,9 +175,8 @@ final class DataTransformationBiProjectedDatasetReader
      * consumers can perform O(1) target matching without exposing hashes
      * inside each projected row.
      *
-     * @param array<string,mixed> $dataset
-     * @param array<int,string> $canonicalIdentityHashes
-     *
+     * @param  array<string,mixed>  $dataset
+     * @param  array<int,string>  $canonicalIdentityHashes
      * @return array<string,array{
      *     domain:string,
      *     identity:array<string,mixed>,
@@ -207,8 +201,7 @@ final class DataTransformationBiProjectedDatasetReader
         $projected = [];
 
         foreach (
-            $preparedRows
-            as $canonicalIdentityHash => $preparedRow
+            $preparedRows as $canonicalIdentityHash => $preparedRow
         ) {
             if (
                 ! is_string($canonicalIdentityHash)
@@ -242,5 +235,4 @@ final class DataTransformationBiProjectedDatasetReader
 
         return $projected;
     }
-
 }

@@ -23,7 +23,7 @@ final class DataTransformationBiCanonicalRowSignatureReader
      * Ordering by canonical identity allows two historical snapshots to be
      * compared later using a bounded streaming merge.
      *
-     * @param array<string,mixed> $dataset
+     * @param  array<string,mixed>  $dataset
      * @return \Generator<int,array{
      *     normalized_row_id:int,
      *     canonical_identity_hash:string,
@@ -174,14 +174,11 @@ final class DataTransformationBiCanonicalRowSignatureReader
                     $canonicalIdentityHash;
 
                 yield [
-                    'normalized_row_id' =>
-                        (int) $row->id,
+                    'normalized_row_id' => (int) $row->id,
 
-                    'canonical_identity_hash' =>
-                        $canonicalIdentityHash,
+                    'canonical_identity_hash' => $canonicalIdentityHash,
 
-                    'normalized_sha256' =>
-                        $normalizedSha256,
+                    'normalized_sha256' => $normalizedSha256,
                 ];
             }
 
@@ -212,7 +209,7 @@ final class DataTransformationBiCanonicalRowSignatureReader
     }
 
     /**
-     * @param array<string,mixed> $dataset
+     * @param  array<string,mixed>  $dataset
      * @return array{0:int,1:int}
      */
     private function datasetIdentity(

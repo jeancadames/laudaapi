@@ -47,7 +47,6 @@ class DgiiCompanySetting extends Model
         'dgii_token_last_requested_at' => 'datetime',
     ];
 
-
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
@@ -55,24 +54,34 @@ class DgiiCompanySetting extends Model
 
     public function tokenSecondsLeft(): int
     {
-        if (!$this->dgii_token_expires_at) return 0;
+        if (! $this->dgii_token_expires_at) {
+            return 0;
+        }
 
         $diff = now()->diffInSeconds($this->dgii_token_expires_at, false);
-        return max(0, (int)$diff);
+
+        return max(0, (int) $diff);
     }
 
     public function tokenStatus(): string
     {
-        if (!$this->dgii_access_token || !$this->dgii_token_expires_at) return 'expired';
-        if (now()->gte($this->dgii_token_expires_at)) return 'expired';
+        if (! $this->dgii_access_token || ! $this->dgii_token_expires_at) {
+            return 'expired';
+        }
+        if (now()->gte($this->dgii_token_expires_at)) {
+            return 'expired';
+        }
 
         $s = $this->tokenSecondsLeft();
+
         return $s > 600 ? 'green' : ($s > 120 ? 'yellow' : 'red');
     }
 
     public function isTokenValid(int $skewSeconds = 90): bool
     {
-        if (!$this->dgii_access_token || !$this->dgii_token_expires_at) return false;
+        if (! $this->dgii_access_token || ! $this->dgii_token_expires_at) {
+            return false;
+        }
 
         // ✅ respeta el “refresh_before” configurado por compañía
         $refreshBefore = (int) ($this->dgii_token_refresh_before_seconds ?? 0);

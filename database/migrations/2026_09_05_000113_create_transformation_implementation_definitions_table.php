@@ -147,14 +147,11 @@ return new class extends Migration
                     ->restrictOnDelete();
 
                 foreach ([
-                    'created_by_user_id' =>
-                        'tid_created_user_fk',
+                    'created_by_user_id' => 'tid_created_user_fk',
 
-                    'updated_by_user_id' =>
-                        'tid_updated_user_fk',
+                    'updated_by_user_id' => 'tid_updated_user_fk',
 
-                    'reviewed_by_user_id' =>
-                        'tid_reviewed_user_fk',
+                    'reviewed_by_user_id' => 'tid_reviewed_user_fk',
                 ] as $column => $constraint) {
                     $table->foreign(
                         $column,

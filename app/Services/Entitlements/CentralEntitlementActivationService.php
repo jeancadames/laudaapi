@@ -8,6 +8,7 @@ use App\Models\ServicePlan;
 use App\Models\Subscriber;
 use App\Models\Subscription;
 use App\Models\SubscriptionItem;
+use App\Services\Billing\BusinessContractGuard;
 use App\Services\Billing\ServicePricingEngine;
 use App\Services\Billing\SubscriptionTotalsService;
 use Carbon\CarbonInterface;
@@ -83,12 +84,11 @@ class CentralEntitlementActivationService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            \App\Services\Billing\BusinessContractGuard::assertSubscriberAvailable((int) $subscriber->id);
+            BusinessContractGuard::assertSubscriberAvailable((int) $subscriber->id);
 
             if (! $subscriber->active) {
                 throw ValidationException::withMessages([
-                    'subscriber' =>
-                        'El Subscriber debe permanecer activo.',
+                    'subscriber' => 'El Subscriber debe permanecer activo.',
                 ]);
             }
 
@@ -119,42 +119,33 @@ class CentralEntitlementActivationService
                 $meta = array_merge(
                     $sourceMeta,
                     [
-                        'source' =>
-                            'central_entitlement_activation',
-                        'started_from_source' =>
-                            $source,
+                        'source' => 'central_entitlement_activation',
+                        'started_from_source' => $source,
                     ]
                 );
 
                 $subscription =
                     Subscription::query()->create([
-                        'subscriber_id' =>
-                            $subscriber->id,
-                        'created_by_user_id' =>
-                            $userId,
+                        'subscriber_id' => $subscriber->id,
+                        'created_by_user_id' => $userId,
                         'status' => 'active',
-                        'billing_cycle' =>
-                            $billingCycle,
+                        'billing_cycle' => $billingCycle,
                         'currency' => $currency,
                         'subtotal_amount' => 0,
                         'discount_amount' => 0,
                         'tax_amount' => 0,
                         'total_amount' => 0,
                         'trial_ends_at' => null,
-                        'current_period_start' =>
+                        'current_period_start' => $effectiveAt,
+                        'current_period_end' => $this->periodEnd(
                             $effectiveAt,
-                        'current_period_end' =>
-                            $this->periodEnd(
-                                $effectiveAt,
-                                $billingCycle
-                            ),
-                        'starts_at' =>
-                            $effectiveAt,
+                            $billingCycle
+                        ),
+                        'starts_at' => $effectiveAt,
                         'ends_at' => null,
                         'cancelled_at' => null,
                         'provider' => null,
-                        'provider_subscription_id' =>
-                            null,
+                        'provider_subscription_id' => null,
                         'meta' => $meta,
                     ]);
 
@@ -169,10 +160,8 @@ class CentralEntitlementActivationService
             }
 
             return [
-                'subscription' =>
-                    $subscription->fresh(),
-                'subscription_created' =>
-                    $created,
+                'subscription' => $subscription->fresh(),
+                'subscription_created' => $created,
             ];
         }, 3);
     }
@@ -233,12 +222,11 @@ class CentralEntitlementActivationService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            \App\Services\Billing\BusinessContractGuard::assertSubscriberAvailable((int) $subscriber->id);
+            BusinessContractGuard::assertSubscriberAvailable((int) $subscriber->id);
 
             if (! $subscriber->active) {
                 throw ValidationException::withMessages([
-                    'subscriber' =>
-                        'El Subscriber debe permanecer activo.',
+                    'subscriber' => 'El Subscriber debe permanecer activo.',
                 ]);
             }
 
@@ -258,11 +246,9 @@ class CentralEntitlementActivationService
 
             if (! $subscription) {
                 $meta = array_merge($sourceMeta, [
-                    'source' =>
-                        'central_entitlement_activation',
+                    'source' => 'central_entitlement_activation',
                     'started_from_source' => $source,
-                    'billing_cycle_semantics' =>
-                        'legacy_default_item_cycles_independent',
+                    'billing_cycle_semantics' => 'legacy_default_item_cycles_independent',
                 ]);
 
                 $subscription = Subscription::query()->create([
@@ -277,11 +263,10 @@ class CentralEntitlementActivationService
                     'total_amount' => 0,
                     'trial_ends_at' => null,
                     'current_period_start' => $effectiveAt,
-                    'current_period_end' =>
-                        $this->periodEnd(
-                            $effectiveAt,
-                            $itemBillingCycle
-                        ),
+                    'current_period_end' => $this->periodEnd(
+                        $effectiveAt,
+                        $itemBillingCycle
+                    ),
                     'starts_at' => $effectiveAt,
                     'ends_at' => null,
                     'cancelled_at' => null,
@@ -407,7 +392,6 @@ class CentralEntitlementActivationService
 
         return DB::transaction(function () use (
             $subscriber,
-            $company,
             $service,
             $subscription,
             $source,
@@ -427,12 +411,11 @@ class CentralEntitlementActivationService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            \App\Services\Billing\BusinessContractGuard::assertSubscriberAvailable((int) $subscriber->id);
+            BusinessContractGuard::assertSubscriberAvailable((int) $subscriber->id);
 
             if (! $subscriber->active) {
                 throw ValidationException::withMessages([
-                    'subscriber' =>
-                        'El Subscriber debe permanecer activo.',
+                    'subscriber' => 'El Subscriber debe permanecer activo.',
                 ]);
             }
 
@@ -452,8 +435,7 @@ class CentralEntitlementActivationService
 
             if (! $subscription) {
                 throw ValidationException::withMessages([
-                    'subscription' =>
-                        'La Subscription debe permanecer active.',
+                    'subscription' => 'La Subscription debe permanecer active.',
                 ]);
             }
 
@@ -499,34 +481,27 @@ class CentralEntitlementActivationService
                 $sourceMeta,
                 [
                     'source' => $source,
-                    'activated_at' =>
-                        now()->toISOString(),
-                    'effective_at' =>
-                        $effectiveAt->toIso8601String(),
+                    'activated_at' => now()->toISOString(),
+                    'effective_at' => $effectiveAt->toIso8601String(),
                     'pricing' => [
                         'service_plan_id' => $servicePlan?->id,
                         'service_plan_code' => $servicePlan?->code,
                         'source_solution' => $servicePlan?->source_solution,
                         'source_plan_key' => $servicePlan?->source_plan_key,
                         'billing_cycle' => $billingCycle,
-                        'pricing_version' =>
-                            $pricing[
+                        'pricing_version' => $pricing[
                                 'pricing_version'
                             ] ?? null,
-                        'quantity_source' =>
-                            $pricing[
+                        'quantity_source' => $pricing[
                                 'quantity_source'
                             ] ?? null,
-                        'tier_id' =>
-                            $pricing[
+                        'tier_id' => $pricing[
                                 'tier_id'
                             ] ?? null,
-                        'tier_min_quantity' =>
-                            $pricing[
+                        'tier_min_quantity' => $pricing[
                                 'tier_min_quantity'
                             ] ?? null,
-                        'tier_max_quantity' =>
-                            $pricing[
+                        'tier_max_quantity' => $pricing[
                                 'tier_max_quantity'
                             ] ?? null,
                     ],
@@ -589,8 +564,7 @@ class CentralEntitlementActivationService
                     'source' => $legacySource,
                     'claim_key' => $legacyClaimKey,
                     'source_meta' => $existingMeta,
-                    'claimed_at' =>
-                        $existingMeta['activated_at']
+                    'claimed_at' => $existingMeta['activated_at']
                         ?? now()->toISOString(),
                     'user_id' => null,
                     'legacy_backfill' => true,
@@ -616,8 +590,7 @@ class CentralEntitlementActivationService
                 $itemMeta,
                 [
                     'entitlement_claims' => $claims,
-                    'last_entitlement_claim' =>
-                        $claims[$claimKey],
+                    'last_entitlement_claim' => $claims[$claimKey],
                 ]
             );
 
@@ -625,24 +598,15 @@ class CentralEntitlementActivationService
                 'status' => 'active',
                 'service_plan_id' => $servicePlan?->id,
                 'billing_cycle' => $billingCycle,
-                'billing_model' =>
-                    $pricing['billing_model'],
-                'quantity' =>
-                    $pricing['quantity'],
-                'unit_price' =>
-                    $pricing['unit_price'],
-                'amount' =>
-                    $pricing['amount'],
-                'currency' =>
-                    $pricing['currency'],
-                'block_size' =>
-                    $pricing['block_size'],
-                'unit_name' =>
-                    $pricing['unit_name'],
-                'included_units' =>
-                    $pricing['included_units'],
-                'overage_unit_price' =>
-                    $pricing[
+                'billing_model' => $pricing['billing_model'],
+                'quantity' => $pricing['quantity'],
+                'unit_price' => $pricing['unit_price'],
+                'amount' => $pricing['amount'],
+                'currency' => $pricing['currency'],
+                'block_size' => $pricing['block_size'],
+                'unit_name' => $pricing['unit_name'],
+                'included_units' => $pricing['included_units'],
+                'overage_unit_price' => $pricing[
                         'overage_unit_price'
                     ],
                 'meta' => $itemMeta,
@@ -682,10 +646,8 @@ class CentralEntitlementActivationService
                     ->create(
                         array_merge(
                             [
-                                'subscription_id' =>
-                                    $subscription->id,
-                                'service_id' =>
-                                    $service->id,
+                                'subscription_id' => $subscription->id,
+                                'service_id' => $service->id,
                             ],
                             $payload
                         )
@@ -701,11 +663,9 @@ class CentralEntitlementActivationService
             );
 
             return [
-                'subscription' =>
-                    $subscription->fresh(),
+                'subscription' => $subscription->fresh(),
                 'item' => $item->fresh(),
-                'item_activation' =>
-                    $activation,
+                'item_activation' => $activation,
                 'pricing' => $pricing,
             ];
         }, 3);
@@ -787,12 +747,10 @@ class CentralEntitlementActivationService
             );
 
         $probe = new Subscription([
-            'subscriber_id' =>
-                $subscriber->id,
-            'billing_cycle' =>
-                strtolower(
-                    trim($billingCycle)
-                ),
+            'subscriber_id' => $subscriber->id,
+            'billing_cycle' => strtolower(
+                trim($billingCycle)
+            ),
             'currency' => $currency,
         ]);
 
@@ -859,22 +817,17 @@ class CentralEntitlementActivationService
                 );
 
             return [
-                'subscription' =>
-                    $itemResult[
+                'subscription' => $itemResult[
                         'subscription'
                     ],
-                'item' =>
-                    $itemResult['item'],
-                'subscription_created' =>
-                    $subscriptionResult[
+                'item' => $itemResult['item'],
+                'subscription_created' => $subscriptionResult[
                         'subscription_created'
                     ],
-                'item_activation' =>
-                    $itemResult[
+                'item_activation' => $itemResult[
                         'item_activation'
                     ],
-                'pricing' =>
-                    $itemResult['pricing'],
+                'pricing' => $itemResult['pricing'],
             ];
         }, 3);
     }
@@ -995,8 +948,7 @@ class CentralEntitlementActivationService
                     'source' => $legacySource,
                     'claim_key' => $legacyClaimKey,
                     'source_meta' => $meta,
-                    'claimed_at' =>
-                        $meta['activated_at']
+                    'claimed_at' => $meta['activated_at']
                         ?? now()->toISOString(),
                     'user_id' => null,
                     'legacy_backfill' => true,
@@ -1071,16 +1023,11 @@ class CentralEntitlementActivationService
             );
 
             return [
-                'subscription' =>
-                    $subscription->fresh(),
-                'item' =>
-                    $item,
-                'item_revocation' =>
-                    $revocation,
-                'released_claim_key' =>
-                    $claimKey,
-                'remaining_claims' =>
-                    count($claims),
+                'subscription' => $subscription->fresh(),
+                'item' => $item,
+                'item_revocation' => $revocation,
+                'released_claim_key' => $claimKey,
+                'remaining_claims' => count($claims),
             ];
         }, 3);
     }
@@ -1144,8 +1091,7 @@ class CentralEntitlementActivationService
             true
         )) {
             throw ValidationException::withMessages([
-                'source' =>
-                    'La fuente de activación comercial no es válida.',
+                'source' => 'La fuente de activación comercial no es válida.',
             ]);
         }
     }
@@ -1156,15 +1102,13 @@ class CentralEntitlementActivationService
     ): void {
         if (! $subscriber->active) {
             throw ValidationException::withMessages([
-                'subscriber' =>
-                    'El Subscriber debe estar activo.',
+                'subscriber' => 'El Subscriber debe estar activo.',
             ]);
         }
 
         if (! $company->active) {
             throw ValidationException::withMessages([
-                'company' =>
-                    'La Company debe estar activa.',
+                'company' => 'La Company debe estar activa.',
             ]);
         }
 
@@ -1173,8 +1117,7 @@ class CentralEntitlementActivationService
             !== (int) $subscriber->id
         ) {
             throw ValidationException::withMessages([
-                'company' =>
-                    'La Company debe pertenecer al mismo Subscriber.',
+                'company' => 'La Company debe pertenecer al mismo Subscriber.',
             ]);
         }
     }
@@ -1184,15 +1127,13 @@ class CentralEntitlementActivationService
     ): void {
         if (! $service->active) {
             throw ValidationException::withMessages([
-                'service' =>
-                    'El Service debe estar activo.',
+                'service' => 'El Service debe estar activo.',
             ]);
         }
 
         if (! $service->billable) {
             throw ValidationException::withMessages([
-                'service' =>
-                    'El Service todavía no está habilitado '
+                'service' => 'El Service todavía no está habilitado '
                     .'para activación comercial recurrente.',
             ]);
         }
@@ -1207,8 +1148,7 @@ class CentralEntitlementActivationService
             true
         )) {
             throw ValidationException::withMessages([
-                'billing_cycle' =>
-                    'El ciclo debe ser monthly o yearly.',
+                'billing_cycle' => 'El ciclo debe ser monthly o yearly.',
             ]);
         }
     }
@@ -1234,8 +1174,7 @@ class CentralEntitlementActivationService
             $resolved
         )) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda debe usar un código ISO '
+                'currency' => 'La moneda debe usar un código ISO '
                     .'de tres letras.',
             ]);
         }
@@ -1269,8 +1208,7 @@ class CentralEntitlementActivationService
             $serviceCurrency
         )) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda del Service debe usar un '
+                'currency' => 'La moneda del Service debe usar un '
                     .'código ISO de tres letras.',
             ]);
         }
@@ -1280,8 +1218,7 @@ class CentralEntitlementActivationService
             !== $serviceCurrency
         ) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda de Company/Subscriber debe '
+                'currency' => 'La moneda de Company/Subscriber debe '
                     .'coincidir con la moneda del Service. '
                     .'No se permite FX implícito.',
             ]);
@@ -1312,8 +1249,7 @@ class CentralEntitlementActivationService
 
         if (! $plan) {
             throw ValidationException::withMessages([
-                'service_plan' =>
-                    'El plan no está activo o no pertenece al Service.',
+                'service_plan' => 'El plan no está activo o no pertenece al Service.',
             ]);
         }
 
@@ -1337,16 +1273,14 @@ class CentralEntitlementActivationService
 
         if (! preg_match('/^[A-Z]{3}$/', $planCurrency)) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda del ServicePlan debe usar '
+                'currency' => 'La moneda del ServicePlan debe usar '
                     .'un código ISO de tres letras.',
             ]);
         }
 
         if ($planCurrency !== $base) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda del ServicePlan debe coincidir '
+                'currency' => 'La moneda del ServicePlan debe coincidir '
                     .'con Company/Subscriber.',
             ]);
         }
@@ -1364,15 +1298,13 @@ class CentralEntitlementActivationService
             !== (int) $subscriber->id
         ) {
             throw ValidationException::withMessages([
-                'subscription' =>
-                    'La Subscription pertenece a otro Subscriber.',
+                'subscription' => 'La Subscription pertenece a otro Subscriber.',
             ]);
         }
 
         if (strtolower((string) $subscription->status) !== 'active') {
             throw ValidationException::withMessages([
-                'subscription' =>
-                    'La Subscription debe estar active.',
+                'subscription' => 'La Subscription debe estar active.',
             ]);
         }
 
@@ -1385,8 +1317,7 @@ class CentralEntitlementActivationService
             !== $currency
         ) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La Subscription activa existente usa otra moneda.',
+                'currency' => 'La Subscription activa existente usa otra moneda.',
             ]);
         }
     }
@@ -1402,8 +1333,7 @@ class CentralEntitlementActivationService
             !== (int) $subscriber->id
         ) {
             throw ValidationException::withMessages([
-                'subscription' =>
-                    'La Subscription pertenece a otro Subscriber.',
+                'subscription' => 'La Subscription pertenece a otro Subscriber.',
             ]);
         }
 
@@ -1413,8 +1343,7 @@ class CentralEntitlementActivationService
             ) !== 'active'
         ) {
             throw ValidationException::withMessages([
-                'subscription' =>
-                    'La Subscription debe estar active.',
+                'subscription' => 'La Subscription debe estar active.',
             ]);
         }
 
@@ -1425,8 +1354,7 @@ class CentralEntitlementActivationService
             ) !== $billingCycle
         ) {
             throw ValidationException::withMessages([
-                'billing_cycle' =>
-                    'La Subscription activa existente '
+                'billing_cycle' => 'La Subscription activa existente '
                     .'usa otro ciclo de facturación.',
             ]);
         }
@@ -1437,8 +1365,7 @@ class CentralEntitlementActivationService
             ) !== $currency
         ) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La Subscription activa existente '
+                'currency' => 'La Subscription activa existente '
                     .'usa otra moneda.',
             ]);
         }

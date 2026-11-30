@@ -7,8 +7,8 @@ use App\Models\Service;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\BusinessIdentity\CentralMembership;
+use App\Services\Entitlements\BusinessContractCoverage;
 use App\Services\Entitlements\ServiceEntitlementPolicy;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ServiceAccessResolver
@@ -40,7 +40,7 @@ class ServiceAccessResolver
         }
 
         $serviceSlugs = collect($serviceSlugs)
-            ->map(fn($s) => trim((string) $s))
+            ->map(fn ($s) => trim((string) $s))
             ->filter()
             ->unique()
             ->values()
@@ -94,14 +94,12 @@ class ServiceAccessResolver
             array_unique(
                 array_filter(
                     array_map(
-                        fn ($slug) =>
-                            trim(
-                                (string) $slug
-                            ),
+                        fn ($slug) => trim(
+                            (string) $slug
+                        ),
                         $serviceSlugs
                     ),
-                    fn (string $slug): bool =>
-                        $slug !== ''
+                    fn (string $slug): bool => $slug !== ''
                 )
             )
         );
@@ -157,7 +155,7 @@ class ServiceAccessResolver
                 'services.slug',
                 $serviceSlugs
             )
-            ->where(fn ($query) => \App\Services\Entitlements\BusinessContractCoverage::constrain($query))
+            ->where(fn ($query) => BusinessContractCoverage::constrain($query))
             ->exists();
     }
 }

@@ -50,6 +50,11 @@ final class DiagnosisFreeAccessTest extends TestCase
         }
         $app = new class extends Container
         {
+            public function abort(int $code, string $message = ''): never
+            {
+                throw new \Symfony\Component\HttpKernel\Exception\HttpException($code, $message);
+            }
+
             public function runningInConsole(): bool
             {
                 return true;
@@ -64,7 +69,7 @@ final class DiagnosisFreeAccessTest extends TestCase
         $this->connection = new FreeDiagnosisScriptedConnection([
             'companies' => [7 => ['id' => 7, 'name' => 'QA company', 'subscriber_id' => 17, 'active' => 1]],
             'subscribers' => [17 => ['id' => 17, 'name' => 'QA tenant']],
-            'users' => [20 => ['id' => 20, 'name' => 'QA owner', 'email' => 'free@example.test', 'role' => 'subscriber']],
+            'users' => [20 => ['id' => 20, 'name' => 'QA owner', 'email' => 'free@example.test', 'role' => 'subscriber', 'company_id' => 7, 'subscriber_id' => 17, 'email_verified_at' => '2026-01-01']],
             'contact_requests' => [30 => ['id' => 30, 'name' => 'QA owner', 'email' => 'free@example.test',
                 'company' => 'QA company', 'topic' => 'Solicitud de acceso al Diagnóstico LAUDA 360',
                 'metadata' => json_encode(['request_type' => 'digital_diagnosis_access_request'])]],
@@ -130,15 +135,13 @@ final class DiagnosisFreeAccessTest extends TestCase
     private function contextReads(bool $member = true): void
     {
         $this->connection->expect('subscribers', ['inner join `subscriber_user`', '`subscriber_user`.`active` = ?', '`subscriber_user`.`role` in (?, ?)'],
-            [20, true, 'owner', 'admin'], $member ? fn () => [$this->connection->rows['subscribers'][17]
+            [20, true, 17, true, 'owner', 'admin'], $member ? fn () => [$this->connection->rows['subscribers'][17]
                 + ['pivot_user_id' => 20, 'pivot_subscriber_id' => 17, 'pivot_role' => 'owner', 'pivot_active' => 1]] : []);
         if (! $member) {
             return;
         }
-        $this->expectRow('companies', ['`subscriber_id` = ?', '`active` = ?'], [17, true], 7);
-        $this->connection->expect('users', ['inner join `subscriber_user`', '`users`.`id` = ?'], [17, 20],
-            fn () => [$this->connection->rows['users'][20] + ['pivot_user_id' => 20, 'pivot_subscriber_id' => 17, 'pivot_role' => 'owner', 'pivot_active' => 1]]);
-        $this->expectRow('companies', ['for update'], [7], 7);
+        $this->expectRow('companies', ['`subscriber_id` = ?', '`active` = ?'], [true, 17, 7], 7);
+        $this->expectRow('companies', ['for update'], [7, 17, true], 7);
     }
 
     private function freshReads(bool $assessment = false): void
@@ -151,24 +154,40 @@ final class DiagnosisFreeAccessTest extends TestCase
         }
     }
 
-    private function pendingPreparationReads(): void
+    private function pendingPreparationReads(bool $existing = true): void
     {
-        $this->expectRow('diagnosis_access_requests', ['diagnosis_assessment_id` is null', 'not in'],
-            [InitialDiagnosisCommercialService::SOURCE, 7, 'active', 'inactive', 'rejected'], 40);
+        $source = InitialDiagnosisCommercialService::SOURCE;
+        $this->connection->expect('diagnosis_access_requests', ['published_at` is not null'], [$source, 7, 7, $source, 7, 17, true], []);
+        $this->connection->expect('diagnosis_access_requests', ['exists'], [$source, 7, 'inactive', 7, $source, 7, 17, true], []);
+        $this->connection->expect('diagnosis_access_requests', ['exists'], [20, $source, 7, $source, 7, 17, true], []);
+        $this->connection->expect('diagnosis_access_requests', ['published_at` is null'], [$source, 7, 'inactive', 7, $source, 7, 17, true], []);
+        $this->connection->expect('company_diagnosis_settings', ['`company_id` = ?'], [7], []);
+        $this->connection->expect('diagnosis_access_requests', ['diagnosis_assessment_id` is null'],
+            [$source, 7, 'active', 'inactive', 'rejected'], $existing ? fn () => [$this->connection->rows['diagnosis_access_requests'][40]] : []);
+        if ($existing) {
+            $this->expectRow('diagnosis_access_requests', ['for update'], [40], 40);
+        } else {
+            $this->connection->expect('company_tax_profiles', ['`company_id` = ?'], [7], []);
+        }
         $this->expectRow('contact_requests', ['`id` = ?'], [30], 30);
-        $this->freshReads();
+    }
+
+    private function approvalCompanyLock(bool $hasCompany = true): void
+    {
+        $this->expectRow('diagnosis_access_requests', ['contact_request_id` = ?'], [30], 40);
+        if ($hasCompany) {
+            $this->expectRow('companies', ['for update'], [7], 7);
+        }
     }
 
     private function approvalReads(bool $existing = false): void
     {
+        $this->approvalCompanyLock();
         $this->expectRow('diagnosis_access_requests', ['contact_request_id` = ?', 'for update'], [30], 40);
         $this->expectRow('companies', ['`id` = ?', '`subscriber_id` = ?', '`active` = ?'], [7, 17, true], 7);
         $this->expectRow('users', ['LOWER(email) = ?'], ['free@example.test'], 20);
         if ($existing) {
             $this->expectRow('diagnosis_assessments', ['`id` = ?'], [50], 50);
-        } else {
-            $this->connection->expect('diagnosis_access_requests', ['diagnosis_assessment_id` is not null'],
-                [InitialDiagnosisCommercialService::SOURCE, 7], []);
         }
         $this->freshReads(true);
         $this->freshReads(true);
@@ -187,7 +206,7 @@ final class DiagnosisFreeAccessTest extends TestCase
         config(['lauda360_commercial.initial_diagnosis' => ['subtotal' => 999, 'tax_rate' => 18]]);
         $offer = (new InitialDiagnosisCommercialService)->offer();
         self::assertTrue($offer['free']);
-        self::assertTrue($offer['manual_confirmation_required']);
+        self::assertFalse($offer['manual_confirmation_required']);
         foreach (['invoice_required', 'payment_required', 'subscription_required', 'modality_required', 'contract_required'] as $key) {
             self::assertFalse($offer[$key]);
         }
@@ -196,44 +215,36 @@ final class DiagnosisFreeAccessTest extends TestCase
         }
     }
 
-    public function test_request_keeps_administrative_pending_status_without_commercial_records(): void
+    public function test_request_opens_an_existing_pending_workflow_without_commercial_records(): void
     {
         $this->contextReads();
         $this->pendingPreparationReads();
         $workflow = (new InitialDiagnosisCommercialService)->request($this->user());
-        self::assertSame('pending', $workflow->status);
-        self::assertNull($workflow->diagnosis_assessment_id);
+        self::assertSame('active', $workflow->status);
+        self::assertNotNull($workflow->diagnosis_assessment_id);
         self::assertTrue($workflow->meta['initial_diagnosis']['free']);
-        self::assertSame('pending', $workflow->meta['initial_diagnosis']['confirmation_status']);
+        self::assertSame('self_service', $workflow->meta['initial_diagnosis']['confirmation_status']);
         self::assertArrayNotHasKey('invoice_id', $workflow->meta['initial_diagnosis']);
         self::assertArrayNotHasKey('invoice_number', $workflow->meta['initial_diagnosis']);
-        self::assertCount(0, $this->connection->rows['diagnosis_assessments']);
+        self::assertCount(1, $this->connection->rows['diagnosis_assessments']);
     }
 
-    public function test_first_request_creates_only_contact_workflow_and_audit_without_a_fiscal_record(): void
+    public function test_first_request_creates_one_draft_and_workflow_without_a_fiscal_record(): void
     {
         $this->connection->rows['contact_requests'] = [];
         $this->connection->rows['diagnosis_access_requests'] = [];
         $this->contextReads();
-        $source = InitialDiagnosisCommercialService::SOURCE;
-        $this->connection->expect('diagnosis_access_requests', ['diagnosis_assessment_id` is null', 'not in'], [$source, 7, 'active', 'inactive', 'rejected'], []);
-        $this->connection->expect('diagnosis_access_requests', ['exists', 'published_at` is not null'], [$source, 7, true], []);
-        $this->connection->expect('diagnosis_access_requests', ['exists', 'order by'], [$source, 7, 'inactive', true], []);
-        $this->connection->expect('diagnosis_access_requests', ['`user_id` = ?', 'exists'], [20, $source, 7, 7, 7, true], []);
-        $this->connection->expect('company_diagnosis_settings', ['`company_id` = ?'], [7], []);
-        $this->connection->expect('company_tax_profiles', ['`company_id` = ?'], [7], []);
-        $this->expectRow('contact_requests', ['`id` = ?'], [30], 30);
-        $this->freshReads();
+        $this->pendingPreparationReads(false);
         $workflow = (new InitialDiagnosisCommercialService)->request($this->user());
-        self::assertSame('pending', $workflow->status);
+        self::assertSame('active', $workflow->status);
         self::assertSame(20, $workflow->user_id);
         self::assertSame(7, $workflow->meta['company_id']);
         self::assertSame(17, $workflow->meta['subscriber_id']);
         self::assertArrayNotHasKey('invoice_id', $workflow->meta['initial_diagnosis']);
         self::assertCount(1, $this->connection->rows['contact_requests']);
         self::assertCount(1, $this->connection->rows['diagnosis_access_requests']);
-        self::assertCount(0, $this->connection->rows['diagnosis_assessments']);
-        self::assertCount(1, $this->connection->rows['audit_logs']);
+        self::assertCount(1, $this->connection->rows['diagnosis_assessments']);
+        self::assertCount(2, $this->connection->rows['audit_logs']);
     }
 
     public function test_onboarding_ensure_uses_the_same_invoice_free_preparation(): void
@@ -242,14 +253,14 @@ final class DiagnosisFreeAccessTest extends TestCase
         $this->pendingPreparationReads();
         $workflow = (new InitialDiagnosisCommercialService)->ensure($this->user());
         self::assertSame(40, $workflow->id);
-        self::assertSame('pending', $workflow->status);
+        self::assertSame('active', $workflow->status);
         self::assertTrue($workflow->meta['initial_diagnosis']['free']);
     }
 
     public function test_preparation_preserves_historical_fiscal_metadata_without_querying_it(): void
     {
         $legacy = ['invoice_id' => 999, 'invoice_number' => 'HISTORICAL', 'invoice_issued_at' => '2026-01-01',
-            'currency' => 'DOP', 'total' => '0.00', 'confirmation_status' => 'pending'];
+            'currency' => 'DOP', 'total' => '0.00'];
         $meta = json_decode($this->connection->rows['diagnosis_access_requests'][40]['meta'], true);
         $meta['initial_diagnosis'] = $legacy;
         $this->connection->rows['diagnosis_access_requests'][40]['meta'] = json_encode($meta);
@@ -305,9 +316,9 @@ final class DiagnosisFreeAccessTest extends TestCase
         $source = InitialDiagnosisCommercialService::SOURCE;
         $this->connection->expect('company_diagnosis_settings', ['`company_id` = ?'], [7], []);
         $this->connection->expect('diagnosis_access_requests', ['diagnosis_assessment_id` is null', 'not in'], [$source, 7, 'active', 'inactive', 'rejected'], []);
-        $this->expectRow('diagnosis_access_requests', ['exists', 'published_at` is not null'], [$source, 7, true], 40);
+        $this->expectRow('diagnosis_access_requests', ['exists', 'published_at` is not null'], [$source, 7, 7, $source, 7, 17, true], 40);
         $this->expectRow('diagnosis_assessments', [' in (50)'], [], 50);
-        $this->connection->expect('diagnosis_access_requests', ['diagnosis_assessment_id` != ?', 'exists'], [$source, 7, 'inactive', 50, true], []);
+        $this->connection->expect('diagnosis_access_requests', ['diagnosis_assessment_id` != ?', 'exists'], [$source, 7, 'inactive', 50, 7, $source, 7, 17, true], []);
         $app = Container::getInstance();
         $app->instance('url', new class
         {
@@ -329,6 +340,7 @@ final class DiagnosisFreeAccessTest extends TestCase
     public function test_rejected_request_cannot_be_approved(): void
     {
         $this->connection->rows['diagnosis_access_requests'][40]['status'] = 'rejected';
+        $this->approvalCompanyLock();
         $this->expectRow('diagnosis_access_requests', ['for update'], [30], 40);
         $this->expectException(ValidationException::class);
         $this->approve();
@@ -337,6 +349,7 @@ final class DiagnosisFreeAccessTest extends TestCase
     public function test_native_company_identity_is_still_required(): void
     {
         $this->connection->rows['diagnosis_access_requests'][40]['meta'] = json_encode(['source' => InitialDiagnosisCommercialService::SOURCE]);
+        $this->approvalCompanyLock(false);
         $this->expectRow('diagnosis_access_requests', ['for update'], [30], 40);
         $this->expectException(ValidationException::class);
         $this->approve();
@@ -344,6 +357,7 @@ final class DiagnosisFreeAccessTest extends TestCase
 
     public function test_company_must_belong_to_the_native_subscriber(): void
     {
+        $this->approvalCompanyLock();
         $this->expectRow('diagnosis_access_requests', ['for update'], [30], 40);
         $this->connection->expect('companies', ['`subscriber_id` = ?', '`active` = ?'], [7, 17, true], []);
         $this->expectException(ValidationException::class);
@@ -353,7 +367,7 @@ final class DiagnosisFreeAccessTest extends TestCase
     public function test_inactive_or_ordinary_members_cannot_request_access(): void
     {
         $this->contextReads(false);
-        $this->expectException(ValidationException::class);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
         (new InitialDiagnosisCommercialService)->request($this->user());
     }
 
@@ -361,6 +375,9 @@ final class DiagnosisFreeAccessTest extends TestCase
     {
         $assessment = (new DiagnosisAssessment)->setRawAttributes(['id' => 50, 'user_id' => 20, 'is_active' => 1, 'status' => 'draft'], true);
         $policy = new DiagnosisAssessmentPolicy;
+        for ($i = 0; $i < 3; $i++) {
+            $this->connection->expect('diagnosis_access_requests', ['exists'], [50, InitialDiagnosisCommercialService::SOURCE], [['exists' => 0]]);
+        }
         self::assertTrue($policy->view($this->user(), $assessment));
         self::assertTrue($policy->submit($this->user(), $assessment));
         self::assertFalse($policy->submit($this->user(99), $assessment));

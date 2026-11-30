@@ -153,11 +153,9 @@ final class DataTransformationBiSourceAssetDataUploadService
             ! in_array(
                 $format,
                 [
-                    DataTransformationBiSourceAssetFile
-                        ::FORMAT_CSV,
+                    DataTransformationBiSourceAssetFile::FORMAT_CSV,
 
-                    DataTransformationBiSourceAssetFile
-                        ::FORMAT_XLSX,
+                    DataTransformationBiSourceAssetFile::FORMAT_XLSX,
                 ],
                 true
             )
@@ -307,15 +305,14 @@ final class DataTransformationBiSourceAssetDataUploadService
                         $sourceSize,
                         $sourceSha256,
                         $sourcePath,
-                        $disk,
                         &$oldArtifactPath
                     ): array {
-                // BI17_POST_CLOSURE_REQUEST_LOCK
-                app(
-                    DataTransformationBiPostClosureMutationGuard::class
-                )->lockRequestAndAssertOpen(
-                    $implementationRequest
-                );
+                        // BI17_POST_CLOSURE_REQUEST_LOCK
+                        app(
+                            DataTransformationBiPostClosureMutationGuard::class
+                        )->lockRequestAndAssertOpen(
+                            $implementationRequest
+                        );
 
                         /*
                          * File inspection/storage already happened outside
@@ -382,69 +379,51 @@ final class DataTransformationBiSourceAssetDataUploadService
 
                         $artifact =
                             $existing
-                            ?? new DataTransformationBiSourceAssetFile();
+                            ?? new DataTransformationBiSourceAssetFile;
 
                         $artifact->forceFill([
-                            'data_transformation_bi_source_asset_id' =>
-                                (int) $lockedAsset->getKey(),
+                            'data_transformation_bi_source_asset_id' => (int) $lockedAsset->getKey(),
 
-                            'company_id' =>
-                                (int) $implementationRequest->company_id,
+                            'company_id' => (int) $implementationRequest->company_id,
 
-                            'status' =>
-                                DataTransformationBiSourceAssetFile
-                                    ::STATUS_UPLOADED,
+                            'status' => DataTransformationBiSourceAssetFile::STATUS_UPLOADED,
 
-                            'source_disk' =>
-                                self::SOURCE_DISK,
+                            'source_disk' => self::SOURCE_DISK,
 
-                            'source_path' =>
-                                $sourcePath,
+                            'source_path' => $sourcePath,
 
-                            'original_filename' =>
-                                (string) (
-                                    $inspection['original_filename']
-                                    ?? $file->getClientOriginalName()
-                                ),
+                            'original_filename' => (string) (
+                                $inspection['original_filename']
+                                ?? $file->getClientOriginalName()
+                            ),
 
-                            'source_format' =>
-                                $format,
+                            'source_format' => $format,
 
-                            'source_mime_type' =>
-                                $file->getMimeType(),
+                            'source_mime_type' => $file->getMimeType(),
 
-                            'source_size_bytes' =>
-                                $sourceSize,
+                            'source_size_bytes' => $sourceSize,
 
-                            'source_sha256' =>
-                                $sourceSha256,
+                            'source_sha256' => $sourceSha256,
 
-                            'reader_configuration' =>
-                                $inspection['reader_configuration']
+                            'reader_configuration' => $inspection['reader_configuration']
                                 ?? null,
 
                             'source_structure_snapshot' => [
-                                'sheets' =>
-                                    $inspection['sheets']
-                                    ?? [],
+                            'sheets' => $inspection['sheets']
+                                ?? [],
                             ],
 
-                            'source_row_count' =>
-                                $this->initialSourceRowCount(
-                                    $inspection
-                                ),
+                            'source_row_count' => $this->initialSourceRowCount(
+                                $inspection
+                            ),
 
-                            'uploaded_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'uploaded_by_user_id' => (int) $actor->getKey(),
 
-                            'uploaded_at' =>
-                                now(),
+                            'uploaded_at' => now(),
 
-                            'failure_code' =>
-                                null,
+                            'failure_code' => null,
 
-                            'failure_message' =>
-                                null,
+                            'failure_message' => null,
                         ]);
 
                         $artifact->save();
@@ -473,25 +452,18 @@ final class DataTransformationBiSourceAssetDataUploadService
                             ->where(
                                 'status',
                                 '<>',
-                                DataTransformationBiSourceAssetMapping
-                                    ::STATUS_STALE
+                                DataTransformationBiSourceAssetMapping::STATUS_STALE
                             )
                             ->update([
-                                'status' =>
-                                    DataTransformationBiSourceAssetMapping
-                                        ::STATUS_STALE,
+                                'status' => DataTransformationBiSourceAssetMapping::STATUS_STALE,
 
-                                'validated_at' =>
-                                    null,
+                                'validated_at' => null,
 
-                                'validated_by_user_id' =>
-                                    null,
+                                'validated_by_user_id' => null,
 
-                                'updated_by_user_id' =>
-                                    (int) $actor->getKey(),
+                                'updated_by_user_id' => (int) $actor->getKey(),
 
-                                'updated_at' =>
-                                    now(),
+                                'updated_at' => now(),
                             ]);
 
                         $existingStructureSnapshot =
@@ -504,21 +476,17 @@ final class DataTransformationBiSourceAssetDataUploadService
                         $existingStructureSnapshot[
                             'observed_file'
                         ] = [
-                            'format' =>
-                                $format,
+                            'format' => $format,
 
-                            'reader_configuration' =>
-                                $inspection['reader_configuration']
+                            'reader_configuration' => $inspection['reader_configuration']
                                 ?? null,
 
-                            'sheets' =>
-                                $inspection['sheets']
+                            'sheets' => $inspection['sheets']
                                 ?? [],
 
-                            'source_row_count' =>
-                                $this->initialSourceRowCount(
-                                    $inspection
-                                ),
+                            'source_row_count' => $this->initialSourceRowCount(
+                                $inspection
+                            ),
                         ];
 
                         /*
@@ -529,30 +497,19 @@ final class DataTransformationBiSourceAssetDataUploadService
                          * but it has NOT profiled business values yet.
                          */
                         $lockedAsset->forceFill([
-                            'delivery_format' =>
-                                $format,
+                            'delivery_format' => $format,
 
-                            'status' =>
-                                DataTransformationBiSourceAsset
-                                    ::STATUS_ACTIVE,
+                            'status' => DataTransformationBiSourceAsset::STATUS_ACTIVE,
 
-                            'structure_status' =>
-                                DataTransformationBiSourceAsset
-                                    ::STRUCTURE_ANALYZED,
+                            'structure_status' => DataTransformationBiSourceAsset::STRUCTURE_ANALYZED,
 
-                            'data_status' =>
-                                DataTransformationBiSourceAsset
-                                    ::DATA_RECEIVED,
+                            'data_status' => DataTransformationBiSourceAsset::DATA_RECEIVED,
 
-                            'structure_snapshot' =>
-                                $existingStructureSnapshot,
+                            'structure_snapshot' => $existingStructureSnapshot,
 
-                            'profiling_snapshot' =>
-                                null,
+                            'profiling_snapshot' => null,
 
-                            'profiling_status' =>
-                                DataTransformationBiSourceAsset
-                                    ::PROFILING_IDLE,
+                            'profiling_status' => DataTransformationBiSourceAsset::PROFILING_IDLE,
 
                             /*
                              * Replacing the artifact makes any queued/running
@@ -560,46 +517,34 @@ final class DataTransformationBiSourceAssetDataUploadService
                              * will fail closed when the token no longer
                              * matches.
                              */
-                            'profiling_job_uuid' =>
-                                null,
+                            'profiling_job_uuid' => null,
 
-                            'profiling_queued_at' =>
-                                null,
+                            'profiling_queued_at' => null,
 
-                            'profiling_started_at' =>
-                                null,
+                            'profiling_started_at' => null,
 
-                            'profiling_finished_at' =>
-                                null,
+                            'profiling_finished_at' => null,
 
-                            'structure_analyzed_at' =>
-                                now(),
+                            'structure_analyzed_at' => now(),
 
-                            'data_received_at' =>
-                                now(),
+                            'data_received_at' => now(),
 
-                            'profiled_at' =>
-                                null,
+                            'profiled_at' => null,
 
-                            'failure_code' =>
-                                null,
+                            'failure_code' => null,
 
-                            'failure_message' =>
-                                null,
+                            'failure_message' => null,
 
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
                         ]);
 
                         $lockedAsset->save();
 
                         return [
-                            'source_asset' =>
-                                $lockedAsset->fresh()
+                            'source_asset' => $lockedAsset->fresh()
                                 ?? $lockedAsset,
 
-                            'artifact' =>
-                                $artifact->fresh()
+                            'artifact' => $artifact->fresh()
                                 ?? $artifact,
                         ];
                     }
@@ -635,18 +580,16 @@ final class DataTransformationBiSourceAssetDataUploadService
         }
 
         return [
-            'source_asset' =>
-                $result['source_asset'],
+            'source_asset' => $result['source_asset'],
 
-            'data_file' =>
-                $this->payload(
-                    $result['artifact']
-                ),
+            'data_file' => $this->payload(
+                $result['artifact']
+            ),
         ];
     }
 
     /**
-     * @param array<string,mixed> $inspection
+     * @param  array<string,mixed>  $inspection
      */
     private function initialSourceRowCount(
         array $inspection
@@ -724,44 +667,32 @@ final class DataTransformationBiSourceAssetDataUploadService
         DataTransformationBiSourceAssetFile $artifact
     ): array {
         return [
-            'id' =>
-                (int) $artifact->getKey(),
+            'id' => (int) $artifact->getKey(),
 
-            'source_asset_id' =>
-                (int) $artifact->data_transformation_bi_source_asset_id,
+            'source_asset_id' => (int) $artifact->data_transformation_bi_source_asset_id,
 
-            'status' =>
-                (string) $artifact->status,
+            'status' => (string) $artifact->status,
 
-            'original_filename' =>
-                (string) $artifact->original_filename,
+            'original_filename' => (string) $artifact->original_filename,
 
-            'source_format' =>
-                (string) $artifact->source_format,
+            'source_format' => (string) $artifact->source_format,
 
-            'source_mime_type' =>
-                $artifact->source_mime_type !== null
+            'source_mime_type' => $artifact->source_mime_type !== null
                     ? (string) $artifact->source_mime_type
                     : null,
 
-            'source_size_bytes' =>
-                (int) $artifact->source_size_bytes,
+            'source_size_bytes' => (int) $artifact->source_size_bytes,
 
-            'source_sha256' =>
-                (string) $artifact->source_sha256,
+            'source_sha256' => (string) $artifact->source_sha256,
 
-            'reader_configuration' =>
-                $artifact->reader_configuration,
+            'reader_configuration' => $artifact->reader_configuration,
 
-            'source_structure_snapshot' =>
-                $artifact->source_structure_snapshot,
+            'source_structure_snapshot' => $artifact->source_structure_snapshot,
 
-            'source_row_count' =>
-                (int) $artifact->source_row_count,
+            'source_row_count' => (int) $artifact->source_row_count,
 
-            'uploaded_at' =>
-                $artifact->uploaded_at
-                    ?->toISOString(),
+            'uploaded_at' => $artifact->uploaded_at
+                ?->toISOString(),
         ];
     }
 
@@ -840,11 +771,9 @@ final class DataTransformationBiSourceAssetDataUploadService
             ! in_array(
                 (string) $session->status,
                 [
-                    DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                    DataTransformationBiIntakeSession
-                        ::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_READY,
                 ],
                 true
             )
@@ -880,8 +809,7 @@ final class DataTransformationBiSourceAssetDataUploadService
         if (
             $asset->archived_at !== null
             || (string) $asset->status
-                === DataTransformationBiSourceAsset
-                    ::STATUS_ARCHIVED
+                === DataTransformationBiSourceAsset::STATUS_ARCHIVED
         ) {
             throw ValidationException::withMessages([
                 'source_asset' => [

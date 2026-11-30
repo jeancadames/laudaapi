@@ -12,7 +12,9 @@ class SubscriberEntitlements
      * Cache por request/instancia para no repetir queries.
      */
     private array $erpServicesCache = [];
+
     private array $dgiiCapabilitiesCache = [];
+
     private array $dgiiCapabilitiesDetailsCache = [];
 
     // ✅ micro-cache subscription_id por subscriber (evita duplicar query en 3 métodos)
@@ -30,7 +32,7 @@ class SubscriberEntitlements
 
         $subscriptionId = $this->resolveActiveSubscriptionId($subscriberId);
 
-        if (!$subscriptionId) {
+        if (! $subscriptionId) {
             return $this->erpServicesCache[$subscriberId] = collect();
         }
 
@@ -52,9 +54,12 @@ class SubscriberEntitlements
      *
      * ✅ No tocamos jerarquía DB, no rompemos Admin/Subscriber dashboards.
      */
-    public function erpSidebarTree(int $subscriberId): array
+    public function erpSidebarTree(int $subscriberId, bool $canManageCertification = false): array
     {
         $services = $this->erpServicesForSubscriber($subscriberId);
+        if (! $canManageCertification) {
+            $services = $services->reject(fn (Service $service) => $service->slug === 'certificacion-emisor-electronico');
+        }
 
         // ✅ Grupos padres reales (no romper estructura actual)
         $parentSlugs = [
@@ -84,12 +89,14 @@ class SubscriberEntitlements
         $groups = [];
         foreach ($parentSlugs as $slug) {
             $p = $parents->get($slug);
-            if (!$p) continue;
+            if (! $p) {
+                continue;
+            }
 
             $groups[$p->id] = [
                 'title' => $p->title,
-                'slug'  => $p->slug,
-                'icon'  => $this->normalizeIcon($p->icon),
+                'slug' => $p->slug,
+                'icon' => $this->normalizeIcon($p->icon),
                 'items' => [],
             ];
         }
@@ -99,34 +106,44 @@ class SubscriberEntitlements
         // 1) Si el padre está permitido, agréguelo como item (root link)
         foreach ($parentSlugs as $slug) {
             $p = $parents->get($slug);
-            if (!$p) continue;
+            if (! $p) {
+                continue;
+            }
 
-            if (!$servicesById->has($p->id)) continue;
+            if (! $servicesById->has($p->id)) {
+                continue;
+            }
 
             $st = strtolower((string) ($servicesById[$p->id]->item_status ?? ''));
 
             $groups[$p->id]['items'][] = [
                 'title' => $p->title,
-                'href'  => $p->href ?: '/erp/modules/' . $p->slug,
-                'icon'  => $this->normalizeIcon($p->icon),
+                'href' => $p->href ?: '/erp/modules/'.$p->slug,
+                'icon' => $this->normalizeIcon($p->icon),
                 'badge' => $this->badgeFromItemStatus($st),
             ];
         }
 
         // 2) Hijos permitidos (EXCEPTO los del footer)
         foreach ($services as $s) {
-            if (!$s->parent_id) continue;
-            if (!isset($groups[$s->parent_id])) continue;
+            if (! $s->parent_id) {
+                continue;
+            }
+            if (! isset($groups[$s->parent_id])) {
+                continue;
+            }
 
             // 🚫 No mostrar Calendario/Cumplimiento dentro del grupo API
-            if (isset($footerSet[$s->slug])) continue;
+            if (isset($footerSet[$s->slug])) {
+                continue;
+            }
 
             $st = strtolower((string) ($s->item_status ?? ''));
 
             $groups[$s->parent_id]['items'][] = [
                 'title' => $s->title,
-                'href'  => $s->href ?: '/erp/modules/' . $s->slug,
-                'icon'  => $this->normalizeIcon($s->icon),
+                'href' => $s->href ?: '/erp/modules/'.$s->slug,
+                'icon' => $this->normalizeIcon($s->icon),
                 'badge' => $this->badgeFromItemStatus($st),
             ];
         }
@@ -137,7 +154,7 @@ class SubscriberEntitlements
         }
 
         // 4) Remueve groups vacíos y devuelve en orden
-        $groups = array_values(array_filter($groups, fn($g) => count($g['items']) > 0));
+        $groups = array_values(array_filter($groups, fn ($g) => count($g['items']) > 0));
         $groups = $this->sortGroupsBySlugOrder($groups, $parentSlugs);
 
         // =====
@@ -146,14 +163,16 @@ class SubscriberEntitlements
         $footer = [];
         foreach ($footerSlugs as $slug) {
             $hit = $services->firstWhere('slug', $slug);
-            if (!$hit) continue;
+            if (! $hit) {
+                continue;
+            }
 
             $st = strtolower((string) ($hit->item_status ?? ''));
 
             $footer[] = [
                 'title' => $hit->title,
-                'href'  => $hit->href ?: '/erp/modules/' . $hit->slug,
-                'icon'  => $this->normalizeIcon($hit->icon),
+                'href' => $hit->href ?: '/erp/modules/'.$hit->slug,
+                'icon' => $this->normalizeIcon($hit->icon),
                 'badge' => $this->badgeFromItemStatus($st),
             ];
         }
@@ -176,7 +195,7 @@ class SubscriberEntitlements
 
         $subscriptionId = $this->resolveActiveSubscriptionId($subscriberId);
 
-        if (!$subscriptionId) {
+        if (! $subscriptionId) {
             return $this->dgiiCapabilitiesCache[$subscriberId] = false;
         }
 
@@ -210,7 +229,7 @@ class SubscriberEntitlements
 
         $subscriptionId = $this->resolveActiveSubscriptionId($subscriberId);
 
-        if (!$subscriptionId) {
+        if (! $subscriptionId) {
             return $this->dgiiCapabilitiesDetailsCache[$subscriberId] = [
                 'enabled' => false,
                 'enabled_by' => null,
@@ -303,11 +322,13 @@ class SubscriberEntitlements
         $unique = [];
 
         foreach ($items as $it) {
-            $href  = (string) ($it['href'] ?? '');
+            $href = (string) ($it['href'] ?? '');
             $title = (string) ($it['title'] ?? '');
-            $key   = $href . '|' . $title;
+            $key = $href.'|'.$title;
 
-            if (isset($seen[$key])) continue;
+            if (isset($seen[$key])) {
+                continue;
+            }
             $seen[$key] = true;
 
             $unique[] = $it;
@@ -319,11 +340,14 @@ class SubscriberEntitlements
     private function sortGroupsBySlugOrder(array $groups, array $slugOrder): array
     {
         $rank = [];
-        foreach ($slugOrder as $i => $slug) $rank[$slug] = $i;
+        foreach ($slugOrder as $i => $slug) {
+            $rank[$slug] = $i;
+        }
 
         usort($groups, function ($a, $b) use ($rank) {
             $ra = $rank[$a['slug']] ?? 999;
             $rb = $rank[$b['slug']] ?? 999;
+
             return $ra <=> $rb;
         });
 
@@ -336,13 +360,16 @@ class SubscriberEntitlements
     private function normalizeIcon(?string $icon): string
     {
         $icon = trim((string) $icon);
-        if ($icon === '') return 'LayoutGrid';
+        if ($icon === '') {
+            return 'LayoutGrid';
+        }
 
-        if (!str_contains($icon, '-') && !str_contains($icon, '_') && preg_match('/[A-Z]/', $icon)) {
+        if (! str_contains($icon, '-') && ! str_contains($icon, '_') && preg_match('/[A-Z]/', $icon)) {
             return $icon;
         }
 
         $icon = str_replace(['-', '_'], ' ', strtolower($icon));
+
         return str_replace(' ', '', ucwords($icon));
     }
 }

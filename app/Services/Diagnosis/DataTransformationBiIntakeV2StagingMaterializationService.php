@@ -25,10 +25,8 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         500;
 
     public function __construct(
-        private readonly DataTransformationBiIntakeV2SessionResolutionService
-            $resolutionService
-    ) {
-    }
+        private readonly DataTransformationBiIntakeV2SessionResolutionService $resolutionService
+    ) {}
 
     public function materialize(
         TransformationImplementationRequest $request,
@@ -193,8 +191,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
                     if ($batch !== null) {
                         if (
                             $batch->status
-                            !== DataTransformationBiIntakeBatch
-                                ::STATUS_COMPLETED
+                            !== DataTransformationBiIntakeBatch::STATUS_COMPLETED
                         ) {
                             throw new RuntimeException(
                                 'Ya existe un batch para este manifest '
@@ -244,110 +241,78 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
                     $batch =
                         DataTransformationBiIntakeBatch::query()
                             ->create([
-                                'company_id' =>
-                                    (int) $lockedRequest->company_id,
+                                'company_id' => (int) $lockedRequest->company_id,
 
-                                'transformation_implementation_request_id' =>
-                                    (int) $lockedRequest->getKey(),
+                                'transformation_implementation_request_id' => (int) $lockedRequest->getKey(),
 
                                 /*
                                  * V2 copies the definition pinned when the
                                  * session was created. It does not resolve a
                                  * newer definition at finalization time.
                                  */
-                                'transformation_implementation_definition_id' =>
-                                    $lockedSession
-                                        ->transformation_implementation_definition_id,
+                                'transformation_implementation_definition_id' => $lockedSession
+                                    ->transformation_implementation_definition_id,
 
-                                'definition_version' =>
-                                    $lockedSession->definition_version,
+                                'definition_version' => $lockedSession->definition_version,
 
-                                'schema_version' =>
-                                    (int) $lockedSession->schema_version,
+                                'schema_version' => (int) $lockedSession->schema_version,
 
-                                'source_disk' =>
-                                    self::SOURCE_DISK,
+                                'source_disk' => self::SOURCE_DISK,
 
-                                'source_path' =>
-                                    $sourcePath,
+                                'source_path' => $sourcePath,
 
-                                'original_filename' =>
-                                    'intake-session-'
+                                'original_filename' => 'intake-session-'
                                     .$lockedSession->getKey()
                                     .'-manifest.json',
 
-                                'source_format' =>
-                                    DataTransformationBiIntakeBatch
-                                        ::FORMAT_DOMAIN_SESSION_MANIFEST,
+                                'source_format' => DataTransformationBiIntakeBatch::FORMAT_DOMAIN_SESSION_MANIFEST,
 
-                                'source_mime_type' =>
-                                    'application/json',
+                                'source_mime_type' => 'application/json',
 
-                                'source_size_bytes' =>
-                                    strlen(
-                                        $manifestBytes
-                                    ),
+                                'source_size_bytes' => strlen(
+                                    $manifestBytes
+                                ),
 
-                                'source_sha256' =>
-                                    $manifestSha256,
+                                'source_sha256' => $manifestSha256,
 
                                 'validation_snapshot' => [
-                                    'intake_version' =>
-                                        2,
+                                'intake_version' => 2,
 
-                                    'session_id' =>
-                                        (int) $lockedSession->getKey(),
+                                'session_id' => (int) $lockedSession->getKey(),
 
-                                    'manifest_sha256' =>
-                                        $manifestSha256,
+                                'manifest_sha256' => $manifestSha256,
 
-                                    'relational_validation' =>
-                                        $lockedSession
-                                            ->relational_validation_snapshot,
+                                'relational_validation' => $lockedSession
+                                    ->relational_validation_snapshot,
                                 ],
 
-                                'status' =>
-                                    DataTransformationBiIntakeBatch
-                                        ::STATUS_PROCESSING,
+                                'status' => DataTransformationBiIntakeBatch::STATUS_PROCESSING,
 
-                                'domain_count' =>
-                                    0,
+                                'domain_count' => 0,
 
-                                'source_row_count' =>
-                                    0,
+                                'source_row_count' => 0,
 
-                                'staged_row_count' =>
-                                    0,
+                                'staged_row_count' => 0,
 
-                                'rejected_row_count' =>
-                                    0,
+                                'rejected_row_count' => 0,
 
-                                'created_by_user_id' =>
-                                    (int) $actor->getKey(),
+                                'created_by_user_id' => (int) $actor->getKey(),
 
-                                'source_retention_until' =>
-                                    null,
+                                'source_retention_until' => null,
 
-                                'source_deleted_at' =>
-                                    null,
+                                'source_deleted_at' => null,
 
-                                'started_at' =>
-                                    now(),
+                                'started_at' => now(),
 
-                                'completed_at' =>
-                                    null,
+                                'completed_at' => null,
 
-                                'failed_at' =>
-                                    null,
+                                'failed_at' => null,
 
-                                'failure_code' =>
-                                    null,
+                                'failure_code' => null,
 
-                                'failure_message' =>
-                                    null,
+                                'failure_message' => null,
 
-                                'purged_at' =>
-                                    null,
+                                'purged_at' => null,
                             ]);
 
                     $stage =
@@ -357,33 +322,23 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
                         );
 
                     $batch->forceFill([
-                        'status' =>
-                            DataTransformationBiIntakeBatch
-                                ::STATUS_COMPLETED,
+                        'status' => DataTransformationBiIntakeBatch::STATUS_COMPLETED,
 
-                        'domain_count' =>
-                            $stage['domain_count'],
+                        'domain_count' => $stage['domain_count'],
 
-                        'source_row_count' =>
-                            $stage['source_row_count'],
+                        'source_row_count' => $stage['source_row_count'],
 
-                        'staged_row_count' =>
-                            $stage['staged_row_count'],
+                        'staged_row_count' => $stage['staged_row_count'],
 
-                        'rejected_row_count' =>
-                            0,
+                        'rejected_row_count' => 0,
 
-                        'completed_at' =>
-                            now(),
+                        'completed_at' => now(),
 
-                        'failed_at' =>
-                            null,
+                        'failed_at' => null,
 
-                        'failure_code' =>
-                            null,
+                        'failure_code' => null,
 
-                        'failure_message' =>
-                            null,
+                        'failure_message' => null,
                     ]);
 
                     $batch->save();
@@ -477,7 +432,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
     }
 
     /**
-     * @param array<string,array<int,array<string,mixed>>> $rowsByDomain
+     * @param  array<string,array<int,array<string,mixed>>>  $rowsByDomain
      * @return array{
      *     domain_count:int,
      *     source_row_count:int,
@@ -496,8 +451,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         $domainCount = 0;
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             $rows =
                 $rowsByDomain[$domain]
@@ -532,30 +486,21 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
 
             DataTransformationBiIntakeBatchDomain::query()
                 ->create([
-                    'data_transformation_bi_intake_batch_id' =>
-                        (int) $batch->getKey(),
+                    'data_transformation_bi_intake_batch_id' => (int) $batch->getKey(),
 
-                    'company_id' =>
-                        (int) $batch->company_id,
+                    'company_id' => (int) $batch->company_id,
 
-                    'domain_key' =>
-                        $domain,
+                    'domain_key' => $domain,
 
-                    'status' =>
-                        DataTransformationBiIntakeBatchDomain
-                            ::STATUS_COMPLETED,
+                    'status' => DataTransformationBiIntakeBatchDomain::STATUS_COMPLETED,
 
-                    'source_row_count' =>
-                        $sourceCount,
+                    'source_row_count' => $sourceCount,
 
-                    'staged_row_count' =>
-                        $stagedCount,
+                    'staged_row_count' => $stagedCount,
 
-                    'rejected_row_count' =>
-                        0,
+                    'rejected_row_count' => 0,
 
-                    'failure_message' =>
-                        null,
+                    'failure_message' => null,
                 ]);
 
             $domainCount++;
@@ -581,14 +526,11 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         }
 
         return [
-            'domain_count' =>
-                $domainCount,
+            'domain_count' => $domainCount,
 
-            'source_row_count' =>
-                $totalSourceRows,
+            'source_row_count' => $totalSourceRows,
 
-            'staged_row_count' =>
-                $totalStagedRows,
+            'staged_row_count' => $totalStagedRows,
         ];
     }
 
@@ -628,45 +570,34 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
                 );
 
             $buffer[] = [
-                'data_transformation_bi_intake_batch_id' =>
-                    (int) $batch->getKey(),
+                'data_transformation_bi_intake_batch_id' => (int) $batch->getKey(),
 
-                'company_id' =>
-                    (int) $batch->company_id,
+                'company_id' => (int) $batch->company_id,
 
-                'domain_key' =>
-                    $domain,
+                'domain_key' => $domain,
 
-                'source_row_number' =>
-                    $sourceRowNumber,
+                'source_row_number' => $sourceRowNumber,
 
-                'identity_hash' =>
-                    $identityHash,
+                'identity_hash' => $identityHash,
 
                 /*
                  * Preserve the exact v1 staging hash semantic:
                  * SHA256({domain,row}).
                  */
-                'row_sha256' =>
-                    hash(
-                        'sha256',
-                        $this->json([
-                            'domain' =>
-                                $domain,
+                'row_sha256' => hash(
+                    'sha256',
+                    $this->json([
+                        'domain' => $domain,
 
-                            'row' =>
-                                $canonicalRow,
-                        ])
-                    ),
+                        'row' => $canonicalRow,
+                    ])
+                ),
 
-                'row_payload' =>
-                    $rowJson,
+                'row_payload' => $rowJson,
 
-                'created_at' =>
-                    $now,
+                'created_at' => $now,
 
-                'updated_at' =>
-                    $now,
+                'updated_at' => $now,
             ];
 
             $sourceRowNumber++;
@@ -705,8 +636,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
 
         foreach (
             $domainDefinition['fields']
-            ?? []
-            as $field
+            ?? [] as $field
         ) {
             $name =
                 (string) (
@@ -735,8 +665,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         array $row
     ): ?string {
         $identityFields =
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys()[$domain]
+            DataTransformationBiStandardIntakeSchema::identityKeys()[$domain]
             ?? [];
 
         if (
@@ -767,18 +696,16 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         return hash(
             'sha256',
             $this->json([
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'identity' =>
-                    $identity,
+                'identity' => $identity,
             ])
         );
     }
 
     /**
-     * @param array<string,mixed> $manifest
-     * @param array<string,array<int,array<string,mixed>>> $rowsByDomain
+     * @param  array<string,mixed>  $manifest
+     * @param  array<string,array<int,array<string,mixed>>>  $rowsByDomain
      */
     private function assertPreparedRowsMatchManifest(
         array $manifest,
@@ -817,8 +744,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         }
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             if (
                 ! array_key_exists(
@@ -853,21 +779,15 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         DataTransformationBiIntakeBatch $batch
     ): void {
         $session->forceFill([
-            'status' =>
-                DataTransformationBiIntakeSession
-                    ::STATUS_FINALIZED,
+            'status' => DataTransformationBiIntakeSession::STATUS_FINALIZED,
 
-            'resulting_intake_batch_id' =>
-                (int) $batch->getKey(),
+            'resulting_intake_batch_id' => (int) $batch->getKey(),
 
-            'finalized_at' =>
-                now(),
+            'finalized_at' => now(),
 
-            'failure_code' =>
-                null,
+            'failure_code' => null,
 
-            'failure_message' =>
-                null,
+            'failure_message' => null,
         ]);
 
         $session->save();
@@ -948,8 +868,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
         if (
             (
                 $session
-                    ->relational_validation_snapshot
-                    ['valid']
+                    ->relational_validation_snapshot['valid']
                 ?? false
             ) !== true
         ) {
@@ -992,8 +911,7 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
             || (string) $batch->source_path
                 !== $sourcePath
             || (string) $batch->source_format
-                !== DataTransformationBiIntakeBatch
-                    ::FORMAT_DOMAIN_SESSION_MANIFEST
+                !== DataTransformationBiIntakeBatch::FORMAT_DOMAIN_SESSION_MANIFEST
             || ! hash_equals(
                 $manifestSha256,
                 (string) $batch->source_sha256
@@ -1303,53 +1221,38 @@ final class DataTransformationBiIntakeV2StagingMaterializationService
             $domainSummary[
                 (string) $domain->domain_key
             ] = [
-                'source_row_count' =>
-                    (int) $domain->source_row_count,
+                'source_row_count' => (int) $domain->source_row_count,
 
-                'staged_row_count' =>
-                    (int) $domain->staged_row_count,
+                'staged_row_count' => (int) $domain->staged_row_count,
 
-                'rejected_row_count' =>
-                    (int) $domain->rejected_row_count,
+                'rejected_row_count' => (int) $domain->rejected_row_count,
             ];
         }
 
         return [
-            'reused' =>
-                $reused,
+            'reused' => $reused,
 
-            'batch_id' =>
-                (int) $batch->getKey(),
+            'batch_id' => (int) $batch->getKey(),
 
-            'status' =>
-                (string) $batch->status,
+            'status' => (string) $batch->status,
 
-            'schema_version' =>
-                (int) $batch->schema_version,
+            'schema_version' => (int) $batch->schema_version,
 
-            'format' =>
-                (string) $batch->source_format,
+            'format' => (string) $batch->source_format,
 
-            'original_filename' =>
-                (string) $batch->original_filename,
+            'original_filename' => (string) $batch->original_filename,
 
-            'source_sha256' =>
-                (string) $batch->source_sha256,
+            'source_sha256' => (string) $batch->source_sha256,
 
-            'domain_count' =>
-                (int) $batch->domain_count,
+            'domain_count' => (int) $batch->domain_count,
 
-            'source_row_count' =>
-                (int) $batch->source_row_count,
+            'source_row_count' => (int) $batch->source_row_count,
 
-            'staged_row_count' =>
-                (int) $batch->staged_row_count,
+            'staged_row_count' => (int) $batch->staged_row_count,
 
-            'rejected_row_count' =>
-                (int) $batch->rejected_row_count,
+            'rejected_row_count' => (int) $batch->rejected_row_count,
 
-            'domains' =>
-                $domainSummary,
+            'domains' => $domainSummary,
         ];
     }
 }

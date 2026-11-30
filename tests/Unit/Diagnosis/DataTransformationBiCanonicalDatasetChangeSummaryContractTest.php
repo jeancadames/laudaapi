@@ -20,36 +20,29 @@ function p20cManifest(
     $entries = [];
 
     foreach (
-        $domains
-        as $index => $domain
+        $domains as $index => $domain
     ) {
         $entries[] = [
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'row_count' =>
-                $counts[$domain]
+            'row_count' => $counts[$domain]
                 ?? 0,
 
-            'fingerprint' =>
-                hash(
-                    'sha256',
-                    "domain:{$index}:{$domain}"
-                ),
+            'fingerprint' => hash(
+                'sha256',
+                "domain:{$index}:{$domain}"
+            ),
         ];
     }
 
     return [
-        'total_rows' =>
-            array_sum(
-                $counts
-            ),
+        'total_rows' => array_sum(
+            $counts
+        ),
 
-        'domains' =>
-            $entries,
+        'domains' => $entries,
 
-        'dataset_fingerprint' =>
-            $datasetFingerprint,
+        'dataset_fingerprint' => $datasetFingerprint,
     ];
 }
 
@@ -59,23 +52,18 @@ function p20cRow(
     string $type
 ): array {
     return [
-        'domain' =>
-            $domain,
+        'domain' => $domain,
 
-        'canonical_identity_hash' =>
-            str_repeat(
-                $identity,
-                64
-            ),
+        'canonical_identity_hash' => str_repeat(
+            $identity,
+            64
+        ),
 
-        'change_type' =>
-            $type,
+        'change_type' => $type,
 
-        'base_normalized_sha256' =>
-            null,
+        'base_normalized_sha256' => null,
 
-        'target_normalized_sha256' =>
-            null,
+        'target_normalized_sha256' => null,
     ];
 }
 
@@ -395,19 +383,18 @@ test(
             );
 
         expect(
-            fn () =>
-                $service->summarizeRows(
-                    $base,
-                    $target,
-                    false,
-                    [
-                        p20cRow(
-                            'customers',
-                            '1',
-                            'unchanged'
-                        ),
-                    ]
-                )
+            fn () => $service->summarizeRows(
+                $base,
+                $target,
+                false,
+                [
+                    p20cRow(
+                        'customers',
+                        '1',
+                        'unchanged'
+                    ),
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -423,19 +410,18 @@ test(
             );
 
         expect(
-            fn () =>
-                $service->summarizeRows(
-                    p20cManifest(
-                        [],
-                        str_repeat('a', 64)
-                    ),
-                    p20cManifest(
-                        [],
-                        str_repeat('b', 64)
-                    ),
-                    true,
-                    []
-                )
+            fn () => $service->summarizeRows(
+                p20cManifest(
+                    [],
+                    str_repeat('a', 64)
+                ),
+                p20cManifest(
+                    [],
+                    str_repeat('b', 64)
+                ),
+                true,
+                []
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -469,57 +455,55 @@ test(
             );
 
         expect(
-            fn () =>
-                $service->summarizeRows(
-                    $base,
-                    $target,
-                    false,
-                    [
-                        p20cRow(
-                            'products',
-                            '2',
-                            'unchanged'
-                        ),
-                        p20cRow(
-                            'customers',
-                            '1',
-                            'unchanged'
-                        ),
-                    ]
-                )
+            fn () => $service->summarizeRows(
+                $base,
+                $target,
+                false,
+                [
+                    p20cRow(
+                        'products',
+                        '2',
+                        'unchanged'
+                    ),
+                    p20cRow(
+                        'customers',
+                        '1',
+                        'unchanged'
+                    ),
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
 
         expect(
-            fn () =>
-                $service->summarizeRows(
-                    p20cManifest(
-                        [
-                            'customers' => 2,
-                        ],
-                        str_repeat('a', 64)
-                    ),
-                    p20cManifest(
-                        [
-                            'customers' => 2,
-                        ],
-                        str_repeat('b', 64)
-                    ),
-                    false,
+            fn () => $service->summarizeRows(
+                p20cManifest(
                     [
-                        p20cRow(
-                            'customers',
-                            '1',
-                            'unchanged'
-                        ),
-                        p20cRow(
-                            'customers',
-                            '1',
-                            'unchanged'
-                        ),
-                    ]
-                )
+                        'customers' => 2,
+                    ],
+                    str_repeat('a', 64)
+                ),
+                p20cManifest(
+                    [
+                        'customers' => 2,
+                    ],
+                    str_repeat('b', 64)
+                ),
+                false,
+                [
+                    p20cRow(
+                        'customers',
+                        '1',
+                        'unchanged'
+                    ),
+                    p20cRow(
+                        'customers',
+                        '1',
+                        'unchanged'
+                    ),
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );

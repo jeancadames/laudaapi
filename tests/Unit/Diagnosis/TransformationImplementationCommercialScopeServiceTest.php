@@ -4,14 +4,15 @@ use App\Models\TransformationImplementationCommercialEngagement;
 use App\Models\TransformationImplementationDefinition;
 use App\Services\Diagnosis\TransformationImplementationCommercialScopeService;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
 // Boot the Laravel application so ValidationException::withMessages()
 // can resolve the Validator facade in these Pest unit tests.
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 function d2iR1ScopeDefinition(): TransformationImplementationDefinition
 {
-    return (new TransformationImplementationDefinition())->forceFill([
+    return (new TransformationImplementationDefinition)->forceFill([
         'id' => 3,
         'version' => 1,
         'implementation_scope' => ['includes' => ['Clientes', 'Ventas']],
@@ -32,13 +33,13 @@ it('preserves the definition while selecting exact contracted deliverables', fun
         'contract_scope_terms' => ['acceptance_criteria' => 'Validación con responsables'],
     ]);
     expect($definition->deliverables)->toBe($before);
-    expect($data['contracted_scope_snapshot']['selected_definition_indices'])->toBe([0,1]);
+    expect($data['contracted_scope_snapshot']['selected_definition_indices'])->toBe([0, 1]);
     expect($data['contracted_deliverables_snapshot'])->toHaveCount(2);
     expect($data['contracted_deliverables_snapshot'][0]['definition_index'])->toBe(0);
 });
 
 it('rejects unknown and duplicate selected indices', function () {
-    foreach ([[5], [0,0]] as $indices) {
+    foreach ([[5], [0, 0]] as $indices) {
         try {
             app(TransformationImplementationCommercialScopeService::class)->build(d2iR1ScopeDefinition(), [
                 'contract_scope_mode' => 'partial',
@@ -64,10 +65,10 @@ it('validates immutable contracted snapshots before commercial presentation', fu
     $definition = d2iR1ScopeDefinition();
     $data = app(TransformationImplementationCommercialScopeService::class)->build($definition, [
         'contract_scope_mode' => 'partial',
-        'contract_deliverable_indices' => [0,1],
+        'contract_deliverable_indices' => [0, 1],
         'contract_scope_terms' => ['acceptance_criteria' => 'Revisión'],
     ]);
-    $engagement = (new TransformationImplementationCommercialEngagement())->forceFill([
+    $engagement = (new TransformationImplementationCommercialEngagement)->forceFill([
         'transformation_implementation_definition_id' => 3,
         'scope_snapshot' => $definition->implementation_scope,
         'deliverables_snapshot' => $definition->deliverables,

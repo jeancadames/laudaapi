@@ -1,297 +1,89 @@
 <script setup lang="ts">
-import BrandLogo from '@/components/BrandLogo.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
-    Activity,
     ArrowRight,
-    Boxes,
     Building2,
-    Calculator,
     CheckCircle2,
+    Compass,
     FileText,
-    Instagram,
-    Landmark,
-    Mail,
-    MessageCircle,
-    RefreshCw,
+    LayoutGrid,
+    LoaderCircle,
     ShieldCheck,
-    Store,
     TrendingUp,
-    Truck,
-    User,
     Users,
 } from 'lucide-vue-next';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { nextTick, reactive, ref } from 'vue';
+import { field, publicButton, surface } from '@/components/public/publicUi';
+import PublicLayout from '@/layouts/PublicLayout.vue';
+import {
+    fieldErrors,
+    focusFirstError,
+    GENERIC_FAILURE,
+    jsonHeaders,
+    refreshCsrf,
+    requestContact,
+    scrollToSection,
+    SESSION_EXPIRED,
+    type FieldErrors,
+} from '@/lib/publicRequests';
+import {
+    solutionAreas,
+    solutionByKey,
+    solutionHref,
+    solutions,
+    solutionsInArea,
+} from '@/lib/publicSolutions';
 
-interface Props {
-    canRegister?: boolean;
-}
+withDefaults(defineProps<{ canRegister?: boolean }>(), { canRegister: true });
 
-withDefaults(defineProps<Props>(), {
-    canRegister: true,
-});
-
-const APP_URL = 'https://app.laudaapi.com';
 const CONTACT_REQUEST_ENDPOINT = '/contact';
 
-/**
- * Soluciones heredadas del Welcome anterior.
- * Se mantienen todas las opciones comerciales visibles.
- */
-const solutions = [
+/* ----- Cómo se conectan: recorridos entre soluciones que ya existen ----- */
+
+const journeys = [
     {
-        id: 'social',
-        name: 'Social',
-        category: 'Marketing y canales',
-        description: 'Captación social, contenido, inbox y leads.',
-        href: 'https://social.laudaapi.com',
-        icon: MessageCircle,
-        iconColor: 'text-pink-500',
-        badgeClass:
-            'bg-pink-50 text-pink-900 border-pink-200 dark:bg-pink-950/30 dark:text-pink-300 dark:border-pink-900/50',
-        focus: 'Canales + leads',
-        code: 'SOC',
-    },
-    {
-        id: 'crm',
-        name: 'CRM',
-        category: 'Gestión comercial',
-        description: 'Clientes, oportunidades y seguimiento comercial.',
-        href: 'https://crm.laudaapi.com',
-        icon: Users,
-        iconColor: 'text-blue-500',
-        badgeClass:
-            'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-900/50',
-        focus: 'Pipeline',
-        code: 'CRM',
-    },
-    {
-        id: 'pos',
-        name: 'POS',
-        category: 'Operación',
-        description: 'Ventas, inventario, cobros, rutas y despacho.',
-        href: 'https://pos.laudaapi.com',
-        icon: Store,
-        iconColor: 'text-emerald-500',
-        badgeClass:
-            'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-900/50',
-        focus: 'Ventas + inventario',
-        code: 'POS',
-    },
-    {
-        id: 'ecf',
-        name: 'e-CF',
-        category: 'Facturación electrónica',
-        description: 'Firma, envío, TrackId y respuesta ante DGII.',
-        href: 'https://ecf.laudaapi.com',
-        icon: FileText,
-        iconColor: 'text-amber-500',
-        badgeClass:
-            'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-900/50',
-        focus: 'DGII',
-        code: 'e-CF',
-    },
-    {
-        id: 'cumplimiento',
-        name: 'Cumplimiento',
-        category: 'Fiscal',
-        description: 'Obligaciones, documentos y control fiscal.',
-        href: 'https://cumplimiento.laudaapi.com',
-        icon: ShieldCheck,
-        iconColor: 'text-teal-500',
-        badgeClass:
-            'bg-teal-50 text-teal-900 border-teal-200 dark:bg-teal-950/30 dark:text-teal-300 dark:border-teal-900/50',
-        focus: 'Obligaciones',
-        code: 'CPL',
-    },
-    {
-        id: 'bys',
-        name: 'BYS',
-        category: 'Compras',
-        description: 'Compras, proveedores, importaciones, recepción y abastecimiento.',
-        href: 'https://bys.laudaapi.com',
-        icon: Boxes,
-        iconColor: 'text-violet-500',
-        badgeClass:
-            'bg-violet-50 text-violet-900 border-violet-200 dark:bg-violet-950/30 dark:text-violet-300 dark:border-violet-900/50',
-        focus: 'Compras + proveedores',
-        code: 'BYS',
-    },
-    {
-        id: 'tesoreria',
-        name: 'Tesorería',
-        category: 'Finanzas',
-        description: 'Pagos, bancos, caja, conciliación y nómina aprobada.',
-        href: 'https://tesoreria.laudaapi.com',
-        icon: Landmark,
-        iconColor: 'text-emerald-600',
-        badgeClass:
-            'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-900/50',
-        focus: 'Pagos + bancos',
-        code: 'TES',
-    },
-    {
-        id: 'status',
-        name: 'Status',
-        category: 'Monitoreo',
-        description: 'Monitoreo de DGII, APIs, caídas y eventos.',
-        href: 'https://status.laudaapi.com',
-        icon: Activity,
-        iconColor: 'text-sky-500',
-        badgeClass:
-            'bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/30 dark:text-sky-300 dark:border-sky-900/50',
-        focus: 'Disponibilidad',
-        code: 'STS',
-    },
-    {
-        id: 'rrhh',
-        name: 'RRHH',
-        category: 'Gestión interna',
-        description: 'Recursos humanos, empleados y procesos internos.',
-        href: 'https://rrhh.laudaapi.com',
-        icon: Users,
-        iconColor: 'text-cyan-500',
-        badgeClass:
-            'bg-cyan-50 text-cyan-900 border-cyan-200 dark:bg-cyan-950/30 dark:text-cyan-300 dark:border-cyan-900/50',
-        focus: 'Personas',
-        code: 'RRHH',
-    },
-    {
-        id: 'proyectos',
-        name: 'Proyectos',
-        category: 'Gestión interna',
-        description: 'Tareas, ejecución, entregables y avance.',
-        href: 'https://proyectos.laudaapi.com',
-        icon: Boxes,
-        iconColor: 'text-indigo-500',
-        badgeClass:
-            'bg-indigo-50 text-indigo-900 border-indigo-200 dark:bg-indigo-950/30 dark:text-indigo-300 dark:border-indigo-900/50',
-        focus: 'Tareas + avance',
-        code: 'PRY',
-    },
-    {
-        id: 'eventos',
-        name: 'Eventos',
-        category: 'Operación especializada',
-        description: 'Eventos, actividades, invitados y operación.',
-        href: 'https://eventos.laudaapi.com',
-        icon: Activity,
-        iconColor: 'text-rose-500',
-        badgeClass:
-            'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-900/50',
-        focus: 'Eventos',
-        code: 'EVT',
-    },
-    {
-        id: 'transporte',
-        name: 'Transporte personal',
-        category: 'Operación especializada',
-        description: 'Rutas, unidades, pasajeros y movilidad interna.',
-        href: 'https://transporte.laudaapi.com',
-        icon: Truck,
-        iconColor: 'text-orange-500',
-        badgeClass:
-            'bg-orange-50 text-orange-900 border-orange-200 dark:bg-orange-950/30 dark:text-orange-300 dark:border-orange-900/50',
-        focus: 'Rutas + movilidad',
-        code: 'TRN',
-    },
-    {
-        id: 'gruas',
-        name: 'Servicios de grúas',
-        category: 'Vertical especializado',
-        description: 'Asignación, asistencia, evidencia y servicios.',
-        href: 'https://gruas.laudaapi.com',
-        icon: Truck,
-        iconColor: 'text-yellow-600',
-        badgeClass:
-            'bg-yellow-50 text-yellow-900 border-yellow-200 dark:bg-yellow-950/30 dark:text-yellow-300 dark:border-yellow-900/50',
-        focus: 'Asistencia',
-        code: 'GRU',
-    },
-    {
-        id: 'loans',
-        name: 'Loans',
-        category: 'Vertical especializado',
-        description: 'Préstamos, cuotas, cartera y cobranza.',
-        href: 'https://loans.laudaapi.com',
-        icon: Calculator,
-        iconColor: 'text-lime-600',
-        badgeClass:
-            'bg-lime-50 text-lime-900 border-lime-200 dark:bg-lime-950/30 dark:text-lime-300 dark:border-lime-900/50',
-        focus: 'Cartera',
-        code: 'LNS',
-    },
-    {
-        id: 'dealers',
-        name: 'Dealers',
-        category: 'Vertical especializado',
-        description: 'Inventario, ventas, financiamiento y clientes.',
-        href: 'https://dealers.laudaapi.com',
-        icon: Store,
-        iconColor: 'text-fuchsia-500',
-        badgeClass:
-            'bg-fuchsia-50 text-fuchsia-900 border-fuchsia-200 dark:bg-fuchsia-950/30 dark:text-fuchsia-300 dark:border-fuchsia-900/50',
-        focus: 'Vehículos + ventas',
-        code: 'DLR',
-    },
-    {
-        id: 'bi',
-        name: 'BI',
-        category: 'Inteligencia',
+        title: 'De la conversación a la factura',
         description:
-            'Dashboards, métricas, reporting y análisis sobre información conectada y preparada.',
-        href: 'https://bi.laudaapi.com',
-        icon: TrendingUp,
-        iconColor: 'text-blue-600',
-        badgeClass:
-            'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-900/50',
-        focus: 'Análisis + decisiones',
-        code: 'BI',
+            'Un mensaje en redes se vuelve oportunidad, la venta se registra en el punto de venta y el comprobante llega a la DGII.',
+        steps: ['social', 'crm', 'pos', 'ecf'],
+    },
+    {
+        title: 'De la compra al control fiscal',
+        description:
+            'Las compras y gastos se registran una vez y alimentan la facturación electrónica y el calendario de obligaciones.',
+        steps: ['bys', 'ecf', 'cumplimiento'],
     },
 ];
+
+/* ----- Transformación 360 ----- */
 
 const serviceModels = [
     {
         id: 'guided',
         title: 'LAUDA 360 Guiado',
         level: 'LAUDA orienta',
-        badge: 'Guiado',
         description:
-            'Tu equipo ejecuta el roadmap con metodología LAUDA, guías y soporte puntual por email.',
-        ideal:
-            'Para empresas con capacidad interna para ejecutar y coordinar la transformación.',
-        icon: CheckCircle2,
-        badgeClass:
-            'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-900/50',
-        iconColor: 'text-emerald-500',
+            'Tu equipo ejecuta la ruta con la metodología LAUDA, guías y soporte puntual por correo.',
+        ideal: 'Empresas con capacidad interna para ejecutar y coordinar la transformación.',
+        icon: Compass,
     },
     {
         id: 'assisted',
         title: 'LAUDA 360 Asistido',
         level: 'Trabajamos juntos',
-        badge: 'Recomendado',
         description:
-            'LAUDA y tu equipo ejecutan juntos la transformación, combinando conocimiento del negocio e implementación.',
-        ideal:
-            'Para empresas con responsables internos, pero sin un equipo especializado de transformación.',
+            'LAUDA y tu equipo ejecutan juntos, combinando conocimiento del negocio e implementación.',
+        ideal: 'Empresas con responsables internos, sin un equipo especializado de transformación.',
         icon: Users,
-        badgeClass:
-            'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-900/50',
-        iconColor: 'text-blue-500',
     },
     {
         id: 'managed',
         title: 'LAUDA 360 Gestionado',
         level: 'LAUDA lidera',
-        badge: 'Gestionado',
         description:
             'LAUDA dirige y coordina el programa completo como una oficina externa de transformación digital.',
-        ideal:
-            'Para empresas sin la estructura, tiempo o experiencia interna para liderar el proceso.',
+        ideal: 'Empresas sin la estructura, el tiempo o la experiencia interna para liderar el proceso.',
         icon: ShieldCheck,
-        badgeClass:
-            'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-900/50',
-        iconColor: 'text-red-500',
     },
 ];
 
@@ -302,7 +94,6 @@ const transformationProfessionalCapabilities = [
         description:
             'Documentación, estandarización y mejora de procesos para convertir la operación en una forma de trabajo clara, repetible y medible.',
         icon: FileText,
-        iconColor: 'text-emerald-600',
     },
     {
         id: 'branding_identity',
@@ -310,7 +101,6 @@ const transformationProfessionalCapabilities = [
         description:
             'Posicionamiento, identidad visual, lineamientos de marca y aplicación consistente en los puntos de contacto prioritarios.',
         icon: Building2,
-        iconColor: 'text-red-500',
     },
     {
         id: 'data_transformation_bi',
@@ -318,115 +108,22 @@ const transformationProfessionalCapabilities = [
         description:
             'Extracción, limpieza, normalización, relaciones y modelado de datos para crear una base confiable para BI, análisis e inteligencia empresarial.',
         icon: TrendingUp,
-        iconColor: 'text-blue-600',
     },
 ];
 
-/**
- * Opciones del card interactivo.
- * App Hub + todas las soluciones + Transformación 360.
- */
-const ecosystemOptions = [
-    {
-        id: 'app-hub',
-        code: 'HUB',
-        name: 'Mi cuenta LAUDAAPI',
-        category: 'Cuenta central',
-        focus: 'Empresa + planes + pagos',
-        status: 'Central',
-        href: 'https://app.laudaapi.com',
-        icon: User,
-        iconColor: 'text-red-500',
-        badgeClass:
-            'bg-red-50 text-red-900 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-900/50',
-    },
-    ...solutions.map((solution) => ({
-        id: solution.id,
-        code: solution.code,
-        name: solution.name,
-        category: solution.category,
-        focus: solution.focus,
-        status: 'Solución',
-        href: solution.href,
-        icon: solution.icon,
-        iconColor: solution.iconColor,
-        badgeClass: solution.badgeClass,
-    })),
-    {
-        id: 't360',
-        code: '360',
-        name: 'Transformación 360',
-        category: 'Servicio estratégico',
-        focus: 'Diagnóstico + roadmap',
-        status: 'Servicio',
-        href: '#transformacion',
-        icon: Building2,
-        iconColor: 'text-slate-700 dark:text-slate-200',
-        badgeClass:
-            'bg-slate-50 text-slate-900 border-slate-200 dark:bg-slate-800/60 dark:text-slate-200 dark:border-slate-700',
-    },
-];
+// Textos de LAUDA 360 que las pruebas de contrato verifican literalmente.
+const copy = {
+    capabilitiesNote:
+        'La recomendación no activa ni ejecuta automáticamente estos trabajos. Su alcance técnico, tiempo y precio se definen y cotizan en la Etapa de Implementación.',
+    modalityNote:
+        'La modalidad no se selecciona durante el Diagnóstico. Se elige al iniciar la implementación, cuando ya existe un alcance definido.',
+    modalityWhen: 'Se selecciona al iniciar la Etapa de Implementación.',
+    deliverables:
+        'Informe Ampliado, Roadmap y Plan de Implementación consultivos.',
+};
 
-const features = [
-    'Una cuenta central para empresa, usuarios, planes, facturas y pagos',
-    'Soluciones independientes que puedes contratar según tu necesidad',
-    'Acceso central a las plataformas contratadas desde App Hub',
-    'Transformación 360 opcional para diagnóstico, roadmap e implementación',
-];
+/* ----- Diagnóstico LAUDA 360 → POST /contact (PublicDiagnosisIntakeService) ----- */
 
-const currentIndex = ref(0);
-const currentOption = computed(() => ecosystemOptions[ currentIndex.value ]);
-
-let timer: ReturnType<typeof setInterval>;
-
-function restartTimer() {
-    if (timer) {
-        clearInterval(timer);
-    }
-
-    timer = setInterval(() => {
-        currentIndex.value =
-            (currentIndex.value + 1) % ecosystemOptions.length;
-    }, 3200);
-}
-
-function selectOption(index: number) {
-    currentIndex.value = index;
-    restartTimer();
-}
-
-function openCurrentOption() {
-    const href = currentOption.value.href;
-
-    if (href.startsWith('#')) {
-        document
-            .querySelector(href)
-            ?.scrollIntoView({ behavior: 'smooth' });
-
-        return;
-    }
-
-    window.location.assign(href);
-}
-
-function goLogin() {
-    window.location.assign(`${APP_URL}/login`);
-}
-
-function goRegister() {
-    window.location.assign(`${APP_URL}/register`);
-}
-
-function scrollToId(id: string) {
-    document
-        .getElementById(id)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-/**
- * Formulario original de Transformación 360.
- * Conserva el contrato /contact y metadata del Welcome anterior.
- */
 const companySizes = [
     '1 a 10 personas',
     '11 a 50 personas',
@@ -434,133 +131,71 @@ const companySizes = [
     'Más de 200 personas',
 ];
 
+// Mismos valores que StoreContactRequest::MAIN_CHALLENGES.
 const transformationChallenges = [
     'No sé por dónde comenzar',
     'Organizar procesos y reducir trabajo manual',
     'Mejorar captación, clientes y ventas',
     'Digitalizar la operación diaria',
     'Integrar administración, fiscalidad y cumplimiento',
-    'Centralizar y preparar datos para indicadores y BI',
+    'Centralizar datos, indicadores y BI',
     'Conectar sistemas que hoy trabajan separados',
 ];
 
-const contactProcessing = ref(false);
-const contactSuccessMessage = ref('');
-const contactErrors = ref<Record<string, any>>({});
-let contactSuccessTimer: ReturnType<typeof setTimeout> | null = null;
+const DIAGNOSIS_FIELDS = [
+    'name',
+    'company',
+    'email',
+    'phone',
+    'company_size',
+    'main_challenge',
+    'message',
+    'terms',
+];
 
-const contactForm = ref({
+const blankDiagnosis = () => ({
     name: '',
     company: '',
-    phone: '',
     email: '',
+    phone: '',
     company_size: '',
-    main_challenge: 'No sé por dónde comenzar',
+    main_challenge: '',
     message: '',
-    terms: true,
+    terms: false,
 });
 
-const canSubmitContact = computed(() => {
-    return Boolean(
-        contactForm.value.name.trim() &&
-        contactForm.value.company.trim() &&
-        contactForm.value.email.trim() &&
-        contactForm.value.terms &&
-        !contactProcessing.value,
-    );
-});
+const diagnosisForm = reactive(blankDiagnosis());
+const diagnosisErrors = ref<FieldErrors>({});
+const diagnosisGeneral = ref('');
+const diagnosisProcessing = ref(false);
+const diagnosisDone = ref('');
+const diagnosisFormEl = ref<HTMLFormElement | null>(null);
+const diagnosisDoneHeading = ref<HTMLElement | null>(null);
 
-function resetContactForm() {
-    contactForm.value = {
-        name: '',
-        company: '',
-        phone: '',
-        email: '',
-        company_size: '',
-        main_challenge: 'No sé por dónde comenzar',
-        message: '',
-        terms: true,
-    };
-}
+function validateDiagnosis(): FieldErrors {
+    const form = diagnosisForm;
+    const found: FieldErrors = {};
 
-function getCsrfToken() {
-    return (
-        document
-            .querySelector('meta[name="csrf-token"]')
-            ?.getAttribute('content') || ''
-    );
-}
-
-function getXsrfCookie() {
-    const prefix = 'XSRF-TOKEN=';
-    const item = document.cookie
-        .split('; ')
-        .find((cookie) => cookie.startsWith(prefix));
-
-    if (!item) return '';
-
-    const value = item.slice(prefix.length);
-
-    try {
-        return decodeURIComponent(value);
-    } catch {
-        return value;
+    if (form.name.trim().length < 2) found.name = 'Escribe tu nombre.';
+    if (form.company.trim().length < 2)
+        found.company = 'Escribe el nombre de tu empresa.';
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+        found.email =
+            'Escribe un correo válido, por ejemplo nombre@empresa.com.';
     }
-}
-
-function getContactCsrfHeaders(): Record<string, string> {
-    const headers: Record<string, string> = {};
-    const xsrfToken = getXsrfCookie();
-
-    if (xsrfToken) {
-        headers[ 'X-XSRF-TOKEN' ] = xsrfToken;
-
-        return headers;
+    if (!/^[0-9+()\s.-]{7,}$/.test(form.phone.trim())) {
+        found.phone = 'Escribe un teléfono de al menos 7 dígitos.';
     }
+    if (!form.company_size) found.company_size = 'Elige el tamaño aproximado.';
+    if (!form.main_challenge) found.main_challenge = 'Elige el reto principal.';
+    if (!form.terms)
+        found.terms = 'Debes aceptar los términos y la política de privacidad.';
 
-    const metaToken = getCsrfToken();
-
-    if (metaToken) {
-        headers[ 'X-CSRF-TOKEN' ] = metaToken;
-    }
-
-    return headers;
-}
-
-async function refreshContactCsrf() {
-    const response = await fetch('/', {
-        method: 'GET',
-        headers: {
-            Accept: 'text/html',
-        },
-        credentials: 'same-origin',
-        cache: 'no-store',
-    });
-
-    if (!response.ok) {
-        return false;
-    }
-
-    const html = await response.text();
-    const documentFresh = new DOMParser().parseFromString(html, 'text/html');
-    const freshMetaToken =
-        documentFresh
-            .querySelector('meta[name="csrf-token"]')
-            ?.getAttribute('content') || '';
-
-    const currentMeta = document.querySelector(
-        'meta[name="csrf-token"]',
-    );
-
-    if (currentMeta && freshMetaToken) {
-        currentMeta.setAttribute('content', freshMetaToken);
-    }
-
-    return Boolean(getXsrfCookie() || freshMetaToken);
+    return found;
 }
 
 function buildContactPayload() {
-    const form = contactForm.value;
+    const form = diagnosisForm;
 
     return {
         name: form.name,
@@ -581,542 +216,531 @@ function buildContactPayload() {
     };
 }
 
-async function sendContactRequest(payload: ReturnType<typeof buildContactPayload>) {
+function sendContactRequest(payload: ReturnType<typeof buildContactPayload>) {
     return fetch(CONTACT_REQUEST_ENDPOINT, {
         method: 'POST',
-        headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            ...getContactCsrfHeaders(),
-        },
+        headers: jsonHeaders(),
         credentials: 'same-origin',
         body: JSON.stringify(payload),
     });
 }
 
-async function submitContact() {
-    if (!canSubmitContact.value) return;
+async function submitDiagnosis() {
+    if (diagnosisProcessing.value) return;
 
-    contactSuccessMessage.value = '';
-    contactErrors.value = {};
-    contactProcessing.value = true;
+    diagnosisGeneral.value = '';
+    diagnosisErrors.value = validateDiagnosis();
+
+    if (Object.keys(diagnosisErrors.value).length) {
+        await nextTick();
+        focusFirstError(diagnosisFormEl.value);
+
+        return;
+    }
+
+    diagnosisProcessing.value = true;
 
     try {
         const payload = buildContactPayload();
         let response = await sendContactRequest(payload);
 
-        if (response.status === 419) {
-            const refreshed = await refreshContactCsrf();
-
-            if (refreshed) {
-                response = await sendContactRequest(payload);
-            }
+        if (response.status === 419 && (await refreshCsrf())) {
+            response = await sendContactRequest(payload);
         }
 
         const data = await response.json().catch(() => ({}));
 
         if (response.status === 419) {
-            contactErrors.value = {
-                general:
-                    'La sesión de seguridad expiró. Actualice la página e intente nuevamente.',
-            };
+            diagnosisGeneral.value = SESSION_EXPIRED;
+
             return;
         }
 
         if (response.status === 422) {
-            contactErrors.value = data.errors || {};
+            const found = fieldErrors(data.errors);
+            const unknown = Object.keys(found).filter(
+                (key) => !DIAGNOSIS_FIELDS.includes(key),
+            );
+
+            diagnosisErrors.value = found;
+
+            if (unknown.length || !Object.keys(found).length) {
+                diagnosisGeneral.value = GENERIC_FAILURE;
+            }
+
+            await nextTick();
+            focusFirstError(diagnosisFormEl.value);
+
             return;
         }
 
         if (!response.ok || data.success === false) {
-            throw new Error(
-                data.message ||
-                'No se pudo enviar la solicitud en este momento.',
-            );
+            diagnosisGeneral.value = GENERIC_FAILURE;
+
+            return;
         }
 
-        contactSuccessMessage.value =
-            data.message ||
-            'Solicitud recibida. Revisa tu correo para continuar.';
-
-        if (contactSuccessTimer) {
-            clearTimeout(contactSuccessTimer);
-        }
-
-        contactSuccessTimer = setTimeout(() => {
-            contactSuccessMessage.value = '';
-            contactSuccessTimer = null;
-        }, 8000);
-
-        resetContactForm();
-    } catch (error: any) {
-        contactErrors.value = {
-            general:
-                error?.message ||
-                'Ocurrió un error al procesar la solicitud.',
-        };
+        // El título ya dice «Solicitud recibida»; no repetirlo en el texto.
+        diagnosisDone.value =
+            String(data.message || '')
+                .replace(/^Solicitud recibida\.\s*/i, '')
+                .trim() ||
+            'Revisa tu correo para continuar con el diagnóstico.';
+        Object.assign(diagnosisForm, blankDiagnosis());
+        await nextTick();
+        diagnosisDoneHeading.value?.focus();
+    } catch {
+        diagnosisGeneral.value = GENERIC_FAILURE;
     } finally {
-        contactProcessing.value = false;
+        diagnosisProcessing.value = false;
     }
 }
 
-onMounted(() => {
-    restartTimer();
-});
+function dErr(key: string) {
+    return diagnosisErrors.value[key];
+}
 
-onUnmounted(() => {
-    if (timer) {
-        clearInterval(timer);
-    }
+function goTo(event: MouseEvent, id: string) {
+    event.preventDefault();
+    scrollToSection(id);
+}
 
-    if (contactSuccessTimer) {
-        clearTimeout(contactSuccessTimer);
-        contactSuccessTimer = null;
-    }
-});
+function askDemo(event: MouseEvent, solution = '') {
+    event.preventDefault();
+    requestContact('demo', solution);
+}
 </script>
 
 <template>
-
-    <Head title="LAUDAAPI — Soluciones empresariales y Transformación 360">
-        <meta name="description" content="Ecosistema de soluciones empresariales con App Hub central, Diagnóstico LAUDA 360 y capacidades profesionales de procesos, branding y transformación de datos para BI." />
+    <Head title="Soluciones para vender, facturar y cumplir">
+        <meta
+            name="description"
+            content="POS, facturación electrónica, compras, CRM, redes sociales y cumplimiento fiscal para empresas en República Dominicana, con un portal único y acompañamiento LAUDA 360."
+        />
     </Head>
 
-    <div class="flex min-h-screen w-full flex-col items-center bg-[#FAFAF8] px-4 py-4 text-[#1b1b18] dark:bg-[#0a0a0a]">
-        <!-- NAV -->
-        <nav class="mb-4 flex w-full max-w-5xl items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-[#0c0c0c]">
-            <Link href="/" class="flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500 text-white shadow-md shadow-red-500/20">
-                    <BrandLogo class="h-5 w-5" />
-                </span>
-
-                <div class="leading-none">
-                    <p class="text-sm font-black tracking-tight text-slate-900 dark:text-white">
-                        LAUDAAPI
+    <PublicLayout :can-register="canRegister">
+        <!-- PORTADA -->
+        <section class="pt-10 pb-16 sm:pt-16 lg:pb-24">
+            <div
+                :class="[
+                    surface.container,
+                    'grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]',
+                ]"
+            >
+                <div>
+                    <p :class="surface.eyebrow">
+                        Para empresas en República Dominicana
                     </p>
-                    <p class="mt-1 text-[8px] font-black tracking-[0.18em] text-red-500 uppercase">
-                        Ecosistema empresarial
+                    <h1
+                        class="mt-3 text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-balance text-slate-950 sm:text-6xl"
+                    >
+                        Vende, factura y cumple desde una sola cuenta.
+                    </h1>
+                    <p :class="[surface.lead, 'mt-5 max-w-xl text-lg']">
+                        Elige solo las soluciones que necesitas y adminístralas
+                        desde un mismo portal. Si prefieres definir primero la
+                        ruta, empezamos con un Diagnóstico LAUDA 360.
                     </p>
-                </div>
-            </Link>
 
-            <div class="hidden items-center gap-5 lg:flex">
-                <button type="button" class="text-xs font-black text-slate-500 hover:text-slate-900 dark:hover:text-white" @click="scrollToId('soluciones')">
-                    Soluciones
-                </button>
-
-                <button type="button" class="text-xs font-black text-slate-500 hover:text-slate-900 dark:hover:text-white" @click="scrollToId('transformacion')">
-                    Transformación 360
-                </button>
-
-                <button type="button" class="text-xs font-black text-slate-500 hover:text-slate-900 dark:hover:text-white" @click="scrollToId('diagnostico')">
-                    Diagnóstico
-                </button>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button type="button" class="hidden rounded-xl px-4 py-2 text-xs font-black text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white" @click="goLogin">
-                    Iniciar sesión
-                </button>
-
-                <button v-if="canRegister" type="button" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-black text-white shadow-md transition-all hover:bg-red-600 dark:bg-white dark:text-slate-900 dark:hover:bg-red-500 dark:hover:text-white" @click="goRegister">
-                    Crear cuenta
-                </button>
-            </div>
-        </nav>
-
-        <!-- MAIN CARD -->
-        <main class="flex w-full max-w-5xl flex-col overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-2xl lg:flex-row dark:border-slate-800 dark:bg-[#0c0c0c]">
-            <!-- LEFT · CARD INTERACTIVO -->
-            <div class="relative flex h-84 w-full shrink-0 items-center justify-center overflow-hidden bg-linear-to-br from-[#FFF4F2] via-[#FFE2DE] to-[#FFD4CF] lg:h-auto lg:w-96 dark:from-[#1a0505] dark:via-[#2d0a0a] dark:to-[#1a0505]">
-                <div class="pointer-events-none absolute -top-10 -right-10 h-40 w-40 rounded-full bg-white/45 blur-3xl" />
-                <div class="pointer-events-none absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-red-400/20 blur-3xl" />
-
-                <div class="z-10 w-full max-w-72 rounded-3xl border border-white/50 bg-white/70 p-6 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-black/55">
-                    <div class="mb-5 flex items-center justify-between gap-3">
-                        <transition enter-active-class="transition-all duration-400" enter-from-class="opacity-0 -translate-x-2" enter-to-class="opacity-100 translate-x-0" mode="out-in">
-                            <span :key="currentOption.id" class="truncate text-[9px] font-bold tracking-[0.15em] text-slate-500 uppercase">
-                                {{ currentOption.category }} ·
-                                {{ currentOption.code }}
-                            </span>
-                        </transition>
-
-                        <transition enter-active-class="transition-all duration-400" enter-from-class="opacity-0 scale-90" enter-to-class="opacity-100 scale-100" mode="out-in">
-                            <span :key="`${currentOption.id}-status`" :class="[
-                                'shrink-0 rounded-full border px-3 py-1 text-[9px] font-black shadow-sm',
-                                currentOption.badgeClass,
-                            ]">
-                                {{ currentOption.status }}
-                            </span>
-                        </transition>
+                    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                        <Link
+                            href="/servicios"
+                            :class="[publicButton.primary, publicButton.large]"
+                        >
+                            Explorar soluciones
+                            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                        <a
+                            href="#contacto"
+                            :class="[
+                                publicButton.secondary,
+                                publicButton.large,
+                            ]"
+                            @click="askDemo($event)"
+                        >
+                            Solicitar demo
+                        </a>
                     </div>
 
-                    <div class="mb-4 flex flex-col">
-                        <span class="mb-1 text-[9px] font-bold tracking-wide text-slate-400 uppercase">
-                            Ecosistema LAUDAAPI
+                    <p class="mt-6 text-sm text-slate-600">
+                        ¿No sabes por dónde empezar?
+                        <a
+                            href="#diagnostico"
+                            class="font-semibold text-slate-950 underline underline-offset-4 hover:text-red-700"
+                            @click="goTo($event, 'diagnostico')"
+                        >
+                            Pide el Diagnóstico LAUDA 360
+                        </a>
+                    </p>
+                </div>
+
+                <!-- Mapa: una cuenta y las áreas que cubre -->
+                <div
+                    class="relative rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgb(15_23_42/0.04),0_24px_48px_-24px_rgb(15_23_42/0.18)] sm:p-6"
+                    aria-label="Soluciones por área"
+                    role="group"
+                >
+                    <div
+                        class="flex items-center gap-3 rounded-2xl bg-slate-950 px-4 py-3.5 text-white"
+                    >
+                        <span
+                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-red-600"
+                        >
+                            <LayoutGrid class="h-5 w-5" aria-hidden="true" />
                         </span>
-
-                        <transition enter-active-class="transition-all duration-400" enter-from-class="opacity-0" enter-to-class="opacity-100" mode="out-in">
-                            <span :key="`${currentOption.id}-name`" class="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-                                {{ currentOption.name }}
-                            </span>
-                        </transition>
-                    </div>
-
-                    <div class="my-3 border-t border-dashed border-slate-300 dark:border-slate-700" />
-
-                    <div class="flex items-center justify-between gap-4">
-                        <div class="min-w-0 flex flex-col">
-                            <span class="text-[9px] font-bold tracking-tight text-slate-400 uppercase">
-                                Enfoque
-                            </span>
-
-                            <transition enter-active-class="transition-all duration-400" enter-from-class="opacity-0" enter-to-class="opacity-100" mode="out-in">
-                                <span :key="`${currentOption.id}-focus`" class="truncate text-lg font-black" :class="currentOption.iconColor">
-                                    {{ currentOption.focus }}
-                                </span>
-                            </transition>
-                        </div>
-
-                        <div class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-slate-900">
-                            <transition enter-active-class="transition-all duration-300" enter-from-class="opacity-0 scale-0 rotate-[-20deg]" enter-to-class="opacity-100 scale-100 rotate-0" mode="out-in">
-                                <component :is="currentOption.icon" :key="`${currentOption.id}-icon`" class="h-5 w-5" :class="currentOption.iconColor" />
-                            </transition>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold">Tu portal LAUDA</p>
+                            <p class="truncate text-sm text-slate-300">
+                                Empresa, usuarios, paquete y pagos
+                            </p>
                         </div>
                     </div>
 
-                    <button type="button" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2.5 text-[11px] font-black text-slate-700 transition-all hover:border-red-300 hover:text-red-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200" @click="openCurrentOption">
-                        {{
-                            currentOption.id === 't360'
-                                ? 'Conocer Transformación 360'
-                                : currentOption.id === 'app-hub'
-                                    ? 'Ir a Mi cuenta'
-                                    : 'Conocer solución'
-                        }}
-                        <ArrowRight class="h-3.5 w-3.5" />
-                    </button>
+                    <div
+                        class="mx-auto h-5 w-px bg-slate-300"
+                        aria-hidden="true"
+                    />
 
-                    <div class="mt-5 flex flex-wrap items-center justify-center gap-1.5">
-                        <button v-for="(option, i) in ecosystemOptions" :key="option.id" type="button" :title="option.name" :aria-label="`Ver ${option.name}`" :class="[
-                            'rounded-full transition-all duration-300',
-                            i === currentIndex
-                                ? 'h-1.5 w-5 bg-red-500'
-                                : 'h-1.5 w-1.5 bg-slate-300 hover:bg-slate-400 dark:bg-slate-600',
-                        ]" @click="selectOption(i)" />
-                    </div>
-                </div>
-            </div>
-
-            <!-- RIGHT · COPY -->
-            <div class="flex flex-1 flex-col justify-center p-8 sm:p-10 lg:p-14">
-                <div class="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1 dark:border-red-900/50 dark:bg-red-950/30">
-                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
-                    <span class="text-[9.5px] font-black tracking-widest text-red-700 uppercase dark:text-red-400">
-                        Soluciones · App Hub · Transformación 360 · RD
-                    </span>
-                </div>
-
-                <h1 class="mb-3 text-4xl leading-none font-black tracking-tight text-slate-900 sm:text-5xl dark:text-white">
-                    Una cuenta.<br />
-                    <span class="text-red-600">Todo tu ecosistema.</span>
-                </h1>
-
-                <p class="mb-8 max-w-md text-sm leading-relaxed font-medium text-slate-500 dark:text-slate-400">
-                    Contrata soluciones empresariales independientes, administra
-                    tu relación con LAUDAAPI desde App Hub o utiliza
-                    Transformación 360 cuando necesitas una ruta completa de
-                    diagnóstico e implementación.
-                </p>
-
-                <ul class="mb-9 flex flex-col gap-3">
-                    <li v-for="item in features" :key="item" class="flex items-center gap-3 text-[13px] font-bold text-slate-700 dark:text-slate-200">
-                        <div class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-                            <CheckCircle2 class="h-3 w-3 text-green-600 dark:text-green-400" />
-                        </div>
-                        {{ item }}
-                    </li>
-                </ul>
-
-                <div class="space-y-4">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <button v-if="canRegister" type="button" class="rounded-2xl bg-slate-900 px-8 py-4 text-base font-black text-white shadow-xl transition-all duration-200 hover:scale-[1.03] hover:bg-red-600 active:scale-95 dark:bg-white dark:text-slate-900 dark:hover:bg-red-500 dark:hover:text-white" @click="goRegister">
-                            Crear cuenta
-                        </button>
-
-                        <button type="button" class="rounded-2xl border-2 border-slate-200 bg-white px-8 py-4 text-base font-black text-slate-700 transition-all duration-200 hover:scale-[1.03] hover:border-slate-900 hover:text-black dark:border-slate-800 dark:bg-transparent dark:text-slate-300 dark:hover:border-white dark:hover:text-white" @click="scrollToId('soluciones')">
-                            Ver soluciones
-                        </button>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-4">
-                        <span class="text-[10px] font-semibold text-slate-400">
-                            App Hub central · Soluciones independientes
-                        </span>
-
-                        <div class="h-4 w-px bg-slate-200 dark:bg-slate-800" />
-
-                        <div class="flex items-center gap-4">
-                            <div class="flex flex-col">
-                                <span class="text-[9px] leading-none font-bold tracking-widest text-slate-400 uppercase">
-                                    16
-                                </span>
-                                <span class="text-sm font-black tracking-tight text-slate-900 uppercase dark:text-white">
-                                    Soluciones
-                                </span>
-                            </div>
-
-                            <div class="h-7 w-px bg-slate-100 dark:bg-slate-800" />
-
-                            <div class="flex flex-col">
-                                <span class="text-[9px] leading-none font-bold tracking-widest text-slate-400 uppercase">
-                                    360
-                                </span>
-                                <span class="text-sm font-black tracking-tight text-slate-900 uppercase dark:text-white">
-                                    Opcional
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- CÓMO FUNCIONA -->
-        <section class="mt-8 w-full max-w-5xl">
-            <div class="rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-xl sm:p-12 dark:border-slate-800 dark:bg-[#0c0c0c]">
-                <div class="mb-10 text-center">
-                    <p class="mb-3 text-[10px] font-black tracking-[0.3em] text-red-500 uppercase">
-                        Dos formas de comenzar
-                    </p>
-
-                    <h2 class="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-                        Elige una solución o define primero la ruta.
-                    </h2>
-                </div>
-
-                <div class="grid gap-6 lg:grid-cols-2">
-                    <div class="rounded-2xl border border-slate-100 bg-slate-50/50 p-6 dark:border-slate-800 dark:bg-slate-900/20">
-                        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg">
-                            <Store class="h-5 w-5" />
-                        </div>
-
-                        <p class="text-[9px] font-black tracking-widest text-emerald-600 uppercase">
-                            Ya sé lo que necesito
-                        </p>
-
-                        <h3 class="mt-2 text-xl font-black text-slate-900 dark:text-white">
-                            Contrata una solución directamente.
-                        </h3>
-
-                        <p class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                            Explora el catálogo, elige la plataforma y administra
-                            la contratación desde tu cuenta LAUDAAPI.
-                        </p>
-
-                        <button type="button" class="mt-5 inline-flex items-center gap-2 text-sm font-black text-red-500" @click="scrollToId('soluciones')">
-                            Ver soluciones
-                            <ArrowRight class="h-4 w-4" />
-                        </button>
-                    </div>
-
-                    <div class="rounded-2xl border border-slate-100 bg-slate-50/50 p-6 dark:border-slate-800 dark:bg-slate-900/20">
-                        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500 text-white shadow-lg">
-                            <Building2 class="h-5 w-5" />
-                        </div>
-
-                        <p class="text-[9px] font-black tracking-widest text-red-500 uppercase">
-                            Necesito definir la ruta
-                        </p>
-
-                        <h3 class="mt-2 text-xl font-black text-slate-900 dark:text-white">
-                            Comienza con Transformación 360.
-                        </h3>
-
-                        <p class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                            Diagnóstico, prioridades, roadmap y nivel de
-                            acompañamiento según la realidad de tu empresa.
-                        </p>
-
-                        <button type="button" class="mt-5 inline-flex items-center gap-2 text-sm font-black text-red-500" @click="scrollToId('transformacion')">
-                            Conocer Transformación 360
-                            <ArrowRight class="h-4 w-4" />
-                        </button>
-                    </div>
+                    <ul
+                        class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-[#FAFAF9]"
+                    >
+                        <li
+                            v-for="area in solutionAreas"
+                            :key="area.key"
+                            class="grid gap-2 px-4 py-3.5 sm:grid-cols-[9.5rem_1fr] sm:items-center sm:gap-4"
+                        >
+                            <p class="text-sm font-medium text-slate-600">
+                                {{ area.title }}
+                            </p>
+                            <ul class="flex flex-wrap gap-2">
+                                <li
+                                    v-for="solution in solutionsInArea(
+                                        area.key,
+                                    )"
+                                    :key="solution.key"
+                                >
+                                    <a
+                                        :href="solutionHref(solution.key)"
+                                        class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
+                                    >
+                                        <span
+                                            :class="[
+                                                'h-2 w-2 rounded-full',
+                                                solution.accent,
+                                            ]"
+                                            aria-hidden="true"
+                                        />
+                                        {{ solution.name }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </section>
 
-        <!-- SOLUCIONES · TODAS -->
-        <section id="soluciones" class="mt-6 w-full max-w-5xl scroll-mt-20">
-            <div class="rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-xl sm:p-12 dark:border-slate-800 dark:bg-[#0c0c0c]">
-                <div class="mb-8 text-center">
-                    <p class="mb-3 text-[10px] font-black tracking-[0.3em] text-red-500 uppercase">
-                        Ecosistema LAUDAAPI
-                    </p>
+        <!-- DOS CAMINOS -->
+        <section
+            id="empezar"
+            aria-labelledby="empezar-titulo"
+            class="scroll-mt-20 border-y border-slate-200 bg-white py-16 sm:py-20"
+        >
+            <div :class="surface.container">
+                <h2 id="empezar-titulo" :class="[surface.h2, 'max-w-2xl']">
+                    Dos formas de empezar
+                </h2>
+                <div class="mt-8 grid gap-4 md:grid-cols-2">
+                    <article
+                        class="flex flex-col rounded-2xl border border-slate-200 bg-[#F7F7F5] p-6 sm:p-8"
+                    >
+                        <p class="text-sm font-semibold text-slate-600">
+                            Ya sé lo que necesito
+                        </p>
+                        <h3 class="mt-2 text-xl font-semibold text-slate-950">
+                            Elige tus soluciones
+                        </h3>
+                        <p class="mt-2 flex-1 text-base text-slate-600">
+                            Revisa el catálogo, pide una demo y arma tu paquete.
+                            Pagas solo por lo que usas y lo administras desde tu
+                            portal.
+                        </p>
+                        <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+                            <Link href="/servicios" :class="publicButton.dark"
+                                >Ver catálogo</Link
+                            >
+                            <a
+                                href="#contacto"
+                                :class="publicButton.secondary"
+                                @click="askDemo($event)"
+                            >
+                                Solicitar demo
+                            </a>
+                        </div>
+                    </article>
 
-                    <h2 class="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-                        Todas las soluciones.
+                    <article
+                        class="flex flex-col rounded-2xl border border-slate-200 bg-[#F7F7F5] p-6 sm:p-8"
+                    >
+                        <p class="text-sm font-semibold text-slate-600">
+                            Necesito definir la ruta
+                        </p>
+                        <h3 class="mt-2 text-xl font-semibold text-slate-950">
+                            Empieza con el Diagnóstico LAUDA 360
+                        </h3>
+                        <p class="mt-2 flex-1 text-base text-slate-600">
+                            Revisamos dónde está tu empresa hoy, priorizamos lo
+                            que más impacta y te entregamos una ruta clara antes
+                            de implementar.
+                        </p>
+                        <div class="mt-6">
+                            <a
+                                href="#diagnostico"
+                                :class="publicButton.dark"
+                                @click="goTo($event, 'diagnostico')"
+                            >
+                                Pedir el diagnóstico
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOLUCIONES -->
+        <section
+            id="soluciones"
+            aria-labelledby="soluciones-titulo"
+            class="scroll-mt-20 py-16 sm:py-20"
+        >
+            <div :class="surface.container">
+                <div
+                    class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+                >
+                    <div class="max-w-2xl">
+                        <p :class="surface.eyebrow">Soluciones</p>
+                        <h2
+                            id="soluciones-titulo"
+                            :class="[surface.h2, 'mt-2']"
+                        >
+                            Cada solución funciona sola y se conecta con las
+                            demás
+                        </h2>
+                    </div>
+                    <Link href="/servicios" :class="publicButton.link">
+                        Ver catálogo completo
+                        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                </div>
+
+                <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <li v-for="solution in solutions" :key="solution.key">
+                        <a
+                            :href="solutionHref(solution.key)"
+                            class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 transition-[border-color,box-shadow] hover:border-slate-300 hover:shadow-[0_12px_32px_-20px_rgb(15_23_42/0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
+                        >
+                            <span class="flex items-center gap-3">
+                                <span
+                                    :class="[
+                                        'flex h-10 w-10 items-center justify-center rounded-xl',
+                                        solution.accentSoft,
+                                    ]"
+                                >
+                                    <component
+                                        :is="solution.icon"
+                                        class="h-5 w-5"
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                                <span
+                                    class="text-lg font-semibold text-slate-950"
+                                    >{{ solution.name }}</span
+                                >
+                            </span>
+                            <span
+                                class="mt-4 flex-1 text-base text-slate-600"
+                                >{{ solution.summary }}</span
+                            >
+                            <span
+                                class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-950 group-hover:text-red-700"
+                            >
+                                Ver detalles
+                                <ArrowRight
+                                    class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- CÓMO SE CONECTAN -->
+        <section
+            aria-labelledby="conexion-titulo"
+            class="border-y border-slate-200 bg-white py-16 sm:py-20"
+        >
+            <div :class="surface.container">
+                <div class="max-w-2xl">
+                    <p :class="surface.eyebrow">Cómo se conectan</p>
+                    <h2 id="conexion-titulo" :class="[surface.h2, 'mt-2']">
+                        La información pasa de una solución a otra sin volver a
+                        escribirla
                     </h2>
-
-                    <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
-                        Desde marketing y ventas hasta operación, administración,
-                        verticales especializadas e inteligencia.
-                    </p>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <a v-for="solution in solutions" :key="solution.id" :href="solution.href" class="group rounded-2xl border border-slate-100 bg-slate-50/50 p-5 transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/20">
-                        <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-slate-900">
-                            <component :is="solution.icon" class="h-5 w-5" :class="solution.iconColor" />
-                        </div>
-
-                        <p class="mb-1 text-[8px] font-black tracking-widest text-slate-400 uppercase">
-                            {{ solution.category }}
+                <div class="mt-8 grid gap-4 lg:grid-cols-2">
+                    <article
+                        v-for="journey in journeys"
+                        :key="journey.title"
+                        class="rounded-2xl border border-slate-200 bg-[#F7F7F5] p-6 sm:p-8"
+                    >
+                        <h3 class="text-lg font-semibold text-slate-950">
+                            {{ journey.title }}
+                        </h3>
+                        <p class="mt-2 text-base text-slate-600">
+                            {{ journey.description }}
                         </p>
-
-                        <div class="flex items-center justify-between gap-3">
-                            <h3 class="font-black text-slate-900 dark:text-white">
-                                {{ solution.name }}
-                            </h3>
-
-                            <ArrowRight class="h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-red-500" />
-                        </div>
-
-                        <p class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                            {{ solution.description }}
-                        </p>
-                    </a>
+                        <ol
+                            class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-3"
+                        >
+                            <li
+                                v-for="(step, index) in journey.steps"
+                                :key="step"
+                                class="flex items-center gap-2"
+                            >
+                                <span
+                                    class="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900"
+                                >
+                                    <span
+                                        :class="[
+                                            'h-2 w-2 rounded-full',
+                                            solutionByKey(step)?.accent,
+                                        ]"
+                                        aria-hidden="true"
+                                    />
+                                    {{ solutionByKey(step)?.name }}
+                                </span>
+                                <ArrowRight
+                                    v-if="index < journey.steps.length - 1"
+                                    class="h-4 w-4 text-slate-400"
+                                    aria-hidden="true"
+                                />
+                            </li>
+                        </ol>
+                    </article>
                 </div>
+
+                <p class="mt-6 flex items-start gap-3 text-base text-slate-600">
+                    <CheckCircle2
+                        class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                    />
+                    Usuarios, permisos, paquete y pagos se administran una sola
+                    vez desde tu portal.
+                </p>
             </div>
         </section>
 
         <!-- TRANSFORMACIÓN 360 -->
-        <section id="transformacion" class="mt-6 w-full max-w-5xl scroll-mt-20">
-            <div class="rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-xl sm:p-12 dark:border-slate-800 dark:bg-[#0c0c0c]">
-                <div class="mb-8 text-center">
-                    <p class="mb-3 text-[10px] font-black tracking-[0.3em] text-red-500 uppercase">
-                        Transformación 360
-                    </p>
-
-                    <h2 class="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        <section
+            id="transformacion"
+            aria-labelledby="transformacion-titulo"
+            class="scroll-mt-20 py-16 sm:py-20"
+        >
+            <div :class="surface.container">
+                <div class="max-w-3xl">
+                    <p :class="surface.eyebrow">Transformación 360</p>
+                    <h2
+                        id="transformacion-titulo"
+                        :class="[surface.h2, 'mt-2']"
+                    >
                         Primero definimos la ruta. Después implementamos.
                     </h2>
-
-                    <p class="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                        El ciclo consultivo identifica brechas, prioridades y capacidades necesarias mediante
-                        el Diagnóstico, Informe Ampliado, Roadmap Detallado y Plan de Implementación.
-                        La ejecución profesional y la modalidad de acompañamiento se definen al comenzar
-                        la Etapa de Implementación.
+                    <p :class="[surface.lead, 'mt-3']">
+                        El Diagnóstico identifica brechas, prioridades y
+                        capacidades necesarias. Le siguen el Informe Ampliado,
+                        el Roadmap Detallado y el Plan de Implementación.
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-6 dark:border-slate-800 dark:bg-slate-900/20">
-                    <div class="max-w-3xl">
-                        <p class="text-[9px] font-black tracking-widest text-red-500 uppercase">
-                            Capacidades profesionales
-                        </p>
-
-                        <h3 class="mt-2 text-xl font-black text-slate-900 dark:text-white">
-                            El Diagnóstico puede identificar y recomendar capacidades especializadas.
-                        </h3>
-
-                        <p class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                            La recomendación no activa ni ejecuta automáticamente estos trabajos.
-                            Su alcance técnico, tiempo y precio se definen y cotizan en la Etapa de Implementación.
-                        </p>
-                    </div>
-
-                    <div class="mt-6 grid gap-4 lg:grid-cols-3">
+                <div class="mt-10">
+                    <h3 class="text-lg font-semibold text-slate-950">
+                        Capacidades profesionales que el Diagnóstico puede
+                        recomendar
+                    </h3>
+                    <p class="mt-1 max-w-3xl text-base text-slate-600">
+                        {{ copy.capabilitiesNote }}
+                    </p>
+                    <div class="mt-5 grid gap-4 md:grid-cols-3">
                         <article
                             v-for="capability in transformationProfessionalCapabilities"
                             :key="capability.id"
-                            class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950/40"
+                            class="rounded-2xl border border-slate-200 bg-white p-6"
                         >
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-900">
-                                <component
-                                    :is="capability.icon"
-                                    class="h-5 w-5"
-                                    :class="capability.iconColor"
-                                />
-                            </div>
-
-                            <h4 class="mt-4 text-base font-black text-slate-900 dark:text-white">
+                            <component
+                                :is="capability.icon"
+                                class="h-6 w-6 text-red-600"
+                                aria-hidden="true"
+                            />
+                            <h4
+                                class="mt-4 text-base font-semibold text-slate-950"
+                            >
                                 {{ capability.title }}
                             </h4>
-
-                            <p class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                            <p
+                                class="mt-2 text-sm leading-relaxed text-slate-600"
+                            >
                                 {{ capability.description }}
                             </p>
                         </article>
                     </div>
                 </div>
 
-                <div class="mt-10 border-t border-slate-200 pt-8 dark:border-slate-800">
-                    <div class="mb-6 text-center">
-                        <p class="text-[9px] font-black tracking-widest text-slate-400 uppercase">
-                            Modalidades de Implementación
-                        </p>
-
-                        <h3 class="mt-2 text-2xl font-black text-slate-900 dark:text-white">
-                            Guiado, Asistido o Gestionado.
-                        </h3>
-
-                        <p class="mx-auto mt-2 max-w-2xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                            La modalidad no se selecciona durante el Diagnóstico.
-                            Se elige al iniciar Implementación, cuando ya existe un alcance definido.
-                        </p>
-                    </div>
-
-                    <div class="grid gap-4 lg:grid-cols-3">
+                <div class="mt-12">
+                    <h3 class="text-lg font-semibold text-slate-950">
+                        Modalidades de implementación: Guiado, Asistido o
+                        Gestionado
+                    </h3>
+                    <p class="mt-1 max-w-3xl text-base text-slate-600">
+                        {{ copy.modalityNote }}
+                    </p>
+                    <div class="mt-5 grid gap-4 md:grid-cols-3">
                         <article
                             v-for="model in serviceModels"
                             :key="model.id"
-                            class="flex h-full flex-col rounded-2xl border border-slate-100 bg-slate-50/50 p-6 dark:border-slate-800 dark:bg-slate-900/20"
+                            class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6"
                         >
-                            <div class="flex items-start justify-between gap-4">
-                                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-slate-900">
-                                    <component
-                                        :is="model.icon"
-                                        class="h-5 w-5"
-                                        :class="model.iconColor"
-                                    />
-                                </div>
-
-                                <span
-                                    :class="[
-                                        'rounded-full border px-2.5 py-1 text-[9px] font-black tracking-widest uppercase',
-                                        model.badgeClass,
-                                    ]"
-                                >
-                                    {{ model.badge }}
-                                </span>
+                            <div class="flex items-center gap-3">
+                                <component
+                                    :is="model.icon"
+                                    class="h-5 w-5 text-slate-700"
+                                    aria-hidden="true"
+                                />
+                                <p class="text-sm font-semibold text-slate-600">
+                                    {{ model.level }}
+                                </p>
                             </div>
-
-                            <p class="mt-5 text-[9px] font-black tracking-widest text-slate-400 uppercase">
-                                {{ model.level }}
-                            </p>
-
-                            <h4 class="mt-1 text-xl font-black text-slate-900 dark:text-white">
+                            <h4
+                                class="mt-3 text-lg font-semibold text-slate-950"
+                            >
                                 {{ model.title }}
                             </h4>
-
-                            <p class="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                            <p
+                                class="mt-2 text-sm leading-relaxed text-slate-600"
+                            >
                                 {{ model.description }}
                             </p>
-
-                            <div class="mt-5 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950/40">
-                                <p class="text-[8px] font-black tracking-widest text-slate-400 uppercase">
-                                    Ideal para
-                                </p>
-
-                                <p class="mt-1.5 text-xs font-semibold leading-relaxed text-slate-600 dark:text-slate-300">
-                                    {{ model.ideal }}
-                                </p>
-                            </div>
-
-                            <p class="mt-auto pt-5 text-xs font-bold text-slate-400">
-                                Se selecciona al iniciar la Etapa de Implementación.
+                            <p
+                                class="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-700"
+                            >
+                                <span class="font-semibold">Ideal para:</span>
+                                {{ model.ideal }}
+                            </p>
+                            <p class="mt-auto pt-4 text-sm text-slate-500">
+                                {{ copy.modalityWhen }}
                             </p>
                         </article>
                     </div>
@@ -1124,249 +748,442 @@ onUnmounted(() => {
             </div>
         </section>
 
-        <!-- DIAGNÓSTICO -->
-        <section id="diagnostico" class="mt-6 w-full max-w-5xl scroll-mt-20">
-            <div class="overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-[#0c0c0c]">
-                <div class="grid lg:grid-cols-[0.8fr_1.2fr]">
-                    <div class="bg-slate-950 p-8 text-white sm:p-10 lg:p-12">
-                        <p class="text-[10px] font-black tracking-[0.3em] text-red-400 uppercase">
-                            Diagnóstico LAUDA 360
+        <!-- DIAGNÓSTICO LAUDA 360 -->
+        <section
+            id="diagnostico"
+            aria-labelledby="diagnostico-titulo"
+            class="scroll-mt-20 border-y border-slate-200 bg-white py-16 sm:py-20"
+        >
+            <div
+                :class="[
+                    surface.container,
+                    'grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12',
+                ]"
+            >
+                <div>
+                    <p :class="surface.eyebrow">Diagnóstico LAUDA 360</p>
+                    <h2 id="diagnostico-titulo" :class="[surface.h2, 'mt-2']">
+                        Cuéntanos dónde está tu empresa hoy
+                    </h2>
+                    <p :class="[surface.lead, 'mt-3 max-w-md']">
+                        Revisamos tu contexto, identificamos el punto de partida
+                        y te indicamos los próximos pasos para construir tu ruta
+                        de transformación. Solicitarlo no tiene costo.
+                    </p>
+                    <ul class="mt-6 space-y-3">
+                        <li
+                            class="flex items-start gap-3 text-base text-slate-700"
+                        >
+                            <CheckCircle2
+                                class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                                aria-hidden="true"
+                            />
+                            Diagnóstico de madurez y brechas.
+                        </li>
+                        <li
+                            class="flex items-start gap-3 text-base text-slate-700"
+                        >
+                            <CheckCircle2
+                                class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                                aria-hidden="true"
+                            />
+                            Priorización y roadmap.
+                        </li>
+                        <li
+                            class="flex items-start gap-3 text-base text-slate-700"
+                        >
+                            <CheckCircle2
+                                class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                                aria-hidden="true"
+                            />
+                            {{ copy.deliverables }}
+                        </li>
+                    </ul>
+                    <ol
+                        class="mt-8 space-y-2 border-l-2 border-slate-200 pl-4 text-sm text-slate-600"
+                    >
+                        <li>
+                            <span class="font-semibold text-slate-900">1.</span>
+                            Envías este formulario.
+                        </li>
+                        <li>
+                            <span class="font-semibold text-slate-900">2.</span>
+                            Te llega un correo para crear tu acceso.
+                        </li>
+                        <li>
+                            <span class="font-semibold text-slate-900">3.</span>
+                            Completas el diagnóstico desde tu portal.
+                        </li>
+                    </ol>
+                </div>
+
+                <div :class="[surface.card, 'bg-[#FCFCFB]']">
+                    <div
+                        v-if="diagnosisDone"
+                        data-diagnosis-confirmation
+                        role="status"
+                        class="flex h-full flex-col items-start justify-center gap-4 p-6 sm:p-8"
+                    >
+                        <span
+                            class="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"
+                        >
+                            <CheckCircle2 class="h-6 w-6" aria-hidden="true" />
+                        </span>
+                        <h3
+                            ref="diagnosisDoneHeading"
+                            tabindex="-1"
+                            class="text-xl font-semibold text-slate-950 outline-none"
+                        >
+                            Solicitud recibida
+                        </h3>
+                        <p class="text-base text-slate-600">
+                            {{ diagnosisDone }}
                         </p>
-
-                        <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
-                            Cuéntanos dónde está tu empresa hoy.
-                        </h2>
-
-                        <p class="mt-4 text-sm leading-relaxed text-slate-400">
-                            Revisamos tu contexto, identificamos el punto de
-                            partida y te indicamos los próximos pasos para
-                            construir una ruta de transformación.
+                        <p class="text-sm text-slate-600">
+                            ¿No te llegó el correo? Revisa la carpeta de correo
+                            no deseado o escríbenos a
+                            <a
+                                href="mailto:contacto@laudaapi.com"
+                                class="font-medium text-slate-900 underline"
+                                >contacto@laudaapi.com</a
+                            >.
                         </p>
-
-                        <div class="mt-8 space-y-4">
-                            <div class="flex items-start gap-3">
-                                <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                                <p class="text-xs text-slate-300">
-                                    Diagnóstico de madurez y brechas.
-                                </p>
-                            </div>
-
-                            <div class="flex items-start gap-3">
-                                <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                                <p class="text-xs text-slate-300">
-                                    Priorización y roadmap.
-                                </p>
-                            </div>
-
-                            <div class="flex items-start gap-3">
-                                <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                                <p class="text-xs text-slate-300">
-                                    Informe Ampliado, Roadmap y Plan de Implementación consultivos.
-                                </p>
-                            </div>
-                        </div>
                     </div>
 
-                    <form class="p-6 sm:p-8 lg:p-10" @submit.prevent="submitContact">
-                        <div class="grid gap-4 sm:grid-cols-2">
+                    <form
+                        v-else
+                        ref="diagnosisFormEl"
+                        novalidate
+                        class="p-6 sm:p-8"
+                        @submit.prevent="submitDiagnosis"
+                    >
+                        <p class="text-sm text-slate-600">
+                            Los campos con
+                            <span :class="field.required">*</span> son
+                            obligatorios.
+                        </p>
+
+                        <div class="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label class="mb-1.5 block text-xs font-black text-slate-700 dark:text-slate-300">
-                                    Nombre *
+                                <label for="diag-nombre" :class="field.label">
+                                    Nombre
+                                    <span
+                                        :class="field.required"
+                                        aria-hidden="true"
+                                        >*</span
+                                    >
                                 </label>
-                                <input v-model="contactForm.name" type="text" autocomplete="name" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-red-400 focus:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-white" />
-                                <p v-if="contactErrors.name" class="mt-1 text-xs font-bold text-red-500">
-                                    {{
-                                        Array.isArray(contactErrors.name)
-                                            ? contactErrors.name[ 0 ]
-                                            : contactErrors.name
-                                    }}
+                                <input
+                                    id="diag-nombre"
+                                    v-model="diagnosisForm.name"
+                                    type="text"
+                                    autocomplete="name"
+                                    required
+                                    :aria-invalid="
+                                        dErr('name') ? 'true' : 'false'
+                                    "
+                                    :aria-describedby="
+                                        dErr('name')
+                                            ? 'diag-nombre-error'
+                                            : undefined
+                                    "
+                                    :class="field.input"
+                                />
+                                <p
+                                    v-if="dErr('name')"
+                                    id="diag-nombre-error"
+                                    :class="field.error"
+                                >
+                                    {{ dErr('name') }}
                                 </p>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-xs font-black text-slate-700 dark:text-slate-300">
-                                    Empresa *
+                                <label for="diag-empresa" :class="field.label">
+                                    Empresa
+                                    <span
+                                        :class="field.required"
+                                        aria-hidden="true"
+                                        >*</span
+                                    >
                                 </label>
-                                <input v-model="contactForm.company" type="text" autocomplete="organization" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-red-400 focus:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-white" />
-                                <p v-if="contactErrors.company" class="mt-1 text-xs font-bold text-red-500">
-                                    {{
-                                        Array.isArray(contactErrors.company)
-                                            ? contactErrors.company[ 0 ]
-                                            : contactErrors.company
-                                    }}
+                                <input
+                                    id="diag-empresa"
+                                    v-model="diagnosisForm.company"
+                                    type="text"
+                                    autocomplete="organization"
+                                    required
+                                    :aria-invalid="
+                                        dErr('company') ? 'true' : 'false'
+                                    "
+                                    :aria-describedby="
+                                        dErr('company')
+                                            ? 'diag-empresa-error'
+                                            : undefined
+                                    "
+                                    :class="field.input"
+                                />
+                                <p
+                                    v-if="dErr('company')"
+                                    id="diag-empresa-error"
+                                    :class="field.error"
+                                >
+                                    {{ dErr('company') }}
                                 </p>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-xs font-black text-slate-700 dark:text-slate-300">
-                                    Email *
+                                <label for="diag-correo" :class="field.label">
+                                    Correo
+                                    <span
+                                        :class="field.required"
+                                        aria-hidden="true"
+                                        >*</span
+                                    >
                                 </label>
-                                <input v-model="contactForm.email" type="email" autocomplete="email" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-red-400 focus:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-white" />
-                                <p v-if="contactErrors.email" class="mt-1 text-xs font-bold text-red-500">
-                                    {{
-                                        Array.isArray(contactErrors.email)
-                                            ? contactErrors.email[ 0 ]
-                                            : contactErrors.email
-                                    }}
+                                <input
+                                    id="diag-correo"
+                                    v-model="diagnosisForm.email"
+                                    type="email"
+                                    autocomplete="email"
+                                    inputmode="email"
+                                    required
+                                    :aria-invalid="
+                                        dErr('email') ? 'true' : 'false'
+                                    "
+                                    :aria-describedby="
+                                        dErr('email')
+                                            ? 'diag-correo-error'
+                                            : 'diag-correo-ayuda'
+                                    "
+                                    :class="field.input"
+                                />
+                                <p
+                                    v-if="dErr('email')"
+                                    id="diag-correo-error"
+                                    :class="field.error"
+                                >
+                                    {{ dErr('email') }}
+                                </p>
+                                <p
+                                    v-else
+                                    id="diag-correo-ayuda"
+                                    :class="field.hint"
+                                >
+                                    Aquí te enviaremos tu acceso.
                                 </p>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-xs font-black text-slate-700 dark:text-slate-300">
+                                <label for="diag-telefono" :class="field.label">
                                     Teléfono
+                                    <span
+                                        :class="field.required"
+                                        aria-hidden="true"
+                                        >*</span
+                                    >
                                 </label>
-                                <input v-model="contactForm.phone" type="tel" autocomplete="tel" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-red-400 focus:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-white" />
+                                <input
+                                    id="diag-telefono"
+                                    v-model="diagnosisForm.phone"
+                                    type="tel"
+                                    autocomplete="tel"
+                                    inputmode="tel"
+                                    required
+                                    :aria-invalid="
+                                        dErr('phone') ? 'true' : 'false'
+                                    "
+                                    :aria-describedby="
+                                        dErr('phone')
+                                            ? 'diag-telefono-error'
+                                            : undefined
+                                    "
+                                    :class="field.input"
+                                />
+                                <p
+                                    v-if="dErr('phone')"
+                                    id="diag-telefono-error"
+                                    :class="field.error"
+                                >
+                                    {{ dErr('phone') }}
+                                </p>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-xs font-black text-slate-700 dark:text-slate-300">
+                                <label for="diag-tamano" :class="field.label">
                                     Tamaño aproximado
+                                    <span
+                                        :class="field.required"
+                                        aria-hidden="true"
+                                        >*</span
+                                    >
                                 </label>
-                                <select v-model="contactForm.company_size" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-red-400 focus:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-white">
-                                    <option value="">Seleccionar...</option>
-                                    <option v-for="size in companySizes" :key="size" :value="size">
+                                <select
+                                    id="diag-tamano"
+                                    v-model="diagnosisForm.company_size"
+                                    required
+                                    :aria-invalid="
+                                        dErr('company_size') ? 'true' : 'false'
+                                    "
+                                    :aria-describedby="
+                                        dErr('company_size')
+                                            ? 'diag-tamano-error'
+                                            : undefined
+                                    "
+                                    :class="field.input"
+                                >
+                                    <option value="" disabled>
+                                        Elige una opción
+                                    </option>
+                                    <option
+                                        v-for="size in companySizes"
+                                        :key="size"
+                                        :value="size"
+                                    >
                                         {{ size }}
                                     </option>
                                 </select>
+                                <p
+                                    v-if="dErr('company_size')"
+                                    id="diag-tamano-error"
+                                    :class="field.error"
+                                >
+                                    {{ dErr('company_size') }}
+                                </p>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-xs font-black text-slate-700 dark:text-slate-300">
+                                <label for="diag-reto" :class="field.label">
                                     Reto principal
+                                    <span
+                                        :class="field.required"
+                                        aria-hidden="true"
+                                        >*</span
+                                    >
                                 </label>
-                                <select v-model="contactForm.main_challenge" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-red-400 focus:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-white">
-                                    <option v-for="challenge in transformationChallenges" :key="challenge" :value="challenge">
+                                <select
+                                    id="diag-reto"
+                                    v-model="diagnosisForm.main_challenge"
+                                    required
+                                    :aria-invalid="
+                                        dErr('main_challenge')
+                                            ? 'true'
+                                            : 'false'
+                                    "
+                                    :aria-describedby="
+                                        dErr('main_challenge')
+                                            ? 'diag-reto-error'
+                                            : undefined
+                                    "
+                                    :class="field.input"
+                                >
+                                    <option value="" disabled>
+                                        Elige una opción
+                                    </option>
+                                    <option
+                                        v-for="challenge in transformationChallenges"
+                                        :key="challenge"
+                                        :value="challenge"
+                                    >
                                         {{ challenge }}
                                     </option>
                                 </select>
+                                <p
+                                    v-if="dErr('main_challenge')"
+                                    id="diag-reto-error"
+                                    :class="field.error"
+                                >
+                                    {{ dErr('main_challenge') }}
+                                </p>
                             </div>
-
 
                             <div class="sm:col-span-2">
-                                <label class="mb-1.5 block text-xs font-black text-slate-700 dark:text-slate-300">
-                                    Contexto adicional
-                                </label>
-                                <textarea v-model="contactForm.message" rows="4" placeholder="Describe brevemente qué te gustaría mejorar o transformar." class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-red-400 focus:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-white" />
+                                <label for="diag-contexto" :class="field.label"
+                                    >Contexto adicional</label
+                                >
+                                <textarea
+                                    id="diag-contexto"
+                                    v-model="diagnosisForm.message"
+                                    rows="4"
+                                    placeholder="Describe brevemente qué te gustaría mejorar o transformar."
+                                    :class="[field.input, 'resize-y']"
+                                />
                             </div>
                         </div>
 
-                        <label class="mt-5 flex items-start gap-3">
-                            <input v-model="contactForm.terms" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-500" />
-
-                            <span class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                                Acepto los
-                                <Link href="/legal/terminos" class="font-black text-slate-700 underline dark:text-slate-200">
-                                    términos
-                                </Link>
-                                y la
-                                <Link href="/legal/privacidad" class="font-black text-slate-700 underline dark:text-slate-200">
-                                    política de privacidad
-                                </Link>.
-                            </span>
-                        </label>
-
-                        <div v-if="contactErrors.general" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
-                            {{ contactErrors.general }}
+                        <div class="mt-5">
+                            <label class="flex items-start gap-3">
+                                <input
+                                    v-model="diagnosisForm.terms"
+                                    type="checkbox"
+                                    class="mt-0.5 h-5 w-5 shrink-0 rounded accent-red-600"
+                                    :aria-invalid="
+                                        dErr('terms') ? 'true' : 'false'
+                                    "
+                                    :aria-describedby="
+                                        dErr('terms')
+                                            ? 'diag-terminos-error'
+                                            : undefined
+                                    "
+                                />
+                                <span
+                                    class="text-sm leading-relaxed text-slate-600"
+                                >
+                                    Acepto los
+                                    <Link
+                                        href="/legal/terminos"
+                                        class="font-medium text-slate-900 underline"
+                                        >términos</Link
+                                    >
+                                    y la
+                                    <Link
+                                        href="/legal/privacidad"
+                                        class="font-medium text-slate-900 underline"
+                                        >política de privacidad</Link
+                                    >.
+                                </span>
+                            </label>
+                            <p
+                                v-if="dErr('terms')"
+                                id="diag-terminos-error"
+                                :class="field.error"
+                            >
+                                {{ dErr('terms') }}
+                            </p>
                         </div>
 
-                        <div v-if="contactSuccessMessage" role="status" aria-live="polite" class="fixed top-5 right-5 z-[100] max-w-sm rounded-2xl border border-emerald-200 bg-white p-4 text-sm font-bold text-emerald-800 shadow-2xl dark:border-emerald-900/50 dark:bg-slate-950 dark:text-emerald-300">
-                            <div class="flex items-start gap-3">
-                                <CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                                <div>
-                                    <p class="font-black">Solicitud recibida.</p>
-                                    <p class="mt-1 font-semibold">{{ contactSuccessMessage }}</p>
-                                </div>
-                            </div>
-                        </div>
+                        <p
+                            v-if="diagnosisGeneral"
+                            role="alert"
+                            class="mt-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
+                        >
+                            {{ diagnosisGeneral }}
+                        </p>
 
-                        <button type="submit" :disabled="!canSubmitContact" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 py-4 text-base font-black text-white shadow-xl transition-all hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-slate-900 dark:hover:bg-red-500 dark:hover:text-white">
+                        <button
+                            type="submit"
+                            :disabled="diagnosisProcessing"
+                            :aria-busy="diagnosisProcessing"
+                            :class="[
+                                publicButton.primary,
+                                publicButton.large,
+                                'mt-6 w-full sm:w-auto',
+                            ]"
+                        >
+                            <LoaderCircle
+                                v-if="diagnosisProcessing"
+                                class="h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                            />
                             {{
-                                contactProcessing
-                                    ? 'Enviando...'
+                                diagnosisProcessing
+                                    ? 'Enviando…'
                                     : 'Solicitar diagnóstico'
                             }}
-
-                            <ArrowRight v-if="!contactProcessing" class="h-4 w-4" />
                         </button>
                     </form>
                 </div>
             </div>
         </section>
-
-        <!-- APP HUB -->
-        <section class="mt-6 w-full max-w-5xl">
-            <div class="rounded-[2.5rem] border border-slate-200 bg-slate-900 p-8 shadow-xl sm:p-12 dark:border-slate-800 dark:bg-slate-950">
-                <div class="flex flex-col items-center gap-6 text-center lg:flex-row lg:justify-between lg:text-left">
-                    <div class="flex-1">
-                        <p class="mb-3 text-[10px] font-black tracking-[0.3em] text-red-400 uppercase">
-                            app.laudaapi.com
-                        </p>
-
-                        <h2 class="mb-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
-                            Una cuenta para todo el ecosistema.
-                        </h2>
-
-                        <p class="mb-4 max-w-lg text-sm text-slate-400">
-                            Administra empresa, usuarios, soluciones, planes,
-                            facturas, pagos y accesos desde tu cuenta central
-                            LAUDAAPI.
-                        </p>
-                    </div>
-
-                    <div class="flex shrink-0 flex-wrap gap-3">
-                        <button type="button" class="rounded-2xl bg-white px-7 py-4 text-base font-black text-slate-900 shadow-lg transition-all hover:scale-105 hover:bg-red-500 hover:text-white" @click="goRegister">
-                            Crear cuenta
-                        </button>
-
-                        <button type="button" class="rounded-2xl border border-white/15 bg-white/5 px-7 py-4 text-base font-black text-white transition-all hover:bg-white/10" @click="goLogin">
-                            Iniciar sesión
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- FOOTER -->
-        <footer class="mt-8 mb-4 w-full max-w-5xl">
-            <div class="flex flex-col gap-5 border-t border-slate-200 pt-6 dark:border-slate-800">
-                <div class="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-                    <p class="text-[10px] font-black tracking-[0.4em] text-slate-400 uppercase dark:text-slate-600">
-                        Soluciones empresariales LAUDAAPI
-                    </p>
-
-                    <div class="flex items-center gap-5">
-                        <Link href="/legal/privacidad" class="text-xs font-bold text-slate-400 transition-colors hover:text-black dark:text-slate-500 dark:hover:text-white">
-                            Privacidad
-                        </Link>
-
-                        <Link href="/legal/terminos" class="text-xs font-bold text-slate-400 transition-colors hover:text-black dark:text-slate-500 dark:hover:text-white">
-                            Términos
-                        </Link>
-
-                        <a href="https://status.laudaapi.com" class="text-xs font-bold text-slate-400 transition-colors hover:text-black dark:text-slate-500 dark:hover:text-white">
-                            Status
-                        </a>
-                    </div>
-                </div>
-
-                <div class="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-                    <div class="flex items-center gap-4">
-                        <a href="https://instagram.com/laudaapi" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 transition-colors hover:text-pink-600">
-                            <Instagram class="h-3.5 w-3.5" />
-                            @laudaapi
-                        </a>
-
-                        <a href="mailto:contacto@laudaapi.com" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 transition-colors hover:text-red-600">
-                            <Mail class="h-3.5 w-3.5" />
-                            contacto@laudaapi.com
-                        </a>
-                    </div>
-
-                    <p class="text-[10px] font-bold text-slate-400">
-                        © 2026 LAUDAAPI · República Dominicana
-                    </p>
-                </div>
-            </div>
-        </footer>
-    </div>
+    </PublicLayout>
 </template>

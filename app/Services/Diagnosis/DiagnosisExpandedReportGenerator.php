@@ -52,40 +52,28 @@ class DiagnosisExpandedReportGenerator
         );
 
         return [
-            'source_snapshot' =>
-                $this->sourceSnapshot($assessment),
+            'source_snapshot' => $this->sourceSnapshot($assessment),
             'sections' => [
-                'executive_summary' =>
-                    $this->executiveSummary($assessment),
-                'business_context' =>
-                    $this->businessContext($assessment),
-                'maturity_interpretation' =>
-                    $this->maturityInterpretation(
-                        $assessment
-                    ),
-                'dimension_analysis' =>
-                    $this->dimensionAnalysis($dimensions),
-                'critical_gaps' =>
-                    $this->criticalGaps($gaps),
+                'executive_summary' => $this->executiveSummary($assessment),
+                'business_context' => $this->businessContext($assessment),
+                'maturity_interpretation' => $this->maturityInterpretation(
+                    $assessment
+                ),
+                'dimension_analysis' => $this->dimensionAnalysis($dimensions),
+                'critical_gaps' => $this->criticalGaps($gaps),
                 'improvement_opportunities' => [
-                    'title' => 'Brechas iniciales y oportunidades de mejora',
-                    'items' => $opportunities,
+                'title' => 'Brechas iniciales y oportunidades de mejora',
+                'items' => $opportunities,
                 ],
-                'relative_strengths' =>
-                    $this->relativeStrengths($strengths),
-                'business_implications' =>
-                    $implications,
-                'recommended_focus' =>
-                    $this->recommendedFocus($assessment),
-                'execution_capacity' =>
-                    $this->executionCapacity(
-                        $assessment
-                    ),
+                'relative_strengths' => $this->relativeStrengths($strengths),
+                'business_implications' => $implications,
+                'recommended_focus' => $this->recommendedFocus($assessment),
+                'execution_capacity' => $this->executionCapacity(
+                    $assessment
+                ),
                 'next_step_note' => [
-                    'title' =>
-                        'Del Informe Ampliado al Roadmap Detallado',
-                    'body' =>
-                        'Este informe profundiza los hallazgos, implicaciones y focos recomendados del Diagnóstico LAUDA 360. No sustituye el Roadmap Detallado: la definición de iniciativas, responsables, dependencias, secuencia de ejecución, esfuerzo y calendario corresponde al siguiente entregable.',
+                'title' => 'Del Informe Ampliado al Roadmap Detallado',
+                'body' => 'Este informe profundiza los hallazgos, implicaciones y focos recomendados del Diagnóstico LAUDA 360. No sustituye el Roadmap Detallado: la definición de iniciativas, responsables, dependencias, secuencia de ejecución, esfuerzo y calendario corresponde al siguiente entregable.',
                 ],
             ],
         ];
@@ -123,8 +111,7 @@ class DiagnosisExpandedReportGenerator
 
         usort(
             $result,
-            fn (array $a, array $b): int =>
-                $a['score'] <=> $b['score']
+            fn (array $a, array $b): int => $a['score'] <=> $b['score']
         );
 
         return $result;
@@ -141,60 +128,39 @@ class DiagnosisExpandedReportGenerator
             ),
             'evidence_notice' => DiagnosisInterpretation::DECLARATION_NOTICE,
             'assessment_id' => $assessment->id,
-            'organization_name' =>
-                $assessment->organization_name,
-            'methodology_version' =>
-                $assessment->methodology_version,
-            'diagnosis_status' =>
-                $assessment->status,
-            'diagnosis_published_at' =>
-                $assessment->published_at
-                    ?->toISOString(),
+            'organization_name' => $assessment->organization_name,
+            'methodology_version' => $assessment->methodology_version,
+            'diagnosis_status' => $assessment->status,
+            'diagnosis_published_at' => $assessment->published_at
+                ?->toISOString(),
             'scores' => [
-                'maturity' =>
-                    $assessment->maturity_score,
-                'capacity' =>
-                    $assessment->capacity_score,
-                'urgency' =>
-                    $assessment->urgency_score,
-                'dimensions' =>
-                    $assessment->dimension_scores ?? [],
+                'maturity' => $assessment->maturity_score,
+                'capacity' => $assessment->capacity_score,
+                'urgency' => $assessment->urgency_score,
+                'dimensions' => $assessment->dimension_scores ?? [],
             ],
             'levels' => [
-                'maturity' =>
-                    $assessment->maturity_level,
-                'urgency' =>
-                    $assessment->urgency_level,
+                'maturity' => $assessment->maturity_level,
+                'urgency' => $assessment->urgency_level,
             ],
             'official_result' => [
-                'summary' =>
-                    $assessment->review_summary,
-                'priorities' =>
-                    $assessment->review_priorities ?? [],
+                'summary' => $assessment->review_summary,
+                'priorities' => $assessment->review_priorities ?? [],
             ],
             'business_profile' => [
-                'business_activity_type' =>
-                    $assessment->business_activity_type,
-                'business_sector' =>
-                    $assessment->business_sector,
-                'business_sector_other' =>
-                    $assessment->business_sector_other,
-                'customer_market' =>
-                    $assessment->customer_market,
-                'sales_channels' =>
-                    $assessment->sales_channels ?? [],
-                'sales_channel_other' =>
-                    $assessment->sales_channel_other,
-                'logistics_operation_types' =>
-                    $assessment
-                        ->logistics_operation_types
+                'business_activity_type' => $assessment->business_activity_type,
+                'business_sector' => $assessment->business_sector,
+                'business_sector_other' => $assessment->business_sector_other,
+                'customer_market' => $assessment->customer_market,
+                'sales_channels' => $assessment->sales_channels ?? [],
+                'sales_channel_other' => $assessment->sales_channel_other,
+                'logistics_operation_types' => $assessment
+                    ->logistics_operation_types
                         ?? [],
-                'logistics_operation_other' =>
-                    $assessment
-                        ->logistics_operation_other,
-                'business_activity_description' =>
-                    $assessment
-                        ->business_activity_description,
+                'logistics_operation_other' => $assessment
+                    ->logistics_operation_other,
+                'business_activity_description' => $assessment
+                    ->business_activity_description,
             ],
         ];
     }
@@ -261,8 +227,7 @@ class DiagnosisExpandedReportGenerator
         $channels = array_values(
             array_filter(
                 array_map(
-                    fn (mixed $value): ?string =>
-                        is_string($value)
+                    fn (mixed $value): ?string => is_string($value)
                             ? $this->profileLabel(
                                 'sales_channels',
                                 $value
@@ -276,8 +241,7 @@ class DiagnosisExpandedReportGenerator
         $operations = array_values(
             array_filter(
                 array_map(
-                    fn (mixed $value): ?string =>
-                        is_string($value)
+                    fn (mixed $value): ?string => is_string($value)
                             ? $this->profileLabel(
                                 'logistics_operation_types',
                                 $value
@@ -297,13 +261,11 @@ class DiagnosisExpandedReportGenerator
             'customer_market' => $market,
             'sales_channels' => $channels,
             'logistics_operations' => $operations,
-            'description' =>
+            'description' => $assessment
+                ->business_activity_description,
+            'interpretation' => 'Contexto declarado; los aspectos sugeridos requieren confirmar su aplicabilidad. '.$this->businessContextInterpretation(
                 $assessment
-                    ->business_activity_description,
-            'interpretation' =>
-                'Contexto declarado; los aspectos sugeridos requieren confirmar su aplicabilidad. '.$this->businessContextInterpretation(
-                    $assessment
-                ),
+            ),
         ];
     }
 
@@ -311,36 +273,29 @@ class DiagnosisExpandedReportGenerator
         DiagnosisAssessment $assessment
     ): array {
         return [
-            'title' =>
-                'Lectura de madurez, capacidad y urgencia',
+            'title' => 'Lectura de madurez, capacidad y urgencia',
             'maturity' => [
-                'score' =>
-                    $assessment->maturity_score,
+                'score' => $assessment->maturity_score,
                 'level' => (new DiagnosisInterpretation)->level('maturity', $assessment->maturity_score),
-                'interpretation' =>
-                    $this->scoreInterpretation(
-                        (float)
-                            ($assessment
-                                ->maturity_score ?? 0),
-                        'madurez digital'
-                    ),
+                'interpretation' => $this->scoreInterpretation(
+                    (float)
+                        ($assessment
+                            ->maturity_score ?? 0),
+                    'madurez digital'
+                ),
             ],
             'capacity' => [
-                'score' =>
-                    $assessment->capacity_score,
-                'interpretation' =>
-                    sprintf('%s (%s/100). Es un indicador separado de madurez y urgencia; no implica contratación.', (new DiagnosisInterpretation)->level('capacity', $assessment->capacity_score), $this->number($assessment->capacity_score)),
+                'score' => $assessment->capacity_score,
+                'interpretation' => sprintf('%s (%s/100). Es un indicador separado de madurez y urgencia; no implica contratación.', (new DiagnosisInterpretation)->level('capacity', $assessment->capacity_score), $this->number($assessment->capacity_score)),
             ],
             'urgency' => [
-                'score' =>
-                    $assessment->urgency_score,
+                'score' => $assessment->urgency_score,
                 'level' => (new DiagnosisInterpretation)->level('urgency', $assessment->urgency_score),
-                'interpretation' =>
-                    $this->urgencyInterpretation(
-                        (float)
-                            ($assessment
-                                ->urgency_score ?? 0)
-                    ),
+                'interpretation' => $this->urgencyInterpretation(
+                    (float)
+                        ($assessment
+                            ->urgency_score ?? 0)
+                ),
             ],
         ];
     }
@@ -360,15 +315,13 @@ class DiagnosisExpandedReportGenerator
             'items' => array_map(
                 fn (array $dimension): array => [
                     ...$dimension,
-                    'band' =>
-                        $this->band(
-                            $dimension['score']
-                        ),
-                    'interpretation' =>
-                        $this->dimensionInterpretation(
-                            $dimension['key'],
-                            $dimension['score']
-                        ),
+                    'band' => $this->band(
+                        $dimension['score']
+                    ),
+                    'interpretation' => $this->dimensionInterpretation(
+                        $dimension['key'],
+                        $dimension['score']
+                    ),
                 ],
                 $dimensions
             ),
@@ -391,8 +344,7 @@ class DiagnosisExpandedReportGenerator
             'items' => array_map(
                 fn (array $gap): array => [
                     ...$gap,
-                    'impact' =>
-                        'Riesgo potencial a contrastar con las respuestas declaradas: '.$this->gapImpact($gap['key']),
+                    'impact' => 'Riesgo potencial a contrastar con las respuestas declaradas: '.$this->gapImpact($gap['key']),
                 ],
                 $gaps
             ),
@@ -410,13 +362,11 @@ class DiagnosisExpandedReportGenerator
         array $strengths
     ): array {
         return [
-            'title' =>
-                'Fortalezas que conviene mantener',
+            'title' => 'Fortalezas que conviene mantener',
             'items' => array_map(
                 fn (array $item): array => [
                     ...$item,
-                    'note' =>
-                        'Esta dimensión alcanza el nivel avanzado según las respuestas declaradas. Conviene mantenerla y revisar periódicamente su continuidad.',
+                    'note' => 'Esta dimensión alcanza el nivel avanzado según las respuestas declaradas. Conviene mantenerla y revisar periódicamente su continuidad.',
                 ],
                 $strengths
             ),
@@ -432,8 +382,7 @@ class DiagnosisExpandedReportGenerator
 
         if ($sector === 'logistics') {
             return [
-                'title' =>
-                    'Implicaciones para una operación logística',
+                'title' => 'Implicaciones para una operación logística',
                 'items' => [
                     'La transformación debe analizar el flujo de punta a punta: recepción, almacenamiento, inventario, preparación/picking, empaque, despacho, transporte, entrega/POD, devoluciones y facturación/cobranza.',
                     'La trazabilidad de mercancías, estados operativos, responsables, tiempos y evidencias debe diseñarse como un flujo conectado y no como tareas aisladas.',
@@ -444,8 +393,7 @@ class DiagnosisExpandedReportGenerator
 
         if ($sector === 'transportation') {
             return [
-                'title' =>
-                    'Implicaciones para una operación de transporte',
+                'title' => 'Implicaciones para una operación de transporte',
                 'items' => [
                     'La digitalización debe conectar planificación, asignación, despacho, ejecución, seguimiento, incidencias, evidencia de entrega, liquidación y facturación.',
                     'La visibilidad de vehículos, conductores, rutas, cargas, tiempos y cumplimiento debe evolucionar hacia una fuente operativa común.',
@@ -486,8 +434,7 @@ class DiagnosisExpandedReportGenerator
         $priorities = array_values(
             array_filter(
                 $assessment->review_priorities ?? [],
-                fn (mixed $item): bool =>
-                    is_string($item)
+                fn (mixed $item): bool => is_string($item)
                     && trim($item) !== ''
             )
         );
@@ -501,8 +448,7 @@ class DiagnosisExpandedReportGenerator
         }
 
         return [
-            'title' =>
-                'Focos recomendados para profundización',
+            'title' => 'Focos recomendados para profundización',
             'source_note' => 'Prioridades de revisión humana o sugerencias metodológicas; el sustento por dimensión se muestra en las respuestas declaradas. No se atribuye automáticamente cada prioridad editada a una pregunta.',
             'items' => array_slice(
                 $priorities,
@@ -516,12 +462,9 @@ class DiagnosisExpandedReportGenerator
         DiagnosisAssessment $assessment
     ): array {
         return [
-            'title' =>
-                'Capacidad interna para ejecutar el cambio',
-            'capacity_score' =>
-                $assessment->capacity_score,
-            'body' =>
-                'Este indicador ayuda a dimensionar la capacidad interna disponible para convertir los hallazgos en acciones. Debe interpretarse junto con la urgencia, las dependencias, los responsables y el contexto del negocio; no define una modalidad comercial ni implica contratación.',
+            'title' => 'Capacidad interna para ejecutar el cambio',
+            'capacity_score' => $assessment->capacity_score,
+            'body' => 'Este indicador ayuda a dimensionar la capacidad interna disponible para convertir los hallazgos en acciones. Debe interpretarse junto con la urgencia, las dependencias, los responsables y el contexto del negocio; no define una modalidad comercial ni implica contratación.',
         ];
     }
 
@@ -531,32 +474,26 @@ class DiagnosisExpandedReportGenerator
         if (
             $assessment->business_sector === 'logistics'
         ) {
-            return
-                'En logística, una misma brecha digital puede impactar simultáneamente inventario, preparación, despacho, transporte, prueba de entrega, devoluciones y facturación. Por eso el análisis debe seguir el flujo físico y documental de punta a punta.';
+            return 'En logística, una misma brecha digital puede impactar simultáneamente inventario, preparación, despacho, transporte, prueba de entrega, devoluciones y facturación. Por eso el análisis debe seguir el flujo físico y documental de punta a punta.';
         }
 
         if (
             $assessment->business_sector
             === 'transportation'
         ) {
-            return
-                'En transporte, las recomendaciones deben relacionarse con planificación, asignación, ejecución, seguimiento, incidencias, evidencia de entrega y liquidación, preservando la diferencia entre transporte y operación logística integral.';
+            return 'En transporte, las recomendaciones deben relacionarse con planificación, asignación, ejecución, seguimiento, incidencias, evidencia de entrega y liquidación, preservando la diferencia entre transporte y operación logística integral.';
         }
 
         return match (
             $assessment->business_activity_type
         ) {
-            'goods' =>
-                'En una empresa orientada a bienes, las brechas se interpretan considerando disponibilidad, inventario, margen, pedido, despacho, facturación y cobranza.',
+            'goods' => 'En una empresa orientada a bienes, las brechas se interpretan considerando disponibilidad, inventario, margen, pedido, despacho, facturación y cobranza.',
 
-            'services' =>
-                'En una empresa de servicios, las brechas se interpretan considerando captación, cotización, agenda o proyectos, capacidad de recursos, ejecución, facturación, seguimiento y renovación.',
+            'services' => 'En una empresa de servicios, las brechas se interpretan considerando captación, cotización, agenda o proyectos, capacidad de recursos, ejecución, facturación, seguimiento y renovación.',
 
-            'mixed' =>
-                'En una empresa mixta, las recomendaciones deben integrar el ciclo de bienes y servicios para evitar procesos, datos y experiencias fragmentadas.',
+            'mixed' => 'En una empresa mixta, las recomendaciones deben integrar el ciclo de bienes y servicios para evitar procesos, datos y experiencias fragmentadas.',
 
-            default =>
-                'El análisis se contextualiza con la actividad y operación declaradas por la empresa.',
+            default => 'El análisis se contextualiza con la actividad y operación declaradas por la empresa.',
         };
     }
 
@@ -565,24 +502,15 @@ class DiagnosisExpandedReportGenerator
         float $score
     ): string {
         $theme = match ($key) {
-            'strategy' =>
-                'objetivos, patrocinio ejecutivo, priorización e indicadores',
-            'people' =>
-                'capacidades internas, roles, adopción y cultura de cambio',
-            'presence' =>
-                'puntos de contacto, experiencia digital y coherencia de canales',
-            'commercial' =>
-                'captación, ventas, clientes, seguimiento, conversión y postventa',
-            'operations' =>
-                'estandarización, trazabilidad, productividad y control operativo',
-            'technology' =>
-                'arquitectura, sistemas maestros, integración y reducción de silos',
-            'data' =>
-                'calidad de datos, KPIs, analítica y decisiones basadas en evidencia',
-            'governance' =>
-                'seguridad, accesos, respaldos, políticas, riesgos y gobierno',
-            default =>
-                'capacidades digitales y disciplina de gestión',
+            'strategy' => 'objetivos, patrocinio ejecutivo, priorización e indicadores',
+            'people' => 'capacidades internas, roles, adopción y cultura de cambio',
+            'presence' => 'puntos de contacto, experiencia digital y coherencia de canales',
+            'commercial' => 'captación, ventas, clientes, seguimiento, conversión y postventa',
+            'operations' => 'estandarización, trazabilidad, productividad y control operativo',
+            'technology' => 'arquitectura, sistemas maestros, integración y reducción de silos',
+            'data' => 'calidad de datos, KPIs, analítica y decisiones basadas en evidencia',
+            'governance' => 'seguridad, accesos, respaldos, políticas, riesgos y gobierno',
+            default => 'capacidades digitales y disciplina de gestión',
         };
 
         return sprintf(
@@ -596,24 +524,15 @@ class DiagnosisExpandedReportGenerator
     private function gapImpact(string $key): string
     {
         return match ($key) {
-            'strategy' =>
-                'Sin dirección y priorización claras, la inversión digital tiende a fragmentarse y a responder a urgencias en lugar de resultados empresariales.',
-            'people' =>
-                'La falta de responsables, habilidades o adopción puede impedir que procesos y herramientas produzcan mejoras sostenibles.',
-            'presence' =>
-                'Una experiencia digital débil limita captación, servicio, confianza y consistencia entre canales.',
-            'commercial' =>
-                'La falta de trazabilidad comercial reduce conversión, seguimiento, previsibilidad de ingresos y conocimiento del cliente.',
-            'operations' =>
-                'Procesos no estandarizados elevan reprocesos, tiempos, errores y riesgo al intentar automatizar.',
-            'technology' =>
-                'Sistemas aislados multiplican digitación, inconsistencias, dependencias manuales y dificultad para escalar.',
-            'data' =>
-                'Datos poco confiables impiden medir desempeño, anticipar problemas y sostener decisiones recurrentes.',
-            'governance' =>
-                'Controles débiles incrementan exposición operativa, seguridad, continuidad y cumplimiento.',
-            default =>
-                'La brecha limita la capacidad de transformar de forma predecible y medible.',
+            'strategy' => 'Sin dirección y priorización claras, la inversión digital tiende a fragmentarse y a responder a urgencias en lugar de resultados empresariales.',
+            'people' => 'La falta de responsables, habilidades o adopción puede impedir que procesos y herramientas produzcan mejoras sostenibles.',
+            'presence' => 'Una experiencia digital débil limita captación, servicio, confianza y consistencia entre canales.',
+            'commercial' => 'La falta de trazabilidad comercial reduce conversión, seguimiento, previsibilidad de ingresos y conocimiento del cliente.',
+            'operations' => 'Procesos no estandarizados elevan reprocesos, tiempos, errores y riesgo al intentar automatizar.',
+            'technology' => 'Sistemas aislados multiplican digitación, inconsistencias, dependencias manuales y dificultad para escalar.',
+            'data' => 'Datos poco confiables impiden medir desempeño, anticipar problemas y sostener decisiones recurrentes.',
+            'governance' => 'Controles débiles incrementan exposición operativa, seguridad, continuidad y cumplimiento.',
+            default => 'La brecha limita la capacidad de transformar de forma predecible y medible.',
         };
     }
 

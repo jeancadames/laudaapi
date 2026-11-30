@@ -4,15 +4,14 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationCommercialProjectionContractTest
-    extends TestCase
+final class TransformationImplementationCommercialProjectionContractTest extends TestCase
 {
     private function projection(): string
     {
         return file_get_contents(
             dirname(__DIR__, 3)
-            . '/app/Services/Diagnosis/'
-            . 'TransformationImplementationCommercialProjection.php'
+            .'/app/Services/Diagnosis/'
+            .'TransformationImplementationCommercialProjection.php'
         );
     }
 
@@ -20,8 +19,8 @@ final class TransformationImplementationCommercialProjectionContractTest
     {
         return file_get_contents(
             dirname(__DIR__, 3)
-            . '/app/Http/Controllers/Admin/'
-            . 'AdminTransformationImplementationRequestController.php'
+            .'/app/Http/Controllers/Admin/'
+            .'AdminTransformationImplementationRequestController.php'
         );
     }
 
@@ -29,8 +28,8 @@ final class TransformationImplementationCommercialProjectionContractTest
     {
         return file_get_contents(
             dirname(__DIR__, 3)
-            . '/app/Http/Controllers/'
-            . 'AppHubDataTransformationBiController.php'
+            .'/app/Http/Controllers/'
+            .'AppHubDataTransformationBiController.php'
         );
     }
 
@@ -114,7 +113,7 @@ final class TransformationImplementationCommercialProjectionContractTest
         );
 
         $this->assertStringContainsString(
-            "return null;",
+            'return null;',
             $source
         );
     }

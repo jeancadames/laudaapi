@@ -12,8 +12,7 @@ class TransformationImplementationPostGoLiveSubscriptionService
     public function __construct(
         private readonly CommercialCustomerProvisioningService $provisioningService,
         private readonly TransformationImplementationSubscriptionService $subscriptionService,
-    ) {
-    }
+    ) {}
 
     public function activateSubscriptionForGoLive(
         TransformationImplementationCapabilityGoLive $goLive,
@@ -34,14 +33,12 @@ class TransformationImplementationPostGoLiveSubscriptionService
             )
         ) {
             throw ValidationException::withMessages([
-                'capability' =>
-                    'Esta capability es un servicio profesional de '
+                'capability' => 'Esta capability es un servicio profesional de '
                     .'Transformación 360. Su ejecución y Go-Live se '
                     .'controlan dentro del Plan, pero no genera '
                     .'Subscription ni SubscriptionItem.',
             ]);
         }
-
 
         if (
             $goLive->status
@@ -49,8 +46,7 @@ class TransformationImplementationPostGoLiveSubscriptionService
             || ! $goLive->went_live_at
         ) {
             throw ValidationException::withMessages([
-                'go_live' =>
-                    'La identidad comercial y la Subscription solo pueden activarse después de un Go-Live LIVE.',
+                'go_live' => 'La identidad comercial y la Subscription solo pueden activarse después de un Go-Live LIVE.',
             ]);
         }
 
@@ -59,8 +55,7 @@ class TransformationImplementationPostGoLiveSubscriptionService
 
         if (! $plan || ! $assessment) {
             throw ValidationException::withMessages([
-                'assessment' =>
-                    'El Go-Live debe pertenecer a un Plan con diagnóstico vinculado.',
+                'assessment' => 'El Go-Live debe pertenecer a un Plan con diagnóstico vinculado.',
             ]);
         }
 

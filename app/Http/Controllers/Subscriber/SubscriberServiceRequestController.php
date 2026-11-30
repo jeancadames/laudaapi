@@ -10,6 +10,7 @@ use App\Models\Service;
 use App\Models\SubscriptionItem;
 use App\Services\AuditService;
 use App\Services\Entitlements\ServiceEntitlementPolicy;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -177,8 +178,7 @@ class SubscriberServiceRequestController extends Controller
         }, 3);
 
         $event = match ($result['new_status']) {
-            'pending' =>
-                $result['old_status'] === 'cancelled'
+            'pending' => $result['old_status'] === 'cancelled'
                     ? 'service_request_reactivated'
                     : 'service_request_created',
             'cancelled' => 'service_request_cancelled',
@@ -211,24 +211,6 @@ class SubscriberServiceRequestController extends Controller
 
     private function resolveCompany($user): ?Company
     {
-        $company = null;
-
-        if (! empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-
-        if (! $company) {
-            $company = Company::query()
-                ->where('owner_user_id', $user->id)
-                ->first();
-        }
-
-        if (! $company && ! empty($user->subscriber_id)) {
-            $company = Company::query()
-                ->where('subscriber_id', $user->subscriber_id)
-                ->first();
-        }
-
-        return $company;
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

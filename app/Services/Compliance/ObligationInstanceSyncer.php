@@ -44,11 +44,13 @@ class ObligationInstanceSyncer
         $rows = [];
 
         foreach ($tobs as $t) {
-            $frequency = (string)$t->frequency;
-            $templateId = (int)$t->template_id;
+            $frequency = (string) $t->frequency;
+            $templateId = (int) $t->template_id;
 
             $rule = is_string($t->due_rule) ? json_decode($t->due_rule, true) : null;
-            if (!is_array($rule)) $rule = [];
+            if (! is_array($rule)) {
+                $rule = [];
+            }
 
             // year_table necesita template_id para overrides
             $rule['template_id'] = $templateId;
@@ -63,7 +65,7 @@ class ObligationInstanceSyncer
                     $due = $this->calculator->computeDueDate($rule, $periodKey);
                     if ($due) {
                         $rows[] = [
-                            'tenant_obligation_id' => (int)$t->tenant_obligation_id,
+                            'tenant_obligation_id' => (int) $t->tenant_obligation_id,
                             'company_id' => $companyId,
 
                             'period_start' => $periodStart->toDateString(),
@@ -83,11 +85,11 @@ class ObligationInstanceSyncer
             }
 
             if ($frequency === 'annual') {
-                $startYear = (int)$startMonth->format('Y');
-                $endYear = (int)$endMonth->format('Y');
+                $startYear = (int) $startMonth->format('Y');
+                $endYear = (int) $endMonth->format('Y');
 
                 for ($y = $startYear; $y <= $endYear; $y++) {
-                    $periodKey = (string)$y;
+                    $periodKey = (string) $y;
 
                     $periodStart = CarbonImmutable::create($y, 1, 1)->startOfDay();
                     $periodEnd = CarbonImmutable::create($y, 12, 31)->startOfDay();
@@ -95,7 +97,7 @@ class ObligationInstanceSyncer
                     $due = $this->calculator->computeDueDate($rule, $periodKey);
                     if ($due) {
                         $rows[] = [
-                            'tenant_obligation_id' => (int)$t->tenant_obligation_id,
+                            'tenant_obligation_id' => (int) $t->tenant_obligation_id,
                             'company_id' => $companyId,
 
                             'period_start' => $periodStart->toDateString(),
@@ -127,7 +129,7 @@ class ObligationInstanceSyncer
         // 3) Opcional: marcar como not_applicable lo que quedó “disabled”
         $disabledMarked = 0;
         if ($markDisabledAsNotApplicable) {
-            $enabledTobIds = $tobs->pluck('tenant_obligation_id')->map(fn($x) => (int)$x)->values()->all();
+            $enabledTobIds = $tobs->pluck('tenant_obligation_id')->map(fn ($x) => (int) $x)->values()->all();
 
             $disabledMarked = DB::table('obligation_instances')
                 ->where('company_id', $companyId)
@@ -146,7 +148,7 @@ class ObligationInstanceSyncer
 
         return [
             'upserted' => $upserted,
-            'disabled_marked' => (int)$disabledMarked,
+            'disabled_marked' => (int) $disabledMarked,
             'status_recalc' => $recalc,
         ];
     }
@@ -196,9 +198,9 @@ class ObligationInstanceSyncer
             ]);
 
         return [
-            'overdue' => (int)$overdue,
-            'due_soon' => (int)$dueSoon,
-            'back_to_pending' => (int)$backToPending,
+            'overdue' => (int) $overdue,
+            'due_soon' => (int) $dueSoon,
+            'back_to_pending' => (int) $backToPending,
         ];
     }
 }

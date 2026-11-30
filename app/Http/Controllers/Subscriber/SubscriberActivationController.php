@@ -9,8 +9,9 @@ use App\Models\CompanyTaxProfile;
 use App\Models\Subscriber;
 use App\Models\Subscription;
 use App\Services\AuditService;
+use App\Services\Billing\BusinessContractPeriods;
+use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class SubscriberActivationController extends Controller
@@ -29,7 +30,9 @@ class SubscriberActivationController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         $activation = ActivationRequest::query()
             ->where('user_id', $user->id)
@@ -37,17 +40,14 @@ class SubscriberActivationController extends Controller
             ->latest('id')
             ->first();
 
-        if (!$activation) {
+        if (! $activation) {
             return redirect()
                 ->route('subscriber')
                 ->with('error', 'No tienes una solicitud de activación aceptada para continuar.');
         }
 
         // Fuente de verdad del subscriber actual del user: pivot subscriber_user (active=1)
-        $subscriberId = (int) DB::table('subscriber_user')
-            ->where('user_id', $user->id)
-            ->where('active', 1)
-            ->value('subscriber_id');
+        $subscriberId = (int) app(SubscriberResolver::class)->resolve($user);
 
         $subscriber = $subscriberId ? Subscriber::query()->find($subscriberId) : null;
 
@@ -75,7 +75,7 @@ class SubscriberActivationController extends Controller
             $trialDaysLeft = max(0, now()->startOfDay()->diffInDays($activation->trial_ends_at, false));
         }
 
-        $businessPeriod = \App\Services\Billing\BusinessContractPeriods::forSubscription($subscription);
+        $businessPeriod = BusinessContractPeriods::forSubscription($subscription);
 
         return Inertia::render('Subscriber/Activation', [
             'activation' => [
@@ -149,11 +149,7 @@ class SubscriberActivationController extends Controller
             ->latest('id')
             ->first();
 
-        $subscriberId = (int) DB::table('subscriber_user')
-            ->where('user_id', $user->id)
-            ->where('active', 1)
-            ->orderByDesc('id')
-            ->value('subscriber_id');
+        $subscriberId = (int) app(SubscriberResolver::class)->resolve($user);
 
         $subscription = $subscriberId > 0
             ? Subscription::query()->preferBusinessContract()

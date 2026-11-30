@@ -14,14 +14,14 @@ class ComplianceObligationTemplate extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'due_rule'             => 'array',
-        'applicability_rule'   => 'array',
-        'default_reminders'    => 'array',
-        'active'               => 'boolean',
-        'version'              => 'integer',
-        'effective_from'       => 'date',
-        'effective_to'         => 'date',
-        'meta'                 => 'array',
+        'due_rule' => 'array',
+        'applicability_rule' => 'array',
+        'default_reminders' => 'array',
+        'active' => 'boolean',
+        'version' => 'integer',
+        'effective_from' => 'date',
+        'effective_to' => 'date',
+        'meta' => 'array',
     ];
 
     public function authority()

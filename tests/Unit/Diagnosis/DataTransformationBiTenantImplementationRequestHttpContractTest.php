@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantImplementationRequestHttpContractTest
-    extends TestCase
+final class DataTransformationBiTenantImplementationRequestHttpContractTest extends TestCase
 {
     private function routes(): string
     {
@@ -40,7 +39,7 @@ final class DataTransformationBiTenantImplementationRequestHttpContractTest
         );
 
         $this->assertStringContainsString(
-            "app.transformation.data_bi.request",
+            'app.transformation.data_bi.request',
             $routes
         );
 
@@ -99,7 +98,7 @@ final class DataTransformationBiTenantImplementationRequestHttpContractTest
         $source = $this->controller();
 
         $this->assertStringContainsString(
-            "=== TenantAccessService::SUBSCRIBER_ADMIN",
+            '=== TenantAccessService::SUBSCRIBER_ADMIN',
             $source
         );
 

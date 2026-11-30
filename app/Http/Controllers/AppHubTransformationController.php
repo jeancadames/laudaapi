@@ -79,19 +79,15 @@ final class AppHubTransformationController extends Controller
             [
                 'company' => [
                     'id' => $company->id,
-                    'name' =>
-                        $company->name
+                    'name' => $company->name
                         ?? $company->business_name
                         ?? 'Mi empresa',
-                    'subscriber_id' =>
-                        $company->subscriber_id,
+                    'subscriber_id' => $company->subscriber_id,
                 ],
 
-                'tenant_access' =>
-                    $tenantAccess,
+                'tenant_access' => $tenantAccess,
 
-                'transformation360' =>
-                    $transformation360,
+                'transformation360' => $transformation360,
             ]
         );
     }

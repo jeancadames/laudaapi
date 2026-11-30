@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Diagnosis;
 
+use App\Models\DiagnosisAssessment;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
 use App\Services\Diagnosis\Lauda360ScoringService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +14,7 @@ class UpdateDiagnosisAssessmentRequest extends FormRequest
     {
         $assessment = $this->route('assessment');
 
-        return $assessment instanceof \App\Models\DiagnosisAssessment
+        return $assessment instanceof DiagnosisAssessment
             && ($this->user()?->can('update', $assessment) ?? false);
     }
 
@@ -36,7 +37,7 @@ class UpdateDiagnosisAssessmentRequest extends FormRequest
             'current_step' => [
                 'required',
                 'integer',
-                'between:1,' . config(
+                'between:1,'.config(
                     'lauda360_diagnosis.steps',
                     11
                 ),
@@ -55,11 +56,11 @@ class UpdateDiagnosisAssessmentRequest extends FormRequest
                 )->allQuestionIds();
 
                 $answerIds = array_keys(
-                    $this->input('answers', [])
+                    (array) $this->input('answers', [])
                 );
 
                 $noteIds = array_keys(
-                    $this->input('notes', [])
+                    (array) $this->input('notes', [])
                 );
 
                 $unexpectedAnswers = array_diff(

@@ -117,17 +117,12 @@ final class TransformationImplementationRequestService
                 TransformationImplementationRequest::query()->create([
                     'company_id' => $company->id,
                     'diagnosis_assessment_id' => $assessment->id,
-                    'transformation_implementation_plan_id' =>
-                        $plan->id,
-                    'transformation_implementation_phase_capability_id' =>
-                        $phaseCapability->id,
-                    'capability_key' =>
-                        (string) $phaseCapability->capability_key,
+                    'transformation_implementation_plan_id' => $plan->id,
+                    'transformation_implementation_phase_capability_id' => $phaseCapability->id,
+                    'capability_key' => (string) $phaseCapability->capability_key,
                     'attempt' => $attempt,
-                    'source_type' =>
-                        TransformationImplementationRequestContract::SOURCE_TENANT_ADMIN,
-                    'status' =>
-                        TransformationImplementationRequestContract::STATUS_REQUESTED,
+                    'source_type' => TransformationImplementationRequestContract::SOURCE_TENANT_ADMIN,
+                    'status' => TransformationImplementationRequestContract::STATUS_REQUESTED,
                     'source_snapshot' => [
                         'company' => [
                             'id' => (int) $company->id,
@@ -147,26 +142,19 @@ final class TransformationImplementationRequestService
                             'name' => (string) $phase->name,
                         ],
                         'capability' => [
-                            'phase_capability_id' =>
-                                (int) $phaseCapability->id,
-                            'capability_key' =>
-                                (string) $phaseCapability
-                                    ->capability_key,
-                            'label' =>
-                                (string) $phaseCapability
-                                    ->capability_label,
-                            'kind' =>
-                                (string) ($catalog['kind'] ?? ''),
-                            'purpose' =>
-                                $catalog['purpose'] ?? null,
-                            'activation_policy' =>
-                                $catalog['activation_policy'] ?? null,
-                            'requires_lauda_review' =>
-                                (bool) (
-                                    $catalog[
-                                        'requires_lauda_review'
-                                    ] ?? false
-                                ),
+                            'phase_capability_id' => (int) $phaseCapability->id,
+                            'capability_key' => (string) $phaseCapability
+                                ->capability_key,
+                            'label' => (string) $phaseCapability
+                                ->capability_label,
+                            'kind' => (string) ($catalog['kind'] ?? ''),
+                            'purpose' => $catalog['purpose'] ?? null,
+                            'activation_policy' => $catalog['activation_policy'] ?? null,
+                            'requires_lauda_review' => (bool) (
+                                $catalog[
+                                    'requires_lauda_review'
+                                ] ?? false
+                            ),
                         ],
                         ...($businessNeeds !== null ? ['business_needs' => $businessNeeds] : []),
                         'request_contract' => [
@@ -176,8 +164,7 @@ final class TransformationImplementationRequestService
                             'commercial_acceptance' => false,
                         ],
                     ],
-                    'tenant_note' =>
-                        $this->normalizeNullableText($tenantNote),
+                    'tenant_note' => $this->normalizeNullableText($tenantNote),
                     'requested_by_user_id' => $actor->id,
                     'status_changed_by_user_id' => $actor->id,
                     'requested_at' => now(),
@@ -203,10 +190,8 @@ final class TransformationImplementationRequestService
                     'company_id' => (int) $company->id,
                     'assessment_id' => (int) $assessment->id,
                     'plan_id' => (int) $plan->id,
-                    'phase_capability_id' =>
-                        (int) $phaseCapability->id,
-                    'capability_key' =>
-                        (string) $phaseCapability->capability_key,
+                    'phase_capability_id' => (int) $phaseCapability->id,
+                    'capability_key' => (string) $phaseCapability->capability_key,
                     'attempt' => $attempt,
                     'actor_user_id' => (int) $actor->id,
                     'request_is_activation' => false,
@@ -221,6 +206,7 @@ final class TransformationImplementationRequestService
                 'events',
             ]);
             $created->wasRecentlyCreated = true;
+
             return $created;
         }, 3);
     }
@@ -323,8 +309,7 @@ final class TransformationImplementationRequestService
                 'request_assigned',
                 null,
                 [
-                    'assigned_to_user_id' =>
-                        (int) $assignee->id,
+                    'assigned_to_user_id' => (int) $assignee->id,
                 ]
             );
 
@@ -333,10 +318,8 @@ final class TransformationImplementationRequestService
                 $locked,
                 [
                     'company_id' => (int) $locked->company_id,
-                    'capability_key' =>
-                        (string) $locked->capability_key,
-                    'assigned_to_user_id' =>
-                        (int) $assignee->id,
+                    'capability_key' => (string) $locked->capability_key,
+                    'assigned_to_user_id' => (int) $assignee->id,
                     'actor_user_id' => (int) $actor->id,
                 ]
             );
@@ -427,8 +410,7 @@ final class TransformationImplementationRequestService
                 $locked,
                 [
                     'company_id' => (int) $locked->company_id,
-                    'capability_key' =>
-                        (string) $locked->capability_key,
+                    'capability_key' => (string) $locked->capability_key,
                     'from_status' => $fromStatus,
                     'to_status' => $targetStatus,
                     'actor_type' => $actorType,
@@ -457,15 +439,13 @@ final class TransformationImplementationRequestService
     ): TransformationImplementationRequestEvent {
         return TransformationImplementationRequestEvent::query()
             ->create([
-                'transformation_implementation_request_id' =>
-                    $request->id,
+                'transformation_implementation_request_id' => $request->id,
                 'event_type' => $eventType,
                 'from_status' => $fromStatus,
                 'to_status' => $toStatus,
                 'actor_type' => $actorType,
                 'actor_user_id' => $actor->id,
-                'notes' =>
-                    $this->normalizeNullableText($notes),
+                'notes' => $this->normalizeNullableText($notes),
                 'metadata' => $metadata,
                 'occurred_at' => now(),
             ]);
@@ -578,26 +558,19 @@ final class TransformationImplementationRequestService
         string $status
     ): ?string {
         return match ($status) {
-            TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW =>
-                'review_started_at',
+            TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW => 'review_started_at',
 
-            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION =>
-                'definition_started_at',
+            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION => 'definition_started_at',
 
-            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW =>
-                'tenant_review_requested_at',
+            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW => 'tenant_review_requested_at',
 
-            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED =>
-                'changes_requested_at',
+            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED => 'changes_requested_at',
 
-            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED =>
-                'definition_agreed_at',
+            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED => 'definition_agreed_at',
 
-            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL =>
-                'ready_for_commercial_at',
+            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL => 'ready_for_commercial_at',
 
-            TransformationImplementationRequestContract::STATUS_CANCELLED =>
-                'cancelled_at',
+            TransformationImplementationRequestContract::STATUS_CANCELLED => 'cancelled_at',
 
             default => null,
         };

@@ -13,6 +13,7 @@ use App\Models\SubscriptionItem;
 use App\Services\AuditService;
 use App\Services\Billing\StandaloneServiceCheckoutService;
 use App\Services\Entitlements\ServiceEntitlementPolicy;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 
 class SubscriberServiceActivationController extends Controller
@@ -209,7 +210,7 @@ class SubscriberServiceActivationController extends Controller
         if (! in_array($status, ['pending', 'pending_payment'], true)) {
             return back()->with(
                 'error',
-                "La solicitud no está en estado procesable "
+                'La solicitud no está en estado procesable '
                 ."(status: {$status})."
             );
         }
@@ -266,24 +267,6 @@ class SubscriberServiceActivationController extends Controller
 
     private function resolveCompany($user): ?Company
     {
-        $company = null;
-
-        if (! empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-
-        if (! $company) {
-            $company = Company::query()
-                ->where('owner_user_id', $user->id)
-                ->first();
-        }
-
-        if (! $company && ! empty($user->subscriber_id)) {
-            $company = Company::query()
-                ->where('subscriber_id', $user->subscriber_id)
-                ->first();
-        }
-
-        return $company;
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

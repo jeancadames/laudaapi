@@ -18,8 +18,7 @@ final class DataTransformationBiCanonicalDatasetManifest
     public function __construct(
         private readonly DataTransformationBiPreparedDatasetReader $preparedDatasetReader,
         private readonly DataTransformationBiCanonicalRowSignatureReader $signatureReader
-    ) {
-    }
+    ) {}
 
     /**
      * Build a deterministic manifest for one already-resolved and pinned
@@ -27,8 +26,7 @@ final class DataTransformationBiCanonicalDatasetManifest
      *
      * No current/latest dataset resolution occurs here.
      *
-     * @param array<string,mixed> $context
-     *
+     * @param  array<string,mixed>  $context
      * @return array{
      *     fingerprint_version:int,
      *     fingerprint_algorithm:string,
@@ -54,20 +52,17 @@ final class DataTransformationBiCanonicalDatasetManifest
             );
 
         $identity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $context
+            );
 
         $dataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $context
+            );
 
         $domains =
-            DataTransformationBiCanonicalDatasetContext
-                ::domains();
+            DataTransformationBiCanonicalDatasetContext::domains();
 
         $pinnedCounts =
             $this->preparedDatasetReader
@@ -174,36 +169,28 @@ final class DataTransformationBiCanonicalDatasetManifest
         }
 
         return [
-            'fingerprint_version' =>
-                self::FINGERPRINT_VERSION,
+            'fingerprint_version' => self::FINGERPRINT_VERSION,
 
-            'fingerprint_algorithm' =>
-                self::FINGERPRINT_ALGORITHM,
+            'fingerprint_algorithm' => self::FINGERPRINT_ALGORITHM,
 
-            'company_id' =>
-                $identity[
+            'company_id' => $identity[
                     'company_id'
                 ],
 
-            'implementation_request_id' =>
-                $identity[
+            'implementation_request_id' => $identity[
                     'implementation_request_id'
                 ],
 
-            'dataset' =>
+            'dataset' => $dataset,
+
+            'total_rows' => $totalRows,
+
+            'domains' => $domainManifests,
+
+            'dataset_fingerprint' => self::fingerprintDataset(
                 $dataset,
-
-            'total_rows' =>
-                $totalRows,
-
-            'domains' =>
-                $domainManifests,
-
-            'dataset_fingerprint' =>
-                self::fingerprintDataset(
-                    $dataset,
-                    $domainManifests
-                ),
+                $domainManifests
+            ),
         ];
     }
 
@@ -214,8 +201,7 @@ final class DataTransformationBiCanonicalDatasetManifest
      * normalized_row_id is intentionally excluded because it is a storage
      * identity rather than canonical dataset content.
      *
-     * @param iterable<array<string,mixed>> $signatures
-     *
+     * @param  iterable<array<string,mixed>>  $signatures
      * @return array{
      *     domain:string,
      *     row_count:int,
@@ -234,8 +220,7 @@ final class DataTransformationBiCanonicalDatasetManifest
         if (
             ! in_array(
                 $domain,
-                DataTransformationBiCanonicalDatasetContext
-                    ::domains(),
+                DataTransformationBiCanonicalDatasetContext::domains(),
                 true
             )
         ) {
@@ -251,7 +236,7 @@ final class DataTransformationBiCanonicalDatasetManifest
 
         hash_update(
             $hash,
-            "lauda:data-bi:domain-fingerprint:v"
+            'lauda:data-bi:domain-fingerprint:v'
             .self::FINGERPRINT_VERSION
             ."\n"
         );
@@ -318,16 +303,13 @@ final class DataTransformationBiCanonicalDatasetManifest
         }
 
         return [
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'row_count' =>
-                $count,
+            'row_count' => $count,
 
-            'fingerprint' =>
-                hash_final(
-                    $hash
-                ),
+            'fingerprint' => hash_final(
+                $hash
+            ),
         ];
     }
 
@@ -338,22 +320,20 @@ final class DataTransformationBiCanonicalDatasetManifest
      * deliberately: they identify an execution/context, not normalized
      * canonical content.
      *
-     * @param array<string,mixed> $dataset
-     * @param list<array<string,mixed>> $domains
+     * @param  array<string,mixed>  $dataset
+     * @param  list<array<string,mixed>>  $domains
      */
     public static function fingerprintDataset(
         array $dataset,
         array $domains
     ): string {
         $dataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::descriptor(
-                    $dataset
-                );
+            DataTransformationBiCanonicalDatasetContext::descriptor(
+                $dataset
+            );
 
         $expectedDomains =
-            DataTransformationBiCanonicalDatasetContext
-                ::domains();
+            DataTransformationBiCanonicalDatasetContext::domains();
 
         if (
             count($domains)
@@ -371,8 +351,7 @@ final class DataTransformationBiCanonicalDatasetManifest
         $totalRows = 0;
 
         foreach (
-            $expectedDomains
-            as $index => $domain
+            $expectedDomains as $index => $domain
         ) {
             $entry =
                 $domains[$index]
@@ -413,14 +392,11 @@ final class DataTransformationBiCanonicalDatasetManifest
                 );
 
             $canonicalDomains[] = [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'row_count' =>
-                    $rowCount,
+                'row_count' => $rowCount,
 
-                'fingerprint' =>
-                    $fingerprint,
+                'fingerprint' => $fingerprint,
             ];
 
             $totalRows +=
@@ -440,36 +416,29 @@ final class DataTransformationBiCanonicalDatasetManifest
         }
 
         $material = [
-            'fingerprint_version' =>
-                self::FINGERPRINT_VERSION,
+            'fingerprint_version' => self::FINGERPRINT_VERSION,
 
-            'schema_version' =>
-                $dataset[
+            'schema_version' => $dataset[
                     'schema_version'
                 ],
 
-            'profiling_version' =>
-                $dataset[
+            'profiling_version' => $dataset[
                     'profiling_version'
                 ],
 
-            'normalization_version' =>
-                $dataset[
+            'normalization_version' => $dataset[
                     'normalization_version'
                 ],
 
-            'definition_version' =>
-                $dataset[
+            'definition_version' => $dataset[
                     'definition_version'
                 ],
 
-            'normalized_row_count' =>
-                $dataset[
+            'normalized_row_count' => $dataset[
                     'normalized_row_count'
                 ],
 
-            'domains' =>
-                $canonicalDomains,
+            'domains' => $canonicalDomains,
         ];
 
         $json =

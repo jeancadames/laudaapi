@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationRequestAdminMutationContractTest
-    extends TestCase
+final class TransformationImplementationRequestAdminMutationContractTest extends TestCase
 {
     private function project(
         string $path
@@ -85,7 +84,7 @@ final class TransformationImplementationRequestAdminMutationContractTest
         );
 
         $this->assertStringNotContainsString(
-            "STATUS_AWAITING_TENANT_REVIEW => [",
+            'STATUS_AWAITING_TENANT_REVIEW => [',
             $source
         );
     }
@@ -201,6 +200,4 @@ final class TransformationImplementationRequestAdminMutationContractTest
             $service
         );
     }
-
-
 }

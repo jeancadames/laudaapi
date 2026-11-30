@@ -100,36 +100,24 @@ class DiagnosisDetailedRoadmapCommercialService
 
         return [
             'currency' => $currency,
-            'base_subtotal' =>
-                $baseSubtotal,
-            'credit_eligible' =>
-                $decision['eligible'],
-            'credit_reason' =>
-                $decision['reason'],
-            'credit_amount' =>
-                round($creditAmount, 2),
-            'net_subtotal' =>
-                $netSubtotal,
-            'tax_rate' =>
-                $taxRate,
-            'tax_amount' =>
-                $taxAmount,
+            'base_subtotal' => $baseSubtotal,
+            'credit_eligible' => $decision['eligible'],
+            'credit_reason' => $decision['reason'],
+            'credit_amount' => round($creditAmount, 2),
+            'net_subtotal' => $netSubtotal,
+            'tax_rate' => $taxRate,
+            'tax_amount' => $taxAmount,
             'total' => round(
                 $netSubtotal + $taxAmount,
                 2
             ),
-            'credit_window_days' =>
-                $windowDays,
-            'credit_source_order_id' =>
-                $expandedOrder?->id,
-            'credit_source_paid_at' =>
-                $decision['paid_at']
-                    ?->toISOString(),
-            'credit_expires_at' =>
-                $decision['expires_at']
-                    ?->toISOString(),
-            'requested_at' =>
-                $at->toISOString(),
+            'credit_window_days' => $windowDays,
+            'credit_source_order_id' => $expandedOrder?->id,
+            'credit_source_paid_at' => $decision['paid_at']
+                ?->toISOString(),
+            'credit_expires_at' => $decision['expires_at']
+                ?->toISOString(),
+            'requested_at' => $at->toISOString(),
         ];
     }
 
@@ -201,69 +189,42 @@ class DiagnosisDetailedRoadmapCommercialService
 
                 $order =
                     DiagnosisDetailedRoadmapOrder::create([
-                        'diagnosis_assessment_id' =>
-                            $lockedAssessment->id,
+                        'diagnosis_assessment_id' => $lockedAssessment->id,
                         'user_id' => $user->id,
-                        'contact_request_id' =>
-                            $workflow?->contact_request_id,
-                        'expanded_report_order_id' =>
-                            $expandedOrder?->id,
-                        'status' =>
-                            DiagnosisDetailedRoadmapOrder::STATUS_REQUESTED,
-                        'currency' =>
-                            $price['currency'],
-                        'base_subtotal' =>
-                            $price['base_subtotal'],
-                        'credit_eligible' =>
-                            $price['credit_eligible'],
-                        'credit_amount' =>
-                            $price['credit_amount'],
-                        'net_subtotal' =>
-                            $price['net_subtotal'],
-                        'tax_rate' =>
-                            $price['tax_rate'],
-                        'tax_amount' =>
-                            $price['tax_amount'],
-                        'total' =>
-                            $price['total'],
-                        'credit_window_days' =>
-                            $price['credit_window_days'],
-                        'credit_source_paid_at' =>
-                            $price['credit_source_paid_at'],
-                        'credit_expires_at' =>
-                            $price['credit_expires_at'],
-                        'requested_at' =>
-                            $requestedAt,
+                        'contact_request_id' => $workflow?->contact_request_id,
+                        'expanded_report_order_id' => $expandedOrder?->id,
+                        'status' => DiagnosisDetailedRoadmapOrder::STATUS_REQUESTED,
+                        'currency' => $price['currency'],
+                        'base_subtotal' => $price['base_subtotal'],
+                        'credit_eligible' => $price['credit_eligible'],
+                        'credit_amount' => $price['credit_amount'],
+                        'net_subtotal' => $price['net_subtotal'],
+                        'tax_rate' => $price['tax_rate'],
+                        'tax_amount' => $price['tax_amount'],
+                        'total' => $price['total'],
+                        'credit_window_days' => $price['credit_window_days'],
+                        'credit_source_paid_at' => $price['credit_source_paid_at'],
+                        'credit_expires_at' => $price['credit_expires_at'],
+                        'requested_at' => $requestedAt,
                         'meta' => [
-                            'offer_code' =>
-                                config(
-                                    'lauda360_commercial.detailed_roadmap.code',
-                                    'lauda360_detailed_roadmap'
-                                ),
-                            'offer_name' =>
-                                config(
-                                    'lauda360_commercial.detailed_roadmap.name',
-                                    'Roadmap Detallado LAUDA 360'
-                                ),
-                            'source' =>
-                                'diagnosis_lauda360',
+                            'offer_code' => config(
+                                'lauda360_commercial.detailed_roadmap.code',
+                                'lauda360_detailed_roadmap'
+                            ),
+                            'offer_name' => config(
+                                'lauda360_commercial.detailed_roadmap.name',
+                                'Roadmap Detallado LAUDA 360'
+                            ),
+                            'source' => 'diagnosis_lauda360',
                             'credit_policy' => [
-                                'source' =>
-                                    'expanded_report_order.paid_at',
-                                'decision_at' =>
-                                    $requestedAt->toISOString(),
-                                'eligible' =>
-                                    $price['credit_eligible'],
-                                'reason' =>
-                                    $price['credit_reason'],
-                                'window_days' =>
-                                    $price['credit_window_days'],
-                                'source_order_id' =>
-                                    $expandedOrder?->id,
-                                'source_paid_at' =>
-                                    $price['credit_source_paid_at'],
-                                'expires_at' =>
-                                    $price['credit_expires_at'],
+                            'source' => 'expanded_report_order.paid_at',
+                            'decision_at' => $requestedAt->toISOString(),
+                            'eligible' => $price['credit_eligible'],
+                            'reason' => $price['credit_reason'],
+                            'window_days' => $price['credit_window_days'],
+                            'source_order_id' => $expandedOrder?->id,
+                            'source_paid_at' => $price['credit_source_paid_at'],
+                            'expires_at' => $price['credit_expires_at'],
                             ],
                         ],
                     ]);
@@ -272,20 +233,13 @@ class DiagnosisDetailedRoadmapCommercialService
                     'diagnosis_detailed_roadmap_requested',
                     $order,
                     [
-                        'assessment_id' =>
-                            $lockedAssessment->id,
-                        'user_id' =>
-                            $user->id,
-                        'base_subtotal' =>
-                            (string) $order->base_subtotal,
-                        'credit_eligible' =>
-                            (bool) $order->credit_eligible,
-                        'credit_amount' =>
-                            (string) $order->credit_amount,
-                        'total' =>
-                            (string) $order->total,
-                        'currency' =>
-                            $order->currency,
+                        'assessment_id' => $lockedAssessment->id,
+                        'user_id' => $user->id,
+                        'base_subtotal' => (string) $order->base_subtotal,
+                        'credit_eligible' => (bool) $order->credit_eligible,
+                        'credit_amount' => (string) $order->credit_amount,
+                        'total' => (string) $order->total,
+                        'currency' => $order->currency,
                     ],
                     ['user_id' => $user->id]
                 );
@@ -358,88 +312,61 @@ class DiagnosisDetailedRoadmapCommercialService
                     : null;
 
                 $invoice = Invoice::create([
-                    'company_id' =>
-                        $company->id,
+                    'company_id' => $company->id,
                     'subscription_id' => null,
-                    'number' =>
-                        $this->invoiceNumber($locked),
+                    'number' => $this->invoiceNumber($locked),
                     'status' => 'issued',
-                    'issued_on' =>
-                        now()->toDateString(),
+                    'issued_on' => now()->toDateString(),
                     'due_on' => null,
                     'period_start' => null,
                     'period_end' => null,
-                    'currency' =>
-                        $locked->currency,
-                    'subtotal' =>
-                        $locked->base_subtotal,
-                    'discount_total' =>
-                        $locked->credit_amount,
-                    'tax_total' =>
-                        $locked->tax_amount,
-                    'total' =>
-                        $locked->total,
+                    'currency' => $locked->currency,
+                    'subtotal' => $locked->base_subtotal,
+                    'discount_total' => $locked->credit_amount,
+                    'tax_total' => $locked->tax_amount,
+                    'total' => $locked->total,
                     'amount_paid' => 0,
                     'billing_snapshot' => [
-                        'source' =>
-                            'lauda360_detailed_roadmap',
+                        'source' => 'lauda360_detailed_roadmap',
                         'one_time' => true,
-                        'diagnosis_assessment_id' =>
-                            $assessment->id,
-                        'detailed_roadmap_order_id' =>
-                            $locked->id,
-                        'expanded_report_order_id' =>
-                            $locked->expanded_report_order_id,
+                        'diagnosis_assessment_id' => $assessment->id,
+                        'detailed_roadmap_order_id' => $locked->id,
+                        'expanded_report_order_id' => $locked->expanded_report_order_id,
                         'offer' => [
-                            'code' =>
-                                data_get(
-                                    $locked->meta,
-                                    'offer_code'
-                                ),
-                            'name' =>
-                                data_get(
-                                    $locked->meta,
-                                    'offer_name'
-                                ),
+                            'code' => data_get(
+                                $locked->meta,
+                                'offer_code'
+                            ),
+                            'name' => data_get(
+                                $locked->meta,
+                                'offer_name'
+                            ),
                         ],
                         'customer' => [
                             'user_id' => $customer->id,
                             'name' => $customer->name,
                             'email' => $customer->email,
-                            'organization_name' =>
-                                $assessment->organization_name,
+                            'organization_name' => $assessment->organization_name,
                             'contact_name' => $contact?->name,
                             'contact_email' => $contact?->email,
                             'contact_phone' => $contact?->phone,
                         ],
                         'commercial' => [
-                            'currency' =>
-                                $locked->currency,
-                            'base_subtotal' =>
-                                (string) $locked->base_subtotal,
-                            'credit_eligible' =>
-                                (bool) $locked->credit_eligible,
-                            'credit_amount' =>
-                                (string) $locked->credit_amount,
-                            'net_subtotal' =>
-                                (string) $locked->net_subtotal,
-                            'tax_rate' =>
-                                (string) $locked->tax_rate,
-                            'tax_amount' =>
-                                (string) $locked->tax_amount,
-                            'total' =>
-                                (string) $locked->total,
-                            'credit_window_days' =>
-                                $locked->credit_window_days,
-                            'credit_source_paid_at' =>
-                                $locked->credit_source_paid_at?->toISOString(),
-                            'credit_expires_at' =>
-                                $locked->credit_expires_at?->toISOString(),
-                            'credit_reason' =>
-                                data_get(
-                                    $locked->meta,
-                                    'credit_policy.reason'
-                                ),
+                            'currency' => $locked->currency,
+                            'base_subtotal' => (string) $locked->base_subtotal,
+                            'credit_eligible' => (bool) $locked->credit_eligible,
+                            'credit_amount' => (string) $locked->credit_amount,
+                            'net_subtotal' => (string) $locked->net_subtotal,
+                            'tax_rate' => (string) $locked->tax_rate,
+                            'tax_amount' => (string) $locked->tax_amount,
+                            'total' => (string) $locked->total,
+                            'credit_window_days' => $locked->credit_window_days,
+                            'credit_source_paid_at' => $locked->credit_source_paid_at?->toISOString(),
+                            'credit_expires_at' => $locked->credit_expires_at?->toISOString(),
+                            'credit_reason' => data_get(
+                                $locked->meta,
+                                'credit_policy.reason'
+                            ),
                         ],
                     ],
                     'document_class' => null,
@@ -448,8 +375,7 @@ class DiagnosisDetailedRoadmapCommercialService
                     'security_code' => null,
                     'fiscal_meta' => [
                         'fiscal_document_pending' => true,
-                        'source' =>
-                            'lauda360_detailed_roadmap',
+                        'source' => 'lauda360_detailed_roadmap',
                     ],
                     'provider' => null,
                     'provider_invoice_id' => null,
@@ -458,41 +384,27 @@ class DiagnosisDetailedRoadmapCommercialService
                 ]);
 
                 InvoiceItem::create([
-                    'invoice_id' =>
-                        $invoice->id,
+                    'invoice_id' => $invoice->id,
                     'service_id' => null,
-                    'description' =>
-                        data_get(
-                            $locked->meta,
-                            'offer_name',
-                            'Roadmap Detallado LAUDA 360'
-                        ),
+                    'description' => data_get(
+                        $locked->meta,
+                        'offer_name',
+                        'Roadmap Detallado LAUDA 360'
+                    ),
                     'quantity' => 1,
-                    'unit_price' =>
-                        $locked->base_subtotal,
-                    'line_subtotal' =>
-                        $locked->base_subtotal,
-                    'discount_amount' =>
-                        $locked->credit_amount,
-                    'tax_rate' =>
-                        $locked->tax_rate,
-                    'tax_amount' =>
-                        $locked->tax_amount,
-                    'line_total' =>
-                        $locked->total,
+                    'unit_price' => $locked->base_subtotal,
+                    'line_subtotal' => $locked->base_subtotal,
+                    'discount_amount' => $locked->credit_amount,
+                    'tax_rate' => $locked->tax_rate,
+                    'tax_amount' => $locked->tax_amount,
+                    'line_total' => $locked->total,
                     'meta' => [
-                        'source' =>
-                            'lauda360_detailed_roadmap',
-                        'diagnosis_assessment_id' =>
-                            $assessment->id,
-                        'detailed_roadmap_order_id' =>
-                            $locked->id,
-                        'expanded_report_order_id' =>
-                            $locked->expanded_report_order_id,
-                        'credit_eligible' =>
-                            (bool) $locked->credit_eligible,
-                        'credit_amount' =>
-                            (string) $locked->credit_amount,
+                    'source' => 'lauda360_detailed_roadmap',
+                    'diagnosis_assessment_id' => $assessment->id,
+                    'detailed_roadmap_order_id' => $locked->id,
+                    'expanded_report_order_id' => $locked->expanded_report_order_id,
+                    'credit_eligible' => (bool) $locked->credit_eligible,
+                    'credit_amount' => (string) $locked->credit_amount,
                     ],
                 ]);
 
@@ -516,14 +428,10 @@ class DiagnosisDetailedRoadmapCommercialService
                 }
 
                 $locked->forceFill([
-                    'subscriber_id' =>
-                        $subscriber->id,
-                    'company_id' =>
-                        $company->id,
-                    'invoice_id' =>
-                        $invoice->id,
-                    'status' =>
-                        DiagnosisDetailedRoadmapOrder::STATUS_INVOICED,
+                    'subscriber_id' => $subscriber->id,
+                    'company_id' => $company->id,
+                    'invoice_id' => $invoice->id,
+                    'status' => DiagnosisDetailedRoadmapOrder::STATUS_INVOICED,
                     'invoiced_at' => now(),
                 ])->save();
 
@@ -537,8 +445,7 @@ class DiagnosisDetailedRoadmapCommercialService
                         'invoice_id' => $invoice->id,
                         'invoice_number' => $invoice->number,
                         'subscription_id' => null,
-                        'credit_amount' =>
-                            (string) $locked->credit_amount,
+                        'credit_amount' => (string) $locked->credit_amount,
                         'actor_user_id' => $actor->id,
                     ],
                     ['user_id' => $actor->id]
@@ -637,10 +544,8 @@ class DiagnosisDetailedRoadmapCommercialService
                 if ($outstanding <= 0) {
                     if ($invoice->status === 'paid') {
                         $locked->forceFill([
-                            'status' =>
-                                DiagnosisDetailedRoadmapOrder::STATUS_PAID,
-                            'paid_at' =>
-                                $locked->paid_at ?? now(),
+                            'status' => DiagnosisDetailedRoadmapOrder::STATUS_PAID,
+                            'paid_at' => $locked->paid_at ?? now(),
                         ])->save();
 
                         $existing =
@@ -666,27 +571,18 @@ class DiagnosisDetailedRoadmapCommercialService
                 }
 
                 $payment = Payment::create([
-                    'company_id' =>
-                        $invoice->company_id,
-                    'invoice_id' =>
-                        $invoice->id,
-                    'method' =>
-                        $method,
-                    'currency' =>
-                        $invoice->currency,
-                    'amount' =>
-                        $outstanding,
+                    'company_id' => $invoice->company_id,
+                    'invoice_id' => $invoice->id,
+                    'method' => $method,
+                    'currency' => $invoice->currency,
+                    'amount' => $outstanding,
                     'paid_at' => now(),
                     'reference' => $reference,
                     'meta' => [
-                        'source' =>
-                            'lauda360_detailed_roadmap',
-                        'detailed_roadmap_order_id' =>
-                            $locked->id,
-                        'diagnosis_assessment_id' =>
-                            $locked->diagnosis_assessment_id,
-                        'recorded_by_user_id' =>
-                            $actor->id,
+                        'source' => 'lauda360_detailed_roadmap',
+                        'detailed_roadmap_order_id' => $locked->id,
+                        'diagnosis_assessment_id' => $locked->diagnosis_assessment_id,
+                        'recorded_by_user_id' => $actor->id,
                     ],
                 ]);
 
@@ -726,20 +622,15 @@ class DiagnosisDetailedRoadmapCommercialService
                 }
 
                 PaymentTransaction::create([
-                    'user_id' =>
-                        $locked->user_id,
-                    'company_id' =>
-                        $invoice->company_id,
+                    'user_id' => $locked->user_id,
+                    'company_id' => $invoice->company_id,
                     'subscription_id' => null,
-                    'payable_type' =>
-                        Invoice::class,
-                    'payable_id' =>
-                        $invoice->id,
+                    'payable_type' => Invoice::class,
+                    'payable_id' => $invoice->id,
                     'provider' => 'manual',
                     'provider_mode' => 'live',
-                    'provider_transaction_id' =>
-                        $reference
-                        ?: 'manual-payment-' . $payment->id,
+                    'provider_transaction_id' => $reference
+                        ?: 'manual-payment-'.$payment->id,
                     'provider_payment_intent_id' => null,
                     'provider_checkout_session_id' => null,
                     'provider_customer_id' => null,
@@ -749,8 +640,7 @@ class DiagnosisDetailedRoadmapCommercialService
                     'payment_method_last4' => null,
                     'amount' => $payment->amount,
                     'tax_amount' => $invoice->tax_total,
-                    'discount_amount' =>
-                        $invoice->discount_total,
+                    'discount_amount' => $invoice->discount_total,
                     'fee_amount' => null,
                     'net_amount' => $payment->amount,
                     'currency' => $payment->currency,
@@ -763,16 +653,12 @@ class DiagnosisDetailedRoadmapCommercialService
                         $payment->id
                     ),
                     'metadata' => [
-                        'source' =>
-                            'lauda360_detailed_roadmap',
+                        'source' => 'lauda360_detailed_roadmap',
                         'payment_id' => $payment->id,
                         'invoice_id' => $invoice->id,
-                        'detailed_roadmap_order_id' =>
-                            $locked->id,
-                        'diagnosis_assessment_id' =>
-                            $locked->diagnosis_assessment_id,
-                        'recorded_by_user_id' =>
-                            $actor->id,
+                        'detailed_roadmap_order_id' => $locked->id,
+                        'diagnosis_assessment_id' => $locked->diagnosis_assessment_id,
+                        'recorded_by_user_id' => $actor->id,
                     ],
                     'authorized_at' => $payment->paid_at,
                     'captured_at' => $payment->paid_at,
@@ -784,32 +670,22 @@ class DiagnosisDetailedRoadmapCommercialService
                 ]);
 
                 $locked->forceFill([
-                    'status' =>
-                        DiagnosisDetailedRoadmapOrder::STATUS_PAID,
-                    'paid_at' =>
-                        $payment->paid_at,
+                    'status' => DiagnosisDetailedRoadmapOrder::STATUS_PAID,
+                    'paid_at' => $payment->paid_at,
                 ])->save();
 
                 AuditService::log(
                     'diagnosis_detailed_roadmap_paid',
                     $locked,
                     [
-                        'assessment_id' =>
-                            $locked->diagnosis_assessment_id,
-                        'invoice_id' =>
-                            $invoice->id,
-                        'payment_id' =>
-                            $payment->id,
-                        'amount' =>
-                            (string) $payment->amount,
-                        'currency' =>
-                            $payment->currency,
-                        'method' =>
-                            $payment->method,
-                        'credit_amount' =>
-                            (string) $locked->credit_amount,
-                        'actor_user_id' =>
-                            $actor->id,
+                        'assessment_id' => $locked->diagnosis_assessment_id,
+                        'invoice_id' => $invoice->id,
+                        'payment_id' => $payment->id,
+                        'amount' => (string) $payment->amount,
+                        'currency' => $payment->currency,
+                        'method' => $payment->method,
+                        'credit_amount' => (string) $locked->credit_amount,
+                        'actor_user_id' => $actor->id,
                     ],
                     ['user_id' => $actor->id]
                 );
@@ -866,61 +742,39 @@ class DiagnosisDetailedRoadmapCommercialService
             'id' => $order->id,
             'status' => $order->status,
             'currency' => $order->currency,
-            'base_subtotal' =>
-                (string) $order->base_subtotal,
-            'credit_eligible' =>
-                (bool) $order->credit_eligible,
-            'credit_amount' =>
-                (string) $order->credit_amount,
-            'net_subtotal' =>
-                (string) $order->net_subtotal,
-            'tax_rate' =>
-                (string) $order->tax_rate,
-            'tax_amount' =>
-                (string) $order->tax_amount,
-            'total' =>
-                (string) $order->total,
-            'credit_window_days' =>
-                $order->credit_window_days,
-            'credit_source_paid_at' =>
-                $order->credit_source_paid_at?->toISOString(),
-            'credit_expires_at' =>
-                $order->credit_expires_at?->toISOString(),
-            'credit_reason' =>
-                data_get(
-                    $order->meta,
-                    'credit_policy.reason'
-                ),
-            'requested_at' =>
-                $order->requested_at?->toISOString(),
-            'invoiced_at' =>
-                $order->invoiced_at?->toISOString(),
-            'paid_at' =>
-                $order->paid_at?->toISOString(),
-            'paid_access' =>
-                $order->isPaid()
+            'base_subtotal' => (string) $order->base_subtotal,
+            'credit_eligible' => (bool) $order->credit_eligible,
+            'credit_amount' => (string) $order->credit_amount,
+            'net_subtotal' => (string) $order->net_subtotal,
+            'tax_rate' => (string) $order->tax_rate,
+            'tax_amount' => (string) $order->tax_amount,
+            'total' => (string) $order->total,
+            'credit_window_days' => $order->credit_window_days,
+            'credit_source_paid_at' => $order->credit_source_paid_at?->toISOString(),
+            'credit_expires_at' => $order->credit_expires_at?->toISOString(),
+            'credit_reason' => data_get(
+                $order->meta,
+                'credit_policy.reason'
+            ),
+            'requested_at' => $order->requested_at?->toISOString(),
+            'invoiced_at' => $order->invoiced_at?->toISOString(),
+            'paid_at' => $order->paid_at?->toISOString(),
+            'paid_access' => $order->isPaid()
                 && $invoice?->status === 'paid',
             'invoice' => $invoice
                 ? [
-                    'id' => $invoice->id,
-                    'number' => $invoice->number,
-                    'status' => $invoice->status,
-                    'currency' => $invoice->currency,
-                    'subtotal' =>
-                        (string) $invoice->subtotal,
-                    'discount_total' =>
-                        (string) $invoice->discount_total,
-                    'tax_total' =>
-                        (string) $invoice->tax_total,
-                    'total' =>
-                        (string) $invoice->total,
-                    'amount_paid' =>
-                        (string) $invoice->amount_paid,
-                    'issued_on' =>
-                        $invoice->issued_on?->toDateString(),
-                    'due_on' =>
-                        $invoice->due_on?->toDateString(),
-                ]
+                'id' => $invoice->id,
+                'number' => $invoice->number,
+                'status' => $invoice->status,
+                'currency' => $invoice->currency,
+                'subtotal' => (string) $invoice->subtotal,
+                'discount_total' => (string) $invoice->discount_total,
+                'tax_total' => (string) $invoice->tax_total,
+                'total' => (string) $invoice->total,
+                'amount_paid' => (string) $invoice->amount_paid,
+                'issued_on' => $invoice->issued_on?->toDateString(),
+                'due_on' => $invoice->due_on?->toDateString(),
+            ]
                 : null,
         ];
     }
@@ -933,8 +787,7 @@ class DiagnosisDetailedRoadmapCommercialService
         if (! $order) {
             return [
                 'eligible' => false,
-                'reason' =>
-                    'no_expanded_report_order',
+                'reason' => 'no_expanded_report_order',
                 'paid_at' => null,
                 'expires_at' => null,
             ];
@@ -950,13 +803,11 @@ class DiagnosisDetailedRoadmapCommercialService
         ) {
             return [
                 'eligible' => false,
-                'reason' =>
-                    'expanded_report_not_paid',
+                'reason' => 'expanded_report_not_paid',
                 'paid_at' => $order->paid_at,
-                'expires_at' =>
-                    $order->paid_at
-                        ?->copy()
-                        ->addDays($windowDays),
+                'expires_at' => $order->paid_at
+                    ?->copy()
+                    ->addDays($windowDays),
             ];
         }
 
@@ -967,8 +818,7 @@ class DiagnosisDetailedRoadmapCommercialService
         if ($requestedAt->lt($paidAt)) {
             return [
                 'eligible' => false,
-                'reason' =>
-                    'payment_date_invalid',
+                'reason' => 'payment_date_invalid',
                 'paid_at' => $paidAt,
                 'expires_at' => $expiresAt,
             ];
@@ -977,8 +827,7 @@ class DiagnosisDetailedRoadmapCommercialService
         if ($requestedAt->gt($expiresAt)) {
             return [
                 'eligible' => false,
-                'reason' =>
-                    'credit_window_expired',
+                'reason' => 'credit_window_expired',
                 'paid_at' => $paidAt,
                 'expires_at' => $expiresAt,
             ];
@@ -986,8 +835,7 @@ class DiagnosisDetailedRoadmapCommercialService
 
         return [
             'eligible' => true,
-            'reason' =>
-                'expanded_report_paid_within_window',
+            'reason' => 'expanded_report_paid_within_window',
             'paid_at' => $paidAt,
             'expires_at' => $expiresAt,
         ];
@@ -1091,30 +939,25 @@ class DiagnosisDetailedRoadmapCommercialService
         if (! $subscriber) {
             $subscriber =
                 Subscriber::create([
-                    'name' =>
+                    'name' => $this->organizationName(
+                        $assessment
+                    ),
+                    'slug' => $this->uniqueSlug(
+                        'subscribers',
                         $this->organizationName(
                             $assessment
-                        ),
-                    'slug' =>
-                        $this->uniqueSlug(
-                            'subscribers',
-                            $this->organizationName(
-                                $assessment
-                            )
-                        ),
+                        )
+                    ),
                     'country_code' => 'DO',
                     'currency' => 'DOP',
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
                     'provider' => null,
                     'provider_mode' => 'live',
                     'provider_customer_id' => null,
                     'active' => true,
                     'meta' => [
-                        'source' =>
-                            'lauda360_detailed_roadmap',
-                        'created_from_diagnosis_assessment_id' =>
-                            $assessment->id,
+                    'source' => 'lauda360_detailed_roadmap',
+                    'created_from_diagnosis_assessment_id' => $assessment->id,
                     ],
                 ]);
         }
@@ -1139,8 +982,7 @@ class DiagnosisDetailedRoadmapCommercialService
 
             if (! $company->subscriber_id) {
                 $company->forceFill([
-                    'subscriber_id' =>
-                        $subscriber->id,
+                    'subscriber_id' => $subscriber->id,
                 ])->save();
             }
 
@@ -1161,8 +1003,7 @@ class DiagnosisDetailedRoadmapCommercialService
         if ($company) {
             if (! $company->owner_user_id) {
                 $company->forceFill([
-                    'owner_user_id' =>
-                        $user->id,
+                    'owner_user_id' => $user->id,
                 ])->save();
             }
 
@@ -1173,20 +1014,17 @@ class DiagnosisDetailedRoadmapCommercialService
         }
 
         $company = Company::create([
-            'name' =>
+            'name' => $this->organizationName(
+                $assessment
+            ),
+            'slug' => $this->uniqueSlug(
+                'companies',
                 $this->organizationName(
                     $assessment
-                ),
-            'slug' =>
-                $this->uniqueSlug(
-                    'companies',
-                    $this->organizationName(
-                        $assessment
-                    )
-                ),
+                )
+            ),
             'currency' => 'DOP',
-            'timezone' =>
-                'America/Santo_Domingo',
+            'timezone' => 'America/Santo_Domingo',
             'owner_user_id' => $user->id,
             'subscriber_id' => $subscriber->id,
             'active' => true,
@@ -1205,10 +1043,8 @@ class DiagnosisDetailedRoadmapCommercialService
         DB::table(
             'subscriber_user'
         )->insertOrIgnore([
-            'subscriber_id' =>
-                $subscriber->id,
-            'user_id' =>
-                $user->id,
+            'subscriber_id' => $subscriber->id,
+            'user_id' => $user->id,
             'role' => 'owner',
             'active' => 1,
             'created_at' => now(),
@@ -1271,7 +1107,7 @@ class DiagnosisDetailedRoadmapCommercialService
                 ->exists()
         ) {
             $slug =
-                $base . '-' . $suffix;
+                $base.'-'.$suffix;
 
             $suffix++;
         }

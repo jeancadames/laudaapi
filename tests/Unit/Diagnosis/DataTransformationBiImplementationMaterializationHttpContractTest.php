@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationMaterializationHttpContractTest
-    extends TestCase
+class DataTransformationBiImplementationMaterializationHttpContractTest extends TestCase
 {
     public function test_http_boundary_is_separate_from_legacy_staging_materialize(): void
     {
@@ -68,8 +67,7 @@ class DataTransformationBiImplementationMaterializationHttpContractTest
                 "'status'",
                 "'reused_run'",
                 '202',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -91,8 +89,7 @@ class DataTransformationBiImplementationMaterializationHttpContractTest
                 "'run_uuid'",
                 '$runUuid',
                 '->firstOrFail()',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -113,8 +110,7 @@ class DataTransformationBiImplementationMaterializationHttpContractTest
                 'source_row_sha256',
                 'canonical_payload_sha256',
                 'DataTransformationBiImplementationRow',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -135,8 +131,7 @@ class DataTransformationBiImplementationMaterializationHttpContractTest
                 'TransformationImplementationExecutionService',
                 'DataTransformationBiIntakeV2StagingMaterializationService',
                 'DataTransformationBiNormalizedRow',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

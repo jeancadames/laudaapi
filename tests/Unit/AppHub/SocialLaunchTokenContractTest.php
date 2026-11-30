@@ -25,7 +25,7 @@ class SocialLaunchTokenContractTest extends TestCase
             5
         );
 
-        $user = new User();
+        $user = new User;
         $user->forceFill([
             'id' => 101,
             'name' => 'Cliente Central',
@@ -33,14 +33,14 @@ class SocialLaunchTokenContractTest extends TestCase
             'role' => 'subscriber',
         ]);
 
-        $company = new Company();
+        $company = new Company;
         $company->forceFill([
             'id' => 202,
             'subscriber_id' => 303,
             'name' => 'Empresa Central',
         ]);
 
-        $service = new Service();
+        $service = new Service;
         $service->forceFill([
             'id' => 34,
             'slug' => 'social',

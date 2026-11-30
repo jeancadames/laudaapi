@@ -9,9 +9,10 @@ class DataTransformationBiUx2R1SafeNavigationTest extends TestCase
     private function vueSourceText(): string
     {
         $path = dirname(__DIR__, 3)
-            . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue';
+            .'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue';
         $source = file_get_contents($path);
         self::assertIsString($source);
+
         return $source;
     }
 
@@ -21,7 +22,7 @@ class DataTransformationBiUx2R1SafeNavigationTest extends TestCase
         self::assertStringContainsString('BI13_UX2_R1_SAFE_NAV', $source);
         foreach (['needs', 'proposals', 'requirements', 'links', 'review'] as $section) {
             self::assertStringContainsString("@click=\"bi13Ux2R5Select('{$section}')\"", $source);
-            self::assertSame(1, substr_count($source, 'id="bi-ux2-' . $section . '"'));
+            self::assertSame(1, substr_count($source, 'id="bi-ux2-'.$section.'"'));
         }
         self::assertSame(2, substr_count($source, '@click="saveImplementationDefinitionHumanReview"'));
         self::assertStringContainsString('humanReviewForm.processing', $source);

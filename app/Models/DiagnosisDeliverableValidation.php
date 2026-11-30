@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DiagnosisDeliverableValidation extends Model
 {
     public const TYPE_EXPANDED_REPORT = 'expanded_report';
+
     public const TYPE_DETAILED_ROADMAP = 'detailed_roadmap';
+
     public const TYPE_IMPLEMENTATION_PLAN = 'implementation_plan';
 
     protected $fillable = [

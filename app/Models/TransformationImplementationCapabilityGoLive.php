@@ -4,14 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TransformationImplementationCapabilityGoLive extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_SCHEDULED = 'scheduled';
+
     public const STATUS_LIVE = 'live';
+
     public const STATUS_ROLLED_BACK = 'rolled_back';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
@@ -68,7 +74,7 @@ class TransformationImplementationCapabilityGoLive extends Model
         return $this->belongsTo(User::class, 'went_live_by_user_id');
     }
 
-    public function subscriptionActivation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function subscriptionActivation(): HasOne
     {
         return $this->hasOne(
             TransformationImplementationSubscriptionActivation::class,
@@ -76,13 +82,11 @@ class TransformationImplementationCapabilityGoLive extends Model
         );
     }
 
-
-    public function subscriptionItemActivation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function subscriptionItemActivation(): HasOne
     {
         return $this->hasOne(
             TransformationImplementationSubscriptionItemActivation::class,
             'transformation_implementation_capability_go_live_id'
         );
     }
-
 }

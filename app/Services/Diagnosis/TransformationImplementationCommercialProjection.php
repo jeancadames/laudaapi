@@ -36,9 +36,9 @@ final class TransformationImplementationCommercialProjection
             : null;
 
         $base = '/admin/transformation-360/'
-            . 'implementation-requests/'
-            . $request->id
-            . '/commercial-engagements';
+            .'implementation-requests/'
+            .$request->id
+            .'/commercial-engagements';
 
         $canCreate = $request->status === 'ready_for_commercial'
             && (
@@ -74,10 +74,10 @@ final class TransformationImplementationCommercialProjection
                 'can_authorize' => $canAuthorize,
                 'create_endpoint' => $canCreate ? $base : null,
                 'present_endpoint' => $canPresent
-                    ? $base . '/' . $engagement->id . '/present'
+                    ? $base.'/'.$engagement->id.'/present'
                     : null,
                 'authorize_endpoint' => $canAuthorize
-                    ? $base . '/' . $engagement->id . '/authorize'
+                    ? $base.'/'.$engagement->id.'/authorize'
                     : null,
             ],
         ];
@@ -137,7 +137,7 @@ final class TransformationImplementationCommercialProjection
                 'can_accept' => $engagement->status === 'presented',
                 'accept_endpoint' => $engagement->status === 'presented'
                     ? '/app/transformacion-360/datos-bi/'
-                        . 'propuesta-comercial/aceptar'
+                        .'propuesta-comercial/aceptar'
                     : null,
             ],
         ];
@@ -249,8 +249,7 @@ final class TransformationImplementationCommercialProjection
             'contract_scope_schema_version' => $engagement->contract_scope_schema_version,
             'contracted_scope_snapshot' => $engagement->contracted_scope_snapshot,
             'contracted_deliverables_snapshot' => $engagement->contracted_deliverables_snapshot,
-            'commercial_terms_snapshot' =>
-                $engagement->commercial_terms_snapshot,
+            'commercial_terms_snapshot' => $engagement->commercial_terms_snapshot,
             'presented_at' => $engagement->presented_at?->toISOString(),
             'accepted_at' => $engagement->accepted_at?->toISOString(),
         ];
@@ -271,10 +270,8 @@ final class TransformationImplementationCommercialProjection
         return [
             'status' => (string) $authorization->status,
             'active' => $authorization->isActive(),
-            'authorized_at' =>
-                $authorization->authorized_at?->toISOString(),
-            'revoked_at' =>
-                $authorization->revoked_at?->toISOString(),
+            'authorized_at' => $authorization->authorized_at?->toISOString(),
+            'revoked_at' => $authorization->revoked_at?->toISOString(),
         ];
     }
 }

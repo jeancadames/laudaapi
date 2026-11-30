@@ -11,18 +11,19 @@ final class XmlFromXsdBuilder
 
     public function build(XsdNode $root, array $bag, string $mode = 'compact'): string
     {
-        $w = new XMLWriter();
+        $w = new XMLWriter;
         $w->openMemory();
         $w->startDocument('1.0', 'utf-8');
 
         $ok = $this->emitNode($w, $root, $bag, [], [], $mode);
 
-        if (!$ok && $mode === 'compact') {
+        if (! $ok && $mode === 'compact') {
             $w->startElement($root->name);
             $w->endElement();
         }
 
         $w->endDocument();
+
         return $w->outputMemory();
     }
 
@@ -40,7 +41,7 @@ final class XmlFromXsdBuilder
         // LEAF
         if (count($node->children) === 0) {
             if ($isRepeatable) {
-                $repeatCount = $this->inferRepeatCountForNode($bag, $fullPath . '.', $ctxIndices);
+                $repeatCount = $this->inferRepeatCountForNode($bag, $fullPath.'.', $ctxIndices);
                 $repeatCount = max($repeatCount, $this->inferRepeatCountForLeaf($bag, $fullPath, $ctxIndices));
 
                 if ($repeatCount < 1) {
@@ -88,13 +89,14 @@ final class XmlFromXsdBuilder
             }
 
             $w->endElement();
+
             return true;
         }
 
         // COMPLEX NODE
         $repeatCount = 1;
         if ($isRepeatable) {
-            $repeatCount = $this->inferRepeatCountForNode($bag, $fullPath . '.', $ctxIndices);
+            $repeatCount = $this->inferRepeatCountForNode($bag, $fullPath.'.', $ctxIndices);
             if ($repeatCount < 1) {
                 $repeatCount = 1;
             }
@@ -103,7 +105,7 @@ final class XmlFromXsdBuilder
         $emittedAnyInstance = false;
 
         for ($i = 1; $i <= $repeatCount; $i++) {
-            $tmp = new XMLWriter();
+            $tmp = new XMLWriter;
             $tmp->openMemory();
 
             $tmp->startElement($node->name);
@@ -136,7 +138,7 @@ final class XmlFromXsdBuilder
         $max = 0;
 
         foreach ($bag as $leafPath => $indexedValues) {
-            if (!str_starts_with($leafPath . '.', $prefixPath)) {
+            if (! str_starts_with($leafPath.'.', $prefixPath)) {
                 continue;
             }
 
@@ -146,7 +148,7 @@ final class XmlFromXsdBuilder
                 }
 
                 $vec = $this->idxKeyToVector($idxKey);
-                if (!$this->matchesPrefix($vec, $ctxIndices)) {
+                if (! $this->matchesPrefix($vec, $ctxIndices)) {
                     continue;
                 }
 
@@ -170,7 +172,7 @@ final class XmlFromXsdBuilder
             }
 
             $vec = $this->idxKeyToVector($idxKey);
-            if (!$this->matchesPrefix($vec, $ctxIndices)) {
+            if (! $this->matchesPrefix($vec, $ctxIndices)) {
                 continue;
             }
 
@@ -220,7 +222,7 @@ final class XmlFromXsdBuilder
         $n = count($prefix);
 
         for ($i = 0; $i < $n; $i++) {
-            if (!isset($vec[$i]) || (int) $vec[$i] !== (int) $prefix[$i]) {
+            if (! isset($vec[$i]) || (int) $vec[$i] !== (int) $prefix[$i]) {
                 return false;
             }
         }

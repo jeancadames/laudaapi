@@ -94,8 +94,7 @@ final class DiagnosisAdminLayoutUxContractTest extends TestCase
         );
 
         foreach (
-            [$right, $request, $access, $result]
-            as $position
+            [$right, $request, $access, $result] as $position
         ) {
             $this->assertNotFalse($position);
         }

@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class Transformation360AdminDataBiRequestAwareContractTest
-    extends TestCase
+final class Transformation360AdminDataBiRequestAwareContractTest extends TestCase
 {
     public function test_admin_bi_supervisor_is_request_aware_and_does_not_expose_direct_plan_definition_navigation(): void
     {

@@ -2,8 +2,8 @@
 
 namespace App\Services\Billing;
 
-use App\Models\Company;
 use App\Models\BusinessContract;
+use App\Models\Company;
 use App\Models\Service;
 use App\Models\ServiceCatalog;
 use App\Models\ServiceCommercialQuote;
@@ -147,6 +147,7 @@ final class BusinessPackagePurchases
         if (! $quote) {
             $this->problem(404, 'purchase_not_found', 'No se encontró la compra.');
         }
+
         return $quote;
     }
 
@@ -188,6 +189,7 @@ final class BusinessPackagePurchases
             ->where('effective_at', '>', now())->first(['effective_at', 'products']) : null;
 
         return ['purchase_id' => $publicId, 'invoice_number' => $bill['number'], 'currency' => $summary['currency'],
+            'timezone' => $contract?->timezone ?? $receipt->snapshot['timezone'] ?? null,
             'previous_package_url' => $previous ? route('business.package.manage', $previous, false) : null,
             'manage_url' => $manageUrl,
             'current_period' => $contract ? BusinessContractPeriods::packageSummary($contract, $payment['status'] === 'paid') : null,

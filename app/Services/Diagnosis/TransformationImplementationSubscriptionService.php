@@ -30,16 +30,14 @@ class TransformationImplementationSubscriptionService
             || ! $goLive->went_live_at
         ) {
             throw ValidationException::withMessages([
-                'go_live' =>
-                    'La suscripción LAUDAAPI solo puede '
+                'go_live' => 'La suscripción LAUDAAPI solo puede '
                     .'iniciar después de un Go-Live LIVE.',
             ]);
         }
 
         if (! $subscriber->active) {
             throw ValidationException::withMessages([
-                'subscriber' =>
-                    'El Subscriber debe estar activo.',
+                'subscriber' => 'El Subscriber debe estar activo.',
             ]);
         }
 
@@ -48,8 +46,7 @@ class TransformationImplementationSubscriptionService
             !== (int) $subscriber->id
         ) {
             throw ValidationException::withMessages([
-                'company' =>
-                    'La Company debe pertenecer al mismo '
+                'company' => 'La Company debe pertenecer al mismo '
                     .'Subscriber que recibirá la suscripción.',
             ]);
         }
@@ -60,8 +57,7 @@ class TransformationImplementationSubscriptionService
             true
         )) {
             throw ValidationException::withMessages([
-                'billing_cycle' =>
-                    'El ciclo debe ser monthly o yearly.',
+                'billing_cycle' => 'El ciclo debe ser monthly o yearly.',
             ]);
         }
 
@@ -102,8 +98,7 @@ class TransformationImplementationSubscriptionService
             $currency
         )) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda debe utilizar un código '
+                'currency' => 'La moneda debe utilizar un código '
                     .'ISO de tres letras.',
             ]);
         }
@@ -132,8 +127,7 @@ class TransformationImplementationSubscriptionService
 
             if (! $subscriber->active) {
                 throw ValidationException::withMessages([
-                    'subscriber' =>
-                        'El Subscriber debe permanecer '
+                    'subscriber' => 'El Subscriber debe permanecer '
                         .'activo durante la activación '
                         .'post-Go-Live.',
                 ]);
@@ -175,10 +169,8 @@ class TransformationImplementationSubscriptionService
                 array_merge(
                     $sourceSnapshot,
                     [
-                        'started_from_go_live_id' =>
-                            (int) $goLive->id,
-                        'subscription_items_pending_r2j' =>
-                            true,
+                        'started_from_go_live_id' => (int) $goLive->id,
+                        'subscription_items_pending_r2j' => true,
                     ]
                 )
             );
@@ -199,8 +191,7 @@ class TransformationImplementationSubscriptionService
                 )
             ) {
                 throw ValidationException::withMessages([
-                    'subscription' =>
-                        'Una suscripción creada por '
+                    'subscription' => 'Una suscripción creada por '
                         .'Transformación 360 nunca puede '
                         .'iniciar antes del Go-Live.',
                 ]);
@@ -208,27 +199,17 @@ class TransformationImplementationSubscriptionService
 
             return TransformationImplementationSubscriptionActivation::query()
                 ->create([
-                    'transformation_implementation_capability_go_live_id' =>
-                        $goLive->id,
-                    'subscriber_id' =>
-                        $subscriber->id,
-                    'company_id' =>
-                        $company->id,
-                    'subscription_id' =>
-                        $subscription->id,
-                    'activation_type' =>
-                        $activationType,
-                    'status' =>
-                        TransformationImplementationSubscriptionActivation::STATUS_ACTIVE,
-                    'go_live_at' =>
-                        $goLive->went_live_at,
-                    'subscription_started_at' =>
-                        $subscription->starts_at
+                    'transformation_implementation_capability_go_live_id' => $goLive->id,
+                    'subscriber_id' => $subscriber->id,
+                    'company_id' => $company->id,
+                    'subscription_id' => $subscription->id,
+                    'activation_type' => $activationType,
+                    'status' => TransformationImplementationSubscriptionActivation::STATUS_ACTIVE,
+                    'go_live_at' => $goLive->went_live_at,
+                    'subscription_started_at' => $subscription->starts_at
                         ?? $goLive->went_live_at,
-                    'source_snapshot' =>
-                        $sourceSnapshot,
-                    'created_by_user_id' =>
-                        $userId,
+                    'source_snapshot' => $sourceSnapshot,
+                    'created_by_user_id' => $userId,
                 ]);
         }, 3);
     }
@@ -245,8 +226,7 @@ class TransformationImplementationSubscriptionService
                 !== (int) $company->id
         ) {
             throw ValidationException::withMessages([
-                'activation' =>
-                    'El Go-Live ya fue vinculado a otro '
+                'activation' => 'El Go-Live ya fue vinculado a otro '
                     .'Subscriber/Company.',
             ]);
         }
@@ -256,21 +236,14 @@ class TransformationImplementationSubscriptionService
         TransformationImplementationCapabilityGoLive $goLive
     ): array {
         return [
-            'plan_id' =>
-                $goLive->capability?->phase?->plan?->id,
-            'phase_id' =>
-                $goLive->capability?->phase?->id,
-            'capability_id' =>
-                $goLive->capability?->id,
-            'capability_key' =>
-                $goLive->capability?->capability_key,
-            'capability_label' =>
-                $goLive->capability?->capability_label,
-            'go_live_attempt' =>
-                $goLive->attempt,
-            'went_live_at' =>
-                $goLive->went_live_at
-                    ?->toIso8601String(),
+            'plan_id' => $goLive->capability?->phase?->plan?->id,
+            'phase_id' => $goLive->capability?->phase?->id,
+            'capability_id' => $goLive->capability?->id,
+            'capability_key' => $goLive->capability?->capability_key,
+            'capability_label' => $goLive->capability?->capability_label,
+            'go_live_attempt' => $goLive->attempt,
+            'went_live_at' => $goLive->went_live_at
+                ?->toIso8601String(),
         ];
     }
 }

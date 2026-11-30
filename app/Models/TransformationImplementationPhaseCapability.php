@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TransformationImplementationPhaseCapability extends Model
 {
@@ -32,7 +34,7 @@ class TransformationImplementationPhaseCapability extends Model
         );
     }
 
-    public function execution(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function execution(): HasOne
     {
         return $this->hasOne(
             TransformationImplementationCapabilityExecution::class,
@@ -40,8 +42,7 @@ class TransformationImplementationPhaseCapability extends Model
         );
     }
 
-
-    public function goLives(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function goLives(): HasMany
     {
         return $this->hasMany(
             TransformationImplementationCapabilityGoLive::class,
@@ -49,13 +50,11 @@ class TransformationImplementationPhaseCapability extends Model
         )->orderByDesc('attempt');
     }
 
-
-    public function latestGoLive(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function latestGoLive(): HasOne
     {
         return $this->hasOne(
             TransformationImplementationCapabilityGoLive::class,
             'transformation_implementation_phase_capability_id'
         )->latestOfMany('attempt');
     }
-
 }

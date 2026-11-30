@@ -180,7 +180,7 @@ final class DataBiInformationTenantDeclarationContractTest extends TestCase
             }
         }
         unset($value);
-        if (!array_is_list($data)) {
+        if (! array_is_list($data)) {
             krsort($data, SORT_STRING);
         }
 

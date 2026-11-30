@@ -16,12 +16,9 @@ use RuntimeException;
 final class DataTransformationBiSourceAssetProfilingService
 {
     public function __construct(
-        private readonly DataTransformationBiSourceValueProfiler
-            $profiler,
-        private readonly DataTransformationBiIntakeActorAuthorizationService
-            $authorization
-    ) {
-    }
+        private readonly DataTransformationBiSourceValueProfiler $profiler,
+        private readonly DataTransformationBiIntakeActorAuthorizationService $authorization
+    ) {}
 
     /**
      * Technical profiling owned by LAUDA.
@@ -79,8 +76,7 @@ final class DataTransformationBiSourceAssetProfilingService
                 )
                 ->where(
                     'status',
-                    DataTransformationBiSourceAssetFile
-                        ::STATUS_UPLOADED
+                    DataTransformationBiSourceAssetFile::STATUS_UPLOADED
                 )
                 ->first();
 
@@ -266,8 +262,7 @@ final class DataTransformationBiSourceAssetProfilingService
                     if (
                         $lockedArtifact === null
                         || (string) $lockedArtifact->status
-                            !== DataTransformationBiSourceAssetFile
-                                ::STATUS_UPLOADED
+                            !== DataTransformationBiSourceAssetFile::STATUS_UPLOADED
                     ) {
                         throw ValidationException::withMessages([
                             'source_asset' => [
@@ -296,24 +291,17 @@ final class DataTransformationBiSourceAssetProfilingService
                     }
 
                     $lockedAsset->forceFill([
-                        'data_status' =>
-                            DataTransformationBiSourceAsset
-                                ::DATA_ANALYZED,
+                        'data_status' => DataTransformationBiSourceAsset::DATA_ANALYZED,
 
-                        'profiling_snapshot' =>
-                            $snapshot,
+                        'profiling_snapshot' => $snapshot,
 
-                        'profiled_at' =>
-                            now(),
+                        'profiled_at' => now(),
 
-                        'failure_code' =>
-                            null,
+                        'failure_code' => null,
 
-                        'failure_message' =>
-                            null,
+                        'failure_message' => null,
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
                     ]);
 
                     $lockedAsset->save();
@@ -324,20 +312,15 @@ final class DataTransformationBiSourceAssetProfilingService
             );
 
         return [
-            'source_asset_id' =>
-                (int) $persisted->getKey(),
+            'source_asset_id' => (int) $persisted->getKey(),
 
-            'status' =>
-                (string) $persisted->status,
+            'status' => (string) $persisted->status,
 
-            'data_status' =>
-                (string) $persisted->data_status,
+            'data_status' => (string) $persisted->data_status,
 
-            'profiled_at' =>
-                $persisted->profiled_at?->toISOString(),
+            'profiled_at' => $persisted->profiled_at?->toISOString(),
 
-            'profiling_snapshot' =>
-                $persisted->profiling_snapshot,
+            'profiling_snapshot' => $persisted->profiling_snapshot,
         ];
     }
 
@@ -372,12 +355,9 @@ final class DataTransformationBiSourceAssetProfilingService
             ! in_array(
                 (string) $session->status,
                 [
-                    DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
-                    DataTransformationBiIntakeSession
-                        ::STATUS_READY,
-                    DataTransformationBiIntakeSession
-                        ::STATUS_SUBMITTED_FOR_EVALUATION,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION,
                 ],
                 true
             )
@@ -419,8 +399,7 @@ final class DataTransformationBiSourceAssetProfilingService
         if (
             $asset->archived_at !== null
             || (string) $asset->status
-                === DataTransformationBiSourceAsset
-                    ::STATUS_ARCHIVED
+                === DataTransformationBiSourceAsset::STATUS_ARCHIVED
         ) {
             throw ValidationException::withMessages([
                 'source_asset' => [

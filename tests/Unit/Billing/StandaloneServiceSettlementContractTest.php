@@ -58,7 +58,7 @@ class StandaloneServiceSettlementContractTest extends TestCase
         );
 
         foreach ([
-            "->where(",
+            '->where(',
             "'status'",
             "'activated'",
             'existen activaciones comerciales reales',

@@ -21,14 +21,14 @@ final class CertProcessStore
 
         $zipRelPath = ltrim($zipRelPath, '/');
 
-        if (!$local->exists($zipRelPath)) {
+        if (! $local->exists($zipRelPath)) {
             throw new RuntimeException("ZIP no existe en disk local: {$zipRelPath}");
         }
 
-        $processId = now()->format('Ymd_His') . '_' . bin2hex(random_bytes(4));
+        $processId = now()->format('Ymd_His').'_'.bin2hex(random_bytes(4));
 
         $baseDir = "dgii/cert_process/{$companyId}/{$processId}";
-        $xmlDir  = "{$baseDir}/xml";
+        $xmlDir = "{$baseDir}/xml";
         $metaDir = "{$baseDir}/meta";
 
         // ✅ crear carpetas
@@ -40,7 +40,7 @@ final class CertProcessStore
         $zipPrivateRel = "{$baseDir}/{$wrapperKey}.zip";
 
         $stream = @fopen($srcAbs, 'rb');
-        if (!is_resource($stream)) {
+        if (! is_resource($stream)) {
             throw new RuntimeException("No se pudo abrir ZIP para copiar: {$srcAbs}");
         }
         try {
@@ -51,7 +51,7 @@ final class CertProcessStore
         }
 
         // ✅ extraer SOLO .xml del ZIP y guardarlos en private
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($srcAbs) !== true) {
             throw new RuntimeException("No se pudo abrir ZIP: {$srcAbs}");
         }
@@ -59,16 +59,22 @@ final class CertProcessStore
         $xmlFiles = [];
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = (string) $zip->getNameIndex($i);
-            if ($name === '') continue;
+            if ($name === '') {
+                continue;
+            }
 
             // Seguridad: evitar paths dentro del zip
             $baseName = basename(str_replace('\\', '/', $name));
 
             // Solo XML
-            if (!str_ends_with(mb_strtolower($baseName), '.xml')) continue;
+            if (! str_ends_with(mb_strtolower($baseName), '.xml')) {
+                continue;
+            }
 
             $content = $zip->getFromIndex($i);
-            if ($content === false) continue;
+            if ($content === false) {
+                continue;
+            }
 
             $dest = "{$xmlDir}/{$baseName}";
             $private->put($dest, $content);
@@ -79,14 +85,14 @@ final class CertProcessStore
 
         // ✅ manifest para el front
         $manifest = [
-            'company_id'       => $companyId,
-            'process_id'       => $processId,
-            'wrapper'          => $wrapperKey,
-            'created_at'       => now()->toISOString(),
-            'zip_local_rel'    => $zipRelPath,
-            'zip_private_rel'  => $zipPrivateRel,
-            'xml_dir'          => $xmlDir,
-            'xml_files'        => $xmlFiles,
+            'company_id' => $companyId,
+            'process_id' => $processId,
+            'wrapper' => $wrapperKey,
+            'created_at' => now()->toISOString(),
+            'zip_local_rel' => $zipRelPath,
+            'zip_private_rel' => $zipPrivateRel,
+            'xml_dir' => $xmlDir,
+            'xml_files' => $xmlFiles,
         ];
 
         $private->put(
@@ -95,10 +101,10 @@ final class CertProcessStore
         );
 
         return [
-            'process_id'       => $processId,
-            'base_dir'         => $baseDir,
-            'zip_private_rel'  => $zipPrivateRel,
-            'xml_count'        => count($xmlFiles),
+            'process_id' => $processId,
+            'base_dir' => $baseDir,
+            'zip_private_rel' => $zipPrivateRel,
+            'xml_count' => count($xmlFiles),
         ];
     }
 }

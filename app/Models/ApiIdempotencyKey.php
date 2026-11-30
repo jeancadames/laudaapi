@@ -15,11 +15,11 @@ class ApiIdempotencyKey extends Model
 
     protected $casts = [
         'response_headers' => 'array',
-        'response_body'    => 'array',
-        'response_code'    => 'integer',
-        'locked_at'        => 'datetime',
-        'completed_at'     => 'datetime',
-        'expires_at'       => 'datetime',
+        'response_body' => 'array',
+        'response_code' => 'integer',
+        'locked_at' => 'datetime',
+        'completed_at' => 'datetime',
+        'expires_at' => 'datetime',
     ];
 
     public function company()

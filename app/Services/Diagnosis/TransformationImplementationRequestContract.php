@@ -124,8 +124,7 @@ final class TransformationImplementationRequestContract
     public static function requestability(): array
     {
         return [
-            'initiated_by' =>
-                self::SOURCE_TENANT_ADMIN,
+            'initiated_by' => self::SOURCE_TENANT_ADMIN,
 
             'requires_company' => true,
 
@@ -135,43 +134,36 @@ final class TransformationImplementationRequestContract
 
             'requires_capability_in_plan' => true,
 
-            'required_capability_kind' =>
-                self::REQUIRED_CAPABILITY_KIND,
+            'required_capability_kind' => self::REQUIRED_CAPABILITY_KIND,
 
-            'required_activation_policy' =>
-                self::REQUIRED_ACTIVATION_POLICY,
+            'required_activation_policy' => self::REQUIRED_ACTIVATION_POLICY,
 
-            'requires_company_assessment_plan_alignment' =>
-                true,
+            'requires_company_assessment_plan_alignment' => true,
 
             /*
              * Un doble submit no debe crear dos solicitudes activas
              * para la misma empresa + Plan + capability.
              */
-            'active_request_idempotency_scope' =>
-                'company_plan_capability',
+            'active_request_idempotency_scope' => 'company_plan_capability',
 
             /*
              * Si una solicitud anterior fue cancelada, una nueva
              * solicitud explícita crea un nuevo intento/histórico.
              */
-            'resubmission_after_cancel_creates_new_attempt' =>
-                true,
+            'resubmission_after_cancel_creates_new_attempt' => true,
 
             /*
              * La Definition NO nace en el POST del tenant.
              * Su preparación es una acción posterior de Admin LAUDA.
              */
-            'definition_creation_is_lauda_action' =>
-                true,
+            'definition_creation_is_lauda_action' => true,
 
             /*
              * La Definition originada por una solicitud debe
              * limitarse a la capability solicitada, aunque el Plan
              * contenga otras capabilities.
              */
-            'definition_must_be_scoped_to_requested_capability' =>
-                true,
+            'definition_must_be_scoped_to_requested_capability' => true,
         ];
     }
 
@@ -183,8 +175,7 @@ final class TransformationImplementationRequestContract
         return [
             'request_is_activation' => false,
 
-            'creates_transformation_capability_activation' =>
-                false,
+            'creates_transformation_capability_activation' => false,
 
             'creates_definition_automatically' => false,
 

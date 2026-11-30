@@ -67,8 +67,7 @@ return new class extends Migration
                 'profiling_snapshot'
             )
             ->update([
-                'profiling_status' =>
-                    'completed',
+                'profiling_status' => 'completed',
             ]);
     }
 

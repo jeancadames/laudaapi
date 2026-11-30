@@ -13,7 +13,7 @@ const props = defineProps<{
 const page = usePage()
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'LaudaERP', href: '/erp' },
+    { title: 'Inicio', href: '/app' },
     { title: 'CRM', href: '/erp/crm' },
 ]
 

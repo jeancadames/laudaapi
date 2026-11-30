@@ -4,10 +4,10 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourceDataUploadUiContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourceDataUploadUiContractTest extends TestCase
 {
     private string $view;
+
     private string $routes;
 
     protected function setUp(): void

@@ -1,34 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-
-use App\Http\Controllers\Marketing\ServiceCatalogController;
-
+use App\Http\Controllers\ActivationController;
+use App\Http\Controllers\ActivationRequestController;
 /** Contact, ActivactionRequest, ActivationControllers */
 
 use App\Http\Controllers\ContactRequestController;
-use App\Http\Controllers\ActivationRequestController;
-use App\Http\Controllers\ActivationController;
-
+use App\Http\Controllers\Marketing\ServiceCatalogController;
+use App\Http\Controllers\Subscriber\SecurityController;
 /** Subscribers Controllers */
 
-use App\Http\Controllers\Subscriber\SubscriberDashboardController;
-use App\Http\Controllers\Subscriber\SecurityController;
-use App\Http\Controllers\Subscriber\SubscriberServiceCatalogController;
-use App\Http\Controllers\Subscriber\SubscriberServiceRequestController;
 use App\Http\Controllers\Subscriber\SubscriberActivationController;
-use App\Http\Controllers\Subscriber\SubscriberCompanyController;
-use App\Http\Controllers\Subscriber\SubscriberMyServicesController;
 use App\Http\Controllers\Subscriber\SubscriberAppStoreController;
-use App\Http\Controllers\Subscriber\SubscriberSubscriptionController;
-use App\Http\Controllers\Subscriber\SubscriberServiceActivationController;
-use App\Http\Controllers\Subscriber\SubscriberServiceCancellationController;
+use App\Http\Controllers\Subscriber\SubscriberCompanyController;
 use App\Http\Controllers\Subscriber\SubscriberInvoiceController;
+use App\Http\Controllers\Subscriber\SubscriberMyServicesController;
 use App\Http\Controllers\Subscriber\SubscriberPaymentController;
 use App\Http\Controllers\Subscriber\SubscriberPaymentMethodController;
+use App\Http\Controllers\Subscriber\SubscriberServiceActivationController;
+use App\Http\Controllers\Subscriber\SubscriberServiceCancellationController;
+use App\Http\Controllers\Subscriber\SubscriberServiceCatalogController;
+use App\Http\Controllers\Subscriber\SubscriberServiceRequestController;
+use App\Http\Controllers\Subscriber\SubscriberSubscriptionController;
+use App\Http\Controllers\Subscriber\SubscriberTenantUserController;
 use App\Http\Controllers\Subscriber\SubscriberUsageController;
-use App\Http\Controllers\Subscriber\SubscriberSupportController;
+use App\Http\Middleware\EnsureTenantAdminArea;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,7 +40,6 @@ Route::post('/contact', [ContactRequestController::class, 'store'])->name('conta
 
 /** Activation 30 days free request route (público) */
 Route::post('/activation', [ActivationRequestController::class, 'store'])->name('activation.store');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -127,7 +122,6 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'apphub.onboarded'])
                 ->name('category');
         });
 
-
         // ✅ S10-F4.8-B1 · App Store moderno
         Route::prefix('apps')->name('apps.')->group(function () {
             Route::get('/{serviceKey}', [SubscriberAppStoreController::class, 'show'])
@@ -137,19 +131,6 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'apphub.onboarded'])
             Route::post('/{serviceKey}/checkout', [SubscriberAppStoreController::class, 'checkout'])
                 ->whereIn('serviceKey', ['social', 'crm', 'pos', 'ecf', 'cumplimiento', 'bys'])
                 ->name('checkout');
-        });
-
-        // ✅ Support
-        Route::prefix('support')->name('support.')->group(function () {
-            Route::get('/', [SubscriberSupportController::class, 'index'])->name('index');
-
-            // ✅ Tickets
-            Route::post('/tickets', [SubscriberSupportController::class, 'storeTicket'])->name('tickets.store');
-            Route::get('/tickets/{ticket}', [SubscriberSupportController::class, 'showTicket'])->name('tickets.show');
-            Route::post('/tickets/{ticket}/messages', [SubscriberSupportController::class, 'storeMessage'])->name('tickets.messages.store');
-
-            // ✅ FAQ helpful votes (opcional)
-            Route::post('/faq/{faqItem}/vote', [SubscriberSupportController::class, 'voteFaq'])->name('faq.vote');
         });
 
         /*
@@ -210,39 +191,38 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'apphub.onboarded'])
 */
 Route::get(
     '/subscriber/users',
-    [\App\Http\Controllers\Subscriber\SubscriberTenantUserController::class, 'index']
+    [SubscriberTenantUserController::class, 'index']
 )
     ->middleware(['auth', 'verified'])
     ->name('subscriber.users.index');
 
 Route::post(
     '/subscriber/users',
-    [\App\Http\Controllers\Subscriber\SubscriberTenantUserController::class, 'store']
+    [SubscriberTenantUserController::class, 'store']
 )
     ->middleware(['auth', 'verified'])
     ->name('subscriber.users.store');
 
 Route::patch(
     '/subscriber/users/{member}/role',
-    [\App\Http\Controllers\Subscriber\SubscriberTenantUserController::class, 'updateRole']
+    [SubscriberTenantUserController::class, 'updateRole']
 )
     ->middleware(['auth', 'verified'])
     ->name('subscriber.users.role');
 
 Route::patch(
     '/subscriber/users/{member}/active',
-    [\App\Http\Controllers\Subscriber\SubscriberTenantUserController::class, 'toggleActive']
+    [SubscriberTenantUserController::class, 'toggleActive']
 )
     ->middleware(['auth', 'verified'])
     ->name('subscriber.users.active');
 
 Route::post(
     '/subscriber/users/{member}/resend-access',
-    [\App\Http\Controllers\Subscriber\SubscriberTenantUserController::class, 'resendAccess']
+    [SubscriberTenantUserController::class, 'resendAccess']
 )
     ->middleware(['auth', 'verified'])
     ->name('subscriber.users.resend_access');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -269,7 +249,7 @@ foreach (Route::getRoutes() as $route) {
 
     if (str_starts_with($uri, 'subscriber/')) {
         $route->middleware(
-            \App\Http\Middleware\EnsureTenantAdminArea::class
+            EnsureTenantAdminArea::class
         );
     }
 }

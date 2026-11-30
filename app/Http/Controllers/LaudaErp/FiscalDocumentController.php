@@ -7,6 +7,7 @@ use App\Http\Requests\Fiscal\UpsertFiscalDraftRequest;
 use App\Models\Company;
 use App\Models\FiscalDocument;
 use App\Services\Fiscal\FiscalDocumentIssuerService;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 
 class FiscalDocumentController extends Controller
@@ -22,7 +23,7 @@ class FiscalDocumentController extends Controller
         $data = $request->validated();
 
         // En create sí exigimos document_type_code
-        abort_unless(!empty($data['document_type_code']), 422);
+        abort_unless(! empty($data['document_type_code']), 422);
 
         $doc = $svc->createDraft($company, $data, $user->id);
 
@@ -67,13 +68,6 @@ class FiscalDocumentController extends Controller
 
     private function resolveCompanyForUser($user): ?Company
     {
-        // mismo patrón que usas: company_id si existe, sino por subscriber
-        return Company::query()
-            ->when(
-                !empty($user->company_id),
-                fn($q) => $q->where('id', (int) $user->company_id),
-                fn($q) => $q->where('subscriber_id', (int) ($user->subscriber_id ?? 0))->orderByDesc('id')
-            )
-            ->first();
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

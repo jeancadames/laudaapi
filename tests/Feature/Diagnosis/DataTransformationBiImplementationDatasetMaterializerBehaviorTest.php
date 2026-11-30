@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Diagnosis;
 
+use App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession;
 use App\Models\Company;
 use App\Models\DataTransformationBiCanonicalEntity;
 use App\Models\DataTransformationBiCanonicalField;
 use App\Models\DataTransformationBiCanonicalRegistryVersion;
 use App\Models\DataTransformationBiImplementationDataset;
+use App\Models\DataTransformationBiImplementationMaterializationRun;
 use App\Models\DataTransformationBiImplementationRow;
 use App\Models\DataTransformationBiIntakeSession;
 use App\Models\DataTransformationBiSourceAsset;
@@ -19,13 +21,16 @@ use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationRequest;
 use App\Models\User;
 use App\Services\Diagnosis\DataTransformationBiImplementationDatasetMaterializer;
+use App\Services\Diagnosis\DataTransformationBiImplementationDatasetOrchestrator;
+use App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
-    extends TestCase
+class DataTransformationBiImplementationDatasetMaterializerBehaviorTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -138,14 +143,11 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             [
-                'balance' =>
-                    '100.5',
+                'balance' => '100.5',
 
-                'customer_id' =>
-                    'C-001',
+                'customer_id' => 'C-001',
 
-                'name' =>
-                    'Cliente Uno',
+                'name' => 'Cliente Uno',
             ],
             $firstPayload
         );
@@ -160,14 +162,11 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             [
-                'balance' =>
-                    '250.75',
+                'balance' => '250.75',
 
-                'customer_id' =>
-                    'C-002',
+                'customer_id' => 'C-002',
 
-                'name' =>
-                    'Cliente Dos',
+                'name' => 'Cliente Dos',
             ],
             $secondPayload
         );
@@ -288,7 +287,6 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         );
     }
 
-
     public function test_session_orchestrator_materializes_all_current_validated_mappings(): void
     {
         $fixture =
@@ -317,7 +315,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $orchestrator =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationDatasetOrchestrator::class
+                DataTransformationBiImplementationDatasetOrchestrator::class
             );
 
         $first =
@@ -380,7 +378,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             4,
-            \App\Models\DataTransformationBiImplementationRow::query()
+            DataTransformationBiImplementationRow::query()
                 ->count()
         );
 
@@ -414,7 +412,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             4,
-            \App\Models\DataTransformationBiImplementationRow::query()
+            DataTransformationBiImplementationRow::query()
                 ->count()
         );
     }
@@ -452,32 +450,25 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                 ->replicate();
 
         $newer->forceFill([
-            'mapping_version' =>
-                (int) $fixture['mapping']->mapping_version
+            'mapping_version' => (int) $fixture['mapping']->mapping_version
                 + 1,
 
-            'status' =>
-                DataTransformationBiSourceAssetMapping
-                    ::STATUS_DRAFT,
+            'status' => DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
 
-            'validated_by_user_id' =>
-                null,
+            'validated_by_user_id' => null,
 
-            'validated_at' =>
-                null,
+            'validated_at' => null,
 
-            'created_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'created_by_user_id' => $fixture['admin']->getKey(),
 
-            'updated_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'updated_by_user_id' => $fixture['admin']->getKey(),
         ]);
 
         $newer->save();
 
         $orchestrator =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationDatasetOrchestrator::class
+                DataTransformationBiImplementationDatasetOrchestrator::class
             );
 
         $caught =
@@ -490,14 +481,14 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                 $fixture['admin']
             );
         } catch (
-            \Illuminate\Validation\ValidationException $exception
+            ValidationException $exception
         ) {
             $caught =
                 $exception;
         }
 
         $this->assertInstanceOf(
-            \Illuminate\Validation\ValidationException::class,
+            ValidationException::class,
             $caught
         );
 
@@ -514,21 +505,19 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             0,
-            \App\Models\DataTransformationBiImplementationRow::query()
+            DataTransformationBiImplementationRow::query()
                 ->count()
         );
 
         $this->assertSame(
-            DataTransformationBiSourceAssetMapping
-                ::STATUS_VALIDATED,
+            DataTransformationBiSourceAssetMapping::STATUS_VALIDATED,
             (string) $fixture['mapping']
                 ->fresh()
                 ->status
         );
 
         $this->assertSame(
-            DataTransformationBiSourceAssetMapping
-                ::STATUS_DRAFT,
+            DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
             (string) $newer
                 ->fresh()
                 ->status
@@ -558,17 +547,13 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $sourceAsset->replicate();
 
         $clonedAsset->forceFill([
-            'display_name' =>
-                'R89 · Customers Second Source',
+            'display_name' => 'R89 · Customers Second Source',
 
-            'source_object_name' =>
-                'R89_CUSTOMERS_SECOND',
+            'source_object_name' => 'R89_CUSTOMERS_SECOND',
 
-            'created_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'created_by_user_id' => $fixture['admin']->getKey(),
 
-            'updated_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'updated_by_user_id' => $fixture['admin']->getKey(),
         ]);
 
         $clonedAsset->save();
@@ -577,14 +562,11 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $sourceFile->replicate();
 
         $clonedFile->forceFill([
-            'data_transformation_bi_source_asset_id' =>
-                $clonedAsset->getKey(),
+            'data_transformation_bi_source_asset_id' => $clonedAsset->getKey(),
 
-            'uploaded_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'uploaded_by_user_id' => $fixture['admin']->getKey(),
 
-            'uploaded_at' =>
-                now(),
+            'uploaded_at' => now(),
         ]);
 
         $clonedFile->save();
@@ -597,38 +579,28 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             (int) $clonedFile->getKey();
 
         $clonedAsset->forceFill([
-            'profiling_snapshot' =>
-                $profileSnapshot,
+            'profiling_snapshot' => $profileSnapshot,
         ])->save();
 
         $clonedMapping =
             $mapping->replicate();
 
         $clonedMapping->forceFill([
-            'data_transformation_bi_source_asset_id' =>
-                $clonedAsset->getKey(),
+            'data_transformation_bi_source_asset_id' => $clonedAsset->getKey(),
 
-            'data_transformation_bi_source_asset_file_id' =>
-                $clonedFile->getKey(),
+            'data_transformation_bi_source_asset_file_id' => $clonedFile->getKey(),
 
-            'mapping_version' =>
-                1,
+            'mapping_version' => 1,
 
-            'status' =>
-                DataTransformationBiSourceAssetMapping
-                    ::STATUS_VALIDATED,
+            'status' => DataTransformationBiSourceAssetMapping::STATUS_VALIDATED,
 
-            'created_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'created_by_user_id' => $fixture['admin']->getKey(),
 
-            'updated_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'updated_by_user_id' => $fixture['admin']->getKey(),
 
-            'validated_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'validated_by_user_id' => $fixture['admin']->getKey(),
 
-            'validated_at' =>
-                now(),
+            'validated_at' => now(),
         ]);
 
         $clonedMapping->save();
@@ -647,37 +619,28 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                 $fieldMapping->replicate();
 
             $clone->forceFill([
-                'data_transformation_bi_source_asset_mapping_id' =>
-                    $clonedMapping->getKey(),
+                'data_transformation_bi_source_asset_mapping_id' => $clonedMapping->getKey(),
 
-                'created_by_user_id' =>
-                    $fixture['admin']->getKey(),
+                'created_by_user_id' => $fixture['admin']->getKey(),
 
-                'updated_by_user_id' =>
-                    $fixture['admin']->getKey(),
+                'updated_by_user_id' => $fixture['admin']->getKey(),
 
-                'validated_by_user_id' =>
-                    $fixture['admin']->getKey(),
+                'validated_by_user_id' => $fixture['admin']->getKey(),
 
-                'validated_at' =>
-                    now(),
+                'validated_at' => now(),
             ]);
 
             $clone->save();
         }
 
         return [
-            'asset' =>
-                $clonedAsset,
+            'asset' => $clonedAsset,
 
-            'artifact' =>
-                $clonedFile,
+            'artifact' => $clonedFile,
 
-            'mapping' =>
-                $clonedMapping,
+            'mapping' => $clonedMapping,
         ];
     }
-
 
     public function test_materialization_dispatch_reservation_is_idempotent(): void
     {
@@ -697,7 +660,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         $first =
@@ -712,8 +675,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         );
 
         $this->assertSame(
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::STATUS_QUEUED,
+            DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED,
             (string) $first['run']->status
         );
 
@@ -761,8 +723,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             1,
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::query()
+            DataTransformationBiImplementationMaterializationRun::query()
                 ->count()
         );
     }
@@ -785,7 +746,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         $first =
@@ -796,12 +757,9 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             );
 
         $first['run']->forceFill([
-            'status' =>
-                \App\Models\DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_PROCESSING,
+            'status' => DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING,
 
-            'started_at' =>
-                now(),
+            'started_at' => now(),
         ])->save();
 
         $second =
@@ -821,15 +779,13 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         );
 
         $this->assertSame(
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::STATUS_PROCESSING,
+            DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING,
             (string) $second['run']->status
         );
 
         $this->assertSame(
             1,
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::query()
+            DataTransformationBiImplementationMaterializationRun::query()
                 ->count()
         );
     }
@@ -852,7 +808,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         $first =
@@ -863,12 +819,9 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             );
 
         $first['run']->forceFill([
-            'status' =>
-                \App\Models\DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_COMPLETED,
+            'status' => DataTransformationBiImplementationMaterializationRun::STATUS_COMPLETED,
 
-            'finished_at' =>
-                now(),
+            'finished_at' => now(),
         ])->save();
 
         $second =
@@ -893,23 +846,20 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         );
 
         $this->assertSame(
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::STATUS_QUEUED,
+            DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED,
             (string) $second['run']->status
         );
 
         $this->assertSame(
             2,
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::query()
+            DataTransformationBiImplementationMaterializationRun::query()
                 ->count()
         );
     }
 
-
     public function test_materialization_dispatch_redelivers_queued_run_but_not_processing_run(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $fixture =
             $this->makeFixture([
@@ -927,7 +877,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         /*
@@ -944,8 +894,8 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $first['reused']
         );
 
-        \Illuminate\Support\Facades\Queue::assertPushed(
-            \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession::class,
+        Queue::assertPushed(
+            MaterializeDataTransformationBiImplementationSession::class,
             function ($job) use (
                 $first,
                 $fixture
@@ -997,8 +947,8 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             (int) $second['run']->getKey()
         );
 
-        \Illuminate\Support\Facades\Queue::assertPushed(
-            \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession::class,
+        Queue::assertPushed(
+            MaterializeDataTransformationBiImplementationSession::class,
             2
         );
 
@@ -1007,12 +957,9 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
          * run but MUST NOT enqueue additional deliveries.
          */
         $first['run']->forceFill([
-            'status' =>
-                \App\Models\DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_PROCESSING,
+            'status' => DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING,
 
-            'started_at' =>
-                now(),
+            'started_at' => now(),
         ])->save();
 
         $third =
@@ -1031,15 +978,14 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             (int) $third['run']->getKey()
         );
 
-        \Illuminate\Support\Facades\Queue::assertPushed(
-            \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession::class,
+        Queue::assertPushed(
+            MaterializeDataTransformationBiImplementationSession::class,
             2
         );
 
         $this->assertSame(
             1,
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::query()
+            DataTransformationBiImplementationMaterializationRun::query()
                 ->count()
         );
     }
@@ -1067,7 +1013,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         $reservation =
@@ -1081,7 +1027,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $reservation['run'];
 
         $job =
-            new \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession(
+            new MaterializeDataTransformationBiImplementationSession(
                 (int) $run->getKey(),
                 (string) $run->run_uuid,
                 (int) $fixture['request']->getKey(),
@@ -1092,7 +1038,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $job->handle(
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationDatasetOrchestrator::class
+                DataTransformationBiImplementationDatasetOrchestrator::class
             )
         );
 
@@ -1100,8 +1046,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $run->fresh();
 
         $this->assertSame(
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::STATUS_COMPLETED,
+            DataTransformationBiImplementationMaterializationRun::STATUS_COMPLETED,
             (string) $fresh->status
         );
 
@@ -1155,7 +1100,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             2,
-            \App\Models\DataTransformationBiImplementationRow::query()
+            DataTransformationBiImplementationRow::query()
                 ->count()
         );
     }
@@ -1185,32 +1130,25 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                 ->replicate();
 
         $newer->forceFill([
-            'mapping_version' =>
-                (int) $fixture['mapping']->mapping_version
+            'mapping_version' => (int) $fixture['mapping']->mapping_version
                 + 1,
 
-            'status' =>
-                DataTransformationBiSourceAssetMapping
-                    ::STATUS_DRAFT,
+            'status' => DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
 
-            'validated_by_user_id' =>
-                null,
+            'validated_by_user_id' => null,
 
-            'validated_at' =>
-                null,
+            'validated_at' => null,
 
-            'created_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'created_by_user_id' => $fixture['admin']->getKey(),
 
-            'updated_by_user_id' =>
-                $fixture['admin']->getKey(),
+            'updated_by_user_id' => $fixture['admin']->getKey(),
         ]);
 
         $newer->save();
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         $reservation =
@@ -1224,7 +1162,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $reservation['run'];
 
         $job =
-            new \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession(
+            new MaterializeDataTransformationBiImplementationSession(
                 (int) $run->getKey(),
                 (string) $run->run_uuid,
                 (int) $fixture['request']->getKey(),
@@ -1239,18 +1177,18 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         try {
             $job->handle(
                 app(
-                    \App\Services\Diagnosis\DataTransformationBiImplementationDatasetOrchestrator::class
+                    DataTransformationBiImplementationDatasetOrchestrator::class
                 )
             );
         } catch (
-            \Illuminate\Validation\ValidationException $exception
+            ValidationException $exception
         ) {
             $caught =
                 $exception;
         }
 
         $this->assertInstanceOf(
-            \Illuminate\Validation\ValidationException::class,
+            ValidationException::class,
             $caught
         );
 
@@ -1258,8 +1196,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $run->fresh();
 
         $this->assertSame(
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::STATUS_FAILED,
+            DataTransformationBiImplementationMaterializationRun::STATUS_FAILED,
             (string) $fresh->status
         );
 
@@ -1280,7 +1217,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             0,
-            \App\Models\DataTransformationBiImplementationRow::query()
+            DataTransformationBiImplementationRow::query()
                 ->count()
         );
     }
@@ -1303,7 +1240,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         $reservation =
@@ -1321,21 +1258,16 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
          * delayed job reached a worker.
          */
         $run->forceFill([
-            'status' =>
-                \App\Models\DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_FAILED,
+            'status' => DataTransformationBiImplementationMaterializationRun::STATUS_FAILED,
 
-            'failure_code' =>
-                'synthetic_stale_run',
+            'failure_code' => 'synthetic_stale_run',
 
-            'failure_message' =>
-                'Synthetic stale run.',
-            'finished_at' =>
-                now(),
+            'failure_message' => 'Synthetic stale run.',
+            'finished_at' => now(),
         ])->save();
 
         $job =
-            new \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession(
+            new MaterializeDataTransformationBiImplementationSession(
                 (int) $run->getKey(),
                 (string) $run->run_uuid,
                 (int) $fixture['request']->getKey(),
@@ -1346,7 +1278,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $job->handle(
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationDatasetOrchestrator::class
+                DataTransformationBiImplementationDatasetOrchestrator::class
             )
         );
 
@@ -1354,8 +1286,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $run->fresh();
 
         $this->assertSame(
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::STATUS_FAILED,
+            DataTransformationBiImplementationMaterializationRun::STATUS_FAILED,
             (string) $fresh->status
         );
 
@@ -1372,15 +1303,14 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             0,
-            \App\Models\DataTransformationBiImplementationRow::query()
+            DataTransformationBiImplementationRow::query()
                 ->count()
         );
     }
 
-
     public function test_admin_http_can_enqueue_and_poll_materialization_run(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $fixture =
             $this->makeFixture([
@@ -1404,11 +1334,9 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             route(
                 'admin.transformation360.implementation_requests.standard_intake_v2.implementation_datasets.materialize',
                 [
-                    'implementationRequest' =>
-                        $fixture['request']->getKey(),
+                    'implementationRequest' => $fixture['request']->getKey(),
 
-                    'sessionId' =>
-                        $fixture['session']->getKey(),
+                    'sessionId' => $fixture['session']->getKey(),
                 ]
             );
 
@@ -1425,8 +1353,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             )
             ->assertJsonPath(
                 'materialization.status',
-                \App\Models\DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_QUEUED
+                DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED
             )
             ->assertJsonPath(
                 'materialization.reused_run',
@@ -1443,8 +1370,8 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $runUuid
         );
 
-        \Illuminate\Support\Facades\Queue::assertPushed(
-            \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession::class,
+        Queue::assertPushed(
+            MaterializeDataTransformationBiImplementationSession::class,
             1
         );
 
@@ -1452,14 +1379,11 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             route(
                 'admin.transformation360.implementation_requests.standard_intake_v2.implementation_datasets.materialization_runs.show',
                 [
-                    'implementationRequest' =>
-                        $fixture['request']->getKey(),
+                    'implementationRequest' => $fixture['request']->getKey(),
 
-                    'sessionId' =>
-                        $fixture['session']->getKey(),
+                    'sessionId' => $fixture['session']->getKey(),
 
-                    'runUuid' =>
-                        $runUuid,
+                    'runUuid' => $runUuid,
                 ]
             );
 
@@ -1477,14 +1401,13 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             )
             ->assertJsonPath(
                 'materialization.status',
-                \App\Models\DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_QUEUED
+                DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED
             );
     }
 
     public function test_admin_http_reuses_queued_run_and_redelivers_job(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $fixture =
             $this->makeFixture([
@@ -1508,11 +1431,9 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             route(
                 'admin.transformation360.implementation_requests.standard_intake_v2.implementation_datasets.materialize',
                 [
-                    'implementationRequest' =>
-                        $fixture['request']->getKey(),
+                    'implementationRequest' => $fixture['request']->getKey(),
 
-                    'sessionId' =>
-                        $fixture['session']->getKey(),
+                    'sessionId' => $fixture['session']->getKey(),
                 ]
             );
 
@@ -1546,8 +1467,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $this->assertSame(
             1,
-            \App\Models\DataTransformationBiImplementationMaterializationRun
-                ::query()
+            DataTransformationBiImplementationMaterializationRun::query()
                 ->count()
         );
 
@@ -1555,15 +1475,15 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
          * QUEUED uses at-least-once delivery to close the reserve->dispatch
          * crash window.
          */
-        \Illuminate\Support\Facades\Queue::assertPushed(
-            \App\Jobs\DataTransformationBi\MaterializeDataTransformationBiImplementationSession::class,
+        Queue::assertPushed(
+            MaterializeDataTransformationBiImplementationSession::class,
             2
         );
     }
 
     public function test_materialization_status_is_scoped_to_exact_session_and_run(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $fixture =
             $this->makeFixture([
@@ -1585,7 +1505,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
 
         $service =
             app(
-                \App\Services\Diagnosis\DataTransformationBiImplementationMaterializationDispatchService::class
+                DataTransformationBiImplementationMaterializationDispatchService::class
             );
 
         $reservation =
@@ -1599,20 +1519,17 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             $reservation['run'];
 
         $wrongUuid =
-            (string) \Illuminate\Support\Str::uuid();
+            (string) Str::uuid();
 
         $wrongUrl =
             route(
                 'admin.transformation360.implementation_requests.standard_intake_v2.implementation_datasets.materialization_runs.show',
                 [
-                    'implementationRequest' =>
-                        $fixture['request']->getKey(),
+                    'implementationRequest' => $fixture['request']->getKey(),
 
-                    'sessionId' =>
-                        $fixture['session']->getKey(),
+                    'sessionId' => $fixture['session']->getKey(),
 
-                    'runUuid' =>
-                        $wrongUuid,
+                    'runUuid' => $wrongUuid,
                 ]
             );
 
@@ -1625,14 +1542,11 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             route(
                 'admin.transformation360.implementation_requests.standard_intake_v2.implementation_datasets.materialization_runs.show',
                 [
-                    'implementationRequest' =>
-                        $fixture['request']->getKey(),
+                    'implementationRequest' => $fixture['request']->getKey(),
 
-                    'sessionId' =>
-                        $fixture['session']->getKey(),
+                    'sessionId' => $fixture['session']->getKey(),
 
-                    'runUuid' =>
-                        (string) $run->run_uuid,
+                    'runUuid' => (string) $run->run_uuid,
                 ]
             );
 
@@ -1690,11 +1604,9 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         $admin =
             User::factory()
                 ->create([
-                    'role' =>
-                        'admin',
+                    'role' => 'admin',
 
-                    'email_verified_at' =>
-                        now(),
+                    'email_verified_at' => now(),
                 ]);
 
         $this->assertTrue(
@@ -1725,410 +1637,286 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         $request =
             TransformationImplementationRequest::query()
                 ->create([
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'diagnosis_assessment_id' =>
-                        $template->diagnosis_assessment_id,
+                    'diagnosis_assessment_id' => $template->diagnosis_assessment_id,
 
-                    'transformation_implementation_plan_id' =>
-                        $template
-                            ->transformation_implementation_plan_id,
+                    'transformation_implementation_plan_id' => $template
+                        ->transformation_implementation_plan_id,
 
-                    'transformation_implementation_phase_capability_id' =>
-                        $template
-                            ->transformation_implementation_phase_capability_id,
+                    'transformation_implementation_phase_capability_id' => $template
+                        ->transformation_implementation_phase_capability_id,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'attempt' =>
-                        $nextAttempt,
+                    'attempt' => $nextAttempt,
 
-                    'source_type' =>
-                        $template->source_type
+                    'source_type' => $template->source_type
                         ?: 'diagnosis',
 
-                    'status' =>
-                        'ready_for_commercial',
+                    'status' => 'ready_for_commercial',
 
                     'source_snapshot' => [
-                        'fixture' =>
-                            'R84',
+                        'fixture' => 'R84',
                     ],
 
-                    'requested_by_user_id' =>
-                        $admin->getKey(),
+                    'requested_by_user_id' => $admin->getKey(),
 
-                    'status_changed_by_user_id' =>
-                        $admin->getKey(),
+                    'status_changed_by_user_id' => $admin->getKey(),
 
-                    'requested_at' =>
-                        now(),
+                    'requested_at' => now(),
 
-                    'ready_for_commercial_at' =>
-                        now(),
+                    'ready_for_commercial_at' => now(),
                 ]);
 
         $definition =
             TransformationImplementationDefinition::query()
                 ->create([
-                    'transformation_implementation_plan_id' =>
-                        $request
-                            ->transformation_implementation_plan_id,
+                    'transformation_implementation_plan_id' => $request
+                        ->transformation_implementation_plan_id,
 
-                    'diagnosis_assessment_id' =>
-                        $request->diagnosis_assessment_id,
+                    'diagnosis_assessment_id' => $request->diagnosis_assessment_id,
 
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'transformation_implementation_request_id' =>
-                        $request->getKey(),
+                    'transformation_implementation_request_id' => $request->getKey(),
 
-                    'transformation_implementation_phase_capability_id' =>
-                        $request
-                            ->transformation_implementation_phase_capability_id,
+                    'transformation_implementation_phase_capability_id' => $request
+                        ->transformation_implementation_phase_capability_id,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        TransformationImplementationDefinition
-                            ::STATUS_READY,
+                    'status' => TransformationImplementationDefinition::STATUS_READY,
 
                     'source_snapshot' => [
-                        'fixture' =>
-                            'R84',
+                        'fixture' => 'R84',
                     ],
 
                     'implementation_scope' => [
-                        'fixture' =>
-                            true,
+                        'fixture' => true,
                     ],
 
-                    'deliverables' =>
-                        [],
+                    'deliverables' => [],
 
-                    'dependencies' =>
-                        [],
+                    'dependencies' => [],
 
-                    'responsibility_model' =>
-                        [],
+                    'responsibility_model' => [],
 
                     'readiness' => [
-                        'state' =>
-                            'ready',
+                        'state' => 'ready',
 
-                        'definition_ready' =>
-                            true,
+                        'definition_ready' => true,
 
-                        'technical_readiness' =>
-                            true,
+                        'technical_readiness' => true,
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
                     ],
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
 
-                    'reviewed_by_user_id' =>
-                        $admin->getKey(),
+                    'reviewed_by_user_id' => $admin->getKey(),
 
-                    'reviewed_at' =>
-                        now(),
+                    'reviewed_at' => now(),
 
-                    'ready_at' =>
-                        now(),
+                    'ready_at' => now(),
                 ]);
 
         $engagement =
             TransformationImplementationCommercialEngagement::query()
                 ->create([
-                    'transformation_implementation_request_id' =>
-                        $request->getKey(),
+                    'transformation_implementation_request_id' => $request->getKey(),
 
-                    'transformation_implementation_definition_id' =>
-                        $definition->getKey(),
+                    'transformation_implementation_definition_id' => $definition->getKey(),
 
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'transformation_implementation_phase_capability_id' =>
-                        $request
-                            ->transformation_implementation_phase_capability_id,
+                    'transformation_implementation_phase_capability_id' => $request
+                        ->transformation_implementation_phase_capability_id,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        TransformationImplementationCommercialEngagement
-                            ::STATUS_ACCEPTED,
+                    'status' => TransformationImplementationCommercialEngagement::STATUS_ACCEPTED,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'price_amount' =>
-                        '1000.00',
+                    'price_amount' => '1000.00',
 
-                    'duration_days' =>
-                        1,
+                    'duration_days' => 1,
 
                     'scope_snapshot' => [
-                        'fixture' =>
-                            'R84',
+                        'fixture' => 'R84',
                     ],
 
-                    'deliverables_snapshot' =>
-                        [],
+                    'deliverables_snapshot' => [],
 
                     'commercial_terms_snapshot' => [
-                        'fixture' =>
-                            'R84',
+                        'fixture' => 'R84',
                     ],
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
 
-                    'presented_by_user_id' =>
-                        $admin->getKey(),
+                    'presented_by_user_id' => $admin->getKey(),
 
-                    'accepted_by_user_id' =>
-                        $admin->getKey(),
+                    'accepted_by_user_id' => $admin->getKey(),
 
-                    'presented_at' =>
-                        now(),
+                    'presented_at' => now(),
 
-                    'accepted_at' =>
-                        now(),
+                    'accepted_at' => now(),
                 ]);
 
         TransformationImplementationAuthorization::query()
             ->create([
-                'transformation_implementation_commercial_engagement_id' =>
-                    $engagement->getKey(),
+                'transformation_implementation_commercial_engagement_id' => $engagement->getKey(),
 
-                'transformation_implementation_request_id' =>
-                    $request->getKey(),
+                'transformation_implementation_request_id' => $request->getKey(),
 
-                'transformation_implementation_definition_id' =>
-                    $definition->getKey(),
+                'transformation_implementation_definition_id' => $definition->getKey(),
 
-                'company_id' =>
-                    $company->getKey(),
+                'company_id' => $company->getKey(),
 
-                'transformation_implementation_phase_capability_id' =>
-                    $request
-                        ->transformation_implementation_phase_capability_id,
+                'transformation_implementation_phase_capability_id' => $request
+                    ->transformation_implementation_phase_capability_id,
 
-                'capability_key' =>
-                    'data_transformation_bi',
+                'capability_key' => 'data_transformation_bi',
 
-                'status' =>
-                    TransformationImplementationAuthorization
-                        ::STATUS_AUTHORIZED,
+                'status' => TransformationImplementationAuthorization::STATUS_AUTHORIZED,
 
                 'authorization_snapshot' => [
                     'request' => [
-                        'id' =>
-                            (int) $request->getKey(),
+                        'id' => (int) $request->getKey(),
 
-                        'status' =>
-                            'ready_for_commercial',
+                        'status' => 'ready_for_commercial',
                     ],
 
                     'definition' => [
-                        'id' =>
-                            (int) $definition->getKey(),
+                        'id' => (int) $definition->getKey(),
 
-                        'version' =>
-                            (int) $definition->version,
+                        'version' => (int) $definition->version,
 
-                        'definition_ready' =>
-                            true,
+                        'definition_ready' => true,
 
-                        'technical_readiness' =>
-                            true,
+                        'technical_readiness' => true,
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
                     ],
 
                     'commercial_engagement' => [
-                        'id' =>
-                            (int) $engagement->getKey(),
+                        'id' => (int) $engagement->getKey(),
 
-                        'version' =>
-                            (int) $engagement->version,
+                        'version' => (int) $engagement->version,
 
-                        'status' =>
-                            TransformationImplementationCommercialEngagement
-                                ::STATUS_ACCEPTED,
+                        'status' => TransformationImplementationCommercialEngagement::STATUS_ACCEPTED,
 
-                        'accepted_by_user_id' =>
-                            (int) $admin->getKey(),
+                        'accepted_by_user_id' => (int) $admin->getKey(),
                     ],
 
                     'scope' => [
-                        'company_id' =>
-                            (int) $company->getKey(),
+                        'company_id' => (int) $company->getKey(),
 
-                        'phase_capability_id' =>
-                            (int) $request
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => (int) $request
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            'data_transformation_bi',
+                        'capability_key' => 'data_transformation_bi',
                     ],
 
                     'authorization_boundary' => [
-                        'commercial_acceptance' =>
-                            true,
+                        'commercial_acceptance' => true,
 
-                        'implementation_authorized' =>
-                            true,
+                        'implementation_authorized' => true,
 
-                        'ready_for_execution_mutated' =>
-                            false,
+                        'ready_for_execution_mutated' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'canonical_write' =>
-                            false,
+                        'canonical_write' => false,
                     ],
                 ],
 
-                'authorized_by_user_id' =>
-                    $admin->getKey(),
+                'authorized_by_user_id' => $admin->getKey(),
 
-                'authorized_at' =>
-                    now(),
+                'authorized_at' => now(),
 
-                'revoked_at' =>
-                    null,
+                'revoked_at' => null,
             ]);
 
         $session =
             DataTransformationBiIntakeSession::query()
                 ->create([
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'transformation_implementation_request_id' =>
-                        $request->getKey(),
+                    'transformation_implementation_request_id' => $request->getKey(),
 
-                    'transformation_implementation_definition_id' =>
-                        $definition->getKey(),
+                    'transformation_implementation_definition_id' => $definition->getKey(),
 
-                    'definition_version' =>
-                        1,
+                    'definition_version' => 1,
 
-                    'schema_version' =>
-                        1,
+                    'schema_version' => 1,
 
-                    'status' =>
-                        DataTransformationBiIntakeSession
-                            ::STATUS_READY,
+                    'status' => DataTransformationBiIntakeSession::STATUS_READY,
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'started_at' =>
-                        now(),
+                    'started_at' => now(),
 
-                    'ready_at' =>
-                        now(),
+                    'ready_at' => now(),
                 ]);
 
         $asset =
             DataTransformationBiSourceAsset::query()
                 ->create([
-                    'data_transformation_bi_intake_session_id' =>
-                        $session->getKey(),
+                    'data_transformation_bi_intake_session_id' => $session->getKey(),
 
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'display_name' =>
-                        'R84 · Customers',
+                    'display_name' => 'R84 · Customers',
 
-                    'source_object_name' =>
-                        'R84_CUSTOMERS',
+                    'source_object_name' => 'R84_CUSTOMERS',
 
-                    'description' =>
-                        'Fixture transaccional del materializer moderno.',
+                    'description' => 'Fixture transaccional del materializer moderno.',
 
-                    'origin_system' =>
-                        'R84',
+                    'origin_system' => 'R84',
 
-                    'owner' =>
-                        'LAUDA QA',
+                    'owner' => 'LAUDA QA',
 
                     'business_domains' => [
                         'customers',
                     ],
 
-                    'structure_format' =>
-                        DataTransformationBiSourceAsset
-                            ::STRUCTURE_FORMAT_FIELD_TYPE_LIST,
+                    'structure_format' => DataTransformationBiSourceAsset::STRUCTURE_FORMAT_FIELD_TYPE_LIST,
 
-                    'delivery_format' =>
-                        DataTransformationBiSourceAsset
-                            ::DELIVERY_CSV,
+                    'delivery_format' => DataTransformationBiSourceAsset::DELIVERY_CSV,
 
-                    'status' =>
-                        DataTransformationBiSourceAsset
-                            ::STATUS_READY,
+                    'status' => DataTransformationBiSourceAsset::STATUS_READY,
 
-                    'structure_status' =>
-                        DataTransformationBiSourceAsset
-                            ::STRUCTURE_ANALYZED,
+                    'structure_status' => DataTransformationBiSourceAsset::STRUCTURE_ANALYZED,
 
-                    'data_status' =>
-                        DataTransformationBiSourceAsset
-                            ::DATA_ANALYZED,
+                    'data_status' => DataTransformationBiSourceAsset::DATA_ANALYZED,
 
-                    'profiling_status' =>
-                        DataTransformationBiSourceAsset
-                            ::PROFILING_COMPLETED,
+                    'profiling_status' => DataTransformationBiSourceAsset::PROFILING_COMPLETED,
 
-                    'sort_order' =>
-                        0,
+                    'sort_order' => 0,
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
 
-                    'structure_analyzed_at' =>
-                        now(),
+                    'structure_analyzed_at' => now(),
 
-                    'data_received_at' =>
-                        now(),
+                    'data_received_at' => now(),
 
-                    'profiled_at' =>
-                        now(),
+                    'profiled_at' => now(),
                 ]);
 
         $csv =
@@ -2136,21 +1924,19 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                 $csvRows
             )
                 ->map(
-                    static fn (array $row): string =>
-                        implode(
-                            ',',
-                            array_map(
-                                static fn ($value): string =>
-                                    '"'
-                                    .str_replace(
-                                        '"',
-                                        '""',
-                                        (string) $value
-                                    )
-                                    .'"',
-                                $row
-                            )
+                    static fn (array $row): string => implode(
+                        ',',
+                        array_map(
+                            static fn ($value): string => '"'
+                                .str_replace(
+                                    '"',
+                                    '""',
+                                    (string) $value
+                                )
+                                .'"',
+                            $row
                         )
+                    )
                 )
                 ->implode("\n")
             ."\n";
@@ -2182,66 +1968,46 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         $artifact =
             DataTransformationBiSourceAssetFile::query()
                 ->create([
-                    'data_transformation_bi_source_asset_id' =>
-                        $asset->getKey(),
+                    'data_transformation_bi_source_asset_id' => $asset->getKey(),
 
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'status' =>
-                        DataTransformationBiSourceAssetFile
-                            ::STATUS_UPLOADED,
+                    'status' => DataTransformationBiSourceAssetFile::STATUS_UPLOADED,
 
-                    'source_disk' =>
-                        'private',
+                    'source_disk' => 'private',
 
-                    'source_path' =>
-                        $path,
+                    'source_path' => $path,
 
-                    'original_filename' =>
-                        'r84.csv',
+                    'original_filename' => 'r84.csv',
 
-                    'source_format' =>
-                        DataTransformationBiSourceAssetFile
-                            ::FORMAT_CSV,
+                    'source_format' => DataTransformationBiSourceAssetFile::FORMAT_CSV,
 
-                    'source_mime_type' =>
-                        'text/csv',
+                    'source_mime_type' => 'text/csv',
 
-                    'source_size_bytes' =>
-                        strlen($csv),
+                    'source_size_bytes' => strlen($csv),
 
-                    'source_sha256' =>
-                        $sha,
+                    'source_sha256' => $sha,
 
                     'reader_configuration' => [
-                        'header_row' =>
-                            1,
+                        'header_row' => 1,
 
-                        'delimiter_character' =>
-                            ',',
+                        'delimiter_character' => ',',
 
-                        'encoding' =>
-                            'UTF-8',
+                        'encoding' => 'UTF-8',
                     ],
 
                     'source_structure_snapshot' => [
                         'sheets' => [
                             [
-                                'index' =>
-                                    0,
+                                'index' => 0,
 
-                                'name' =>
-                                    null,
+                                'name' => null,
 
-                                'total_row_count' =>
-                                    count($csvRows),
+                                'total_row_count' => count($csvRows),
 
-                                'row_count' =>
-                                    count($csvRows) - 1,
+                                'row_count' => count($csvRows) - 1,
 
-                                'column_count' =>
-                                    3,
+                                'column_count' => 3,
 
                                 'columns' => [
                                     [
@@ -2264,36 +2030,28 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                         ],
                     ],
 
-                    'source_row_count' =>
-                        count($csvRows) - 1,
+                    'source_row_count' => count($csvRows) - 1,
 
-                    'uploaded_by_user_id' =>
-                        $admin->getKey(),
+                    'uploaded_by_user_id' => $admin->getKey(),
 
-                    'uploaded_at' =>
-                        now(),
+                    'uploaded_at' => now(),
                 ]);
 
         $profileVersion = 1;
 
         $asset->forceFill([
             'profiling_snapshot' => [
-                'version' =>
-                    $profileVersion,
+                'version' => $profileVersion,
 
-                'source_file_id' =>
-                    (int) $artifact->getKey(),
+                'source_file_id' => (int) $artifact->getKey(),
 
-                'source_sha256' =>
-                    $sha,
+                'source_sha256' => $sha,
 
                 'sheets' => [
                     [
-                        'index' =>
-                            0,
+                        'index' => 0,
 
-                        'name' =>
-                            null,
+                        'name' => null,
 
                         'columns' => [
                             [
@@ -2331,67 +2089,48 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
         $registry =
             DataTransformationBiCanonicalRegistryVersion::query()
                 ->create([
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'source_transformation_implementation_request_id' =>
-                        $request->getKey(),
+                    'source_transformation_implementation_request_id' => $request->getKey(),
 
-                    'version' =>
-                        $registryVersion,
+                    'version' => $registryVersion,
 
-                    'status' =>
-                        DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiCanonicalRegistryVersion::STATUS_PUBLISHED,
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
 
-                    'published_by_user_id' =>
-                        $admin->getKey(),
+                    'published_by_user_id' => $admin->getKey(),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]);
 
         $entity =
             DataTransformationBiCanonicalEntity::query()
                 ->create([
-                    'canonical_registry_version_id' =>
-                        $registry->getKey(),
+                    'canonical_registry_version_id' => $registry->getKey(),
 
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'entity_key' =>
-                        'customer',
+                    'entity_key' => 'customer',
 
-                    'label' =>
-                        'Cliente',
+                    'label' => 'Cliente',
 
-                    'status' =>
-                        DataTransformationBiCanonicalEntity
-                            ::STATUS_ACTIVE,
+                    'status' => DataTransformationBiCanonicalEntity::STATUS_ACTIVE,
 
-                    'sort_order' =>
-                        1,
+                    'sort_order' => 1,
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
                 ]);
 
         $canonicalFields = [
             [
                 'field_key' => 'customer_id',
                 'label' => 'ID Cliente',
-                'data_type' =>
-                    DataTransformationBiCanonicalField::TYPE_TEXT,
+                'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                 'required' => true,
                 'is_identity' => true,
                 'sort_order' => 1,
@@ -2399,8 +2138,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             [
                 'field_key' => 'name',
                 'label' => 'Nombre',
-                'data_type' =>
-                    DataTransformationBiCanonicalField::TYPE_TEXT,
+                'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                 'required' => true,
                 'is_identity' => false,
                 'sort_order' => 2,
@@ -2408,8 +2146,7 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             [
                 'field_key' => 'balance',
                 'label' => 'Balance',
-                'data_type' =>
-                    DataTransformationBiCanonicalField::TYPE_DECIMAL,
+                'data_type' => DataTransformationBiCanonicalField::TYPE_DECIMAL,
                 'required' => false,
                 'is_identity' => false,
                 'sort_order' => 3,
@@ -2421,72 +2158,50 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                 ->create([
                     ...$field,
 
-                    'canonical_entity_id' =>
-                        $entity->getKey(),
+                    'canonical_entity_id' => $entity->getKey(),
 
-                    'status' =>
-                        DataTransformationBiCanonicalField
-                            ::STATUS_ACTIVE,
+                    'status' => DataTransformationBiCanonicalField::STATUS_ACTIVE,
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
                 ]);
         }
 
         $mapping =
             DataTransformationBiSourceAssetMapping::query()
                 ->create([
-                    'data_transformation_bi_source_asset_id' =>
-                        $asset->getKey(),
+                    'data_transformation_bi_source_asset_id' => $asset->getKey(),
 
-                    'data_transformation_bi_source_asset_file_id' =>
-                        $artifact->getKey(),
+                    'data_transformation_bi_source_asset_file_id' => $artifact->getKey(),
 
-                    'data_transformation_bi_intake_session_id' =>
-                        $session->getKey(),
+                    'data_transformation_bi_intake_session_id' => $session->getKey(),
 
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'canonical_entity_key' =>
-                        'customer',
+                    'canonical_entity_key' => 'customer',
 
-                    'canonical_registry_version' =>
-                        $registryVersion,
+                    'canonical_registry_version' => $registryVersion,
 
-                    'source_sha256' =>
-                        $sha,
+                    'source_sha256' => $sha,
 
-                    'source_profile_version' =>
-                        $profileVersion,
+                    'source_profile_version' => $profileVersion,
 
-                    'source_sheet_index' =>
-                        0,
+                    'source_sheet_index' => 0,
 
-                    'source_sheet_name' =>
-                        null,
+                    'source_sheet_name' => null,
 
-                    'mapping_version' =>
-                        1,
+                    'mapping_version' => 1,
 
-                    'status' =>
-                        DataTransformationBiSourceAssetMapping
-                            ::STATUS_VALIDATED,
+                    'status' => DataTransformationBiSourceAssetMapping::STATUS_VALIDATED,
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
 
-                    'validated_by_user_id' =>
-                        $admin->getKey(),
+                    'validated_by_user_id' => $admin->getKey(),
 
-                    'validated_at' =>
-                        now(),
+                    'validated_at' => now(),
                 ]);
 
         $decisions = [
@@ -2515,31 +2230,21 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
                 ->create([
                     ...$decision,
 
-                    'data_transformation_bi_source_asset_mapping_id' =>
-                        $mapping->getKey(),
+                    'data_transformation_bi_source_asset_mapping_id' => $mapping->getKey(),
 
-                    'company_id' =>
-                        $company->getKey(),
+                    'company_id' => $company->getKey(),
 
-                    'mapping_type' =>
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DIRECT,
+                    'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                    'status' =>
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::STATUS_VALIDATED,
+                    'status' => DataTransformationBiSourceAssetFieldMapping::STATUS_VALIDATED,
 
-                    'created_by_user_id' =>
-                        $admin->getKey(),
+                    'created_by_user_id' => $admin->getKey(),
 
-                    'updated_by_user_id' =>
-                        $admin->getKey(),
+                    'updated_by_user_id' => $admin->getKey(),
 
-                    'validated_by_user_id' =>
-                        $admin->getKey(),
+                    'validated_by_user_id' => $admin->getKey(),
 
-                    'validated_at' =>
-                        now(),
+                    'validated_at' => now(),
                 ]);
         }
 
@@ -2557,5 +2262,4 @@ class DataTransformationBiImplementationDatasetMaterializerBehaviorTest
             'mapping'
         );
     }
-
 }

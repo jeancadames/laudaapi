@@ -17,7 +17,7 @@ use InvalidArgumentException;
 final class DataBiInformationRequestSendPolicy
 {
     /**
-     * @param array<string,mixed> $latest
+     * @param  array<string,mixed>  $latest
      * @return array{
      *   action:'send'|'already_sent',
      *   version:int
@@ -33,7 +33,7 @@ final class DataBiInformationRequestSendPolicy
         $snapshot = $latest['review_snapshot'] ?? null;
 
         if (
-            !is_int($version) ||
+            ! is_int($version) ||
             $version < 1 ||
             $version > 9999 ||
             $expectedVersion !== $version
@@ -44,11 +44,11 @@ final class DataBiInformationRequestSendPolicy
         }
 
         if (
-            !is_string($hash) ||
+            ! is_string($hash) ||
             preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1 ||
-            !is_array($snapshot) ||
-            !is_string($snapshot['content_sha256'] ?? null) ||
-            !hash_equals($hash, $snapshot['content_sha256']) ||
+            ! is_array($snapshot) ||
+            ! is_string($snapshot['content_sha256'] ?? null) ||
+            ! hash_equals($hash, $snapshot['content_sha256']) ||
             ($snapshot['schema_version'] ?? null) !== 1 ||
             ($snapshot['purpose'] ?? null) !==
                 'information_source_declaration' ||
@@ -65,8 +65,8 @@ final class DataBiInformationRequestSendPolicy
         $items = $snapshot['requirements'] ?? null;
 
         if (
-            !is_array($items) ||
-            !array_is_list($items) ||
+            ! is_array($items) ||
+            ! array_is_list($items) ||
             $items === [] ||
             count($items) > 100
         ) {
@@ -79,15 +79,15 @@ final class DataBiInformationRequestSendPolicy
 
         foreach ($items as $item) {
             if (
-                !is_array($item) ||
-                !is_string($item['key'] ?? null) ||
+                ! is_array($item) ||
+                ! is_string($item['key'] ?? null) ||
                 trim($item['key']) === '' ||
                 isset($keys[$item['key']]) ||
-                !is_string($item['label'] ?? null) ||
+                ! is_string($item['label'] ?? null) ||
                 trim($item['label']) === '' ||
-                !is_string($item['guidance'] ?? null) ||
+                ! is_string($item['guidance'] ?? null) ||
                 trim($item['guidance']) === '' ||
-                !is_array($item['objective_keys'] ?? null) ||
+                ! is_array($item['objective_keys'] ?? null) ||
                 $item['objective_keys'] === []
             ) {
                 throw new InvalidArgumentException(

@@ -2,6 +2,7 @@
 
 namespace App\Services\Diagnosis;
 
+use App\Models\Company;
 use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
 use App\Models\DiagnosisDetailedRoadmap;
@@ -15,11 +16,9 @@ use Illuminate\Validation\ValidationException;
 class DiagnosisResultPublisher
 {
     public function __construct(
-        private readonly DiagnosisFreeDeliverablesOrchestrator $deliverables,
         private readonly DiagnosisDeliverableValidationService $validations,
         private readonly DiagnosisAssessmentCompletenessService $completeness
-    ) {
-    }
+    ) {}
 
     public function saveDraft(
         DiagnosisAssessment $assessment,
@@ -73,18 +72,36 @@ class DiagnosisResultPublisher
             throw new AuthorizationException('Solo Admin LAUDA puede publicar resultados.');
         }
 
-        return DB::transaction(function () use (
-            $assessment,
-            $reviewer,
-            $data
-        ): DiagnosisAssessment {
-            $locked = DiagnosisAssessment::query()
-                ->whereKey($assessment->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
+        return $this->publishInitial($assessment, $reviewer, $data, true);
+    }
 
+    /** Called inside the locked submission transaction after the official calculation. */
+    public function publishSubmission(DiagnosisAssessment $assessment, User $actor): DiagnosisAssessment
+    {
+        if ($assessment->status !== 'submitted' || ! $actor->can('view', $assessment)) {
+            throw new AuthorizationException;
+        }
+
+        return $this->publishInitial($assessment, $actor, [
+            'review_summary' => $assessment->review_summary,
+            'review_priorities' => $assessment->review_priorities ?? [],
+        ], false);
+    }
+
+    private function publishInitial(DiagnosisAssessment $assessment, User $actor, array $data, bool $humanReview): DiagnosisAssessment
+    {
+        return DB::transaction(function () use ($assessment, $actor, $data, $humanReview): DiagnosisAssessment {
+            $locked = DiagnosisAssessment::query()->whereKey($assessment->id)->lockForUpdate()->firstOrFail();
             $conclusionsChanged = $locked->review_summary !== trim((string) $data['review_summary'])
                 || array_values($locked->review_priorities ?? []) !== array_values($data['review_priorities']);
+
+            if ($locked->published_at !== null && ! $conclusionsChanged) {
+                return $locked;
+            }
+
+            if (! $locked->is_active) {
+                throw ValidationException::withMessages(['assessment' => 'El ciclo histórico está archivado.']);
+            }
 
             if ($conclusionsChanged) {
                 $this->assertNoPublishedDependencies($locked);
@@ -103,7 +120,7 @@ class DiagnosisResultPublisher
              */
             $this->completeness->assertComplete($locked);
 
-            if (!in_array($locked->status, ['submitted', 'reviewed'], true)) {
+            if (! in_array($locked->status, ['submitted', 'reviewed'], true)) {
                 throw ValidationException::withMessages([
                     'assessment' => [
                         'El diagnóstico debe estar enviado antes de publicar un resultado.',
@@ -111,34 +128,20 @@ class DiagnosisResultPublisher
                 ]);
             }
 
+            $firstPublication = $locked->published_at === null;
             $locked->forceFill([
                 'status' => 'reviewed',
-                'reviewed_by_user_id' => $reviewer->id,
+                'is_active' => true,
+                'inactivated_at' => null,
+                'superseded_by_assessment_id' => null,
+                'reviewed_by_user_id' => $humanReview ? $actor->id : $locked->reviewed_by_user_id,
                 'review_summary' => trim((string) $data['review_summary']),
                 'review_priorities' => array_values($data['review_priorities']),
-                'reviewed_at' => now(),
-                'published_at' => now(),
+                'reviewed_at' => $humanReview ? now() : $locked->reviewed_at,
+                'published_at' => $locked->published_at ?? now(),
             ])->save();
 
-            $deliverables = $this->deliverables->generateAndPresent(
-                $locked,
-                $reviewer
-            );
-
-            /*
-             * Publication is the point at which this diagnosis becomes
-             * the official diagnosis for the organization.
-             *
-             * Keep drafts/reassessments accessible while they are being
-             * prepared, but archive previous published assessments only
-             * after the new result and its deliverables were generated
-             * successfully inside this transaction.
-             */
-            /*
-             * Supersession is restricted to assessments explicitly linked
-             * to this tenant's LAUDA 360 lifecycle. organization_id alone
-             * is not a sufficient boundary for changing lifecycle state.
-             */
+            // Archive native cycles only when the publishing cycle itself has the same explicit ownership.
             $tenantAssessmentIds = DiagnosisAccessRequest::query()
                 ->where(
                     'meta->source',
@@ -155,8 +158,15 @@ class DiagnosisResultPublisher
                 ->unique()
                 ->values();
 
+            if (! $firstPublication || ! $locked->organization_id || ! $tenantAssessmentIds->contains((int) $locked->id)) {
+                $tenantAssessmentIds = collect();
+            }
+
+            $company = $tenantAssessmentIds->isNotEmpty() ? Company::find($locked->organization_id) : null;
+            $unambiguous = $company && DiagnosisAssessment::forCompany($company)->whereKey($locked->id)->exists();
             $superseded = DiagnosisAssessment::query()
-                ->whereIn('id', $tenantAssessmentIds->all())
+                ->when($unambiguous, fn ($query) => $query->forCompany($company))
+                ->whereIn('id', $unambiguous ? $tenantAssessmentIds->all() : [])
                 ->whereKeyNot($locked->id)
                 ->where('organization_id', $locked->organization_id)
                 ->where('is_active', true)
@@ -172,12 +182,6 @@ class DiagnosisResultPublisher
                 ])->save();
             }
 
-            $locked->forceFill([
-                'is_active' => true,
-                'inactivated_at' => null,
-                'superseded_by_assessment_id' => null,
-            ])->save();
-
             if ($superseded->isNotEmpty()) {
                 AuditService::log(
                     'diagnosis_assessment_superseded',
@@ -192,27 +196,19 @@ class DiagnosisResultPublisher
                             ->all(),
                         'superseded_at_publication' => true,
                     ],
-                    ['user_id' => $reviewer->id]
+                    ['user_id' => $actor->id]
                 );
             }
 
             AuditService::log('diagnosis_result_published', $locked, [
                 'assessment_id' => $locked->id,
-                'reviewed_by_user_id' => $reviewer->id,
-                'review_required' => (bool) $locked->review_required,
+                'company_id' => $locked->organization_id,
                 'commercial_modality_required' => false,
-                'commercial_modality_changed' => false,
-                'free_deliverables_generated' => [
-                    'expanded_report_id' =>
-                        $deliverables['expanded_report']->id,
-                    'roadmap_id' =>
-                        $deliverables['roadmap']->id,
-                    'implementation_plan_id' =>
-                        $deliverables['implementation_plan']->id,
-                ],
-            ]);
+                'publication_mode' => $humanReview ? 'administrative' : 'self_service',
+                'review_required' => (bool) $locked->review_required,
+            ], ['user_id' => $actor->id]);
 
-            return $locked->fresh(['user', 'reviewedBy']);
+            return $locked->load(['user', 'reviewedBy']);
         });
     }
 

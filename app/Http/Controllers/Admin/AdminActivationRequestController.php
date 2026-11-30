@@ -25,7 +25,7 @@ class AdminActivationRequestController extends Controller
         $search = trim((string) $request->get('search', ''));
         $status = (string) $request->get('status', 'all'); // all | pending | contacted | ...
 
-        if ($status !== 'all' && !in_array($status, self::STATUSES, true)) {
+        if ($status !== 'all' && ! in_array($status, self::STATUSES, true)) {
             $status = 'all';
         }
 
@@ -39,7 +39,7 @@ class AdminActivationRequestController extends Controller
                         ->orWhere('system', 'like', "%{$search}%");
                 });
             })
-            ->when($status !== 'all', fn($q) => $q->where('status', $status));
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status));
 
         // Orden pro: estados más urgentes primero, luego recientes
         // (CASE funciona bien en MySQL y PostgreSQL)
@@ -95,7 +95,7 @@ class AdminActivationRequestController extends Controller
     public function updateStatus(Request $request, ActivationRequest $activationRequest)
     {
         $data = $request->validate([
-            'status' => ['required', 'string', 'in:' . implode(',', self::STATUSES)],
+            'status' => ['required', 'string', 'in:'.implode(',', self::STATUSES)],
         ]);
 
         $newStatus = $data['status'];

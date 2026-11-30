@@ -8,8 +8,9 @@ final class DataTransformationBiUx2R5T3CompactHeaderHistoryTest extends TestCase
 {
     private function vue(): string
     {
-        $source = file_get_contents(dirname(__DIR__, 3) . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue');
+        $source = file_get_contents(dirname(__DIR__, 3).'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue');
         self::assertIsString($source);
+
         return $source;
     }
 
@@ -35,7 +36,7 @@ final class DataTransformationBiUx2R5T3CompactHeaderHistoryTest extends TestCase
         self::assertSame(5, substr_count($source, 'class="group-open:hidden">Mostrar detalles</span>'));
         self::assertSame(5, substr_count($source, 'class="hidden group-open:inline">Ocultar detalles</span>'));
         foreach (['scope', 'deliverables', 'dependencies', 'responsibilities', 'sources'] as $panel) {
-            self::assertSame(1, substr_count($source, 'data-bi13-ux2-r5-t2="' . $panel . '"'));
+            self::assertSame(1, substr_count($source, 'data-bi13-ux2-r5-t2="'.$panel.'"'));
         }
         self::assertSame(2, substr_count($source, '@click="saveImplementationDefinitionHumanReview"'));
         self::assertStringContainsString('humanReviewForm.patch(', $source);

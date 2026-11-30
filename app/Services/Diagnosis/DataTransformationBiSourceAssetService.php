@@ -13,12 +13,19 @@ use Illuminate\Validation\ValidationException;
 final class DataTransformationBiSourceAssetService
 {
     private const MAX_DISPLAY_NAME_LENGTH = 191;
+
     private const MAX_SOURCE_OBJECT_NAME_LENGTH = 255;
+
     private const MAX_DESCRIPTION_LENGTH = 4000;
+
     private const MAX_ORIGIN_SYSTEM_LENGTH = 191;
+
     private const MAX_OWNER_LENGTH = 191;
+
     private const MAX_BUSINESS_DOMAIN_LENGTH = 191;
+
     private const MAX_BUSINESS_DOMAINS = 50;
+
     private const MAX_STRUCTURE_FORMAT_LENGTH = 64;
 
     /**
@@ -32,7 +39,7 @@ final class DataTransformationBiSourceAssetService
      * - create canonical deliveries;
      * - materialize staging rows.
      *
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      */
     public function create(
         TransformationImplementationRequest $implementationRequest,
@@ -97,38 +104,27 @@ final class DataTransformationBiSourceAssetService
                     ) + 1;
 
                 $asset =
-                    new DataTransformationBiSourceAsset();
+                    new DataTransformationBiSourceAsset;
 
                 $asset->fill(
                     array_merge(
                         $payload,
                         [
-                            'data_transformation_bi_intake_session_id' =>
-                                (int) $session->getKey(),
+                            'data_transformation_bi_intake_session_id' => (int) $session->getKey(),
 
-                            'company_id' =>
-                                (int) $implementationRequest->company_id,
+                            'company_id' => (int) $implementationRequest->company_id,
 
-                            'status' =>
-                                DataTransformationBiSourceAsset
-                                    ::STATUS_DRAFT,
+                            'status' => DataTransformationBiSourceAsset::STATUS_DRAFT,
 
-                            'structure_status' =>
-                                DataTransformationBiSourceAsset
-                                    ::STRUCTURE_PENDING,
+                            'structure_status' => DataTransformationBiSourceAsset::STRUCTURE_PENDING,
 
-                            'data_status' =>
-                                DataTransformationBiSourceAsset
-                                    ::DATA_PENDING,
+                            'data_status' => DataTransformationBiSourceAsset::DATA_PENDING,
 
-                            'sort_order' =>
-                                $nextSortOrder,
+                            'sort_order' => $nextSortOrder,
 
-                            'created_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'created_by_user_id' => (int) $actor->getKey(),
 
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
                         ]
                     )
                 );
@@ -147,7 +143,7 @@ final class DataTransformationBiSourceAssetService
      * Structure snapshots, uploaded files, profiling results and canonical
      * mappings are intentionally outside this method.
      *
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      */
     public function update(
         TransformationImplementationRequest $implementationRequest,
@@ -210,8 +206,7 @@ final class DataTransformationBiSourceAssetService
                     array_merge(
                         $payload,
                         [
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
                         ]
                     )
                 );
@@ -230,7 +225,7 @@ final class DataTransformationBiSourceAssetService
      * The supplied ids must represent every active source in the session,
      * exactly once. Archived sources are excluded from ordering.
      *
-     * @param array<int,int|string> $orderedAssetIds
+     * @param  array<int,int|string>  $orderedAssetIds
      */
     public function reorder(
         TransformationImplementationRequest $implementationRequest,
@@ -336,8 +331,7 @@ final class DataTransformationBiSourceAssetService
                     $assets
                         ->pluck('id')
                         ->map(
-                            static fn ($id): int =>
-                                (int) $id
+                            static fn ($id): int => (int) $id
                         )
                         ->sort()
                         ->values()
@@ -360,22 +354,18 @@ final class DataTransformationBiSourceAssetService
                 }
 
                 foreach (
-                    $normalizedIds
-                    as $sortOrder => $assetId
+                    $normalizedIds as $sortOrder => $assetId
                 ) {
                     DataTransformationBiSourceAsset::query()
                         ->whereKey(
                             $assetId
                         )
                         ->update([
-                            'sort_order' =>
-                                $sortOrder,
+                            'sort_order' => $sortOrder,
 
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
 
-                            'updated_at' =>
-                                now(),
+                            'updated_at' => now(),
                         ]);
                 }
             }
@@ -435,15 +425,11 @@ final class DataTransformationBiSourceAssetService
                 );
 
                 $asset->forceFill([
-                    'status' =>
-                        DataTransformationBiSourceAsset
-                            ::STATUS_ARCHIVED,
+                    'status' => DataTransformationBiSourceAsset::STATUS_ARCHIVED,
 
-                    'archived_at' =>
-                        now(),
+                    'archived_at' => now(),
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
                 ]);
 
                 $asset->save();
@@ -455,7 +441,7 @@ final class DataTransformationBiSourceAssetService
     }
 
     /**
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      * @return array<string,mixed>
      */
     private function validatedPayload(
@@ -657,11 +643,9 @@ final class DataTransformationBiSourceAssetService
                 ! in_array(
                     $deliveryFormat,
                     [
-                        DataTransformationBiSourceAsset
-                            ::DELIVERY_CSV,
+                        DataTransformationBiSourceAsset::DELIVERY_CSV,
 
-                        DataTransformationBiSourceAsset
-                            ::DELIVERY_XLSX,
+                        DataTransformationBiSourceAsset::DELIVERY_XLSX,
                     ],
                     true
                 )
@@ -721,8 +705,7 @@ final class DataTransformationBiSourceAssetService
         $seen = [];
 
         foreach (
-            array_values($value)
-            as $index => $item
+            array_values($value) as $index => $item
         ) {
             if (! is_array($item)) {
                 throw ValidationException::withMessages([
@@ -820,11 +803,9 @@ final class DataTransformationBiSourceAssetService
             $seen[$domainKey] = true;
 
             $normalized[] = [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'group' =>
-                    $group,
+                'group' => $group,
             ];
         }
 
@@ -940,11 +921,9 @@ final class DataTransformationBiSourceAssetService
             ! in_array(
                 (string) $session->status,
                 [
-                    DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                    DataTransformationBiIntakeSession
-                        ::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_READY,
                 ],
                 true
             )
@@ -980,8 +959,7 @@ final class DataTransformationBiSourceAssetService
         if (
             $asset->archived_at !== null
             || (string) $asset->status
-                === DataTransformationBiSourceAsset
-                    ::STATUS_ARCHIVED
+                === DataTransformationBiSourceAsset::STATUS_ARCHIVED
         ) {
             throw ValidationException::withMessages([
                 'source_asset' => [

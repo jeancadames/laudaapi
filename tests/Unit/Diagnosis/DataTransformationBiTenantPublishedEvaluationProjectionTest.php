@@ -9,25 +9,23 @@ use App\Services\Diagnosis\DataTransformationBiTenantPublishedEvaluationProjecti
 use Illuminate\Database\Eloquent\Collection;
 use Tests\TestCase;
 
-final class DataTransformationBiTenantPublishedEvaluationProjectionTest
-    extends TestCase
+final class DataTransformationBiTenantPublishedEvaluationProjectionTest extends TestCase
 {
     public function test_unpublished_evaluation_is_never_projected(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation::STATUS_DRAFT,
+                    'status' => DataTransformationBiEvaluation::STATUS_DRAFT,
                 ]);
 
         $evaluation->setRelation(
             'findings',
-            new Collection()
+            new Collection
         );
 
         self::assertNull(
-            (new DataTransformationBiTenantPublishedEvaluationProjection())
+            (new DataTransformationBiTenantPublishedEvaluationProjection)
                 ->project(
                     $evaluation
                 )
@@ -37,7 +35,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
     public function test_published_projection_contains_only_tenant_safe_result(): void
     {
         $source =
-            (new DataTransformationBiSourceAsset())
+            (new DataTransformationBiSourceAsset)
                 ->forceFill([
                     'id' => 91,
                     'display_name' => 'Clientes',
@@ -46,7 +44,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
                 ]);
 
         $finding =
-            (new DataTransformationBiEvaluationFinding())
+            (new DataTransformationBiEvaluationFinding)
                 ->forceFill([
                     'id' => 77,
                     'finding_type' => 'weakness',
@@ -67,13 +65,12 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
         );
 
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
                     'id' => 55,
                     'company_id' => 19,
                     'transformation_implementation_request_id' => 2,
-                    'status' =>
-                        DataTransformationBiEvaluation::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
                     'evidence_version' => 4,
                     'evidence_sha256' => str_repeat('a', 64),
                     'submission_manifest_sha256' => str_repeat('b', 64),
@@ -94,7 +91,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
         );
 
         $result =
-            (new DataTransformationBiTenantPublishedEvaluationProjection())
+            (new DataTransformationBiTenantPublishedEvaluationProjection)
                 ->project(
                     $evaluation
                 );
@@ -176,8 +173,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
                 'published_by_user_id',
                 'source_object_name',
                 'actions',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertArrayNotHasKey(
                 $forbidden,
@@ -193,7 +189,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
 
     public function test_executive_summary_uses_only_valid_frozen_v3_analyses(): void
     {
-        $evaluation = (new DataTransformationBiEvaluation())->forceFill([
+        $evaluation = (new DataTransformationBiEvaluation)->forceFill([
             'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
             'published_at' => '2026-10-06 21:18:08',
             'diagnostic_analysis_schema_version' => 3,
@@ -235,9 +231,9 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
             ],
         ]);
 
-        $evaluation->setRelation('findings', new Collection());
+        $evaluation->setRelation('findings', new Collection);
 
-        $result = (new DataTransformationBiTenantPublishedEvaluationProjection())
+        $result = (new DataTransformationBiTenantPublishedEvaluationProjection)
             ->project($evaluation);
 
         self::assertNotNull($result);
@@ -264,7 +260,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
 
     public function test_executive_summary_fails_closed_for_invalid_schema(): void
     {
-        $evaluation = (new DataTransformationBiEvaluation())->forceFill([
+        $evaluation = (new DataTransformationBiEvaluation)->forceFill([
             'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
             'diagnostic_analysis_schema_version' => 99,
             'diagnostic_analysis_snapshot' => [
@@ -276,9 +272,9 @@ final class DataTransformationBiTenantPublishedEvaluationProjectionTest
             ],
         ]);
 
-        $evaluation->setRelation('findings', new Collection());
+        $evaluation->setRelation('findings', new Collection);
 
-        $result = (new DataTransformationBiTenantPublishedEvaluationProjection())
+        $result = (new DataTransformationBiTenantPublishedEvaluationProjection)
             ->project($evaluation);
 
         self::assertNotNull($result);

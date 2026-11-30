@@ -13,8 +13,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
     public function __construct(
         private readonly DataTransformationBiCanonicalDatasetManifestResolver $manifestResolver,
         private readonly DataTransformationBiCanonicalDatasetDelta $domainDelta
-    ) {
-    }
+    ) {}
 
     /**
      * Resolve one compatible historical pair exactly once through P19,
@@ -79,8 +78,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
      * dataset. This is the primitive P20-C can consume while keeping the
      * exact same frozen contexts and manifests.
      *
-     * @param array<string,mixed> $pair
-     *
+     * @param  array<string,mixed>  $pair
      * @return \Generator<int,array{
      *     domain:string,
      *     canonical_identity_hash:string,
@@ -108,9 +106,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
             );
 
         foreach (
-            DataTransformationBiCanonicalDatasetContext
-                ::domains()
-            as $domain
+            DataTransformationBiCanonicalDatasetContext::domains() as $domain
         ) {
             foreach (
                 $this->domainDelta
@@ -120,8 +116,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
                         $targetDataset,
                         $domain,
                         $pageSize
-                    )
-                as $deltaRow
+                    ) as $deltaRow
             ) {
                 if (! is_array($deltaRow)) {
                     throw new RuntimeException(
@@ -151,8 +146,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
     /**
      * Validate and extract the frozen technical datasets from a P19 pair.
      *
-     * @param array<string,mixed> $pair
-     *
+     * @param  array<string,mixed>  $pair
      * @return array{
      *     0:int,
      *     1:array<string,mixed>,
@@ -215,7 +209,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
     /**
      * Summarize a previously resolved P19 pair without re-resolving it.
      *
-     * @param array<string,mixed> $pair
+     * @param  array<string,mixed>  $pair
      * @return array<string,mixed>
      */
     public function summarizeResolvedPair(
@@ -281,10 +275,9 @@ final class DataTransformationBiCanonicalDatasetChangeSet
     /**
      * Pure streaming reconciliation primitive used by P20-C.
      *
-     * @param array<string,mixed> $baseManifest
-     * @param array<string,mixed> $targetManifest
-     * @param iterable<array<string,mixed>> $rows
-     *
+     * @param  array<string,mixed>  $baseManifest
+     * @param  array<string,mixed>  $targetManifest
+     * @param  iterable<array<string,mixed>>  $rows
      * @return array<string,mixed>
      */
     public function summarizeRows(
@@ -322,8 +315,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         $domains =
-            DataTransformationBiCanonicalDatasetContext
-                ::domains();
+            DataTransformationBiCanonicalDatasetContext::domains();
 
         $domainPosition =
             array_flip(
@@ -334,41 +326,30 @@ final class DataTransformationBiCanonicalDatasetChangeSet
 
         foreach ($domains as $domain) {
             $summaryDomains[$domain] = [
-                'base_rows' =>
-                    $base['domains'][$domain],
+                'base_rows' => $base['domains'][$domain],
 
-                'target_rows' =>
-                    $target['domains'][$domain],
+                'target_rows' => $target['domains'][$domain],
 
-                'added' =>
-                    0,
+                'added' => 0,
 
-                'removed' =>
-                    0,
+                'removed' => 0,
 
-                'modified' =>
-                    0,
+                'modified' => 0,
 
-                'unchanged' =>
-                    0,
+                'unchanged' => 0,
 
-                'changed_rows' =>
-                    0,
+                'changed_rows' => 0,
             ];
         }
 
         $counts = [
-            'added' =>
-                0,
+            'added' => 0,
 
-            'removed' =>
-                0,
+            'removed' => 0,
 
-            'modified' =>
-                0,
+            'modified' => 0,
 
-            'unchanged' =>
-                0,
+            'unchanged' => 0,
         ];
 
         $previousDomainPosition =
@@ -486,8 +467,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         foreach (
-            $domains
-            as $domain
+            $domains as $domain
         ) {
             $entry =
                 &$summaryDomains[
@@ -593,43 +573,34 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         return [
-            'base_dataset_fingerprint' =>
-                $base[
+            'base_dataset_fingerprint' => $base[
                     'dataset_fingerprint'
                 ],
 
-            'target_dataset_fingerprint' =>
-                $target[
+            'target_dataset_fingerprint' => $target[
                     'dataset_fingerprint'
                 ],
 
-            'same_content' =>
-                $sameContent,
+            'same_content' => $sameContent,
 
-            'base_total_rows' =>
-                $base[
+            'base_total_rows' => $base[
                     'total_rows'
                 ],
 
-            'target_total_rows' =>
-                $target[
+            'target_total_rows' => $target[
                     'total_rows'
                 ],
 
-            'counts' =>
-                $counts,
+            'counts' => $counts,
 
-            'changed_rows' =>
-                $changedRows,
+            'changed_rows' => $changedRows,
 
-            'domains' =>
-                $summaryDomains,
+            'domains' => $summaryDomains,
         ];
     }
 
     /**
-     * @param array<string,mixed> $manifest
-     *
+     * @param  array<string,mixed>  $manifest
      * @return array{
      *     dataset_fingerprint:string,
      *     total_rows:int,
@@ -671,8 +642,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         $canonicalDomains =
-            DataTransformationBiCanonicalDatasetContext
-                ::domains();
+            DataTransformationBiCanonicalDatasetContext::domains();
 
         if (
             count($entries)
@@ -690,8 +660,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         $sum = 0;
 
         foreach (
-            $canonicalDomains
-            as $index => $domain
+            $canonicalDomains as $index => $domain
         ) {
             $entry =
                 $entries[$index]
@@ -742,14 +711,11 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         return [
-            'dataset_fingerprint' =>
-                $datasetFingerprint,
+            'dataset_fingerprint' => $datasetFingerprint,
 
-            'total_rows' =>
-                $totalRows,
+            'total_rows' => $totalRows,
 
-            'domains' =>
-                $domainCounts,
+            'domains' => $domainCounts,
         ];
     }
 
@@ -865,16 +831,14 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         $baseIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $baseContext
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $baseContext
+            );
 
         $targetIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $targetContext
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $targetContext
+            );
 
         if (
             $baseIdentity['company_id']
@@ -898,16 +862,14 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         $baseDataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $baseContext
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $baseContext
+            );
 
         $targetDataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $targetContext
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $targetContext
+            );
 
         $this->validateManifestContext(
             $baseManifest,
@@ -976,9 +938,9 @@ final class DataTransformationBiCanonicalDatasetChangeSet
     }
 
     /**
-     * @param array<string,mixed> $manifest
-     * @param array<string,int> $identity
-     * @param array<string,mixed> $dataset
+     * @param  array<string,mixed>  $manifest
+     * @param  array<string,int>  $identity
+     * @param  array<string,mixed>  $dataset
      */
     private function validateManifestContext(
         array $manifest,
@@ -1020,7 +982,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
     }
 
     /**
-     * @param array<string,mixed> $manifest
+     * @param  array<string,mixed>  $manifest
      */
     private function manifestFingerprint(
         array $manifest,
@@ -1071,8 +1033,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
      * P18 may retain physical normalized-row ids internally. Those ids
      * deliberately terminate at this boundary and never reach P20 consumers.
      *
-     * @param array<string,mixed> $deltaRow
-     *
+     * @param  array<string,mixed>  $deltaRow
      * @return array{
      *     domain:string,
      *     canonical_identity_hash:string,
@@ -1086,8 +1047,7 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         array $deltaRow
     ): array {
         $domains =
-            DataTransformationBiCanonicalDatasetContext
-                ::domains();
+            DataTransformationBiCanonicalDatasetContext::domains();
 
         if (
             ! in_array(
@@ -1215,20 +1175,15 @@ final class DataTransformationBiCanonicalDatasetChangeSet
         }
 
         return [
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'canonical_identity_hash' =>
-                $identity,
+            'canonical_identity_hash' => $identity,
 
-            'change_type' =>
-                $changeType,
+            'change_type' => $changeType,
 
-            'base_normalized_sha256' =>
-                $baseSha,
+            'base_normalized_sha256' => $baseSha,
 
-            'target_normalized_sha256' =>
-                $targetSha,
+            'target_normalized_sha256' => $targetSha,
         ];
     }
 
@@ -1256,5 +1211,4 @@ final class DataTransformationBiCanonicalDatasetChangeSet
 
         return $value;
     }
-
 }

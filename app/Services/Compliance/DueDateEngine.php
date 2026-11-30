@@ -12,11 +12,6 @@ class DueDateEngine
     /**
      * Calcula la fecha de vencimiento según la plantilla, compañía y periodo.
      *
-     * @param array $template
-     * @param array $company
-     * @param string $periodKey
-     * @param CarbonImmutable $periodStart
-     * @return CarbonImmutable
      * @throws RuntimeException
      */
     public function computeDueDate(array $template, array $company, string $periodKey, CarbonImmutable $periodStart): CarbonImmutable
@@ -34,7 +29,9 @@ class DueDateEngine
             $decoded = json_decode($rule, true);
             $rule = is_array($decoded) ? $decoded : [];
         }
-        if (!is_array($rule)) $rule = [];
+        if (! is_array($rule)) {
+            $rule = [];
+        }
 
         $type = (string) ($rule['type'] ?? '');
         if ($type === '') {
@@ -81,6 +78,7 @@ class DueDateEngine
         $due = CarbonImmutable::create($target->year, $target->month, $day, 0, 0, 0, $tz)->startOfDay();
 
         $shift = (string) ($rule['shift'] ?? 'company_default');
+
         return $this->applyWeekendShift($due, $company, $shift, $tz);
     }
 
@@ -99,9 +97,11 @@ class DueDateEngine
 
         // ✅ corta al salir del mes para evitar “derrape”
         while ($cursor->month === $monthNum) {
-            if (!$cursor->isWeekend()) {
+            if (! $cursor->isWeekend()) {
                 $count++;
-                if ($count === $n) return $cursor;
+                if ($count === $n) {
+                    return $cursor;
+                }
             }
             $cursor = $cursor->addDay();
         }
@@ -114,7 +114,7 @@ class DueDateEngine
         // si no hay override, usa fallback
         $fallback = $rule['fallback'] ?? null;
 
-        if (!$fallback || !is_array($fallback)) {
+        if (! $fallback || ! is_array($fallback)) {
             // fallback final: 3er día laborable del mes siguiente (MVP)
             return $this->monthlyNthBusinessDay(['n' => 3, 'month_offset' => 1], $periodStart, $tz);
         }
@@ -132,11 +132,15 @@ class DueDateEngine
     {
         // periodKey esperado: "YYYY"
         $year = (int) $periodKey;
-        if ($year <= 0) throw new RuntimeException("period_key inválido para annual: {$periodKey}");
+        if ($year <= 0) {
+            throw new RuntimeException("period_key inválido para annual: {$periodKey}");
+        }
 
         $month = (int) ($rule['month'] ?? 0);
         $day = (int) ($rule['day'] ?? 0);
-        if ($month < 1 || $month > 12 || $day < 1) throw new RuntimeException("Regla annual inválida.");
+        if ($month < 1 || $month > 12 || $day < 1) {
+            throw new RuntimeException('Regla annual inválida.');
+        }
 
         $yearOffset = (int) ($rule['year_offset'] ?? 1); // normalmente vence año siguiente
         $dueYear = $year + $yearOffset;
@@ -146,6 +150,7 @@ class DueDateEngine
         $due = CarbonImmutable::create($dueYear, $month, $day, 0, 0, 0, $tz)->startOfDay();
 
         $shift = (string) ($rule['shift'] ?? 'company_default');
+
         return $this->applyWeekendShift($due, $company, $shift, $tz);
     }
 
@@ -155,17 +160,25 @@ class DueDateEngine
         $mode = ($shift === 'company_default') ? $companyShift : $shift;
         $mode = strtolower(trim($mode));
 
-        if (!$due->isWeekend() || $mode === 'none') return $due;
+        if (! $due->isWeekend() || $mode === 'none') {
+            return $due;
+        }
 
         if (in_array($mode, ['previous_business_day', 'prev_business_day'], true)) {
             $cursor = $due;
-            while ($cursor->isWeekend()) $cursor = $cursor->subDay();
+            while ($cursor->isWeekend()) {
+                $cursor = $cursor->subDay();
+            }
+
             return $cursor->startOfDay();
         }
 
         // default: next_business_day
         $cursor = $due;
-        while ($cursor->isWeekend()) $cursor = $cursor->addDay();
+        while ($cursor->isWeekend()) {
+            $cursor = $cursor->addDay();
+        }
+
         return $cursor->startOfDay();
     }
 }

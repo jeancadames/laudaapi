@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\LaudaErp;
 
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Services\Dgii\DgiiCertificateRequirements;
 use App\Services\Entitlements\SubscriberEntitlements;
+use App\Services\Subscribers\CompanyContextResolver;
 use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,6 +16,7 @@ class ApiFacturacionController extends Controller
     {
         return $this->render($request);
     }
+
     public function electronica(Request $request)
     {
         return $this->render($request);
@@ -34,13 +35,8 @@ class ApiFacturacionController extends Controller
         abort_unless($subscriberId > 0, 403);
 
         // ✅ MISMA company selection que tu DgiiTokenAutoController
-        $company = Company::query()
-            ->when(
-                !empty($user->company_id),
-                fn($q) => $q->where('id', (int) $user->company_id),
-                fn($q) => $q->where('subscriber_id', (int) $subscriberId)->orderByDesc('id')
-            )
-            ->firstOrFail();
+        $company = app(CompanyContextResolver::class)->resolve($user, $subscriberId);
+        abort_unless($company, 409);
 
         /** @var SubscriberEntitlements $entitlements */
         $entitlements = app(SubscriberEntitlements::class);

@@ -22,11 +22,9 @@ final class DataTransformationBiStandardIntakeSchema
     {
         return [
             'customers' => [
-                'label' =>
-                    'Clientes',
+                'label' => 'Clientes',
 
-                'description' =>
-                    'Maestro base de clientes.',
+                'description' => 'Maestro base de clientes.',
 
                 'fields' => [
                     self::field(
@@ -95,11 +93,9 @@ final class DataTransformationBiStandardIntakeSchema
             ],
 
             'products' => [
-                'label' =>
-                    'Productos',
+                'label' => 'Productos',
 
-                'description' =>
-                    'Maestro base de productos.',
+                'description' => 'Maestro base de productos.',
 
                 'fields' => [
                     self::field(
@@ -168,11 +164,9 @@ final class DataTransformationBiStandardIntakeSchema
             ],
 
             'inventory' => [
-                'label' =>
-                    'Inventario',
+                'label' => 'Inventario',
 
-                'description' =>
-                    'Existencias por fecha, producto y ubicación.',
+                'description' => 'Existencias por fecha, producto y ubicación.',
 
                 'fields' => [
                     self::field(
@@ -234,11 +228,9 @@ final class DataTransformationBiStandardIntakeSchema
             ],
 
             'sales' => [
-                'label' =>
-                    'Ventas',
+                'label' => 'Ventas',
 
-                'description' =>
-                    'Histórico de ventas a nivel de línea de documento.',
+                'description' => 'Histórico de ventas a nivel de línea de documento.',
 
                 'fields' => [
                     self::field(
@@ -342,11 +334,9 @@ final class DataTransformationBiStandardIntakeSchema
             ],
 
             'accounts_receivable' => [
-                'label' =>
-                    'Cuentas por cobrar',
+                'label' => 'Cuentas por cobrar',
 
-                'description' =>
-                    'Documentos de clientes con saldo y vencimiento.',
+                'description' => 'Documentos de clientes con saldo y vencimiento.',
 
                 'fields' => [
                     self::field(
@@ -415,11 +405,9 @@ final class DataTransformationBiStandardIntakeSchema
             ],
 
             'suppliers' => [
-                'label' =>
-                    'Suplidores',
+                'label' => 'Suplidores',
 
-                'description' =>
-                    'Maestro base de suplidores.',
+                'description' => 'Maestro base de suplidores.',
 
                 'fields' => [
                     self::field(
@@ -474,11 +462,9 @@ final class DataTransformationBiStandardIntakeSchema
             ],
 
             'accounts_payable' => [
-                'label' =>
-                    'Cuentas por pagar',
+                'label' => 'Cuentas por pagar',
 
-                'description' =>
-                    'Documentos de suplidores con saldo y vencimiento.',
+                'description' => 'Documentos de suplidores con saldo y vencimiento.',
 
                 'fields' => [
                     self::field(
@@ -558,83 +544,63 @@ final class DataTransformationBiStandardIntakeSchema
     {
         return [
             'identifiers' => [
-                'value' =>
-                    'text',
+                'value' => 'text',
 
-                'description' =>
-                    'Los identificadores deben tratarse como texto para preservar ceros a la izquierda.'
+                'description' => 'Los identificadores deben tratarse como texto para preservar ceros a la izquierda.',
             ],
 
             'dates' => [
-                'value' =>
-                    'YYYY-MM-DD',
+                'value' => 'YYYY-MM-DD',
 
-                'description' =>
-                    'Formato obligatorio para fechas.'
+                'description' => 'Formato obligatorio para fechas.',
             ],
 
             'datetimes' => [
-                'value' =>
-                    'YYYY-MM-DD HH:MM:SS',
+                'value' => 'YYYY-MM-DD HH:MM:SS',
 
-                'description' =>
-                    'Formato recomendado para fecha y hora.'
+                'description' => 'Formato recomendado para fecha y hora.',
             ],
 
             'decimal_separator' => [
-                'value' =>
-                    '.',
+                'value' => '.',
 
-                'description' =>
-                    'Usar punto como separador decimal.'
+                'description' => 'Usar punto como separador decimal.',
             ],
 
             'thousands_separator' => [
-                'value' =>
-                    'none',
+                'value' => 'none',
 
-                'description' =>
-                    'No usar separador de miles.'
+                'description' => 'No usar separador de miles.',
             ],
 
             'monetary_values' => [
-                'value' =>
-                    'decimal_without_currency_symbol',
+                'value' => 'decimal_without_currency_symbol',
 
-                'description' =>
-                    'Los montos deben enviarse como números, sin símbolos de moneda.'
+                'description' => 'Los montos deben enviarse como números, sin símbolos de moneda.',
             ],
 
             'booleans' => [
-                'value' =>
-                    'true|false',
+                'value' => 'true|false',
 
-                'description' =>
-                    'Usar únicamente true o false.'
+                'description' => 'Usar únicamente true o false.',
             ],
 
             'optional_empty_values' => [
-                'value' =>
-                    'blank',
+                'value' => 'blank',
 
-                'description' =>
-                    'Campos opcionales sin valor deben quedar vacíos.'
+                'description' => 'Campos opcionales sin valor deben quedar vacíos.',
             ],
 
             'csv_encoding' => [
-                'value' =>
-                    'UTF-8',
+                'value' => 'UTF-8',
 
-                'description' =>
-                    'Los archivos CSV deben utilizar codificación UTF-8.'
+                'description' => 'Los archivos CSV deben utilizar codificación UTF-8.',
             ],
 
             'csv_delimiter' => [
-                'value' =>
-                    ',',
+                'value' => ',',
 
-                'description' =>
-                    'El delimitador estándar es la coma.'
+                'description' => 'El delimitador estándar es la coma.',
             ],
         ];
     }
@@ -741,17 +707,13 @@ final class DataTransformationBiStandardIntakeSchema
         string $description
     ): array {
         return [
-            'name' =>
-                $name,
+            'name' => $name,
 
-            'required' =>
-                $required,
+            'required' => $required,
 
-            'type' =>
-                $type,
+            'type' => $type,
 
-            'description' =>
-                $description,
+            'description' => $description,
         ];
     }
 }

@@ -1,28 +1,52 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 require __DIR__.'/admin_business.php';
 
 /** Admin Dashboard Controllers */
 
-use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AdminContactRequestController;
-use App\Http\Controllers\Admin\AdminActivationRequestController;
+use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\Admin\AdminActivationController;
-use App\Http\Controllers\Admin\AdminServiceController;
-use App\Http\Controllers\Admin\AdminSubscriptionsController;
-use App\Http\Controllers\Admin\AdminSubscribersController;
-use App\Http\Controllers\Admin\AdminCompanyController;
-use App\Http\Controllers\Admin\AdminInvoiceController;
-use App\Http\Controllers\Admin\AdminPaymentController;
+use App\Http\Controllers\Admin\AdminActivationRequestController;
 use App\Http\Controllers\Admin\AdminAuditLogController;
-use App\Http\Controllers\Admin\AdminErrorLogController;
-
+use App\Http\Controllers\Admin\AdminBrandingEvaluationController;
+use App\Http\Controllers\Admin\AdminCompanyController;
+use App\Http\Controllers\Admin\AdminContactRequestController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminDataBiImplementationCandidateController;
+use App\Http\Controllers\Admin\AdminDataBiInformationRequirementsDraftController;
+use App\Http\Controllers\Admin\AdminDataBiInformationRequirementsPreviewController;
+use App\Http\Controllers\Admin\AdminDataBiInformationRequirementsSendController;
 /** Contact, ActivationControllers */
 
-use App\Http\Controllers\ActivationController;
+use App\Http\Controllers\Admin\AdminDataBiTenantDeclarationsController;
+use App\Http\Controllers\Admin\AdminDataTransformationBiCanonicalModelController;
+use App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController;
+use App\Http\Controllers\Admin\AdminDataTransformationBiImplementationMaterializationController;
+use App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller;
+use App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController;
+use App\Http\Controllers\Admin\AdminDiagnosisDetailedRoadmapController;
+use App\Http\Controllers\Admin\AdminDiagnosisExpandedReportController;
+use App\Http\Controllers\Admin\AdminErrorLogController;
+use App\Http\Controllers\Admin\AdminInvoiceController;
+use App\Http\Controllers\Admin\AdminPaymentController;
+use App\Http\Controllers\Admin\AdminServiceController;
+use App\Http\Controllers\Admin\AdminSubscribersController;
+use App\Http\Controllers\Admin\AdminSubscriptionsController;
+use App\Http\Controllers\Admin\AdminTransformation360OverviewController;
+use App\Http\Controllers\Admin\AdminTransformationImplementationCommercialEngagementController;
+use App\Http\Controllers\Admin\AdminTransformationImplementationCommercialSettingsController;
+use App\Http\Controllers\Admin\AdminTransformationImplementationDefinitionController;
+use App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController;
+use App\Http\Controllers\Admin\AdminTransformationImplementationPlanController;
+use App\Http\Controllers\Admin\AdminTransformationImplementationRequestController;
+use App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController;
+use App\Http\Controllers\DataBiDeclarativeReviewController;
+use App\Http\Middleware\AdminDataBiDeclarationJson;
+use App\Http\Middleware\DataBiDeclarativeReviewAudience;
+use App\Http\Middleware\DataBiDeclarativeReviewJson;
+use App\Http\Middleware\HandleInertiaRequests;
 
 /*
 |--------------------------------------------------------------------------
@@ -125,148 +149,143 @@ Route::middleware(['auth', 'verified', 'role:admin'])
     });
 
 // BEGIN LAUDA360 DIAGNOSIS ADMIN ROUTES
-\Illuminate\Support\Facades\Route::middleware(['auth', 'verified', 'role:admin'])
+Route::middleware(['auth', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnosis-requests',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'index']
+            [AdminDiagnosisAccessRequestController::class, 'index']
         )->name('diagnosis_requests.index');
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnosis-requests/{contact}',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'show']
+            [AdminDiagnosisAccessRequestController::class, 'show']
         )->name('diagnosis_requests.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/status',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'updateStatus']
+            [AdminDiagnosisAccessRequestController::class, 'updateStatus']
         )->name('diagnosis_requests.status');
 
-        \Illuminate\Support\Facades\Route::delete(
+        Route::delete(
             '/diagnosis-requests/{contact}/assessment',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'deleteAssessment']
+            [AdminDiagnosisAccessRequestController::class, 'deleteAssessment']
         )->name('diagnosis_requests.assessment.delete');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/inactivate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'inactivateAssessment']
+            [AdminDiagnosisAccessRequestController::class, 'inactivateAssessment']
         )->name('diagnosis_requests.inactivate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/reactivate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'reactivateAssessment']
+            [AdminDiagnosisAccessRequestController::class, 'reactivateAssessment']
         )->name('diagnosis_requests.reactivate');
 
-
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/request/inactivate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'inactivateRequest']
+            [AdminDiagnosisAccessRequestController::class, 'inactivateRequest']
         )->name('diagnosis_requests.request.inactivate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/request/reactivate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'reactivateRequest']
+            [AdminDiagnosisAccessRequestController::class, 'reactivateRequest']
         )->name('diagnosis_requests.request.reactivate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/company/block-new-requests',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'blockNewDiagnosisRequests']
+            [AdminDiagnosisAccessRequestController::class, 'blockNewDiagnosisRequests']
         )->name('diagnosis_requests.company.block_new_requests');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/company/unblock-new-requests',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'unblockNewDiagnosisRequests']
+            [AdminDiagnosisAccessRequestController::class, 'unblockNewDiagnosisRequests']
         )->name('diagnosis_requests.company.unblock_new_requests');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/approve',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'approve']
+            [AdminDiagnosisAccessRequestController::class, 'approve']
         )->name('diagnosis_requests.approve');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/resend',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'resend']
+            [AdminDiagnosisAccessRequestController::class, 'resend']
         )->name('diagnosis_requests.resend');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/reject',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'reject']
+            [AdminDiagnosisAccessRequestController::class, 'reject']
         )->name('diagnosis_requests.reject');
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/save-review',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'saveReview']
+            [AdminDiagnosisAccessRequestController::class, 'saveReview']
         )->name('diagnosis_requests.save_review');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/publish-result',
-            [\App\Http\Controllers\Admin\AdminDiagnosisAccessRequestController::class, 'publishResult']
+            [AdminDiagnosisAccessRequestController::class, 'publishResult']
         )->name('diagnosis_requests.publish_result');
 
-
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnosis-requests/{contact}/expanded-report',
-            [\App\Http\Controllers\Admin\AdminDiagnosisExpandedReportController::class, 'show']
+            [AdminDiagnosisExpandedReportController::class, 'show']
         )->name('diagnosis_requests.expanded_report.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/expanded-report/generate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisExpandedReportController::class, 'generate']
+            [AdminDiagnosisExpandedReportController::class, 'generate']
         )->name('diagnosis_requests.expanded_report.generate');
 
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/diagnosis-requests/{contact}/expanded-report/{report}/review-notes',
-            [\App\Http\Controllers\Admin\AdminDiagnosisExpandedReportController::class, 'saveReview']
+            [AdminDiagnosisExpandedReportController::class, 'saveReview']
         )->name('diagnosis_requests.expanded_report.save_review');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/expanded-report/{report}/review',
-            [\App\Http\Controllers\Admin\AdminDiagnosisExpandedReportController::class, 'review']
+            [AdminDiagnosisExpandedReportController::class, 'review']
         )->name('diagnosis_requests.expanded_report.review');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/expanded-report/{report}/regenerate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisExpandedReportController::class, 'regenerate']
+            [AdminDiagnosisExpandedReportController::class, 'regenerate']
         )->name('diagnosis_requests.expanded_report.regenerate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/expanded-report/{report}/publish',
-            [\App\Http\Controllers\Admin\AdminDiagnosisExpandedReportController::class, 'publish']
+            [AdminDiagnosisExpandedReportController::class, 'publish']
         )->name('diagnosis_requests.expanded_report.publish');
 
-
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnosis-requests/{contact}/detailed-roadmap',
-            [\App\Http\Controllers\Admin\AdminDiagnosisDetailedRoadmapController::class, 'show']
+            [AdminDiagnosisDetailedRoadmapController::class, 'show']
         )->name('diagnosis_requests.detailed_roadmap.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/detailed-roadmap/generate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisDetailedRoadmapController::class, 'generate']
+            [AdminDiagnosisDetailedRoadmapController::class, 'generate']
         )->name('diagnosis_requests.detailed_roadmap.generate');
 
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/diagnosis-requests/{contact}/detailed-roadmap/{roadmap}/review-notes',
-            [\App\Http\Controllers\Admin\AdminDiagnosisDetailedRoadmapController::class, 'saveReview']
+            [AdminDiagnosisDetailedRoadmapController::class, 'saveReview']
         )->name('diagnosis_requests.detailed_roadmap.save_review');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/detailed-roadmap/{roadmap}/review',
-            [\App\Http\Controllers\Admin\AdminDiagnosisDetailedRoadmapController::class, 'review']
+            [AdminDiagnosisDetailedRoadmapController::class, 'review']
         )->name('diagnosis_requests.detailed_roadmap.review');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/detailed-roadmap/{roadmap}/regenerate',
-            [\App\Http\Controllers\Admin\AdminDiagnosisDetailedRoadmapController::class, 'regenerate']
+            [AdminDiagnosisDetailedRoadmapController::class, 'regenerate']
         )->name('diagnosis_requests.detailed_roadmap.regenerate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/detailed-roadmap/{roadmap}/publish',
-            [\App\Http\Controllers\Admin\AdminDiagnosisDetailedRoadmapController::class, 'publish']
+            [AdminDiagnosisDetailedRoadmapController::class, 'publish']
         )->name('diagnosis_requests.detailed_roadmap.publish');
-
-
 
         /*
         |--------------------------------------------------------------------------
@@ -278,21 +297,21 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         |
         */
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360',
             [
-                \App\Http\Controllers\Admin\AdminTransformation360OverviewController::class,
-                'index'
+                AdminTransformation360OverviewController::class,
+                'index',
             ]
         )->name(
             'transformation360.index'
         );
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/data-bi',
             [
-                \App\Http\Controllers\Admin\AdminTransformation360OverviewController::class,
-                'dataBi'
+                AdminTransformation360OverviewController::class,
+                'dataBi',
             ]
         )->name(
             'transformation360.data_bi'
@@ -307,41 +326,41 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | Las mutaciones de estado se incorporan en F4C.
         |
         */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'index'
+                AdminTransformationImplementationRequestController::class,
+                'index',
             ]
         )->name(
             'transformation360.implementation_requests.index'
         );
 
         /* D2F-T2A · Admin LAUDA · preview declarativo (GET de solo lectura). */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/information-requirements/preview',
             [
-                \App\Http\Controllers\Admin\AdminDataBiInformationRequirementsPreviewController::class,
-                'show'
+                AdminDataBiInformationRequirementsPreviewController::class,
+                'show',
             ]
         )->name('transformation360.implementation_requests.information_requirements.preview');
 
         /* D2F-T2C3 · Borrador declarativo LAUDA (sin envío al Tenant). */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/information-requirements/draft',
-            [\App\Http\Controllers\Admin\AdminDataBiInformationRequirementsDraftController::class, 'show']
+            [AdminDataBiInformationRequirementsDraftController::class, 'show']
         )->whereNumber('implementationRequest')
             ->name('transformation360.implementation_requests.information_requirements.draft.show');
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/information-requirements/draft',
-            [\App\Http\Controllers\Admin\AdminDataBiInformationRequirementsDraftController::class, 'save']
+            [AdminDataBiInformationRequirementsDraftController::class, 'save']
         )->whereNumber('implementationRequest')
             ->name('transformation360.implementation_requests.information_requirements.draft.save');
 
         /* D2F-T3C1 · Solo QA MySQL DEV; no entrega al Tenant. */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/information-requirements/send',
-            [\App\Http\Controllers\Admin\AdminDataBiInformationRequirementsSendController::class, 'send']
+            [AdminDataBiInformationRequirementsSendController::class, 'send']
         )->whereNumber('implementationRequest')
             ->name('transformation360.implementation_requests.information_requirements.send');
 
@@ -349,9 +368,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::prefix('/transformation-360/implementation-requests/{implementationRequest}/declarative-review')
             ->whereNumber(['implementationRequest', 'clarification'])
             ->name('transformation360.implementation_requests.declarative_review.')
-            ->middleware([\App\Http\Middleware\DataBiDeclarativeReviewJson::class, \App\Http\Middleware\DataBiDeclarativeReviewAudience::class.':admin'])
-            ->withoutMiddleware(\App\Http\Middleware\HandleInertiaRequests::class)
-            ->controller(\App\Http\Controllers\DataBiDeclarativeReviewController::class)
+            ->middleware([DataBiDeclarativeReviewJson::class, DataBiDeclarativeReviewAudience::class.':admin'])
+            ->withoutMiddleware(HandleInertiaRequests::class)
+            ->controller(DataBiDeclarativeReviewController::class)
             ->group(function (): void {
                 Route::get('/', 'adminShow')->name('show');
                 Route::post('/clarifications', 'requestClarification')->name('clarifications.request');
@@ -363,17 +382,17 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         /* D2F-T4F-A · Recepción administrativa de entregas declarativas; solo lectura. */
         Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/information-requirements/tenant-declarations',
-            [\App\Http\Controllers\Admin\AdminDataBiTenantDeclarationsController::class, 'show']
+            [AdminDataBiTenantDeclarationsController::class, 'show']
         )->whereNumber('implementationRequest')
-            ->middleware(\App\Http\Middleware\AdminDataBiDeclarationJson::class)
-            ->withoutMiddleware(\App\Http\Middleware\HandleInertiaRequests::class)
+            ->middleware(AdminDataBiDeclarationJson::class)
+            ->withoutMiddleware(HandleInertiaRequests::class)
             ->name('transformation360.implementation_requests.information_requirements.tenant_declarations.show');
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'show'
+                AdminTransformationImplementationRequestController::class,
+                'show',
             ]
         )->name(
             'transformation360.implementation_requests.show'
@@ -388,21 +407,21 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | no escriben DB y no requieren conexión al sistema fuente.
         |
         */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-template/xlsx',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'downloadStandardIntakeXlsx'
+                AdminTransformationImplementationRequestController::class,
+                'downloadStandardIntakeXlsx',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake_template.xlsx'
         );
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-template/csv',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'downloadStandardIntakeCsv'
+                AdminTransformationImplementationRequestController::class,
+                'downloadStandardIntakeCsv',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake_template.csv'
@@ -418,11 +437,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | no se persiste y no modifica la Definition.
         |
         */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake/validate',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'validateStandardIntakeUpload'
+                AdminTransformationImplementationRequestController::class,
+                'validateStandardIntakeUpload',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake.validate'
@@ -438,11 +457,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | y en staging canónico. No avanza lifecycle ni crea modelo BI final.
         |
         */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake/ingest',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'ingestStandardIntakeUpload'
+                AdminTransformationImplementationRequestController::class,
+                'ingestStandardIntakeUpload',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake.ingest'
@@ -452,27 +471,25 @@ Route::middleware(['auth', 'verified', 'role:admin'])
          * Data BI post-staging processing remains explicitly controlled:
          * profiling/quality first, normalization second.
          */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake/profile',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'profileStandardIntakeBatch'
+                AdminTransformationImplementationRequestController::class,
+                'profileStandardIntakeBatch',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake.profile'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake/normalize',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'normalizeStandardIntakeProcessingRun'
+                AdminTransformationImplementationRequestController::class,
+                'normalizeStandardIntakeProcessingRun',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake.normalize'
         );
-
-
 
         /*
         |--------------------------------------------------------------------------
@@ -490,410 +507,396 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | D15E_DOMAIN_TEMPLATE_ROUTES
         | Plantillas individuales Intake v2.
         */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/templates/{domain}/csv',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                'downloadDomainCsvTemplate'
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'downloadDomainCsvTemplate',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake_v2.templates.csv'
         );
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/templates/{domain}/xlsx',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                'downloadDomainXlsxTemplate'
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'downloadDomainXlsxTemplate',
             ]
         )->name(
             'transformation360.implementation_requests.standard_intake_v2.templates.xlsx'
         );
 
-          /*
-          |--------------------------------------------------------------------------
-          | Data BI · Dynamic source assets
-          |--------------------------------------------------------------------------
-          |
-          | Client-native sources are independent from canonical LAUDA domains.
-          |
-          */
+        /*
+        |--------------------------------------------------------------------------
+        | Data BI · Dynamic source assets
+        |--------------------------------------------------------------------------
+        |
+        | Client-native sources are independent from canonical LAUDA domains.
+        |
+        */
 
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/profile',
+            [
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'profileSourceAsset',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('sourceAssetId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.source_assets.profile'
+            );
 
+        Route::get(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/profile-status',
+            [
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'profileSourceAssetStatus',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('sourceAssetId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.source_assets.profile.status'
+            );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Data BI · Admin LAUDA · Diagnostic evaluation
+        |--------------------------------------------------------------------------
+        |
+        | Evaluation belongs to the complete submitted intake session.
+        | GET workspace is strictly read-only.
+        | Every draft/finding/lifecycle mutation is an explicit endpoint.
+        |
+        */
 
+        Route::get(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/workspace',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'workspace',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.workspace'
+            );
 
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/prepare',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'prepare',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.prepare'
+            );
 
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'createFinding',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.create'
+            );
 
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/profile',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                  'profileSourceAsset',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('sourceAssetId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.source_assets.profile'
-              );
+        Route::put(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings/{findingId}',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'updateFinding',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('findingId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.update'
+            );
 
-            \Illuminate\Support\Facades\Route::get(
-                '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/profile-status',
-                [
-                    \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                    'profileSourceAssetStatus',
-                ]
-            )
-                ->whereNumber('sessionId')
-                ->whereNumber('sourceAssetId')
-                ->name(
-                    'transformation360.implementation_requests.standard_intake_v2.source_assets.profile.status'
-                );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings/{findingId}/reconfirm',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'reconfirmFinding',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('findingId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.reconfirm'
+            );
 
+        Route::delete(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings/{findingId}',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'deleteFinding',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('findingId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.delete'
+            );
 
-
-          /*
-          |--------------------------------------------------------------------------
-          | Data BI · Admin LAUDA · Diagnostic evaluation
-          |--------------------------------------------------------------------------
-          |
-          | Evaluation belongs to the complete submitted intake session.
-          | GET workspace is strictly read-only.
-          | Every draft/finding/lifecycle mutation is an explicit endpoint.
-          |
-          */
-
-          \Illuminate\Support\Facades\Route::get(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/workspace',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'workspace',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.workspace'
-              );
-
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/prepare',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'prepare',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.prepare'
-              );
-
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'createFinding',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.create'
-              );
-
-          \Illuminate\Support\Facades\Route::put(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings/{findingId}',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'updateFinding',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('findingId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.update'
-              );
-
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings/{findingId}/reconfirm',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'reconfirmFinding',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('findingId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.reconfirm'
-              );
-
-          \Illuminate\Support\Facades\Route::delete(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/findings/{findingId}',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'deleteFinding',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('findingId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.findings.delete'
-              );
-
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'createImplementationChallenge',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.create'
-              );
-          \Illuminate\Support\Facades\Route::put(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges/{challengeId}',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'updateImplementationChallenge',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('challengeId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.update'
-              );
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges/{challengeId}/reconfirm',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'reconfirmImplementationChallenge',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('challengeId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.reconfirm'
-              );
-          \Illuminate\Support\Facades\Route::delete(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges/{challengeId}',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'deleteImplementationChallenge',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('challengeId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.delete'
-              );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'createImplementationChallenge',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.create'
+            );
+        Route::put(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges/{challengeId}',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'updateImplementationChallenge',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('challengeId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.update'
+            );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges/{challengeId}/reconfirm',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'reconfirmImplementationChallenge',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('challengeId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.reconfirm'
+            );
+        Route::delete(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/implementation-challenges/{challengeId}',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'deleteImplementationChallenge',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('challengeId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.implementation_challenges.delete'
+            );
 
         /* H1-C · selección explícita Admin LAUDA, fuera del flujo comercial. */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/data-bi-candidates',
-            [\App\Http\Controllers\Admin\AdminDataBiImplementationCandidateController::class, 'index']
+            [AdminDataBiImplementationCandidateController::class, 'index']
         )->name('transformation360.implementation_requests.data_bi_candidates.index');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/data-bi-candidates/{challengeId}/select',
-            [\App\Http\Controllers\Admin\AdminDataBiImplementationCandidateController::class, 'store']
+            [AdminDataBiImplementationCandidateController::class, 'store']
         )->whereNumber('challengeId')
-          ->name('transformation360.implementation_requests.data_bi_candidates.select');
+            ->name('transformation360.implementation_requests.data_bi_candidates.select');
 
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/ready-for-review',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'readyForReview',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.ready_for_review'
+            );
 
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/ready-for-review',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'readyForReview',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.ready_for_review'
-              );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/publish',
+            [
+                AdminDataTransformationBiEvaluationController::class,
+                'publish',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.evaluation.publish'
+            );
 
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/evaluation/publish',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiEvaluationController::class,
-                  'publish',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.evaluation.publish'
-              );
+        /*
+        |--------------------------------------------------------------------------
+        | Data BI · Admin LAUDA · Canonical Registry V2
+        |--------------------------------------------------------------------------
+        |
+        | Company-owned dynamic semantic model.
+        |
+        | GET is strictly read-only.
+        | Every draft/model mutation requires an explicit write endpoint.
+        | Registry scope belongs to Company; implementationRequest provides
+        | the authorized Data BI operational context only.
+        |
+        */
 
+        Route::get(
+            '/transformation-360/implementation-requests/{implementationRequest}/canonical-model',
+            [
+                AdminDataTransformationBiCanonicalModelController::class,
+                'workspace',
+            ]
+        )->name(
+            'transformation360.implementation_requests.canonical_model.workspace'
+        );
 
-          /*
-          |--------------------------------------------------------------------------
-          | Data BI · Admin LAUDA · Canonical Registry V2
-          |--------------------------------------------------------------------------
-          |
-          | Company-owned dynamic semantic model.
-          |
-          | GET is strictly read-only.
-          | Every draft/model mutation requires an explicit write endpoint.
-          | Registry scope belongs to Company; implementationRequest provides
-          | the authorized Data BI operational context only.
-          |
-          */
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/prepare',
+            [
+                AdminDataTransformationBiCanonicalModelController::class,
+                'prepareDraft',
+            ]
+        )->name(
+            'transformation360.implementation_requests.canonical_model.prepare'
+        );
 
-          \Illuminate\Support\Facades\Route::get(
-              '/transformation-360/implementation-requests/{implementationRequest}/canonical-model',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiCanonicalModelController::class,
-                  'workspace',
-              ]
-          )->name(
-              'transformation360.implementation_requests.canonical_model.workspace'
-          );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/entities',
+            [
+                AdminDataTransformationBiCanonicalModelController::class,
+                'createEntity',
+            ]
+        )
+            ->whereNumber('registryId')
+            ->name(
+                'transformation360.implementation_requests.canonical_model.entities.create'
+            );
 
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/prepare',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiCanonicalModelController::class,
-                  'prepareDraft',
-              ]
-          )->name(
-              'transformation360.implementation_requests.canonical_model.prepare'
-          );
+        Route::put(
+            '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/entities/{entityId}/fields',
+            [
+                AdminDataTransformationBiCanonicalModelController::class,
+                'replaceFields',
+            ]
+        )
+            ->whereNumber('registryId')
+            ->whereNumber('entityId')
+            ->name(
+                'transformation360.implementation_requests.canonical_model.entities.fields.replace'
+            );
 
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/entities',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiCanonicalModelController::class,
-                  'createEntity',
-              ]
-          )
-              ->whereNumber('registryId')
-              ->name(
-                  'transformation360.implementation_requests.canonical_model.entities.create'
-              );
+        Route::put(
+            '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/relationships',
+            [
+                AdminDataTransformationBiCanonicalModelController::class,
+                'replaceRelationships',
+            ]
+        )
+            ->whereNumber('registryId')
+            ->name(
+                'transformation360.implementation_requests.canonical_model.relationships.replace'
+            );
 
-          \Illuminate\Support\Facades\Route::put(
-              '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/entities/{entityId}/fields',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiCanonicalModelController::class,
-                  'replaceFields',
-              ]
-          )
-              ->whereNumber('registryId')
-              ->whereNumber('entityId')
-              ->name(
-                  'transformation360.implementation_requests.canonical_model.entities.fields.replace'
-              );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/publish',
+            [
+                AdminDataTransformationBiCanonicalModelController::class,
+                'publish',
+            ]
+        )
+            ->whereNumber('registryId')
+            ->name(
+                'transformation360.implementation_requests.canonical_model.publish'
+            );
 
-          \Illuminate\Support\Facades\Route::put(
-              '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/relationships',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiCanonicalModelController::class,
-                  'replaceRelationships',
-              ]
-          )
-              ->whereNumber('registryId')
-              ->name(
-                  'transformation360.implementation_requests.canonical_model.relationships.replace'
-              );
+        /*
+        |--------------------------------------------------------------------------
+        | Data BI · Admin LAUDA · Source-centric canonical mapping
+        |--------------------------------------------------------------------------
+        |
+        | GET is strictly read-only.
+        | Draft creation/resume and field decisions require explicit writes.
+        |
+        */
 
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/canonical-model/registries/{registryId}/publish',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiCanonicalModelController::class,
-                  'publish',
-              ]
-          )
-              ->whereNumber('registryId')
-              ->name(
-                  'transformation360.implementation_requests.canonical_model.publish'
-              );
+        Route::get(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mapping-workspace',
+            [
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'sourceAssetMappingWorkspace',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('sourceAssetId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.source_assets.mapping.workspace'
+            );
 
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings',
+            [
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'startSourceAssetMapping',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('sourceAssetId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.start'
+            );
 
-          /*
-          |--------------------------------------------------------------------------
-          | Data BI · Admin LAUDA · Source-centric canonical mapping
-          |--------------------------------------------------------------------------
-          |
-          | GET is strictly read-only.
-          | Draft creation/resume and field decisions require explicit writes.
-          |
-          */
+        Route::put(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings/{mappingId}/fields',
+            [
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'replaceSourceAssetMappingFields',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('sourceAssetId')
+            ->whereNumber('mappingId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.fields.replace'
+            );
 
-          \Illuminate\Support\Facades\Route::get(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mapping-workspace',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                  'sourceAssetMappingWorkspace',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('sourceAssetId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.source_assets.mapping.workspace'
-              );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings/{mappingId}/ready',
+            [
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'markSourceAssetMappingReady',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('sourceAssetId')
+            ->whereNumber('mappingId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.ready'
+            );
 
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                  'startSourceAssetMapping',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('sourceAssetId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.start'
-              );
+        Route::post(
+            '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings/{mappingId}/validate',
+            [
+                AdminDataTransformationBiIntakeV2Controller::class,
+                'validateSourceAssetMapping',
+            ]
+        )
+            ->whereNumber('sessionId')
+            ->whereNumber('sourceAssetId')
+            ->whereNumber('mappingId')
+            ->name(
+                'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.validate'
+            );
 
-          \Illuminate\Support\Facades\Route::put(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings/{mappingId}/fields',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                  'replaceSourceAssetMappingFields',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('sourceAssetId')
-              ->whereNumber('mappingId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.fields.replace'
-              );
-
-
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings/{mappingId}/ready',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                  'markSourceAssetMappingReady',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('sourceAssetId')
-              ->whereNumber('mappingId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.ready'
-              );
-
-          \Illuminate\Support\Facades\Route::post(
-              '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/source-assets/{sourceAssetId}/mappings/{mappingId}/validate',
-              [
-                  \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
-                  'validateSourceAssetMapping',
-              ]
-          )
-              ->whereNumber('sessionId')
-              ->whereNumber('sourceAssetId')
-              ->whereNumber('mappingId')
-              ->name(
-                  'transformation360.implementation_requests.standard_intake_v2.source_assets.mappings.validate'
-              );
-
-
-
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/domains/{domain}/sql-server-extraction/preview',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
+                AdminDataTransformationBiIntakeV2Controller::class,
                 'previewSqlServerExtraction',
             ]
         )
@@ -901,11 +904,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
                 'transformation360.implementation_requests.standard_intake_v2.domain.sql_server_extraction.preview'
             );
 
-
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/domains/{domain}/upload',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
+                AdminDataTransformationBiIntakeV2Controller::class,
                 'uploadDomain',
             ]
         )
@@ -914,10 +916,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
                 'transformation360.implementation_requests.standard_intake_v2.domain.upload'
             );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/domains/{domain}/no-data',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
+                AdminDataTransformationBiIntakeV2Controller::class,
                 'noDataDomain',
             ]
         )
@@ -926,10 +928,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
                 'transformation360.implementation_requests.standard_intake_v2.domain.no_data'
             );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/domains/{domain}/carry-forward',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
+                AdminDataTransformationBiIntakeV2Controller::class,
                 'carryForwardDomain',
             ]
         )
@@ -938,10 +940,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
                 'transformation360.implementation_requests.standard_intake_v2.domain.carry_forward'
             );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/resolve',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
+                AdminDataTransformationBiIntakeV2Controller::class,
                 'resolveSession',
             ]
         )
@@ -950,10 +952,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
                 'transformation360.implementation_requests.standard_intake_v2.resolve'
             );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/materialize',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiIntakeV2Controller::class,
+                AdminDataTransformationBiIntakeV2Controller::class,
                 'materializeSession',
             ]
         )
@@ -961,8 +963,6 @@ Route::middleware(['auth', 'verified', 'role:admin'])
             ->name(
                 'transformation360.implementation_requests.standard_intake_v2.materialize'
             );
-
-
 
         /*
         |--------------------------------------------------------------------------
@@ -978,10 +978,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         |
         */
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/implementation-datasets/materialize',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiImplementationMaterializationController::class,
+                AdminDataTransformationBiImplementationMaterializationController::class,
                 'store',
             ]
         )
@@ -990,10 +990,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
                 'transformation360.implementation_requests.standard_intake_v2.implementation_datasets.materialize'
             );
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/standard-intake-v2/sessions/{sessionId}/implementation-datasets/materialization-runs/{runUuid}',
             [
-                \App\Http\Controllers\Admin\AdminDataTransformationBiImplementationMaterializationController::class,
+                AdminDataTransformationBiImplementationMaterializationController::class,
                 'show',
             ]
         )
@@ -1003,22 +1003,21 @@ Route::middleware(['auth', 'verified', 'role:admin'])
                 'transformation360.implementation_requests.standard_intake_v2.implementation_datasets.materialization_runs.show'
             );
 
-
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/transformation-360/implementation-requests/{implementationRequest}/assign',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'assign'
+                AdminTransformationImplementationRequestController::class,
+                'assign',
             ]
         )->name(
             'transformation360.implementation_requests.assign'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/transition',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestController::class,
-                'transition'
+                AdminTransformationImplementationRequestController::class,
+                'transition',
             ]
         )->name(
             'transformation360.implementation_requests.transition'
@@ -1034,42 +1033,42 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         |
         */
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/definition',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
-                'store'
+                AdminTransformationImplementationRequestDefinitionActionController::class,
+                'store',
             ]
         )->name(
             'transformation360.implementation_requests.definition.create'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/definition/{definition}/generate',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
-                'generate'
+                AdminTransformationImplementationRequestDefinitionActionController::class,
+                'generate',
             ]
         )->name(
             'transformation360.implementation_requests.definition.generate'
         );
 
         /* BI13_T2 · Vista previa sin escrituras ni transiciones. */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/implementation-requests/{implementationRequest}/definition/{definition}/functional-proposals/preview',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
+                AdminTransformationImplementationRequestDefinitionActionController::class,
                 'previewFunctionalProposals',
             ]
         )->name(
             'transformation360.implementation_requests.definition.functional_proposals.preview'
         );
 
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/transformation-360/implementation-requests/{implementationRequest}/definition/{definition}/review',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
-                'review'
+                AdminTransformationImplementationRequestDefinitionActionController::class,
+                'review',
             ]
         )->name(
             'transformation360.implementation_requests.definition.review'
@@ -1084,11 +1083,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | definition_preparation → awaiting_tenant_review.
         |
         */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/definition/{definition}/submit-tenant-review',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
-                'submitForTenantReview'
+                AdminTransformationImplementationRequestDefinitionActionController::class,
+                'submitForTenantReview',
             ]
         )->name(
             'transformation360.implementation_requests.definition.submit_tenant_review'
@@ -1103,11 +1102,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | El controller resuelve la última versión request-scoped.
         |
         */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/definition/revision',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
-                'createRevision'
+                AdminTransformationImplementationRequestDefinitionActionController::class,
+                'createRevision',
             ]
         )->name(
             'transformation360.implementation_requests.definition.revision.create'
@@ -1123,11 +1122,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | definition_agreed_by_tenant.
         |
         */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/definition/finalize-functional',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
-                'finalizeFunctional'
+                AdminTransformationImplementationRequestDefinitionActionController::class,
+                'finalizeFunctional',
             ]
         )->name(
             'transformation360.implementation_requests.definition.functional_finalize'
@@ -1144,16 +1143,15 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | Solo marca que la Definition funcional acordada ya terminó.
         |
         */
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/ready-for-commercial',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationRequestDefinitionActionController::class,
-                'readyForCommercial'
+                AdminTransformationImplementationRequestDefinitionActionController::class,
+                'readyForCommercial',
             ]
         )->name(
             'transformation360.implementation_requests.ready_for_commercial'
         );
-
 
         /*
         |--------------------------------------------------------------------------
@@ -1167,45 +1165,35 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         |
         */
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/commercial-engagements',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationCommercialEngagementController::class,
-                'store'
+                AdminTransformationImplementationCommercialEngagementController::class,
+                'store',
             ]
         )->name(
             'transformation360.implementation_requests.commercial_engagements.store'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/commercial-engagements/{engagement}/present',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationCommercialEngagementController::class,
-                'present'
+                AdminTransformationImplementationCommercialEngagementController::class,
+                'present',
             ]
         )->name(
             'transformation360.implementation_requests.commercial_engagements.present'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/transformation-360/implementation-requests/{implementationRequest}/commercial-engagements/{engagement}/authorize',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationCommercialEngagementController::class,
-                'authorizeImplementation'
+                AdminTransformationImplementationCommercialEngagementController::class,
+                'authorizeImplementation',
             ]
         )->name(
             'transformation360.implementation_requests.commercial_engagements.authorize'
         );
-
-
-
-
-
-
-
-
-
-
 
         /*
         |--------------------------------------------------------------------------
@@ -1216,60 +1204,55 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | de Services / ServicePlans.
         |
         */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/transformation-360/commercial-settings',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationCommercialSettingsController::class,
-                'show'
+                AdminTransformationImplementationCommercialSettingsController::class,
+                'show',
             ]
         )->name(
             'transformation360.commercial_settings.show'
         );
 
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/transformation-360/commercial-settings',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationCommercialSettingsController::class,
-                'update'
+                AdminTransformationImplementationCommercialSettingsController::class,
+                'update',
             ]
         )->name(
             'transformation360.commercial_settings.update'
         );
 
-
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnosis-requests/{contact}/implementation-plan',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationPlanController::class, 'show']
+            [AdminTransformationImplementationPlanController::class, 'show']
         )->name('diagnosis_requests.implementation_plan.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationPlanController::class, 'create']
+            [AdminTransformationImplementationPlanController::class, 'create']
         )->name('diagnosis_requests.implementation_plan.create');
 
-
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/regenerate',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationPlanController::class,
-                'regenerateStructure'
+                AdminTransformationImplementationPlanController::class,
+                'regenerateStructure',
             ]
         )->name(
             'diagnosis_requests.implementation_plan.regenerate'
         );
 
-
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/phases',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationPlanController::class, 'storePhase']
+            [AdminTransformationImplementationPlanController::class, 'storePhase']
         )->name('diagnosis_requests.implementation_plan.phase.store');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/present',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationPlanController::class, 'present']
+            [AdminTransformationImplementationPlanController::class, 'present']
         )->name('diagnosis_requests.implementation_plan.present');
-
-
 
         /*
         |--------------------------------------------------------------------------
@@ -1280,105 +1263,104 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         |
         */
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnosis-requests/{contact}/implementation-plan/{plan}/definition',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationDefinitionController::class,
-                'show'
+                AdminTransformationImplementationDefinitionController::class,
+                'show',
             ]
         )->name(
             'diagnosis_requests.implementation_definition.show'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/{plan}/definition',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationDefinitionController::class,
-                'create'
+                AdminTransformationImplementationDefinitionController::class,
+                'create',
             ]
         )->name(
             'diagnosis_requests.implementation_definition.create'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/{plan}/definition/{definition}/regenerate',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationDefinitionController::class,
-                'regenerate'
+                AdminTransformationImplementationDefinitionController::class,
+                'regenerate',
             ]
         )->name(
             'diagnosis_requests.implementation_definition.regenerate'
         );
 
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/diagnosis-requests/{contact}/implementation-plan/{plan}/definition/{definition}/review',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationDefinitionController::class,
-                'review'
+                AdminTransformationImplementationDefinitionController::class,
+                'review',
             ]
         )->name(
             'diagnosis_requests.implementation_definition.review'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/{plan}/definition/{definition}/ready',
             [
-                \App\Http\Controllers\Admin\AdminTransformationImplementationDefinitionController::class,
-                'ready'
+                AdminTransformationImplementationDefinitionController::class,
+                'ready',
             ]
         )->name(
             'diagnosis_requests.implementation_definition.ready'
         );
 
-
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnosis-requests/{contact}/implementation-plan/execution',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'show']
+            [AdminTransformationImplementationExecutionController::class, 'show']
         )->name('diagnosis_requests.implementation_execution.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/phases/{phase}/initialize',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'initializePhase']
+            [AdminTransformationImplementationExecutionController::class, 'initializePhase']
         )->name('diagnosis_requests.implementation_execution.phase.initialize');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/capabilities/{capability}/start',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'startCapability']
+            [AdminTransformationImplementationExecutionController::class, 'startCapability']
         )->name('diagnosis_requests.implementation_execution.capability.start');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/capabilities/{capability}/progress',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'updateProgress']
+            [AdminTransformationImplementationExecutionController::class, 'updateProgress']
         )->name('diagnosis_requests.implementation_execution.capability.progress');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/capabilities/{capability}/complete',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'completeCapability']
+            [AdminTransformationImplementationExecutionController::class, 'completeCapability']
         )->name('diagnosis_requests.implementation_execution.capability.complete');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/capabilities/{capability}/go-live',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'createGoLive']
+            [AdminTransformationImplementationExecutionController::class, 'createGoLive']
         )->name('diagnosis_requests.implementation_execution.go_live.create');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/go-lives/{goLive}/ready',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'markGoLiveReady']
+            [AdminTransformationImplementationExecutionController::class, 'markGoLiveReady']
         )->name('diagnosis_requests.implementation_execution.go_live.ready');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/go-lives/{goLive}/live',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'goLive']
+            [AdminTransformationImplementationExecutionController::class, 'goLive']
         )->name('diagnosis_requests.implementation_execution.go_live.live');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/go-lives/{goLive}/subscription',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'activateSubscription']
+            [AdminTransformationImplementationExecutionController::class, 'activateSubscription']
         )->name('diagnosis_requests.implementation_execution.subscription.activate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnosis-requests/{contact}/implementation-plan/execution/go-lives/{goLive}/service',
-            [\App\Http\Controllers\Admin\AdminTransformationImplementationExecutionController::class, 'activateService']
+            [AdminTransformationImplementationExecutionController::class, 'activateService']
         )->name('diagnosis_requests.implementation_execution.service.activate');
 
         /*
@@ -1386,106 +1368,105 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         | Branding e Identidad Digital · Evaluación Admin
         |--------------------------------------------------------------------------
         */
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/branding-evaluations',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'index'
+                AdminBrandingEvaluationController::class,
+                'index',
             ]
         )->name(
             'branding_evaluations.index'
         );
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/branding-evaluations/{activation}',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'show'
+                AdminBrandingEvaluationController::class,
+                'show',
             ]
         )->name(
             'branding_evaluations.show'
         );
 
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/branding-evaluations/{activation}/areas/{need}',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'evaluateNeed'
+                AdminBrandingEvaluationController::class,
+                'evaluateNeed',
             ]
         )->name(
             'branding_evaluations.needs.evaluate'
         );
 
-        \Illuminate\Support\Facades\Route::delete(
+        Route::delete(
             '/branding-evaluations/{activation}/areas/{need}/reset',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'resetNeed'
+                AdminBrandingEvaluationController::class,
+                'resetNeed',
             ]
         )->name(
             'branding_evaluations.needs.reset'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/branding-evaluations/{activation}/generate-drafts',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'generateDrafts'
+                AdminBrandingEvaluationController::class,
+                'generateDrafts',
             ]
         )->name(
             'branding_evaluations.generate_drafts'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/branding-evaluations/{activation}/summary/generate',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'generateSummary'
+                AdminBrandingEvaluationController::class,
+                'generateSummary',
             ]
         )->name(
             'branding_evaluations.summary.generate'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/branding-evaluations/{activation}/ready-for-review',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'markReadyForReview'
+                AdminBrandingEvaluationController::class,
+                'markReadyForReview',
             ]
         )->name(
             'branding_evaluations.ready_for_review'
         );
 
-        \Illuminate\Support\Facades\Route::patch(
+        Route::patch(
             '/branding-evaluations/{activation}/summary/review',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'reviewSummary'
+                AdminBrandingEvaluationController::class,
+                'reviewSummary',
             ]
         )->name(
             'branding_evaluations.summary.review'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/branding-evaluations/{activation}/validate',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'validateEvaluation'
+                AdminBrandingEvaluationController::class,
+                'validateEvaluation',
             ]
         )->name(
             'branding_evaluations.validate'
         );
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/branding-evaluations/{activation}/complete',
             [
-                \App\Http\Controllers\Admin\AdminBrandingEvaluationController::class,
-                'completeEvaluation'
+                AdminBrandingEvaluationController::class,
+                'completeEvaluation',
             ]
         )->name(
             'branding_evaluations.complete'
         );
-
 
     });
 // END LAUDA360 DIAGNOSIS ADMIN ROUTES

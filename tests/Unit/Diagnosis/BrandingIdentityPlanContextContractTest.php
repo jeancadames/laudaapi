@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class BrandingIdentityPlanContextContractTest
-    extends TestCase
+final class BrandingIdentityPlanContextContractTest extends TestCase
 {
     private function root(): string
     {
@@ -111,12 +110,12 @@ final class BrandingIdentityPlanContextContractTest
 
         foreach ([
             '$linkedInitiativeKeys',
-            "->contains(",
+            '->contains(',
             "'priority'",
             'priorityLabel(',
             "'dependencies'",
             '$relatedInitiatives',
-            "->flatMap(",
+            '->flatMap(',
         ] as $token) {
             $this->assertStringContainsString(
                 $token,

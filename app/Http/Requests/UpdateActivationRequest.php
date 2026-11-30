@@ -26,7 +26,7 @@ class UpdateActivationRequest extends FormRequest
             'services' => ['required', 'array', 'min:0'],
             'services.*' => [
                 'integer',
-                Rule::exists('services', 'id')->where(fn($q) => $q->where('active', true)),
+                Rule::exists('services', 'id')->where(fn ($q) => $q->where('active', true)),
             ],
         ];
     }
@@ -35,7 +35,9 @@ class UpdateActivationRequest extends FormRequest
     {
         if ($this->has('services') && is_string($this->services)) {
             $decoded = json_decode($this->services, true);
-            if (is_array($decoded)) $this->merge(['services' => $decoded]);
+            if (is_array($decoded)) {
+                $this->merge(['services' => $decoded]);
+            }
         }
     }
 }

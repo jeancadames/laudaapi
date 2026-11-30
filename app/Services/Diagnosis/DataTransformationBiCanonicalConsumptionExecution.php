@@ -20,8 +20,7 @@ final class DataTransformationBiCanonicalConsumptionExecution
     public function __construct(
         private readonly DataTransformationBiCanonicalDatasetConsumption $snapshotConsumption,
         private readonly DataTransformationBiCanonicalIncrementalConsumption $incrementalConsumption
-    ) {
-    }
+    ) {}
 
     /**
      * Execute one already-resolved P24 plan.
@@ -36,8 +35,7 @@ final class DataTransformationBiCanonicalConsumptionExecution
      *
      * up_to_date yields no rows.
      *
-     * @param array<string,mixed> $plan
-     *
+     * @param  array<string,mixed>  $plan
      * @return \Generator<int,array<string,mixed>>
      */
     public function iteratePlan(
@@ -94,8 +92,7 @@ final class DataTransformationBiCanonicalConsumptionExecution
      * Validate only the execution contract supplied by P24.
      * P24 remains the decision authority.
      *
-     * @param array<string,mixed> $plan
-     *
+     * @param  array<string,mixed>  $plan
      * @return array{
      *     available:true,
      *     mode:string,
@@ -202,26 +199,19 @@ final class DataTransformationBiCanonicalConsumptionExecution
             }
 
             return [
-                'available' =>
-                    true,
+                'available' => true,
 
-                'mode' =>
-                    $mode,
+                'mode' => $mode,
 
-                'reason' =>
-                    trim($reason),
+                'reason' => trim($reason),
 
-                'target' =>
-                    $target,
+                'target' => $target,
 
-                'base' =>
-                    null,
+                'base' => null,
 
-                'compatibility' =>
-                    null,
+                'compatibility' => null,
 
-                'same_content' =>
-                    null,
+                'same_content' => null,
             ];
         }
 
@@ -238,16 +228,14 @@ final class DataTransformationBiCanonicalConsumptionExecution
             );
 
         $targetIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $target['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $target['context']
+            );
 
         $baseIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $base['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $base['context']
+            );
 
         if (
             $targetIdentity['company_id']
@@ -281,26 +269,19 @@ final class DataTransformationBiCanonicalConsumptionExecution
             }
 
             return [
-                'available' =>
-                    true,
+                'available' => true,
 
-                'mode' =>
-                    $mode,
+                'mode' => $mode,
 
-                'reason' =>
-                    trim($reason),
+                'reason' => trim($reason),
 
-                'target' =>
-                    $target,
+                'target' => $target,
 
-                'base' =>
-                    $base,
+                'base' => $base,
 
-                'compatibility' =>
-                    $compatibility,
+                'compatibility' => $compatibility,
 
-                'same_content' =>
-                    false,
+                'same_content' => false,
             ];
         }
 
@@ -329,26 +310,19 @@ final class DataTransformationBiCanonicalConsumptionExecution
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'mode' =>
-                $mode,
+            'mode' => $mode,
 
-            'reason' =>
-                trim($reason),
+            'reason' => trim($reason),
 
-            'target' =>
-                $target,
+            'target' => $target,
 
-            'base' =>
-                $base,
+            'base' => $base,
 
-            'compatibility' =>
-                $compatibility,
+            'compatibility' => $compatibility,
 
-            'same_content' =>
-                true,
+            'same_content' => true,
         ];
     }
 
@@ -356,7 +330,6 @@ final class DataTransformationBiCanonicalConsumptionExecution
      * Structural validation for one pinned P24 side.
      * Downstream P22/P23 retain their deeper execution validation.
      *
-     * @param mixed $side
      *
      * @return array{
      *     context:array<string,mixed>,
@@ -403,16 +376,14 @@ final class DataTransformationBiCanonicalConsumptionExecution
         }
 
         $identity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $context
+            );
 
         $dataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $context
+            );
 
         if (
             ($manifest['company_id'] ?? null)
@@ -443,10 +414,9 @@ final class DataTransformationBiCanonicalConsumptionExecution
         }
 
         $manifestDataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::descriptor(
-                    $manifestDataset
-                );
+            DataTransformationBiCanonicalDatasetContext::descriptor(
+                $manifestDataset
+            );
 
         if ($manifestDataset !== $dataset) {
             throw new RuntimeException(
@@ -491,19 +461,16 @@ final class DataTransformationBiCanonicalConsumptionExecution
         }
 
         return [
-            'context' =>
-                $context,
+            'context' => $context,
 
-            'manifest' =>
-                $manifest,
+            'manifest' => $manifest,
         ];
     }
 
     /**
      * Adapt snapshot mode into the already-resolved P22 envelope.
      *
-     * @param array<string,mixed> $plan
-     *
+     * @param  array<string,mixed>  $plan
      * @return array{
      *     available:true,
      *     reason:string,
@@ -528,25 +495,20 @@ final class DataTransformationBiCanonicalConsumptionExecution
             $plan['target'];
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                $plan['reason'],
+            'reason' => $plan['reason'],
 
-            'context' =>
-                $target['context'],
+            'context' => $target['context'],
 
-            'manifest' =>
-                $target['manifest'],
+            'manifest' => $target['manifest'],
         ];
     }
 
     /**
      * Adapt incremental mode into the already-resolved P23/P20 pair.
      *
-     * @param array<string,mixed> $plan
-     *
+     * @param  array<string,mixed>  $plan
      * @return array{
      *     available:true,
      *     reason:string,
@@ -579,23 +541,17 @@ final class DataTransformationBiCanonicalConsumptionExecution
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                $plan['reason'],
+            'reason' => $plan['reason'],
 
-            'base' =>
-                $plan['base'],
+            'base' => $plan['base'],
 
-            'target' =>
-                $plan['target'],
+            'target' => $plan['target'],
 
-            'compatibility' =>
-                $plan['compatibility'],
+            'compatibility' => $plan['compatibility'],
 
-            'same_content' =>
-                false,
+            'same_content' => false,
         ];
     }
 

@@ -4,12 +4,14 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceSubmissionFreezeConcurrencyContractTest
-    extends TestCase
+final class DataTransformationBiSourceSubmissionFreezeConcurrencyContractTest extends TestCase
 {
     private string $sourceService;
+
     private string $structureService;
+
     private string $uploadService;
+
     private string $submissionService;
 
     protected function setUp(): void
@@ -380,8 +382,7 @@ final class DataTransformationBiSourceSubmissionFreezeConcurrencyContractTest
                         $nextPublic,
                         $nextPrivate,
                     ],
-                    static fn ($position): bool =>
-                        $position !== false
+                    static fn ($position): bool => $position !== false
                 )
             );
 

@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiAdminTenantDeliveryUiContractTest
-    extends TestCase
+final class DataTransformationBiAdminTenantDeliveryUiContractTest extends TestCase
 {
     private string $source;
 

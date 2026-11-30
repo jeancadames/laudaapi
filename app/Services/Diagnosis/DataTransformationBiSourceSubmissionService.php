@@ -18,10 +18,8 @@ final class DataTransformationBiSourceSubmissionService
     private const MANIFEST_VERSION = 2;
 
     public function __construct(
-        private readonly DataTransformationBiIntakeActorAuthorizationService
-            $authorization
-    ) {
-    }
+        private readonly DataTransformationBiIntakeActorAuthorizationService $authorization
+    ) {}
 
     /**
      * Freeze the tenant-owned source delivery for LAUDA evaluation.
@@ -110,8 +108,7 @@ final class DataTransformationBiSourceSubmissionService
 
                 if (
                     (string) $lockedSession->status
-                    === DataTransformationBiIntakeSession
-                        ::STATUS_SUBMITTED_FOR_EVALUATION
+                    === DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION
                 ) {
                     return $this->submittedResult(
                         $lockedSession,
@@ -146,11 +143,9 @@ final class DataTransformationBiSourceSubmissionService
                         ! in_array(
                             (string) $source->status,
                             [
-                                DataTransformationBiSourceAsset
-                                    ::STATUS_ACTIVE,
+                                DataTransformationBiSourceAsset::STATUS_ACTIVE,
 
-                                DataTransformationBiSourceAsset
-                                    ::STATUS_READY,
+                                DataTransformationBiSourceAsset::STATUS_READY,
                             ],
                             true
                         )
@@ -166,11 +161,9 @@ final class DataTransformationBiSourceSubmissionService
                         ! in_array(
                             (string) $source->data_status,
                             [
-                                DataTransformationBiSourceAsset
-                                    ::DATA_RECEIVED,
+                                DataTransformationBiSourceAsset::DATA_RECEIVED,
 
-                                DataTransformationBiSourceAsset
-                                    ::DATA_ANALYZED,
+                                DataTransformationBiSourceAsset::DATA_ANALYZED,
                             ],
                             true
                         )
@@ -194,8 +187,7 @@ final class DataTransformationBiSourceSubmissionService
                             )
                             ->where(
                                 'status',
-                                DataTransformationBiSourceAssetFile
-                                    ::STATUS_UPLOADED
+                                DataTransformationBiSourceAssetFile::STATUS_UPLOADED
                             )
                             ->orderByDesc(
                                 'id'
@@ -215,11 +207,9 @@ final class DataTransformationBiSourceSubmissionService
                         ! in_array(
                             (string) $file->source_format,
                             [
-                                DataTransformationBiSourceAssetFile
-                                    ::FORMAT_CSV,
+                                DataTransformationBiSourceAssetFile::FORMAT_CSV,
 
-                                DataTransformationBiSourceAssetFile
-                                    ::FORMAT_XLSX,
+                                DataTransformationBiSourceAssetFile::FORMAT_XLSX,
                             ],
                             true
                         )
@@ -251,30 +241,23 @@ final class DataTransformationBiSourceSubmissionService
                     }
 
                     $manifestSources[] = [
-                        'source_asset_id' =>
-                            (int) $source->getKey(),
+                        'source_asset_id' => (int) $source->getKey(),
 
-                        'sort_order' =>
-                            (int) $source->sort_order,
+                        'sort_order' => (int) $source->sort_order,
 
-                        'display_name' =>
-                            (string) $source->display_name,
+                        'display_name' => (string) $source->display_name,
 
-                        'source_object_name' =>
-                            (string) $source->source_object_name,
+                        'source_object_name' => (string) $source->source_object_name,
 
-                        'description' =>
-                            $source->description !== null
+                        'description' => $source->description !== null
                                 ? (string) $source->description
                                 : null,
 
-                        'origin_system' =>
-                            $source->origin_system !== null
+                        'origin_system' => $source->origin_system !== null
                                 ? (string) $source->origin_system
                                 : null,
 
-                        'owner' =>
-                            $source->owner !== null
+                        'owner' => $source->owner !== null
                                 ? (string) $source->owner
                                 : null,
 
@@ -287,64 +270,50 @@ final class DataTransformationBiSourceSubmissionService
                          * Persisting this inside the manifest freezes the
                          * exact classification evaluated by LAUDA.
                          */
-                        'business_domains' =>
-                            is_array(
-                                $source->business_domains
-                            )
+                        'business_domains' => is_array(
+                            $source->business_domains
+                        )
                                 ? array_values(
                                     $source->business_domains
                                 )
                                 : [],
 
-                        'delivery_format' =>
-                            $source->delivery_format !== null
+                        'delivery_format' => $source->delivery_format !== null
                                 ? (string) $source->delivery_format
                                 : null,
 
-                        'structure_format' =>
-                            $source->structure_format !== null
+                        'structure_format' => $source->structure_format !== null
                                 ? (string) $source->structure_format
                                 : null,
 
-                        'structure_text' =>
-                            $source->structure_text !== null
+                        'structure_text' => $source->structure_text !== null
                                 ? (string) $source->structure_text
                                 : null,
 
                         'file' => [
-                            'original_filename' =>
-                                (string) $file->original_filename,
+                            'original_filename' => (string) $file->original_filename,
 
-                            'source_format' =>
-                                (string) $file->source_format,
+                            'source_format' => (string) $file->source_format,
 
-                            'source_size_bytes' =>
-                                (int) $file->source_size_bytes,
+                            'source_size_bytes' => (int) $file->source_size_bytes,
 
-                            'source_row_count' =>
-                                (int) $file->source_row_count,
+                            'source_row_count' => (int) $file->source_row_count,
 
-                            'source_sha256' =>
-                                $sha256,
+                            'source_sha256' => $sha256,
                         ],
                     ];
                 }
 
                 $manifest = [
-                    'version' =>
-                        self::MANIFEST_VERSION,
+                    'version' => self::MANIFEST_VERSION,
 
-                    'company_id' =>
-                        (int) $implementationRequest->company_id,
+                    'company_id' => (int) $implementationRequest->company_id,
 
-                    'implementation_request_id' =>
-                        (int) $implementationRequest->getKey(),
+                    'implementation_request_id' => (int) $implementationRequest->getKey(),
 
-                    'session_id' =>
-                        (int) $lockedSession->getKey(),
+                    'session_id' => (int) $lockedSession->getKey(),
 
-                    'sources' =>
-                        $manifestSources,
+                    'sources' => $manifestSources,
                 ];
 
                 try {
@@ -365,21 +334,16 @@ final class DataTransformationBiSourceSubmissionService
                 }
 
                 $lockedSession->forceFill([
-                    'status' =>
-                        DataTransformationBiIntakeSession
-                            ::STATUS_SUBMITTED_FOR_EVALUATION,
+                    'status' => DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION,
 
-                    'submitted_at' =>
-                        now(),
+                    'submitted_at' => now(),
 
-                    'submitted_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'submitted_by_user_id' => (int) $actor->getKey(),
 
-                    'submitted_manifest_sha256' =>
-                        hash(
-                            'sha256',
-                            $encoded
-                        ),
+                    'submitted_manifest_sha256' => hash(
+                        'sha256',
+                        $encoded
+                    ),
                 ]);
 
                 $lockedSession->save();
@@ -454,23 +418,17 @@ final class DataTransformationBiSourceSubmissionService
         }
 
         return [
-            'reused' =>
-                $reused,
+            'reused' => $reused,
 
-            'session_id' =>
-                (int) $session->getKey(),
+            'session_id' => (int) $session->getKey(),
 
-            'status' =>
-                (string) $session->status,
+            'status' => (string) $session->status,
 
-            'submitted_at' =>
-                $submittedAt->toISOString(),
+            'submitted_at' => $submittedAt->toISOString(),
 
-            'submitted_manifest_sha256' =>
-                $manifestSha256,
+            'submitted_manifest_sha256' => $manifestSha256,
 
-            'source_count' =>
-                $sourceCount,
+            'source_count' => $sourceCount,
         ];
     }
 }

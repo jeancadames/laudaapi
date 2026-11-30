@@ -15,15 +15,14 @@ use Throwable;
 
 final class DataTransformationBiStagingNormalizationService
 {
-    private DataTransformationBiCanonicalNormalizer
-        $normalizer;
+    private DataTransformationBiCanonicalNormalizer $normalizer;
 
     public function __construct(
         ?DataTransformationBiCanonicalNormalizer $normalizer = null
     ) {
         $this->normalizer =
             $normalizer
-            ?? new DataTransformationBiCanonicalNormalizer();
+            ?? new DataTransformationBiCanonicalNormalizer;
     }
 
     public function normalize(
@@ -152,11 +151,9 @@ final class DataTransformationBiStagingNormalizationService
 
         if (
             (int) $run->profiling_version
-            !== DataTransformationBiStagingProfilingService
-                ::PROFILING_VERSION
+            !== DataTransformationBiStagingProfilingService::PROFILING_VERSION
             || (int) $run->normalization_version
-            !== DataTransformationBiStagingProfilingService
-                ::NORMALIZATION_VERSION
+            !== DataTransformationBiStagingProfilingService::NORMALIZATION_VERSION
         ) {
             throw new RuntimeException(
                 'La versión del processing run no es compatible.'
@@ -165,8 +162,7 @@ final class DataTransformationBiStagingNormalizationService
 
         $expectedDomainProfiles =
             count(
-                DataTransformationBiStandardIntakeSchema
-                    ::domains()
+                DataTransformationBiStandardIntakeSchema::domains()
             );
 
         $expectedFieldProfiles =
@@ -174,13 +170,11 @@ final class DataTransformationBiStagingNormalizationService
                 array_map(
                     static fn (
                         array $domain
-                    ): int =>
-                        count(
-                            $domain['fields']
-                            ?? []
-                        ),
-                    DataTransformationBiStandardIntakeSchema
-                        ::domains()
+                    ): int => count(
+                        $domain['fields']
+                        ?? []
+                    ),
+                    DataTransformationBiStandardIntakeSchema::domains()
                 )
             );
 
@@ -351,59 +345,44 @@ final class DataTransformationBiStagingNormalizationService
 
                     DataTransformationBiNormalizedRow::query()
                         ->create([
-                            'data_transformation_bi_processing_run_id' =>
-                                (int) $lockedRun->getKey(),
+                            'data_transformation_bi_processing_run_id' => (int) $lockedRun->getKey(),
 
-                            'data_transformation_bi_intake_batch_id' =>
-                                (int) $batch->getKey(),
+                            'data_transformation_bi_intake_batch_id' => (int) $batch->getKey(),
 
-                            'data_transformation_bi_intake_row_id' =>
-                                (int) $row->getKey(),
+                            'data_transformation_bi_intake_row_id' => (int) $row->getKey(),
 
-                            'company_id' =>
-                                (int) $batch->company_id,
+                            'company_id' => (int) $batch->company_id,
 
-                            'domain_key' =>
-                                (string) $row->domain_key,
+                            'domain_key' => (string) $row->domain_key,
 
-                            'source_row_number' =>
-                                (int) $row->source_row_number,
+                            'source_row_number' => (int) $row->source_row_number,
 
                             /*
                              * Existing staging identity is reused exactly.
                              */
-                            'identity_hash' =>
-                                (string) $row->identity_hash,
+                            'identity_hash' => (string) $row->identity_hash,
 
-                            'canonical_identity_hash' =>
-                                $canonicalIdentityHash,
+                            'canonical_identity_hash' => $canonicalIdentityHash,
 
-                            'source_row_sha256' =>
-                                (string) $row->row_sha256,
+                            'source_row_sha256' => (string) $row->row_sha256,
 
-                            'normalized_sha256' =>
-                                $normalizedSha256,
+                            'normalized_sha256' => $normalizedSha256,
 
-                            'change_count' =>
-                                (int) $result['change_count'],
+                            'change_count' => (int) $result['change_count'],
 
-                            'normalized_payload' =>
-                                $normalizedPayload,
+                            'normalized_payload' => $normalizedPayload,
 
                             /*
                              * Metadata contains field names and versions only;
                              * raw before/after values are not duplicated here.
                              */
                             'normalization_meta' => [
-                                'schema_version' =>
-                                    (int) $lockedRun->schema_version,
+                                'schema_version' => (int) $lockedRun->schema_version,
 
-                                'normalization_version' =>
-                                    (int) $lockedRun
-                                        ->normalization_version,
+                                'normalization_version' => (int) $lockedRun
+                                    ->normalization_version,
 
-                                'changed_fields' =>
-                                    $result['changed_fields'],
+                                'changed_fields' => $result['changed_fields'],
                             ],
                         ]);
                 }
@@ -430,9 +409,7 @@ final class DataTransformationBiStagingNormalizationService
                  * Update domain summaries with normalized row counts.
                  */
                 foreach (
-                    DataTransformationBiStandardIntakeSchema
-                        ::domainKeys()
-                    as $domain
+                    DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
                 ) {
                     $domainCount =
                         DataTransformationBiNormalizedRow::query()
@@ -453,31 +430,23 @@ final class DataTransformationBiStagingNormalizationService
                             $domain
                         )
                         ->update([
-                            'normalized_row_count' =>
-                                $domainCount,
+                            'normalized_row_count' => $domainCount,
                         ]);
                 }
 
                 $lockedRun
                     ->forceFill([
-                        'status' =>
-                            DataTransformationBiProcessingRun
-                                ::STATUS_COMPLETED,
+                        'status' => DataTransformationBiProcessingRun::STATUS_COMPLETED,
 
-                        'normalized_row_count' =>
-                            $normalizedCount,
+                        'normalized_row_count' => $normalizedCount,
 
-                        'completed_at' =>
-                            now(),
+                        'completed_at' => now(),
 
-                        'failed_at' =>
-                            null,
+                        'failed_at' => null,
 
-                        'failure_code' =>
-                            null,
+                        'failure_code' => null,
 
-                        'failure_message' =>
-                            null,
+                        'failure_message' => null,
                     ])
                     ->save();
 
@@ -606,27 +575,21 @@ final class DataTransformationBiStagingNormalizationService
 
                 $locked
                     ->forceFill([
-                        'status' =>
-                            DataTransformationBiProcessingRun
-                                ::STATUS_FAILED,
+                        'status' => DataTransformationBiProcessingRun::STATUS_FAILED,
 
-                        'failed_at' =>
-                            now(),
+                        'failed_at' => now(),
 
-                        'failure_code' =>
-                            class_basename(
-                                $exception
-                            ),
+                        'failure_code' => class_basename(
+                            $exception
+                        ),
 
-                        'failure_message' =>
-                            mb_substr(
-                                $exception->getMessage(),
-                                0,
-                                2000
-                            ),
+                        'failure_message' => mb_substr(
+                            $exception->getMessage(),
+                            0,
+                            2000
+                        ),
 
-                        'completed_at' =>
-                            null,
+                        'completed_at' => null,
                     ])
                     ->save();
             }
@@ -650,48 +613,34 @@ final class DataTransformationBiStagingNormalizationService
                 );
 
         return [
-            'run_id' =>
-                (int) $run->getKey(),
+            'run_id' => (int) $run->getKey(),
 
-            'batch_id' =>
-                (int) $run
-                    ->data_transformation_bi_intake_batch_id,
+            'batch_id' => (int) $run
+                ->data_transformation_bi_intake_batch_id,
 
-            'company_id' =>
-                (int) $run->company_id,
+            'company_id' => (int) $run->company_id,
 
-            'status' =>
-                (string) $run->status,
+            'status' => (string) $run->status,
 
-            'profiling_version' =>
-                (int) $run->profiling_version,
+            'profiling_version' => (int) $run->profiling_version,
 
-            'normalization_version' =>
-                (int) $run->normalization_version,
+            'normalization_version' => (int) $run->normalization_version,
 
-            'source_row_count' =>
-                (int) $run->source_row_count,
+            'source_row_count' => (int) $run->source_row_count,
 
-            'profiled_row_count' =>
-                (int) $run->profiled_row_count,
+            'profiled_row_count' => (int) $run->profiled_row_count,
 
-            'normalized_row_count' =>
-                (int) $run->normalized_row_count,
+            'normalized_row_count' => (int) $run->normalized_row_count,
 
-            'issue_count' =>
-                (int) $run->issue_count,
+            'issue_count' => (int) $run->issue_count,
 
-            'blocking_issue_count' =>
-                (int) $run->blocking_issue_count,
+            'blocking_issue_count' => (int) $run->blocking_issue_count,
 
-            'warning_issue_count' =>
-                (int) $run->warning_issue_count,
+            'warning_issue_count' => (int) $run->warning_issue_count,
 
-            'normalization_change_count' =>
-                (int) $changes,
+            'normalization_change_count' => (int) $changes,
 
-            'reused' =>
-                $reused,
+            'reused' => $reused,
         ];
     }
 }

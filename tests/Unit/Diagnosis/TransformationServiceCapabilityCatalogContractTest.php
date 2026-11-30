@@ -177,5 +177,4 @@ class TransformationServiceCapabilityCatalogContractTest extends TestCase
         $this->assertTrue($social['subscription_candidate']);
         $this->assertTrue($social['requires_lauda_review']);
     }
-
 }

@@ -4,10 +4,10 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisLifecycleContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisLifecycleContractTest extends TestCase
 {
     private string $service;
+
     private string $model;
 
     protected function setUp(): void

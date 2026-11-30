@@ -35,8 +35,7 @@ class AdminTransformationImplementationPlanController extends Controller
             ->with([
                 'roadmap:id,version,status,published_at',
                 'phases' => fn ($query) => $query->orderBy('sequence'),
-                'phases.capabilities' => fn ($query) =>
-                    $query->orderBy('sequence'),
+                'phases.capabilities' => fn ($query) => $query->orderBy('sequence'),
             ])
             ->orderByDesc('version')
             ->first();
@@ -60,39 +59,38 @@ class AdminTransformationImplementationPlanController extends Controller
                     'published_at' => $roadmap->published_at?->toISOString(),
                 ] : null,
                 'plan' => $plan ? $this->serializePlan($plan) : null,
-                'tenant_validation' =>
-                    $validations->closureForAssessment(
-                        $assessment
-                    )['implementation_plan'],
+                'tenant_validation' => $validations->closureForAssessment(
+                    $assessment
+                )['implementation_plan'],
                 'capability_options' => $plan
                     ? $this->capabilityOptionsFor($plan)
                     : [],
                 'endpoints' => [
-                    'back' => $roadmap
-                        ? route(
-                            'admin.diagnosis_requests.detailed_roadmap.show',
-                            $contact
-                        )
-                        : route(
-                            'admin.diagnosis_requests.show',
-                            $contact
-                        ),
-                    'create' => route(
-                        'admin.diagnosis_requests.implementation_plan.create',
+                'back' => $roadmap
+                    ? route(
+                        'admin.diagnosis_requests.detailed_roadmap.show',
+                        $contact
+                    )
+                    : route(
+                        'admin.diagnosis_requests.show',
                         $contact
                     ),
-                    'regenerate' => route(
-                        'admin.diagnosis_requests.implementation_plan.regenerate',
-                        $contact
-                    ),
-                    'phase_store' => route(
-                        'admin.diagnosis_requests.implementation_plan.phase.store',
-                        $contact
-                    ),
-                    'present' => route(
-                        'admin.diagnosis_requests.implementation_plan.present',
-                        $contact
-                    ),
+                'create' => route(
+                    'admin.diagnosis_requests.implementation_plan.create',
+                    $contact
+                ),
+                'regenerate' => route(
+                    'admin.diagnosis_requests.implementation_plan.regenerate',
+                    $contact
+                ),
+                'phase_store' => route(
+                    'admin.diagnosis_requests.implementation_plan.phase.store',
+                    $contact
+                ),
+                'present' => route(
+                    'admin.diagnosis_requests.implementation_plan.present',
+                    $contact
+                ),
                 ],
             ]
         );
@@ -183,8 +181,7 @@ class AdminTransformationImplementationPlanController extends Controller
 
         $options = collect($this->capabilityOptionsFor($plan))
             ->filter(
-                fn (array $option): bool =>
-                    ($option['kind'] ?? null) === 'professional_service'
+                fn (array $option): bool => ($option['kind'] ?? null) === 'professional_service'
                     && ! ($option['subscription_candidate'] ?? false)
             )
             ->keyBy('key');
@@ -224,10 +221,8 @@ class AdminTransformationImplementationPlanController extends Controller
                         'requires_lauda_review' => (bool) (
                             $option['requires_lauda_review'] ?? false
                         ),
-                        'commercial_readiness' =>
-                            $option['commercial_readiness'] ?? null,
-                        'activation_policy' =>
-                            $option['activation_policy'] ?? null,
+                        'commercial_readiness' => $option['commercial_readiness'] ?? null,
+                        'activation_policy' => $option['activation_policy'] ?? null,
                     ],
                 ];
             })
@@ -355,15 +350,12 @@ class AdminTransformationImplementationPlanController extends Controller
                     'requires_lauda_review' => (bool) (
                         $definition['requires_lauda_review'] ?? false
                     ),
-                    'commercial_readiness' =>
-                        $definition['commercial_readiness'] ?? null,
-                    'activation_policy' =>
-                        $definition['activation_policy'] ?? null,
+                    'commercial_readiness' => $definition['commercial_readiness'] ?? null,
+                    'activation_policy' => $definition['activation_policy'] ?? null,
                 ];
             })
             ->filter(
-                fn (array $option): bool =>
-                    is_string($snapshot)
+                fn (array $option): bool => is_string($snapshot)
                     && str_contains($snapshot, $option['key'])
             )
             ->values()

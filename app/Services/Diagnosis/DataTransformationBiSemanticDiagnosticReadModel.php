@@ -27,19 +27,15 @@ final class DataTransformationBiSemanticDiagnosticReadModel
      * @var array<string,string>
      */
     private const GROUP_LABELS = [
-        DataTransformationBiSourceAsset::BUSINESS_GROUP_OPERATIONS =>
-            'Operaciones',
+        DataTransformationBiSourceAsset::BUSINESS_GROUP_OPERATIONS => 'Operaciones',
 
-        DataTransformationBiSourceAsset::BUSINESS_GROUP_MANAGEMENT =>
-            'Gestión',
+        DataTransformationBiSourceAsset::BUSINESS_GROUP_MANAGEMENT => 'Gestión',
 
-        DataTransformationBiSourceAsset::BUSINESS_GROUP_FINANCE =>
-            'Finanzas',
+        DataTransformationBiSourceAsset::BUSINESS_GROUP_FINANCE => 'Finanzas',
     ];
 
     /**
-     * @param iterable<int,array<string,mixed>> $sources
-     *
+     * @param  iterable<int,array<string,mixed>>  $sources
      * @return array<string,mixed>
      */
     public static function fromSources(
@@ -70,8 +66,7 @@ final class DataTransformationBiSemanticDiagnosticReadModel
         $groupIndex = [];
 
         foreach (
-            DataTransformationBiSourceAsset::BUSINESS_GROUPS
-            as $group
+            DataTransformationBiSourceAsset::BUSINESS_GROUPS as $group
         ) {
             $groupIndex[$group] = [];
         }
@@ -121,8 +116,7 @@ final class DataTransformationBiSemanticDiagnosticReadModel
             $validDeclarationCount = 0;
 
             foreach (
-                $declarations
-                as $declaration
+                $declarations as $declaration
             ) {
                 if (! is_array($declaration)) {
                     continue;
@@ -174,22 +168,17 @@ final class DataTransformationBiSemanticDiagnosticReadModel
 
                 if (! isset($domainIndex[$domainKey])) {
                     $domainIndex[$domainKey] = [
-                        'domain' =>
-                            $domain,
+                        'domain' => $domain,
 
-                        'groups' =>
-                            [],
+                        'groups' => [],
 
-                        'source_ids' =>
-                            [],
+                        'source_ids' => [],
                     ];
                 }
 
-                $domainIndex[$domainKey]
-                    ['groups'][$group] = true;
+                $domainIndex[$domainKey]['groups'][$group] = true;
 
-                $domainIndex[$domainKey]
-                    ['source_ids'][$sourceId] = true;
+                $domainIndex[$domainKey]['source_ids'][$sourceId] = true;
 
                 if (
                     ! isset(
@@ -197,23 +186,18 @@ final class DataTransformationBiSemanticDiagnosticReadModel
                     )
                 ) {
                     $groupIndex[$group][$domainKey] = [
-                        'domain' =>
-                            $domain,
+                        'domain' => $domain,
 
-                        'source_ids' =>
-                            [],
+                        'source_ids' => [],
 
-                        'profiled_source_ids' =>
-                            [],
+                        'profiled_source_ids' => [],
                     ];
                 }
 
-                $groupIndex[$group][$domainKey]
-                    ['source_ids'][$sourceId] = true;
+                $groupIndex[$group][$domainKey]['source_ids'][$sourceId] = true;
 
                 if ($hasTechnicalEvidence) {
-                    $groupIndex[$group][$domainKey]
-                        ['profiled_source_ids'][$sourceId] = true;
+                    $groupIndex[$group][$domainKey]['profiled_source_ids'][$sourceId] = true;
                 }
             }
 
@@ -228,14 +212,12 @@ final class DataTransformationBiSemanticDiagnosticReadModel
         $groups = [];
 
         foreach (
-            DataTransformationBiSourceAsset::BUSINESS_GROUPS
-            as $group
+            DataTransformationBiSourceAsset::BUSINESS_GROUPS as $group
         ) {
             $domains = [];
 
             foreach (
-                $groupIndex[$group]
-                as $item
+                $groupIndex[$group] as $item
             ) {
                 $sourceIds =
                     array_map(
@@ -283,20 +265,15 @@ final class DataTransformationBiSemanticDiagnosticReadModel
                         );
 
                 $domains[] = [
-                    'domain' =>
-                        $item['domain'],
+                    'domain' => $item['domain'],
 
-                    'source_ids' =>
-                        $sourceIds,
+                    'source_ids' => $sourceIds,
 
-                    'source_count' =>
-                        $sourceTotal,
+                    'source_count' => $sourceTotal,
 
-                    'profiled_source_count' =>
-                        $profiledTotal,
+                    'profiled_source_count' => $profiledTotal,
 
-                    'technical_evidence_status' =>
-                        $technicalEvidenceStatus,
+                    'technical_evidence_status' => $technicalEvidenceStatus,
                 ];
             }
 
@@ -305,19 +282,16 @@ final class DataTransformationBiSemanticDiagnosticReadModel
                 static fn (
                     array $left,
                     array $right
-                ): int =>
-                    strnatcasecmp(
-                        (string) $left['domain'],
-                        (string) $right['domain']
-                    )
+                ): int => strnatcasecmp(
+                    (string) $left['domain'],
+                    (string) $right['domain']
+                )
             );
 
             $groups[] = [
-                'key' =>
-                    $group,
+                'key' => $group,
 
-                'label' =>
-                    self::GROUP_LABELS[$group],
+                'label' => self::GROUP_LABELS[$group],
 
                 /*
                  * Empty means only that this delivery did not declare
@@ -326,16 +300,13 @@ final class DataTransformationBiSemanticDiagnosticReadModel
                  * It is never a statement that the company lacks the
                  * corresponding business activity.
                  */
-                'has_declared_evidence' =>
-                    $domains !== [],
+                'has_declared_evidence' => $domains !== [],
 
-                'domain_count' =>
-                    count(
-                        $domains
-                    ),
+                'domain_count' => count(
+                    $domains
+                ),
 
-                'domains' =>
-                    $domains,
+                'domains' => $domains,
             ];
         }
 
@@ -343,8 +314,7 @@ final class DataTransformationBiSemanticDiagnosticReadModel
         $classificationConflicts = [];
 
         foreach (
-            $domainIndex
-            as $item
+            $domainIndex as $item
         ) {
             $sourceIds =
                 array_map(
@@ -362,8 +332,7 @@ final class DataTransformationBiSemanticDiagnosticReadModel
             $groupsForDomain = [];
 
             foreach (
-                DataTransformationBiSourceAsset::BUSINESS_GROUPS
-                as $group
+                DataTransformationBiSourceAsset::BUSINESS_GROUPS as $group
             ) {
                 if (
                     isset(
@@ -381,17 +350,13 @@ final class DataTransformationBiSemanticDiagnosticReadModel
                 ) > 1;
 
             $domainPayload = [
-                'domain' =>
-                    $item['domain'],
+                'domain' => $item['domain'],
 
-                'groups' =>
-                    $groupsForDomain,
+                'groups' => $groupsForDomain,
 
-                'source_ids' =>
-                    $sourceIds,
+                'source_ids' => $sourceIds,
 
-                'has_group_conflict' =>
-                    $hasConflict,
+                'has_group_conflict' => $hasConflict,
             ];
 
             $domains[] =
@@ -408,11 +373,10 @@ final class DataTransformationBiSemanticDiagnosticReadModel
             static fn (
                 array $left,
                 array $right
-            ): int =>
-                strnatcasecmp(
-                    (string) $left['domain'],
-                    (string) $right['domain']
-                )
+            ): int => strnatcasecmp(
+                (string) $left['domain'],
+                (string) $right['domain']
+            )
         );
 
         usort(
@@ -420,11 +384,10 @@ final class DataTransformationBiSemanticDiagnosticReadModel
             static fn (
                 array $left,
                 array $right
-            ): int =>
-                strnatcasecmp(
-                    (string) $left['domain'],
-                    (string) $right['domain']
-                )
+            ): int => strnatcasecmp(
+                (string) $left['domain'],
+                (string) $right['domain']
+            )
         );
 
         $unclassifiedSourceIds =
@@ -443,61 +406,48 @@ final class DataTransformationBiSemanticDiagnosticReadModel
         );
 
         return [
-            'kind' =>
-                'data_bi_semantic_diagnostic',
+            'kind' => 'data_bi_semantic_diagnostic',
 
-            'schema_version' =>
-                self::SCHEMA_VERSION,
+            'schema_version' => self::SCHEMA_VERSION,
 
             /*
              * This scope wording is intentional:
              * the projection describes only the evidence delivered
              * for this evaluation.
              */
-            'scope' =>
-                'declared_delivery_evidence',
+            'scope' => 'declared_delivery_evidence',
 
             'classification' => [
-                'source_count' =>
-                    $sourceCount,
+                'source_count' => $sourceCount,
 
-                'declared_source_count' =>
-                    $declaredSourceCount,
+                'declared_source_count' => $declaredSourceCount,
 
-                'unclassified_source_count' =>
-                    count(
-                        $unclassifiedSourceIds
-                    ),
+                'unclassified_source_count' => count(
+                    $unclassifiedSourceIds
+                ),
 
-                'declaration_count' =>
-                    $declarationCount,
+                'declaration_count' => $declarationCount,
 
-                'unique_domain_count' =>
-                    count(
-                        $domains
-                    ),
+                'unique_domain_count' => count(
+                    $domains
+                ),
 
-                'group_conflict_count' =>
-                    count(
-                        $classificationConflicts
-                    ),
+                'group_conflict_count' => count(
+                    $classificationConflicts
+                ),
             ],
 
-            'groups' =>
-                $groups,
+            'groups' => $groups,
 
-            'domains' =>
-                $domains,
+            'domains' => $domains,
 
-            'unclassified_source_ids' =>
-                $unclassifiedSourceIds,
+            'unclassified_source_ids' => $unclassifiedSourceIds,
 
             /*
              * Conflicts are descriptive review signals only.
              * They are not readiness blockers.
              */
-            'classification_conflicts' =>
-                $classificationConflicts,
+            'classification_conflicts' => $classificationConflicts,
         ];
     }
 }

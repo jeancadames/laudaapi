@@ -19,14 +19,14 @@ class DgiiTokenManager
         $cacheKey = $this->cacheKey($setting);
         $cached = Cache::get($cacheKey);
 
-        if (!$this->shouldPreWarm($setting) && is_array($cached)) {
-            $token = (string)($cached['token'] ?? '');
-            $expiresAtTs = (int)($cached['expires_at'] ?? 0);
+        if (! $this->shouldPreWarm($setting) && is_array($cached)) {
+            $token = (string) ($cached['token'] ?? '');
+            $expiresAtTs = (int) ($cached['expires_at'] ?? 0);
 
             $effectiveSkew = max(
                 120,
                 $skewSeconds,
-                (int)($setting->dgii_token_refresh_before_seconds ?? 0)
+                (int) ($setting->dgii_token_refresh_before_seconds ?? 0)
             );
 
             if ($token !== '' && $expiresAtTs > 0 && now()->timestamp < ($expiresAtTs - $effectiveSkew)) {
@@ -35,14 +35,15 @@ class DgiiTokenManager
         }
 
         // 1) Si es válido y NO aplica prewarm => devolver
-        if ($setting->isTokenValid($skewSeconds) && !$this->shouldPreWarm($setting)) {
+        if ($setting->isTokenValid($skewSeconds) && ! $this->shouldPreWarm($setting)) {
             // mantiene cache caliente
             $this->putCacheFromSetting($setting);
+
             return (string) $setting->dgii_access_token;
         }
 
         // 2) Si no permites auto => modo manual
-        if (!$setting->dgii_token_auto) {
+        if (! $setting->dgii_token_auto) {
             throw new \RuntimeException(
                 'DGII token vencido/no disponible. Modo manual activo (dgii_token_auto=false).'
             );
@@ -60,18 +61,19 @@ class DgiiTokenManager
 
             // re-check cache dentro del lock (por si otro proceso refrescó justo antes)
             $cached = Cache::get($cacheKey);
-            if (!$this->shouldPreWarm($fresh) && is_array($cached)) {
-                $token = (string)($cached['token'] ?? '');
-                $expiresAtTs = (int)($cached['expires_at'] ?? 0);
-                $effectiveSkew = max(120, $skewSeconds, (int)($fresh->dgii_token_refresh_before_seconds ?? 0));
+            if (! $this->shouldPreWarm($fresh) && is_array($cached)) {
+                $token = (string) ($cached['token'] ?? '');
+                $expiresAtTs = (int) ($cached['expires_at'] ?? 0);
+                $effectiveSkew = max(120, $skewSeconds, (int) ($fresh->dgii_token_refresh_before_seconds ?? 0));
 
                 if ($token !== '' && $expiresAtTs > 0 && now()->timestamp < ($expiresAtTs - $effectiveSkew)) {
                     return $token;
                 }
             }
 
-            if ($fresh->isTokenValid($skewSeconds) && !$this->shouldPreWarm($fresh)) {
+            if ($fresh->isTokenValid($skewSeconds) && ! $this->shouldPreWarm($fresh)) {
                 $this->putCacheFromSetting($fresh);
+
                 return (string) $fresh->dgii_access_token;
             }
 
@@ -81,8 +83,8 @@ class DgiiTokenManager
                 $res = $this->authClient->requestToken($fresh);
                 // esperado: ['token' => '...', 'expires_in' => 3600]
 
-                $issuedAt  = CarbonImmutable::now();
-                $expiresAt = $issuedAt->addSeconds((int)($res['expires_in'] ?? 3600));
+                $issuedAt = CarbonImmutable::now();
+                $expiresAt = $issuedAt->addSeconds((int) ($res['expires_in'] ?? 3600));
 
                 DB::transaction(function () use ($fresh, $res, $issuedAt, $expiresAt) {
                     // ✅ no guardes strings si el cast es datetime; deja que Eloquent lo maneje
@@ -94,7 +96,7 @@ class DgiiTokenManager
                 });
 
                 // ✅ cache token hasta expirar - buffer
-                $this->putCache($cacheKey, (string)$fresh->dgii_access_token, $expiresAt->getTimestamp());
+                $this->putCache($cacheKey, (string) $fresh->dgii_access_token, $expiresAt->getTimestamp());
 
                 return (string) $fresh->dgii_access_token;
             } catch (\Throwable $e) {
@@ -123,14 +125,14 @@ class DgiiTokenManager
         $isValid = $setting->isTokenValid($skewSeconds);
 
         $lastError = $setting->dgii_token_last_error;
-        $lastReq   = $setting->dgii_token_last_requested_at;
+        $lastReq = $setting->dgii_token_last_requested_at;
 
         $errorRecent = false;
         if ($lastError && $lastReq) {
             $errorRecent = $lastReq->greaterThanOrEqualTo(now()->subMinutes(10));
         }
 
-        $isOnline = $isValid || !$errorRecent;
+        $isOnline = $isValid || ! $errorRecent;
 
         return [
             'auto' => (bool) $setting->dgii_token_auto,
@@ -140,18 +142,23 @@ class DgiiTokenManager
             'lastError' => $lastError,
             'lastRequestedAt' => $lastReq?->toIso8601String(),
             'is_online' => (bool) $isOnline,
-            'offline_reason' => (!$isOnline && $lastError) ? $lastError : null,
+            'offline_reason' => (! $isOnline && $lastError) ? $lastError : null,
         ];
     }
 
     private function shouldPreWarm(DgiiCompanySetting $setting): bool
     {
-        $before = (int)($setting->dgii_token_refresh_before_seconds ?? 0);
-        if ($before <= 0) return false;
+        $before = (int) ($setting->dgii_token_refresh_before_seconds ?? 0);
+        if ($before <= 0) {
+            return false;
+        }
 
-        if (!$setting->dgii_access_token || !$setting->dgii_token_expires_at) return false;
+        if (! $setting->dgii_access_token || ! $setting->dgii_token_expires_at) {
+            return false;
+        }
 
         $left = $setting->tokenSecondsLeft();
+
         return $left > 0 && $left <= $before;
     }
 
@@ -181,11 +188,13 @@ class DgiiTokenManager
 
     private function putCacheFromSetting(DgiiCompanySetting $setting): void
     {
-        if (!$setting->dgii_access_token || !$setting->dgii_token_expires_at) return;
+        if (! $setting->dgii_access_token || ! $setting->dgii_token_expires_at) {
+            return;
+        }
 
         $this->putCache(
             $this->cacheKey($setting),
-            (string)$setting->dgii_access_token,
+            (string) $setting->dgii_access_token,
             $setting->dgii_token_expires_at->getTimestamp()
         );
     }

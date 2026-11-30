@@ -3,17 +3,15 @@
 namespace App\Services\Ecosystem;
 
 use App\Models\Company;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Collection;
+use App\Models\DiagnosisAssessment;
+use App\Models\DiagnosisAccessRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 final class SubscriberTransformation360DashboardService
 {
-
     private const PROFESSIONAL_CAPABILITY_DETAIL_ROUTES = [
-        'data_transformation_bi' =>
-            'app.transformation.data_bi.show',
+        'data_transformation_bi' => 'app.transformation.data_bi.show',
     ];
 
     private const PUBLIC_PLAN_STATUSES = [
@@ -35,27 +33,11 @@ final class SubscriberTransformation360DashboardService
         }
 
         $access = $this->latestAccessForCompany($company);
-        $assessmentIds = $this->assessmentIdsForCompany($company, $access);
-
-        $assessment = null;
-
-        if ($assessmentIds->isNotEmpty()) {
-            $assessmentQuery = DB::table('diagnosis_assessments')
-                ->whereIn('id', $assessmentIds->all());
-
-            if (
-                Schema::hasColumn(
-                    'diagnosis_assessments',
-                    'is_active'
-                )
-            ) {
-                $assessmentQuery->where('is_active', true);
-            }
-
-            $assessment = $assessmentQuery
-                ->orderByDesc('id')
-                ->first();
-        }
+        $assessment = DiagnosisAssessment::forCompany($company)->toBase()
+            ->where('is_active', true)
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->first();
 
         if (! $assessment) {
             return $this->availablePayload($access, $company);
@@ -126,15 +108,15 @@ final class SubscriberTransformation360DashboardService
                     : ($diagnosisPublished ? 'available' : 'pending'),
                 'status_label' => $expandedReport
                     ? 'Publicado'
-                    : ($diagnosisPublished ? 'En preparación' : 'Pendiente'),
+                    : ($diagnosisPublished ? 'Continuación opcional' : 'Pendiente'),
                 'description' => $expandedReport
                     ? 'Informe Ampliado gratuito publicado y disponible.'
                     : 'Entregable gratuito que profundiza hallazgos, riesgos y oportunidades.',
                 'optional' => false,
                 'url' => $expandedReport
                     ? route('diagnosis.expanded_report.show', $assessment->id, false)
-                    : null,
-                'action_label' => $expandedReport ? 'Ver informe' : null,
+                    : ($diagnosisPublished ? route('diagnosis.adoption', $assessment->id, false) : null),
+                'action_label' => $expandedReport ? 'Ver informe' : ($diagnosisPublished ? 'Continuar a la ruta' : null),
             ],
             [
                 'key' => 'roadmap',
@@ -197,88 +179,27 @@ final class SubscriberTransformation360DashboardService
 
     private function canView(Company $company, int $userId): bool
     {
-        if ((int) $company->owner_user_id === $userId) {
-            return true;
-        }
-
-        if (! $company->subscriber_id) {
+        if (! $company->active || ! $company->subscriber_id) {
             return false;
         }
 
         return DB::table('subscriber_user')
+            ->join('subscribers', 'subscribers.id', '=', 'subscriber_user.subscriber_id')
+            ->where('subscribers.active', true)
             ->where('subscriber_id', $company->subscriber_id)
             ->where('user_id', $userId)
-            ->where('active', 1)
+            ->where('subscriber_user.active', 1)
             ->whereIn('role', ['owner', 'admin'])
             ->exists();
     }
 
     private function latestAccessForCompany(Company $company): ?object
     {
-        return $this->accessQuery($company)
-            ->orderByDesc('id')
-            ->first();
-    }
-
-    private function accessQuery(Company $company): Builder
-    {
-        return DB::table('diagnosis_access_requests')
-            ->where(function (Builder $query) use ($company): void {
-                $query->whereRaw(
-                    "JSON_VALID(meta) AND JSON_UNQUOTE(JSON_EXTRACT(meta, '$.company_id')) = ?",
-                    [(string) $company->id]
-                );
-
-                if ($company->subscriber_id) {
-                    $query->orWhereRaw(
-                        "JSON_VALID(meta) AND JSON_UNQUOTE(JSON_EXTRACT(meta, '$.subscriber_id')) = ?",
-                        [(string) $company->subscriber_id]
-                    );
-                }
-            });
-    }
-
-    private function assessmentIdsForCompany(
-        Company $company,
-        ?object $access
-    ): Collection {
-        $ids = collect();
-
-        if ($access && $access->diagnosis_assessment_id) {
-            $ids->push((int) $access->diagnosis_assessment_id);
-        }
-
-        $ids = $ids->merge(
-            $this->accessQuery($company)
-                ->whereNotNull('diagnosis_assessment_id')
-                ->pluck('diagnosis_assessment_id')
-        );
-
-        // Compatibilidad histórica: órdenes antiguas pueden ayudar a localizar
-        // diagnósticos anteriores, pero ya no son requisito del flujo gratuito.
-        foreach ([
-            'diagnosis_expanded_report_orders',
-            'diagnosis_detailed_roadmap_orders',
-        ] as $table) {
-            if (! Schema::hasTable($table)) {
-                continue;
-            }
-
-            $query = DB::table($table)
-                ->where('company_id', $company->id);
-
-            if ($company->subscriber_id) {
-                $query->where('subscriber_id', $company->subscriber_id);
-            }
-
-            $ids = $ids->merge($query->pluck('diagnosis_assessment_id'));
-        }
-
-        return $ids
-            ->filter()
-            ->map(fn ($id): int => (int) $id)
-            ->unique()
-            ->values();
+        return DiagnosisAccessRequest::where('meta->company_id', $company->id)
+            ->where(fn ($query) => $query->whereNull('meta->subscriber_id')->orWhere('meta->subscriber_id', $company->subscriber_id))
+            ->where(fn ($query) => $query->whereNull('diagnosis_assessment_id')
+                ->orWhereHas('assessment', fn ($cycle) => $cycle->forCompany($company)))
+            ->latest('id')->first();
     }
 
     private function currentLabel(
@@ -297,7 +218,7 @@ final class SubscriberTransformation360DashboardService
             return 'Preparando Roadmap Detallado';
         }
         if ($diagnosis) {
-            return 'Preparando Informe Ampliado';
+            return 'Diagnóstico publicado · Continuación opcional';
         }
 
         return 'Diagnóstico 360 en proceso';
@@ -472,8 +393,7 @@ final class SubscriberTransformation360DashboardService
                 'title' => 'Branding e Identidad Digital',
                 'optional' => true,
                 'recommended' => $recommended,
-                'recommendation_basis' =>
-                    $branding['recommendation_basis'] ?? null,
+                'recommendation_basis' => $branding['recommendation_basis'] ?? null,
                 'decision' => $decision,
                 'activated' => $activated,
                 'status' => $activation?->status,
@@ -485,8 +405,7 @@ final class SubscriberTransformation360DashboardService
                         false
                     )
                     : null,
-                'decline_endpoint' =>
-                    ! $activated
+                'decline_endpoint' => ! $activated
                     && $assessment
                     && $recommended
                     && $decision !== 'declined'
@@ -549,8 +468,7 @@ final class SubscriberTransformation360DashboardService
         $result = [];
 
         foreach (
-            $definitions
-            as $capabilityKey => $definition
+            $definitions as $capabilityKey => $definition
         ) {
             if (
                 ! is_array($definition)
@@ -608,99 +526,83 @@ final class SubscriberTransformation360DashboardService
                 && $plan->presented_at !== null;
 
             $result[$capabilityKey] = [
-                'capability_key' =>
-                    (string) $capabilityKey,
+                'capability_key' => (string) $capabilityKey,
 
-                'title' =>
-                    (string) (
-                        data_get(
-                            $definition,
-                            'title'
-                        )
-                        ?: $capabilityKey
-                    ),
-
-                'kind' =>
-                    (string) (
-                        data_get(
-                            $definition,
-                            'type'
-                        )
-                        ?: 'professional_service'
-                    ),
-
-                'recommended' =>
+                'title' => (string) (
                     data_get(
                         $definition,
-                        'recommended'
-                    ) === true,
-
-                'recommendation_basis' =>
-                    data_get(
-                        $definition,
-                        'recommendation_basis'
-                    ),
-
-                'data_dimension_score' =>
-                    data_get(
-                        $definition,
-                        'data_dimension_score'
-                    ),
-
-                'data_priority' =>
-                    data_get(
-                        $definition,
-                        'data_priority'
-                    ),
-
-                'purpose' =>
-                    data_get(
-                        $definition,
-                        'purpose'
-                    ),
-
-                'includes' =>
-                    is_array(
-                        data_get(
-                            $definition,
-                            'includes'
-                        )
+                        'title'
                     )
+                    ?: $capabilityKey
+                ),
+
+                'kind' => (string) (
+                    data_get(
+                        $definition,
+                        'type'
+                    )
+                    ?: 'professional_service'
+                ),
+
+                'recommended' => data_get(
+                    $definition,
+                    'recommended'
+                ) === true,
+
+                'recommendation_basis' => data_get(
+                    $definition,
+                    'recommendation_basis'
+                ),
+
+                'data_dimension_score' => data_get(
+                    $definition,
+                    'data_dimension_score'
+                ),
+
+                'data_priority' => data_get(
+                    $definition,
+                    'data_priority'
+                ),
+
+                'purpose' => data_get(
+                    $definition,
+                    'purpose'
+                ),
+
+                'includes' => is_array(
+                    data_get(
+                        $definition,
+                        'includes'
+                    )
+                )
                         ? data_get(
                             $definition,
                             'includes'
                         )
                         : [],
 
-                'activation_policy' =>
-                    'implementation_only',
+                'activation_policy' => 'implementation_only',
 
-                'commercial_note' =>
-                    data_get(
-                        $definition,
-                        'commercial_note'
-                    ),
+                'commercial_note' => data_get(
+                    $definition,
+                    'commercial_note'
+                ),
 
-                'recommended_in_plan' =>
-                    $planCapability !== null,
+                'recommended_in_plan' => $planCapability !== null,
 
-                'phase_sequence' =>
-                    $planCapability
+                'phase_sequence' => $planCapability
                         ? (int) $planCapability->phase_sequence
                         : null,
 
-                'phase_name' =>
-                    $planCapability?->phase_name,
+                'phase_name' => $planCapability?->phase_name,
 
-                'roadmap_url' =>
-                    route(
-                        'diagnosis.detailed_roadmap.show',
-                        $assessment->id,
-                        false
-                    ),
+                'roadmap_url' => route(
+                    'diagnosis.detailed_roadmap.show',
+                    $assessment->id,
+                    false
+                ),
 
-                'plan_url' =>
-                    $planIsPublic
+                'plan_url' => $planIsPublic
                         ? route(
                             'diagnosis.implementation_plan.show',
                             $assessment->id,
@@ -708,10 +610,9 @@ final class SubscriberTransformation360DashboardService
                         )
                         : null,
 
-                'detail_url' =>
-                    $this->professionalCapabilityDetailUrl(
-                        (string) $capabilityKey
-                    ),
+                'detail_url' => $this->professionalCapabilityDetailUrl(
+                    (string) $capabilityKey
+                ),
             ];
         }
 

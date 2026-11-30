@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisAdminUiContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisAdminUiContractTest extends TestCase
 {
     private string $source;
 
@@ -21,7 +20,6 @@ final class DataTransformationBiDiagnosticAnalysisAdminUiContractTest
                 .'Show.vue'
             );
     }
-
 
     public function test_admin_ui_preserves_analysis_contract_and_uses_report_for_presentation(): void
     {
@@ -97,7 +95,6 @@ final class DataTransformationBiDiagnosticAnalysisAdminUiContractTest
             );
         }
     }
-
 
     public function test_analysis_block_uses_report_structural_analysis_snapshot_authority_for_conclusions(): void
     {

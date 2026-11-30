@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetProfilingStateProjectionContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetProfilingStateProjectionContractTest extends TestCase
 {
     private string $service;
 
@@ -40,8 +39,7 @@ final class DataTransformationBiSourceAssetProfilingStateProjectionContractTest
                 "'profiling_queued_at'",
                 "'profiling_started_at'",
                 "'profiling_finished_at'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

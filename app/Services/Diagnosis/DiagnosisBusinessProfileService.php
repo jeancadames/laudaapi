@@ -231,7 +231,7 @@ class DiagnosisBusinessProfileService
 
     private function cleanString(mixed $value): ?string
     {
-        if (!is_string($value)) {
+        if (! is_string($value)) {
             return null;
         }
 
@@ -242,7 +242,7 @@ class DiagnosisBusinessProfileService
 
     private function cleanList(mixed $value): array
     {
-        if (!is_array($value)) {
+        if (! is_array($value)) {
             return [];
         }
 

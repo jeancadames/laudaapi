@@ -27,18 +27,15 @@ test(
     'controlled intake ingestion keeps the two megabyte private source contract',
     function () {
         expect(
-            DataTransformationBiStandardIntakeIngestionService
-                ::SOURCE_DISK
+            DataTransformationBiStandardIntakeIngestionService::SOURCE_DISK
         )
             ->toBe('private')
             ->and(
-                DataTransformationBiStandardIntakeIngestionService
-                    ::MAX_SOURCE_BYTES
+                DataTransformationBiStandardIntakeIngestionService::MAX_SOURCE_BYTES
             )
             ->toBe(2097152)
             ->and(
-                DataTransformationBiStandardIntakeIngestionService
-                    ::INSERT_CHUNK_SIZE
+                DataTransformationBiStandardIntakeIngestionService::INSERT_CHUNK_SIZE
             )
             ->toBe(500);
     }
@@ -80,7 +77,7 @@ test(
 
         expect($source)
             ->toContain(
-                "hash_file("
+                'hash_file('
             )
             ->toContain(
                 "'sha256'"
@@ -205,8 +202,7 @@ test(
                 "'accounts_receivable'",
                 "'suppliers'",
                 "'accounts_payable'",
-            ]
-            as $domain
+            ] as $domain
         ) {
             expect($source)
                 ->toContain(

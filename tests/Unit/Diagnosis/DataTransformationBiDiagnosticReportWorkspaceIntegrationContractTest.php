@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosticReportWorkspaceIntegrationContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosticReportWorkspaceIntegrationContractTest extends TestCase
 {
     private string $workspace;
 
@@ -50,7 +49,7 @@ final class DataTransformationBiDiagnosticReportWorkspaceIntegrationContractTest
 
         self::assertStringContainsString(
             "::fromEvaluation(\n"
-            ."                        \$evaluation",
+            .'                        $evaluation',
             $this->workspace
         );
     }
@@ -190,7 +189,6 @@ final class DataTransformationBiDiagnosticReportWorkspaceIntegrationContractTest
             );
         }
     }
-
 
     public function test_admin_frontend_consumes_report_while_tenant_remains_unintegrated(): void
     {

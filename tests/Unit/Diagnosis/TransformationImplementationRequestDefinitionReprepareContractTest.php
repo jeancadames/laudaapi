@@ -5,12 +5,12 @@ it('supports explicit repreparation only inside the generate action', function (
 
     $action = file_get_contents(
         $root
-        . '/app/Http/Controllers/Admin/AdminTransformationImplementationRequestDefinitionActionController.php'
+        .'/app/Http/Controllers/Admin/AdminTransformationImplementationRequestDefinitionActionController.php'
     );
 
     $vue = file_get_contents(
         $root
-        . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue'
+        .'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue'
     );
 
     $generateStart = strpos(
@@ -34,7 +34,7 @@ it('supports explicit repreparation only inside the generate action', function (
     );
 
     expect($generateMethod)
-        ->toContain("\$request->boolean(")
+        ->toContain('$request->boolean(')
         ->toContain("'reprepare'")
         ->toContain('$contentPrepared')
         ->toContain('&& ! $reprepare')
@@ -84,7 +84,7 @@ it('keeps the ordinary second generate post idempotent', function () {
 
     $action = file_get_contents(
         $root
-        . '/app/Http/Controllers/Admin/AdminTransformationImplementationRequestDefinitionActionController.php'
+        .'/app/Http/Controllers/Admin/AdminTransformationImplementationRequestDefinitionActionController.php'
     );
 
     $generateStart = strpos(

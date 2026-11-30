@@ -1,6 +1,5 @@
 <?php
 
-use App\Services\Diagnosis\DataTransformationBiProjectedDatasetReader;
 use App\Services\Diagnosis\DataTransformationBiProjectedRelationshipNavigator;
 use InvalidArgumentException;
 use RuntimeException;
@@ -80,59 +79,42 @@ function p21cProjectedSalesRow(
     int $lineNumber = 1
 ): array {
     return [
-        'domain' =>
-            'sales',
+        'domain' => 'sales',
 
         'identity' => [
-            'document_id' =>
-                $documentId,
+            'document_id' => $documentId,
 
-            'line_number' =>
-                $lineNumber,
+            'line_number' => $lineNumber,
         ],
 
         'fields' => [
-            'document_id' =>
-                $documentId,
+            'document_id' => $documentId,
 
-            'line_number' =>
-                $lineNumber,
+            'line_number' => $lineNumber,
 
-            'document_date' =>
-                '2026-09-15',
+            'document_date' => '2026-09-15',
 
-            'customer_id' =>
-                'C-001',
+            'customer_id' => 'C-001',
 
-            'product_id' =>
-                'P-001',
+            'product_id' => 'P-001',
 
-            'quantity' =>
-                '1',
+            'quantity' => '1',
 
-            'unit_price' =>
-                '100',
+            'unit_price' => '100',
 
-            'branch' =>
-                null,
+            'branch' => null,
 
-            'salesperson' =>
-                null,
+            'salesperson' => null,
 
-            'discount_amount' =>
-                null,
+            'discount_amount' => null,
 
-            'tax_amount' =>
-                null,
+            'tax_amount' => null,
 
-            'cost_amount' =>
-                null,
+            'cost_amount' => null,
 
-            'net_amount' =>
-                null,
+            'net_amount' => null,
 
-            'currency' =>
-                'DOP',
+            'currency' => 'DOP',
         ],
     ];
 }
@@ -271,21 +253,18 @@ test(
             );
 
         expect(
-            fn () =>
-                $navigator
-                    ->resolveBulkTargetsInDataset(
-                        19,
-                        [
-                            'processing_run_id' =>
-                                100,
+            fn () => $navigator
+                ->resolveBulkTargetsInDataset(
+                    19,
+                    [
+                        'processing_run_id' => 100,
 
-                            'intake_batch_id' =>
-                                200,
-                        ],
-                        'sales',
-                        $rows,
-                        'customers'
-                    )
+                        'intake_batch_id' => 200,
+                    ],
+                    'sales',
+                    $rows,
+                    'customers'
+                )
         )->toThrow(
             InvalidArgumentException::class
         );
@@ -301,39 +280,32 @@ test(
             );
 
         expect(
-            fn () =>
-                $navigator
-                    ->resolveBulkTargetsInDataset(
-                        19,
+            fn () => $navigator
+                ->resolveBulkTargetsInDataset(
+                    19,
+                    [
+                        'processing_run_id' => 100,
+
+                        'intake_batch_id' => 200,
+                    ],
+                    'sales',
+                    [
                         [
-                            'processing_run_id' =>
-                                100,
+                            'domain' => 'sales',
 
-                            'intake_batch_id' =>
-                                200,
-                        ],
-                        'sales',
-                        [
-                            [
-                                'domain' =>
-                                    'sales',
+                            'identity' => [
+                                'document_id' => 'F-001',
 
-                                'identity' => [
-                                    'document_id' =>
-                                        'F-001',
+                                'line_number' => 1,
+                            ],
 
-                                    'line_number' =>
-                                        1,
-                                ],
-
-                                'fields' => [
-                                    'document_id' =>
-                                        'F-001',
-                                ],
+                            'fields' => [
+                                'document_id' => 'F-001',
                             ],
                         ],
-                        'customers'
-                    )
+                    ],
+                    'customers'
+                )
         )->toThrow(
             InvalidArgumentException::class
         );
@@ -352,24 +324,21 @@ test(
             p21cProjectedSalesRow();
 
         expect(
-            fn () =>
-                $navigator
-                    ->resolveBulkTargetsInDataset(
-                        19,
-                        [
-                            'processing_run_id' =>
-                                100,
+            fn () => $navigator
+                ->resolveBulkTargetsInDataset(
+                    19,
+                    [
+                        'processing_run_id' => 100,
 
-                            'intake_batch_id' =>
-                                200,
-                        ],
-                        'sales',
-                        [
-                            $row,
-                            $row,
-                        ],
-                        'customers'
-                    )
+                        'intake_batch_id' => 200,
+                    ],
+                    'sales',
+                    [
+                        $row,
+                        $row,
+                    ],
+                    'customers'
+                )
         )->toThrow(
             InvalidArgumentException::class
         );

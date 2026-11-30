@@ -118,42 +118,32 @@ final class DataTransformationBiPreparationStatusReadModel
                 );
 
             $processing = [
-                'run_id' =>
-                    (int) $run->id,
+                'run_id' => (int) $run->id,
 
-                'status' =>
-                    (string) $run->status,
+                'status' => (string) $run->status,
 
-                'profiled_row_count' =>
-                    (int) $run->profiled_row_count,
+                'profiled_row_count' => (int) $run->profiled_row_count,
 
-                'normalized_row_count' =>
-                    (int) $run->normalized_row_count,
+                'normalized_row_count' => (int) $run->normalized_row_count,
 
-                'issue_count' =>
-                    $issueCount,
+                'issue_count' => $issueCount,
 
-                'blocking_issue_count' =>
-                    $blockingCount,
+                'blocking_issue_count' => $blockingCount,
 
-                'warning_issue_count' =>
-                    $warningCount,
+                'warning_issue_count' => $warningCount,
 
-                'informational_issue_count' =>
-                    max(
-                        0,
-                        $issueCount
-                        - $blockingCount
-                        - $warningCount
-                    ),
+                'informational_issue_count' => max(
+                    0,
+                    $issueCount
+                    - $blockingCount
+                    - $warningCount
+                ),
 
-                'normalization_completed' =>
-                    $run->status
+                'normalization_completed' => $run->status
                     === DataTransformationBiProcessingRun::STATUS_COMPLETED,
 
-                'completed_at' =>
-                    $run->completed_at
-                        ?->toISOString(),
+                'completed_at' => $run->completed_at
+                    ?->toISOString(),
             ];
         }
 
@@ -189,10 +179,9 @@ final class DataTransformationBiPreparationStatusReadModel
                     ->sortBy(
                         fn (
                             DataTransformationBiDomainProfile $profile
-                        ): int =>
-                            $this->domainOrder(
-                                (string) $profile->domain_key
-                            )
+                        ): int => $this->domainOrder(
+                            (string) $profile->domain_key
+                        )
                     )
                     ->values()
                     ->map(
@@ -256,75 +245,57 @@ final class DataTransformationBiPreparationStatusReadModel
                                     );
 
                             return [
-                                'key' =>
-                                    (string) $profile->domain_key,
+                                'key' => (string) $profile->domain_key,
 
-                                'label' =>
-                                    $this->domainLabel(
-                                        (string) $profile->domain_key
-                                    ),
+                                'label' => $this->domainLabel(
+                                    (string) $profile->domain_key
+                                ),
 
-                                'preparation_status' =>
-                                    $normalized
+                                'preparation_status' => $normalized
                                         ? 'normalized'
                                         : 'profiled',
 
-                                'preparation_label' =>
-                                    $normalized
+                                'preparation_label' => $normalized
                                         ? 'Normalizado'
                                         : 'Perfilado',
 
-                                'quality_status' =>
-                                    $qualityStatus,
+                                'quality_status' => $qualityStatus,
 
-                                'quality_label' =>
-                                    match ($qualityStatus) {
-                                        'blocking' =>
-                                            'Requiere corrección',
+                                'quality_label' => match ($qualityStatus) {
+                                    'blocking' => 'Requiere corrección',
 
-                                        'warning' =>
-                                            'Con advertencias',
+                                    'warning' => 'Con advertencias',
 
-                                        default =>
-                                            'Sin bloqueos',
-                                    },
+                                    default => 'Sin bloqueos',
+                                },
 
-                                'row_count' =>
-                                    $rowCount,
+                                'row_count' => $rowCount,
 
-                                'field_count' =>
-                                    max(
-                                        0,
-                                        (int) $profile->field_count
-                                    ),
+                                'field_count' => max(
+                                    0,
+                                    (int) $profile->field_count
+                                ),
 
-                                'identity_count' =>
-                                    max(
-                                        0,
-                                        (int) $profile->identity_count
-                                    ),
+                                'identity_count' => max(
+                                    0,
+                                    (int) $profile->identity_count
+                                ),
 
-                                'duplicate_identity_count' =>
-                                    max(
-                                        0,
-                                        (int) $profile
-                                            ->duplicate_identity_count
-                                    ),
+                                'duplicate_identity_count' => max(
+                                    0,
+                                    (int) $profile
+                                        ->duplicate_identity_count
+                                ),
 
-                                'issue_count' =>
-                                    $issueCount,
+                                'issue_count' => $issueCount,
 
-                                'blocking_issue_count' =>
-                                    $blockingCount,
+                                'blocking_issue_count' => $blockingCount,
 
-                                'warning_issue_count' =>
-                                    $warningCount,
+                                'warning_issue_count' => $warningCount,
 
-                                'informational_issue_count' =>
-                                    $informationalCount,
+                                'informational_issue_count' => $informationalCount,
 
-                                'normalized_row_count' =>
-                                    $normalizedRowCount,
+                                'normalized_row_count' => $normalizedRowCount,
                             ];
                         }
                     )
@@ -397,14 +368,12 @@ final class DataTransformationBiPreparationStatusReadModel
                     ->filter(
                         fn (
                             DataTransformationBiQualityIssue $issue
-                        ): bool =>
-                            $issue->field_key !== null
+                        ): bool => $issue->field_key !== null
                     )
                     ->groupBy(
                         fn (
                             DataTransformationBiQualityIssue $issue
-                        ): string =>
-                            (string) $issue->domain_key
+                        ): string => (string) $issue->domain_key
                             .':'
                             .(string) $issue->field_key
                     );
@@ -414,16 +383,13 @@ final class DataTransformationBiPreparationStatusReadModel
                     ->filter(
                         fn (
                             DataTransformationBiQualityIssue $issue
-                        ): bool =>
-                            $issue->field_key === null
+                        ): bool => $issue->field_key === null
                     )
                     ->groupBy(
                         fn (
                             DataTransformationBiQualityIssue $issue
-                        ): string =>
-                            (string) $issue->domain_key
+                        ): string => (string) $issue->domain_key
                     );
-
 
             $fieldProfiles =
                 DataTransformationBiFieldProfile::query()
@@ -455,8 +421,7 @@ final class DataTransformationBiPreparationStatusReadModel
                     ->groupBy(
                         fn (
                             DataTransformationBiFieldProfile $profile
-                        ): string =>
-                            (string) $profile->domain_key
+                        ): string => (string) $profile->domain_key
                     );
 
             $fieldsByDomain =
@@ -470,11 +435,10 @@ final class DataTransformationBiPreparationStatusReadModel
                                 ->sortBy(
                                     fn (
                                         DataTransformationBiFieldProfile $profile
-                                    ): int =>
-                                        $this->fieldOrder(
-                                            $domainKey,
-                                            (string) $profile->field_key
-                                        )
+                                    ): int => $this->fieldOrder(
+                                        $domainKey,
+                                        (string) $profile->field_key
+                                    )
                                 )
                                 ->values()
                                 ->map(
@@ -503,8 +467,7 @@ final class DataTransformationBiPreparationStatusReadModel
                                         $blockingCount =
                                             (int) $severityRows
                                                 ->filter(
-                                                    fn ($row): bool =>
-                                                        (string) $row->severity
+                                                    fn ($row): bool => (string) $row->severity
                                                         === DataTransformationBiQualityIssue::SEVERITY_BLOCKING
                                                 )
                                                 ->sum(
@@ -514,8 +477,7 @@ final class DataTransformationBiPreparationStatusReadModel
                                         $warningCount =
                                             (int) $severityRows
                                                 ->filter(
-                                                    fn ($row): bool =>
-                                                        (string) $row->severity
+                                                    fn ($row): bool => (string) $row->severity
                                                         === DataTransformationBiQualityIssue::SEVERITY_WARNING
                                                 )
                                                 ->sum(
@@ -525,8 +487,7 @@ final class DataTransformationBiPreparationStatusReadModel
                                         $informationalCount =
                                             (int) $severityRows
                                                 ->filter(
-                                                    fn ($row): bool =>
-                                                        (string) $row->severity
+                                                    fn ($row): bool => (string) $row->severity
                                                         === DataTransformationBiQualityIssue::SEVERITY_INFO
                                                 )
                                                 ->sum(
@@ -600,94 +561,70 @@ final class DataTransformationBiPreparationStatusReadModel
                                                 );
 
                                         return [
-                                            'key' =>
-                                                $fieldKey,
+                                            'key' => $fieldKey,
 
-                                            'description' =>
-                                                $this->fieldDescription(
-                                                    $domainKey,
-                                                    $fieldKey
-                                                ),
+                                            'description' => $this->fieldDescription(
+                                                $domainKey,
+                                                $fieldKey
+                                            ),
 
-                                            'data_type' =>
-                                                (string) $profile->data_type,
+                                            'data_type' => (string) $profile->data_type,
 
-                                            'required' =>
-                                                (bool) $profile->required,
+                                            'required' => (bool) $profile->required,
 
-                                            'quality_status' =>
-                                                $qualityStatus,
+                                            'quality_status' => $qualityStatus,
 
-                                            'quality_label' =>
-                                                match ($qualityStatus) {
-                                                    'blocking' =>
-                                                        'Requiere corrección',
+                                            'quality_label' => match ($qualityStatus) {
+                                                'blocking' => 'Requiere corrección',
 
-                                                    'warning' =>
-                                                        'Con advertencias',
+                                                'warning' => 'Con advertencias',
 
-                                                    'informational' =>
-                                                        'Informativo',
+                                                'informational' => 'Informativo',
 
-                                                    'attention' =>
-                                                        'Revisar',
+                                                'attention' => 'Revisar',
 
-                                                    default =>
-                                                        'Saludable',
-                                                },
+                                                default => 'Saludable',
+                                            },
 
-                                            'row_count' =>
-                                                $rowCount,
+                                            'row_count' => $rowCount,
 
-                                            'non_null_count' =>
-                                                max(
-                                                    0,
-                                                    (int) $profile
-                                                        ->non_null_count
-                                                ),
+                                            'non_null_count' => max(
+                                                0,
+                                                (int) $profile
+                                                    ->non_null_count
+                                            ),
 
-                                            'null_count' =>
-                                                $nullCount,
+                                            'null_count' => $nullCount,
 
-                                            'blank_count' =>
-                                                $blankCount,
+                                            'blank_count' => $blankCount,
 
-                                            'missing_count' =>
-                                                $missingCount,
+                                            'missing_count' => $missingCount,
 
-                                            'completeness_percent' =>
-                                                $completeness,
+                                            'completeness_percent' => $completeness,
 
-                                            'distinct_count' =>
-                                                max(
-                                                    0,
-                                                    (int) $profile
-                                                        ->distinct_count
-                                                ),
+                                            'distinct_count' => max(
+                                                0,
+                                                (int) $profile
+                                                    ->distinct_count
+                                            ),
 
-                                            'invalid_count' =>
-                                                max(
-                                                    0,
-                                                    (int) $profile
-                                                        ->invalid_count
-                                                ),
+                                            'invalid_count' => max(
+                                                0,
+                                                (int) $profile
+                                                    ->invalid_count
+                                            ),
 
-                                            'issue_count' =>
-                                                $profileIssueCount,
+                                            'issue_count' => $profileIssueCount,
 
-                                            'blocking_issue_count' =>
-                                                $blockingCount,
+                                            'blocking_issue_count' => $blockingCount,
 
-                                            'warning_issue_count' =>
-                                                $warningCount,
+                                            'warning_issue_count' => $warningCount,
 
-                                            'informational_issue_count' =>
-                                                $informationalCount,
+                                            'informational_issue_count' => $informationalCount,
 
-                                            'issues' =>
-                                                $this->issueGuidance(
-                                                    $severityRows
-                                                ),
+                                            'issues' => $this->issueGuidance(
+                                                $severityRows
+                                            ),
                                         ];
                                     }
                                 )
@@ -772,107 +709,83 @@ final class DataTransformationBiPreparationStatusReadModel
             );
 
         $domainSummary = [
-            'total' =>
-                count($domains),
+            'total' => count($domains),
 
-            'normalized' =>
-                count(
-                    array_filter(
-                        $domains,
-                        fn (array $domain): bool =>
-                            $domain['preparation_status']
-                                === 'normalized'
-                    )
-                ),
+            'normalized' => count(
+                array_filter(
+                    $domains,
+                    fn (array $domain): bool => $domain['preparation_status']
+                            === 'normalized'
+                )
+            ),
 
-            'profiled' =>
-                count(
-                    array_filter(
-                        $domains,
-                        fn (array $domain): bool =>
-                            $domain['preparation_status']
-                                === 'profiled'
-                    )
-                ),
+            'profiled' => count(
+                array_filter(
+                    $domains,
+                    fn (array $domain): bool => $domain['preparation_status']
+                            === 'profiled'
+                )
+            ),
 
-            'with_blocking_issues' =>
-                count(
-                    array_filter(
-                        $domains,
-                        fn (array $domain): bool =>
-                            $domain['blocking_issue_count'] > 0
-                    )
-                ),
+            'with_blocking_issues' => count(
+                array_filter(
+                    $domains,
+                    fn (array $domain): bool => $domain['blocking_issue_count'] > 0
+                )
+            ),
 
-            'with_warnings' =>
-                count(
-                    array_filter(
-                        $domains,
-                        fn (array $domain): bool =>
-                            $domain['warning_issue_count'] > 0
-                    )
-                ),
+            'with_warnings' => count(
+                array_filter(
+                    $domains,
+                    fn (array $domain): bool => $domain['warning_issue_count'] > 0
+                )
+            ),
 
-            'clean' =>
-                count(
-                    array_filter(
-                        $domains,
-                        fn (array $domain): bool =>
-                            $domain['quality_status']
-                                === 'clean'
-                    )
-                ),
+            'clean' => count(
+                array_filter(
+                    $domains,
+                    fn (array $domain): bool => $domain['quality_status']
+                            === 'clean'
+                )
+            ),
         ];
 
         return [
-            'stage' =>
-                $stage,
+            'stage' => $stage,
 
-            'stage_label' =>
-                $this->stageLabel(
-                    $stage
-                ),
+            'stage_label' => $this->stageLabel(
+                $stage
+            ),
 
             'batch' => [
-                'batch_id' =>
-                    (int) $batch->id,
+            'batch_id' => (int) $batch->id,
 
-                'status' =>
-                    (string) $batch->status,
+            'status' => (string) $batch->status,
 
-                'domain_count' =>
-                    (int) $batch->domain_count,
+            'domain_count' => (int) $batch->domain_count,
 
-                'source_row_count' =>
-                    (int) $batch->source_row_count,
+            'source_row_count' => (int) $batch->source_row_count,
 
-                'staged_row_count' =>
-                    (int) $batch->staged_row_count,
+            'staged_row_count' => (int) $batch->staged_row_count,
 
-                'rejected_row_count' =>
-                    (int) $batch->rejected_row_count,
+            'rejected_row_count' => (int) $batch->rejected_row_count,
 
-                'completed_at' =>
-                    $batch->completed_at
-                        ?->toISOString(),
+            'completed_at' => $batch->completed_at
+                ?->toISOString(),
             ],
 
-            'processing' =>
-                $processing,
+            'processing' => $processing,
 
-            'domain_summary' =>
-                $domainSummary,
+            'domain_summary' => $domainSummary,
 
-            'domains' =>
-                $domains,
+            'domains' => $domains,
 
-            'field_summary' =>
-                $fieldSummary,
+            'field_summary' => $fieldSummary,
         ];
     }
 
     /**
-     * @param iterable<int, mixed> $rows
+     * @param  iterable<int, mixed>  $rows
      * @return array<int, array{
      *     code:string,
      *     label:string,
@@ -896,44 +809,32 @@ final class DataTransformationBiPreparationStatusReadModel
                 (string) $row->severity;
 
             $descriptor =
-                DataTransformationBiQualityGuidanceCatalog
-                    ::forCode(
-                        $code
-                    );
+                DataTransformationBiQualityGuidanceCatalog::forCode(
+                    $code
+                );
 
             $issues[] = [
-                'code' =>
-                    $code,
+                'code' => $code,
 
-                'label' =>
-                    $descriptor['label'],
+                'label' => $descriptor['label'],
 
-                'guidance' =>
-                    $descriptor['guidance'],
+                'guidance' => $descriptor['guidance'],
 
-                'severity' =>
-                    $severity,
+                'severity' => $severity,
 
-                'severity_label' =>
-                    match ($severity) {
-                        DataTransformationBiQualityIssue
-                            ::SEVERITY_BLOCKING =>
-                            'Bloqueante',
+                'severity_label' => match ($severity) {
+                    DataTransformationBiQualityIssue::SEVERITY_BLOCKING => 'Bloqueante',
 
-                        DataTransformationBiQualityIssue
-                            ::SEVERITY_WARNING =>
-                            'Advertencia',
+                    DataTransformationBiQualityIssue::SEVERITY_WARNING => 'Advertencia',
 
-                        default =>
-                            'Informativa',
-                    },
+                    default => 'Informativa',
+                },
 
-                'count' =>
-                    max(
-                        0,
-                        (int) $row
-                            ->issue_occurrence_count
-                    ),
+                'count' => max(
+                    0,
+                    (int) $row
+                        ->issue_occurrence_count
+                ),
             ];
         }
 
@@ -946,19 +847,13 @@ final class DataTransformationBiPreparationStatusReadModel
                 $order =
                     static fn (
                         string $severity
-                    ): int =>
-                        match ($severity) {
-                            DataTransformationBiQualityIssue
-                                ::SEVERITY_BLOCKING =>
-                                10,
+                    ): int => match ($severity) {
+                        DataTransformationBiQualityIssue::SEVERITY_BLOCKING => 10,
 
-                            DataTransformationBiQualityIssue
-                                ::SEVERITY_WARNING =>
-                                20,
+                        DataTransformationBiQualityIssue::SEVERITY_WARNING => 20,
 
-                            default =>
-                                30,
-                        };
+                        default => 30,
+                    };
 
                 $severityComparison =
                     $order(
@@ -984,83 +879,68 @@ final class DataTransformationBiPreparationStatusReadModel
     }
 
     /**
-     * @param array<int, array<string, mixed>> $fields
+     * @param  array<int, array<string, mixed>>  $fields
      */
     private function fieldSummary(
         array $fields
     ): array {
         return [
-            'total' =>
-                count($fields),
+            'total' => count($fields),
 
-            'healthy' =>
-                count(
-                    array_filter(
-                        $fields,
-                        fn (array $field): bool =>
-                            $field['quality_status']
-                                === 'healthy'
-                    )
-                ),
+            'healthy' => count(
+                array_filter(
+                    $fields,
+                    fn (array $field): bool => $field['quality_status']
+                            === 'healthy'
+                )
+            ),
 
-            'informational' =>
-                count(
-                    array_filter(
-                        $fields,
-                        fn (array $field): bool =>
-                            $field['quality_status']
-                                === 'informational'
-                    )
-                ),
+            'informational' => count(
+                array_filter(
+                    $fields,
+                    fn (array $field): bool => $field['quality_status']
+                            === 'informational'
+                )
+            ),
 
-            'warning' =>
-                count(
-                    array_filter(
-                        $fields,
-                        fn (array $field): bool =>
-                            $field['quality_status']
-                                === 'warning'
-                    )
-                ),
+            'warning' => count(
+                array_filter(
+                    $fields,
+                    fn (array $field): bool => $field['quality_status']
+                            === 'warning'
+                )
+            ),
 
-            'blocking' =>
-                count(
-                    array_filter(
-                        $fields,
-                        fn (array $field): bool =>
-                            $field['quality_status']
-                                === 'blocking'
-                    )
-                ),
+            'blocking' => count(
+                array_filter(
+                    $fields,
+                    fn (array $field): bool => $field['quality_status']
+                            === 'blocking'
+                )
+            ),
 
-            'attention' =>
-                count(
-                    array_filter(
-                        $fields,
-                        fn (array $field): bool =>
-                            $field['quality_status']
-                                === 'attention'
-                    )
-                ),
+            'attention' => count(
+                array_filter(
+                    $fields,
+                    fn (array $field): bool => $field['quality_status']
+                            === 'attention'
+                )
+            ),
 
-            'required_incomplete' =>
-                count(
-                    array_filter(
-                        $fields,
-                        fn (array $field): bool =>
-                            $field['required'] === true
-                            && $field['missing_count'] > 0
-                    )
-                ),
+            'required_incomplete' => count(
+                array_filter(
+                    $fields,
+                    fn (array $field): bool => $field['required'] === true
+                        && $field['missing_count'] > 0
+                )
+            ),
 
-            'with_invalid_values' =>
-                count(
-                    array_filter(
-                        $fields,
-                        fn (array $field): bool =>
-                            $field['invalid_count'] > 0
-                    )
-                ),
+            'with_invalid_values' => count(
+                array_filter(
+                    $fields,
+                    fn (array $field): bool => $field['invalid_count'] > 0
+                )
+            ),
         ];
     }
 
@@ -1079,8 +959,7 @@ final class DataTransformationBiPreparationStatusReadModel
         }
 
         foreach (
-            $domain['fields'] ?? []
-            as $field
+            $domain['fields'] ?? [] as $field
         ) {
             if (
                 ($field['name'] ?? null)
@@ -1114,8 +993,7 @@ final class DataTransformationBiPreparationStatusReadModel
         foreach (
             array_values(
                 $domain['fields'] ?? []
-            )
-            as $index => $field
+            ) as $index => $field
         ) {
             if (
                 ($field['name'] ?? null)
@@ -1132,35 +1010,27 @@ final class DataTransformationBiPreparationStatusReadModel
         string $domainKey
     ): string {
         return match ($domainKey) {
-            'customers' =>
-                'Clientes',
+            'customers' => 'Clientes',
 
-            'products' =>
-                'Productos',
+            'products' => 'Productos',
 
-            'inventory' =>
-                'Inventario',
+            'inventory' => 'Inventario',
 
-            'sales' =>
-                'Ventas',
+            'sales' => 'Ventas',
 
-            'accounts_receivable' =>
-                'Cuentas por cobrar',
+            'accounts_receivable' => 'Cuentas por cobrar',
 
-            'suppliers' =>
-                'Suplidores',
+            'suppliers' => 'Suplidores',
 
-            'accounts_payable' =>
-                'Cuentas por pagar',
+            'accounts_payable' => 'Cuentas por pagar',
 
-            default =>
-                ucwords(
-                    str_replace(
-                        '_',
-                        ' ',
-                        $domainKey
-                    )
-                ),
+            default => ucwords(
+                str_replace(
+                    '_',
+                    ' ',
+                    $domainKey
+                )
+            ),
         };
     }
 
@@ -1241,32 +1111,23 @@ final class DataTransformationBiPreparationStatusReadModel
         string $stage
     ): string {
         return match ($stage) {
-            'intake_processing' =>
-                'Ingreso en proceso',
+            'intake_processing' => 'Ingreso en proceso',
 
-            'intake_failed' =>
-                'Ingreso con incidencia',
+            'intake_failed' => 'Ingreso con incidencia',
 
-            'staged' =>
-                'Staging completado',
+            'staged' => 'Staging completado',
 
-            'processing' =>
-                'Analizando calidad',
+            'processing' => 'Analizando calidad',
 
-            'profiled' =>
-                'Calidad analizada',
+            'profiled' => 'Calidad analizada',
 
-            'processing_failed' =>
-                'Procesamiento con incidencia',
+            'processing_failed' => 'Procesamiento con incidencia',
 
-            'normalized' =>
-                'Normalización completada',
+            'normalized' => 'Normalización completada',
 
-            'purged' =>
-                'Fuente depurada',
+            'purged' => 'Fuente depurada',
 
-            default =>
-                'Sin procesamiento',
+            default => 'Sin procesamiento',
         };
     }
 }

@@ -7,8 +7,7 @@ use App\Services\Diagnosis\TransformationImplementationRequestDefinitionTenantDe
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiTenantDefinitionAgreementGateSeparationTest
-    extends TestCase
+final class DataTransformationBiTenantDefinitionAgreementGateSeparationTest extends TestCase
 {
     public function test_data_bi_agreement_requires_only_functional_confirmations(): void
     {
@@ -28,7 +27,7 @@ final class DataTransformationBiTenantDefinitionAgreementGateSeparationTest
                 );
 
         $definition =
-            new TransformationImplementationDefinition();
+            new TransformationImplementationDefinition;
 
         $definition->capability_key =
             'data_transformation_bi';
@@ -78,7 +77,7 @@ final class DataTransformationBiTenantDefinitionAgreementGateSeparationTest
                 );
 
         $definition =
-            new TransformationImplementationDefinition();
+            new TransformationImplementationDefinition;
 
         $definition->capability_key =
             'other_professional_service';

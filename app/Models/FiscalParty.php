@@ -15,7 +15,7 @@ class FiscalParty extends Model
 
     protected $casts = [
         'active' => 'boolean',
-        'meta'   => 'array',
+        'meta' => 'array',
     ];
 
     public function company()

@@ -38,7 +38,7 @@ type ErpFooterItem = { title: string; href: string; icon?: string; badge?: strin
 const page = usePage()
 const props = page.props as any
 
-const homeHref = '/erp'
+const homeHref = '/app'
 
 // backend: props.nav.erp.groups (payload: { erp: { groups: [...] } })
 const groupsRaw = computed<ErpGroup[]>(() => (props?.nav?.erp?.groups ?? []) as ErpGroup[])
@@ -87,9 +87,8 @@ const groupsMerged = computed<ErpGroup[]>(() => {
 const footerFixedRaw = computed<ErpFooterItem[]>(() => (props?.nav?.erp?.footer ?? []) as ErpFooterItem[])
 const footerFixedItems = computed<NavItem[]>(() => mapToNavItems(footerFixedRaw.value))
 
-// ✅ Dashboard arriba (primera opción)
 const topNavItems = computed<NavItem[]>(() =>
-    mapToNavItems([ { title: 'Dashboard', href: '/erp', icon: 'LayoutGrid' } ]),
+    mapToNavItems([ { title: 'Volver al portal', href: homeHref, icon: 'LayoutGrid' } ]),
 )
 
 // ✅ Footer ERP separado de subscriber

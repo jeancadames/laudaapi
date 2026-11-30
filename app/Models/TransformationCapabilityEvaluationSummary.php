@@ -37,23 +37,17 @@ class TransformationCapabilityEvaluationSummary extends Model
     protected function casts(): array
     {
         return [
-            'generated_payload' =>
-                'array',
+            'generated_payload' => 'array',
 
-            'generation_context' =>
-                'array',
+            'generation_context' => 'array',
 
-            'generation_version' =>
-                'integer',
+            'generation_version' => 'integer',
 
-            'generated_at' =>
-                'datetime',
+            'generated_at' => 'datetime',
 
-            'reviewed_payload' =>
-                'array',
+            'reviewed_payload' => 'array',
 
-            'reviewed_at' =>
-                'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -98,5 +92,4 @@ class TransformationCapabilityEvaluationSummary extends Model
             && $this->reviewed_at !== null
             && $this->reviewed_by_user_id !== null;
     }
-
 }

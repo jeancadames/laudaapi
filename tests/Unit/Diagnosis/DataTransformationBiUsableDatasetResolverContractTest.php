@@ -53,7 +53,7 @@ test(
                 'DataTransformationBiIntakeBatch::STATUS_COMPLETED'
             )
             ->toContain(
-                "->whereHas("
+                '->whereHas('
             );
     }
 );
@@ -95,7 +95,7 @@ test(
 
         expect($source)
             ->toContain(
-                "->withCount("
+                '->withCount('
             )
             ->toContain(
                 "'normalizedRows'"

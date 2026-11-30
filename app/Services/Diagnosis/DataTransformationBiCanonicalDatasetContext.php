@@ -29,8 +29,7 @@ final class DataTransformationBiCanonicalDatasetContext
      * No database resolution occurs here. The caller remains responsible
      * for resolving the current or historical dataset and proving ownership.
      *
-     * @param array<string,mixed> $dataset
-     *
+     * @param  array<string,mixed>  $dataset
      * @return array{
      *     company_id:int,
      *     implementation_request_id:int,
@@ -66,19 +65,15 @@ final class DataTransformationBiCanonicalDatasetContext
         }
 
         return [
-            'company_id' =>
-                $companyId,
+            'company_id' => $companyId,
 
-            'implementation_request_id' =>
-                $implementationRequestId,
+            'implementation_request_id' => $implementationRequestId,
 
-            'dataset' =>
-                self::descriptor(
-                    $dataset
-                ),
+            'dataset' => self::descriptor(
+                $dataset
+            ),
 
-            'domains' =>
-                self::domains(),
+            'domains' => self::domains(),
         ];
     }
 
@@ -88,8 +83,7 @@ final class DataTransformationBiCanonicalDatasetContext
      *
      * Extra input metadata is deliberately discarded.
      *
-     * @param array<string,mixed> $dataset
-     *
+     * @param  array<string,mixed>  $dataset
      * @return array{
      *     processing_run_id:int,
      *     intake_batch_id:int,
@@ -106,8 +100,7 @@ final class DataTransformationBiCanonicalDatasetContext
         array $dataset
     ): array {
         foreach (
-            self::DESCRIPTOR_KEYS
-            as $key
+            self::DESCRIPTOR_KEYS as $key
         ) {
             if (! array_key_exists(
                 $key,
@@ -219,32 +212,23 @@ final class DataTransformationBiCanonicalDatasetContext
         }
 
         return [
-            'processing_run_id' =>
-                $processingRunId,
+            'processing_run_id' => $processingRunId,
 
-            'intake_batch_id' =>
-                $intakeBatchId,
+            'intake_batch_id' => $intakeBatchId,
 
-            'definition_version' =>
-                $definitionVersion,
+            'definition_version' => $definitionVersion,
 
-            'schema_version' =>
-                $schemaVersion,
+            'schema_version' => $schemaVersion,
 
-            'profiling_version' =>
-                $profilingVersion,
+            'profiling_version' => $profilingVersion,
 
-            'normalization_version' =>
-                $normalizationVersion,
+            'normalization_version' => $normalizationVersion,
 
-            'normalized_row_count' =>
-                $normalizedRowCount,
+            'normalized_row_count' => $normalizedRowCount,
 
-            'has_rows' =>
-                $hasRows,
+            'has_rows' => $hasRows,
 
-            'completed_at' =>
-                $completedAt,
+            'completed_at' => $completedAt,
         ];
     }
 
@@ -252,7 +236,7 @@ final class DataTransformationBiCanonicalDatasetContext
      * Return the canonical descriptor from an existing context while
      * revalidating its contract.
      *
-     * @param array<string,mixed> $context
+     * @param  array<string,mixed>  $context
      * @return array<string,mixed>
      */
     public static function dataset(
@@ -279,8 +263,7 @@ final class DataTransformationBiCanonicalDatasetContext
      * Technical identity sufficient to pin every downstream read to the
      * same company, request, processing run and intake batch.
      *
-     * @param array<string,mixed> $context
-     *
+     * @param  array<string,mixed>  $context
      * @return array{
      *     company_id:int,
      *     implementation_request_id:int,
@@ -315,19 +298,15 @@ final class DataTransformationBiCanonicalDatasetContext
             );
 
         return [
-            'company_id' =>
-                $companyId,
+            'company_id' => $companyId,
 
-            'implementation_request_id' =>
-                $implementationRequestId,
+            'implementation_request_id' => $implementationRequestId,
 
-            'processing_run_id' =>
-                (int) $dataset[
+            'processing_run_id' => (int) $dataset[
                     'processing_run_id'
                 ],
 
-            'intake_batch_id' =>
-                (int) $dataset[
+            'intake_batch_id' => (int) $dataset[
                     'intake_batch_id'
                 ],
         ];
@@ -342,8 +321,7 @@ final class DataTransformationBiCanonicalDatasetContext
     {
         $domains =
             array_values(
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys()
+                DataTransformationBiStandardIntakeSchema::domainKeys()
             );
 
         if ($domains === []) {

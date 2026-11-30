@@ -20,8 +20,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-final class TransformationImplementationRequestDefinitionDomainTest
-    extends TestCase
+final class TransformationImplementationRequestDefinitionDomainTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -44,18 +43,15 @@ final class TransformationImplementationRequestDefinitionDomainTest
         /** @var User $admin */
         $admin =
             User::factory()->create([
-                'name' =>
-                    'F5C2 Admin LAUDA',
+                'name' => 'F5C2 Admin LAUDA',
 
-                'email' =>
-                    'f5c2-admin-'
+                'email' => 'f5c2-admin-'
                     .Str::lower(
                         Str::random(12)
                     )
                     .'@example.test',
 
-                'role' =>
-                    'admin',
+                'role' => 'admin',
             ]);
 
         /** @var TransformationImplementationRequest $implementationRequest */
@@ -611,8 +607,7 @@ final class TransformationImplementationRequestDefinitionDomainTest
          */
 
         foreach (
-            $guards
-            as $table => $before
+            $guards as $table => $before
         ) {
             $this->assertSame(
                 $before,
@@ -639,16 +634,13 @@ final class TransformationImplementationRequestDefinitionDomainTest
 
         $tenant =
             User::factory()->create([
-                'name' =>
-                    'F5C2 Tenant Admin',
+                'name' => 'F5C2 Tenant Admin',
 
-                'email' =>
-                    'f5c2-tenant-'
+                'email' => 'f5c2-tenant-'
                     .$suffix
                     .'@example.test',
 
-                'role' =>
-                    'subscriber',
+                'role' => 'subscriber',
             ]);
 
         /*
@@ -661,22 +653,17 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'subscribers',
                 [
-                    'name' =>
-                        'F5C2 Subscriber '
+                    'name' => 'F5C2 Subscriber '
                         .$suffix,
 
-                    'slug' =>
-                        'f5c2-subscriber-'
+                    'slug' => 'f5c2-subscriber-'
                         .$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -689,17 +676,13 @@ final class TransformationImplementationRequestDefinitionDomainTest
         $this->insertFixtureRow(
             'subscriber_user',
             [
-                'subscriber_id' =>
-                    $subscriber->id,
+                'subscriber_id' => $subscriber->id,
 
-                'user_id' =>
-                    $tenant->id,
+                'user_id' => $tenant->id,
 
-                'role' =>
-                    'owner',
+                'role' => 'owner',
 
-                'active' =>
-                    1,
+                'active' => 1,
             ],
             false
         );
@@ -714,28 +697,21 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'companies',
                 [
-                    'subscriber_id' =>
-                        $subscriber->id,
+                    'subscriber_id' => $subscriber->id,
 
-                    'owner_user_id' =>
-                        $tenant->id,
+                    'owner_user_id' => $tenant->id,
 
-                    'name' =>
-                        'F5C2 Company '
+                    'name' => 'F5C2 Company '
                         .$suffix,
 
-                    'slug' =>
-                        'f5c2-company-'
+                    'slug' => 'f5c2-company-'
                         .$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -792,47 +768,37 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'diagnosis_assessments',
                 [
-                    'user_id' =>
-                        $tenant->id,
+                    'user_id' => $tenant->id,
 
-                    'organization_id' =>
-                        $company->id,
+                    'organization_id' => $company->id,
 
-                    'organization_name' =>
-                        $company->name,
+                    'organization_name' => $company->name,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'status' =>
-                        'reviewed',
+                    'status' => 'reviewed',
 
-                    'is_active' =>
-                        1,
+                    'is_active' => 1,
 
-                    'current_step' =>
-                        8,
+                    'current_step' => 8,
 
-                    'review_required' =>
-                        0,
+                    'review_required' => 0,
 
-                    'dimension_scores' =>
-                        json_encode(
-                            [
-                                'data' => 0,
-                                'people' => 50,
-                                'presence' => 50,
-                                'strategy' => 50,
-                                'commercial' => 50,
-                                'governance' => 50,
-                                'operations' => 50,
-                                'technology' => 50,
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'dimension_scores' => json_encode(
+                        [
+                            'data' => 0,
+                            'people' => 50,
+                            'presence' => 50,
+                            'strategy' => 50,
+                            'commercial' => 50,
+                            'governance' => 50,
+                            'operations' => 50,
+                            'technology' => 50,
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -852,79 +818,59 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'contact_requests',
                 [
-                    'name' =>
-                        'F5C2 Contact '
+                    'name' => 'F5C2 Contact '
                         .$suffix,
 
-                    'email' =>
-                        'f5c2-contact-'
+                    'email' => 'f5c2-contact-'
                         .$suffix
                         .'@example.test',
 
-                    'phone' =>
-                        '0000000000',
+                    'phone' => '0000000000',
 
-                    'company' =>
-                        $company->name,
+                    'company' => $company->name,
 
-                    'topic' =>
-                        'Diagnóstico LAUDA 360',
+                    'topic' => 'Diagnóstico LAUDA 360',
 
-                    'message' =>
-                        'Fixture F5C2',
+                    'message' => 'Fixture F5C2',
 
-                    'terms' =>
-                        1,
+                    'terms' => 1,
 
-                    'metadata' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f5c2_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'metadata' => json_encode(
+                        [
+                            'source' => 'f5c2_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
         $this->insertFixtureRow(
             'diagnosis_access_requests',
             [
-                'public_id' =>
-                    (string) Str::ulid(),
+                'public_id' => (string) Str::ulid(),
 
-                'contact_request_id' =>
-                    $contactId,
+                'contact_request_id' => $contactId,
 
-                'user_id' =>
-                    $tenant->id,
+                'user_id' => $tenant->id,
 
-                'diagnosis_assessment_id' =>
-                    $assessment->id,
+                'diagnosis_assessment_id' => $assessment->id,
 
-                'status' =>
-                    'active',
+                'status' => 'active',
 
-                'approved_at' =>
-                    now(),
+                'approved_at' => now(),
 
-                'meta' =>
-                    json_encode(
-                        [
-                            'source' =>
-                                'f5c2_fixture',
+                'meta' => json_encode(
+                    [
+                        'source' => 'f5c2_fixture',
 
-                            'company_id' =>
-                                (int) $company->id,
+                        'company_id' => (int) $company->id,
 
-                            'subscriber_id' =>
-                                (int) $subscriber->id,
+                        'subscriber_id' => (int) $subscriber->id,
 
-                            'apphub_native' =>
-                                true,
-                        ],
-                        JSON_THROW_ON_ERROR
-                    ),
+                        'apphub_native' => true,
+                    ],
+                    JSON_THROW_ON_ERROR
+                ),
             ]
         );
 
@@ -938,69 +884,51 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'diagnosis_detailed_roadmaps',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'source_expanded_report_id' =>
-                        null,
+                    'source_expanded_report_id' => null,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        'published',
+                    'status' => 'published',
 
-                    'generated_by_user_id' =>
-                        $tenant->id,
+                    'generated_by_user_id' => $tenant->id,
 
-                    'reviewed_by_user_id' =>
-                        $tenant->id,
+                    'reviewed_by_user_id' => $tenant->id,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f5c2_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'source_snapshot' => json_encode(
+                        [
+                            'source' => 'f5c2_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'roadmap' =>
-                        json_encode(
-                            [
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi' => [
-                                        'title' =>
-                                            'Transformación e Inteligencia de Datos para BI',
+                    'roadmap' => json_encode(
+                        [
+                            'transformation_capabilities' => [
+                                'data_transformation_bi' => [
+                                    'title' => 'Transformación e Inteligencia de Datos para BI',
 
-                                        'kind' =>
-                                            'professional_service',
+                                    'kind' => 'professional_service',
 
-                                        'recommended' =>
-                                            true,
+                                    'recommended' => true,
 
-                                        'requires_lauda_review' =>
-                                            true,
+                                    'requires_lauda_review' => true,
 
-                                        'activation_policy' =>
-                                            'implementation_only',
+                                    'activation_policy' => 'implementation_only',
 
-                                        'purpose' =>
-                                            'Fixture BI F5C2.',
-                                    ],
+                                    'purpose' => 'Fixture BI F5C2.',
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'reviewed_at' =>
-                        now(),
+                    'reviewed_at' => now(),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -1014,45 +942,34 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'transformation_implementation_plans',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'diagnosis_detailed_roadmap_id' =>
-                        $roadmapId,
+                    'diagnosis_detailed_roadmap_id' => $roadmapId,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        TransformationImplementationPlan::STATUS_PRESENTED,
+                    'status' => TransformationImplementationPlan::STATUS_PRESENTED,
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source_type' =>
-                                    'published_roadmap',
+                    'source_snapshot' => json_encode(
+                        [
+                            'source_type' => 'published_roadmap',
 
-                                'assessment_id' =>
-                                    (int) $assessment->id,
+                            'assessment_id' => (int) $assessment->id,
 
-                                'roadmap_id' =>
-                                    $roadmapId,
+                            'roadmap_id' => $roadmapId,
 
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi',
-                                ],
+                            'transformation_capabilities' => [
+                                'data_transformation_bi',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $tenant->id,
+                    'created_by_user_id' => $tenant->id,
 
-                    'updated_by_user_id' =>
-                        $tenant->id,
+                    'updated_by_user_id' => $tenant->id,
 
-                    'presented_at' =>
-                        now(),
+                    'presented_at' => now(),
                 ]
             );
 
@@ -1072,39 +989,30 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'transformation_implementation_phases',
                 [
-                    'transformation_implementation_plan_id' =>
-                        $plan->id,
+                    'transformation_implementation_plan_id' => $plan->id,
 
-                    'sequence' =>
-                        3,
+                    'sequence' => 3,
 
-                    'name' =>
-                        'Conectar y medir',
+                    'name' => 'Conectar y medir',
 
-                    'objective' =>
-                        'Preparar la capa fundacional de datos.',
+                    'objective' => 'Preparar la capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'horizon' =>
-                                    'Fase 3',
+                    'source_snapshot' => json_encode(
+                        [
+                            'horizon' => 'Fase 3',
 
-                                'dependencies' =>
-                                    [],
+                            'dependencies' => [],
 
-                                'deliverables' => [
-                                    'Capa fundacional de datos',
-                                ],
+                            'deliverables' => [
+                                'Capa fundacional de datos',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $tenant->id,
+                    'created_by_user_id' => $tenant->id,
 
-                    'updated_by_user_id' =>
-                        $tenant->id,
+                    'updated_by_user_id' => $tenant->id,
                 ]
             );
 
@@ -1118,35 +1026,26 @@ final class TransformationImplementationRequestDefinitionDomainTest
             $this->insertFixtureRow(
                 'transformation_implementation_phase_capabilities',
                 [
-                    'transformation_implementation_phase_id' =>
-                        $phaseId,
+                    'transformation_implementation_phase_id' => $phaseId,
 
-                    'sequence' =>
-                        1,
+                    'sequence' => 1,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'capability_label' =>
-                        'Transformación e Inteligencia de Datos para BI',
+                    'capability_label' => 'Transformación e Inteligencia de Datos para BI',
 
-                    'capability_summary' =>
-                        'Capa fundacional de datos.',
+                    'capability_summary' => 'Capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'capability_key' =>
-                                    'data_transformation_bi',
+                    'source_snapshot' => json_encode(
+                        [
+                            'capability_key' => 'data_transformation_bi',
 
-                                'activation_policy' =>
-                                    'implementation_only',
+                            'activation_policy' => 'implementation_only',
 
-                                'requires_lauda_review' =>
-                                    true,
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                            'requires_lauda_review' => true,
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
@@ -1180,26 +1079,19 @@ final class TransformationImplementationRequestDefinitionDomainTest
         );
 
         return [
-            'tenant' =>
-                $tenant,
+            'tenant' => $tenant,
 
-            'subscriber' =>
-                $subscriber,
+            'subscriber' => $subscriber,
 
-            'company' =>
-                $company,
+            'company' => $company,
 
-            'assessment' =>
-                $assessment,
+            'assessment' => $assessment,
 
-            'plan' =>
-                $plan,
+            'plan' => $plan,
 
-            'phase_capability' =>
-                $phaseCapability,
+            'phase_capability' => $phaseCapability,
 
-            'request' =>
-                $implementationRequest,
+            'request' => $implementationRequest,
         ];
     }
 
@@ -1260,12 +1152,11 @@ final class TransformationImplementationRequestDefinitionDomainTest
                     fn (
                         mixed $value,
                         string $key
-                    ): bool =>
-                        in_array(
-                            $key,
-                            $columnNames,
-                            true
-                        )
+                    ): bool => in_array(
+                        $key,
+                        $columnNames,
+                        true
+                    )
                 )
                 ->all();
 

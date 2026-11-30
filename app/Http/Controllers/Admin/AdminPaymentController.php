@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Services\Billing\BusinessTransferProofs;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class AdminPaymentController extends Controller
@@ -26,8 +26,8 @@ class AdminPaymentController extends Controller
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
                     $qq->where('reference', 'like', "%{$search}%")
-                        ->orWhereHas('invoice', fn($i) => $i->where('number', 'like', "%{$search}%"))
-                        ->orWhereHas('invoice.company', fn($c) => $c->where('name', 'like', "%{$search}%"));
+                        ->orWhereHas('invoice', fn ($i) => $i->where('number', 'like', "%{$search}%"))
+                        ->orWhereHas('invoice.company', fn ($c) => $c->where('name', 'like', "%{$search}%"));
                 });
             });
 
@@ -46,8 +46,8 @@ class AdminPaymentController extends Controller
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
                     $qq->where('reference', 'like', "%{$search}%")
-                        ->orWhereHas('invoice', fn($i) => $i->where('number', 'like', "%{$search}%"))
-                        ->orWhereHas('invoice.company', fn($c) => $c->where('name', 'like', "%{$search}%"));
+                        ->orWhereHas('invoice', fn ($i) => $i->where('number', 'like', "%{$search}%"))
+                        ->orWhereHas('invoice.company', fn ($c) => $c->where('name', 'like', "%{$search}%"));
                 });
             });
 
@@ -61,7 +61,7 @@ class AdminPaymentController extends Controller
 
         foreach ($methods as $m) {
             // ✅ CAMBIO CLAVE: SIN ':'
-            $counts['method_' . $m] = (clone $countsBase)->where('method', $m)->count();
+            $counts['method_'.$m] = (clone $countsBase)->where('method', $m)->count();
         }
 
         $payments = $base
@@ -157,7 +157,7 @@ class AdminPaymentController extends Controller
                 'updated_at' => optional($payment->updated_at)?->toISOString(),
             ],
             'back' => [
-                'href' => '/admin/payments' . ($request->getQueryString() ? ('?' . $request->getQueryString()) : ''),
+                'href' => '/admin/payments'.($request->getQueryString() ? ('?'.$request->getQueryString()) : ''),
             ],
         ]);
     }

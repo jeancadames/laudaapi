@@ -4,12 +4,11 @@ namespace App\Http\Controllers\LaudaErp\Crm;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LaudaErp\Crm\CrmCustomerRequest;
-use App\Models\User;
 use App\Models\Company;
-use App\Models\CrmCustomer;
 use App\Models\CrmActivity;
+use App\Models\CrmCustomer;
 use App\Models\CrmOpportunity;
-
+use App\Models\User;
 use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +17,6 @@ use Inertia\Response;
 
 class CrmCustomerController extends Controller
 {
-
     public function show(Request $request, CrmCustomer $crmCustomer): Response
     {
         $company = $this->companyFromErp($request);
@@ -33,9 +31,9 @@ class CrmCustomerController extends Controller
         ]);
 
         $contacts = $crmCustomer->contacts
-            ->map(fn($item) => [
+            ->map(fn ($item) => [
                 'id' => $item->id,
-                'full_name' => $item->full_name ?: trim(($item->first_name ?? '') . ' ' . ($item->last_name ?? '')),
+                'full_name' => $item->full_name ?: trim(($item->first_name ?? '').' '.($item->last_name ?? '')),
                 'position' => $item->position,
                 'department' => $item->department,
                 'email' => $item->email,
@@ -52,7 +50,7 @@ class CrmCustomerController extends Controller
             ->orderByDesc('id')
             ->limit(20)
             ->get()
-            ->map(fn($item) => [
+            ->map(fn ($item) => [
                 'id' => $item->id,
                 'title' => $item->title,
                 'stage' => $item->stage,
@@ -78,7 +76,7 @@ class CrmCustomerController extends Controller
             ->get()
             ->map(function ($item) {
                 $contactName = $item->contact?->full_name
-                    ?: trim(($item->contact?->first_name ?? '') . ' ' . ($item->contact?->last_name ?? ''));
+                    ?: trim(($item->contact?->first_name ?? '').' '.($item->contact?->last_name ?? ''));
 
                 return [
                     'id' => $item->id,
@@ -98,9 +96,9 @@ class CrmCustomerController extends Controller
             ->values();
 
         $contactOptions = $crmCustomer->contacts
-            ->map(fn($item) => [
+            ->map(fn ($item) => [
                 'id' => $item->id,
-                'name' => $item->full_name ?: trim(($item->first_name ?? '') . ' ' . ($item->last_name ?? '')),
+                'name' => $item->full_name ?: trim(($item->first_name ?? '').' '.($item->last_name ?? '')),
             ])
             ->values();
 
@@ -110,7 +108,7 @@ class CrmCustomerController extends Controller
             ->where('status', 'open')
             ->orderBy('title')
             ->get(['id', 'title'])
-            ->map(fn($item) => [
+            ->map(fn ($item) => [
                 'id' => $item->id,
                 'name' => $item->title,
             ])
@@ -179,8 +177,8 @@ class CrmCustomerController extends Controller
 
         $query = CrmCustomer::query()
             ->where('company_id', $company->id)
-            ->when($status !== 'all', fn($q) => $q->where('status', $status))
-            ->when($assignedUserId > 0, fn($q) => $q->where('assigned_user_id', $assignedUserId))
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($assignedUserId > 0, fn ($q) => $q->where('assigned_user_id', $assignedUserId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', "%{$search}%")
@@ -199,7 +197,7 @@ class CrmCustomerController extends Controller
         $items = $query
             ->paginate(12)
             ->withQueryString()
-            ->through(fn(CrmCustomer $item) => [
+            ->through(fn (CrmCustomer $item) => [
                 'id' => $item->id,
                 'type' => $item->type,
                 'name' => $item->name,
@@ -225,7 +223,7 @@ class CrmCustomerController extends Controller
         $users = User::query()
             ->orderBy('name')
             ->get(['id', 'name'])
-            ->map(fn(User $item) => [
+            ->map(fn (User $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
             ])
@@ -264,6 +262,7 @@ class CrmCustomerController extends Controller
             ],
         ]);
     }
+
     public function store(CrmCustomerRequest $request): RedirectResponse
     {
         $company = $this->companyFromErp($request);

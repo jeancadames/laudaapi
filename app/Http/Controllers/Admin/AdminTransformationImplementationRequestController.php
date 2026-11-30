@@ -3,19 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DataTransformationBiIntakeBatch;
+use App\Models\DataTransformationBiIntakeBatchDomain;
+use App\Models\DataTransformationBiNormalizedRow;
+use App\Models\DataTransformationBiProcessingRun;
+use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationRequest;
+use App\Models\TransformationImplementationRequestEvent;
 use App\Models\User;
-use App\Services\Diagnosis\TransformationImplementationRequestService;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\ValidationException;
+use App\Services\Diagnosis\DataTransformationBiIntakeV2StateService;
+use App\Services\Diagnosis\DataTransformationBiStagingNormalizationService;
+use App\Services\Diagnosis\DataTransformationBiStagingProfilingService;
+use App\Services\Diagnosis\DataTransformationBiStandardIntakeIngestionService;
+use App\Services\Diagnosis\DataTransformationBiStandardIntakeTemplateService;
+use App\Services\Diagnosis\DataTransformationBiStandardIntakeValidationService;
+use App\Services\Diagnosis\TransformationImplementationCommercialProjection;
 use App\Services\Diagnosis\TransformationImplementationRequestContract;
+use App\Services\Diagnosis\TransformationImplementationRequestService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-final class AdminTransformationImplementationRequestController
-    extends Controller
+final class AdminTransformationImplementationRequestController extends Controller
 {
     public function index(Request $request): Response
     {
@@ -180,10 +195,9 @@ final class AdminTransformationImplementationRequestController
                 )
                 ->get()
                 ->map(
-                    fn ($row): array =>
-                        $this->queueRow(
-                            $row
-                        )
+                    fn ($row): array => $this->queueRow(
+                        $row
+                    )
                 )
                 ->values()
                 ->all();
@@ -203,8 +217,7 @@ final class AdminTransformationImplementationRequestController
                     'status'
                 )
                 ->map(
-                    fn ($value): int =>
-                        (int) $value
+                    fn ($value): int => (int) $value
                 )
                 ->all();
 
@@ -229,16 +242,14 @@ final class AdminTransformationImplementationRequestController
                 ->get()
                 ->map(
                     fn ($row): array => [
-                        'key' =>
-                            (string) $row->capability_key,
+                        'key' => (string) $row->capability_key,
 
-                        'label' =>
-                            (string) (
-                                $row->capability_label
-                                ?: $this->capabilityLabel(
-                                    (string) $row->capability_key
-                                )
-                            ),
+                        'label' => (string) (
+                            $row->capability_label
+                            ?: $this->capabilityLabel(
+                                (string) $row->capability_key
+                            )
+                        ),
                     ]
                 )
                 ->values()
@@ -247,69 +258,58 @@ final class AdminTransformationImplementationRequestController
         return Inertia::render(
             'Admin/Transformation360/ImplementationRequests/Index',
             [
-                'requests' =>
-                    $rows,
+                'requests' => $rows,
 
                 'filters' => [
-                    'status' =>
-                        $status !== ''
+                    'status' => $status !== ''
                             ? $status
                             : null,
 
-                    'capability' =>
-                        $capability !== ''
+                    'capability' => $capability !== ''
                             ? $capability
                             : null,
 
-                    'search' =>
-                        $search !== ''
+                    'search' => $search !== ''
                             ? $search
                             : null,
                 ],
 
-                'status_options' =>
-                    $this->statusOptions(),
+                'status_options' => $this->statusOptions(),
 
-                'capability_options' =>
-                    $capabilities,
+                'capability_options' => $capabilities,
 
                 'summary' => [
-                    'total' =>
-                        array_sum(
-                            $counts
-                        ),
+                    'total' => array_sum(
+                        $counts
+                    ),
 
-                    'requested' =>
-                        (int) (
-                            $counts[
-                                TransformationImplementationRequestContract::STATUS_REQUESTED
-                            ]
-                            ?? 0
-                        ),
+                    'requested' => (int) (
+                        $counts[
+                            TransformationImplementationRequestContract::STATUS_REQUESTED
+                        ]
+                        ?? 0
+                    ),
 
-                    'under_review' =>
-                        (int) (
-                            $counts[
-                                TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW
-                            ]
-                            ?? 0
-                        ),
+                    'under_review' => (int) (
+                        $counts[
+                            TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW
+                        ]
+                        ?? 0
+                    ),
 
-                    'definition' =>
-                        (int) (
-                            $counts[
-                                TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
-                            ]
-                            ?? 0
-                        ),
+                    'definition' => (int) (
+                        $counts[
+                            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                        ]
+                        ?? 0
+                    ),
 
-                    'awaiting_tenant' =>
-                        (int) (
-                            $counts[
-                                TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
-                            ]
-                            ?? 0
-                        ),
+                    'awaiting_tenant' => (int) (
+                        $counts[
+                            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
+                        ]
+                        ?? 0
+                    ),
                 ],
             ]
         );
@@ -318,8 +318,8 @@ final class AdminTransformationImplementationRequestController
     public function downloadStandardIntakeXlsx(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
-        \App\Services\Diagnosis\DataTransformationBiStandardIntakeTemplateService $templates
-    ): \Symfony\Component\HttpFoundation\BinaryFileResponse {
+        DataTransformationBiStandardIntakeTemplateService $templates
+    ): BinaryFileResponse {
         $this->authorizeAdmin(
             $request
         );
@@ -333,8 +333,7 @@ final class AdminTransformationImplementationRequestController
                 $path,
                 $templates->xlsxFilename(),
                 [
-                    'Content-Type' =>
-                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 ]
             )
             ->deleteFileAfterSend(
@@ -345,8 +344,8 @@ final class AdminTransformationImplementationRequestController
     public function downloadStandardIntakeCsv(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
-        \App\Services\Diagnosis\DataTransformationBiStandardIntakeTemplateService $templates
-    ): \Symfony\Component\HttpFoundation\BinaryFileResponse {
+        DataTransformationBiStandardIntakeTemplateService $templates
+    ): BinaryFileResponse {
         $this->authorizeAdmin(
             $request
         );
@@ -360,8 +359,7 @@ final class AdminTransformationImplementationRequestController
                 $path,
                 $templates->csvZipFilename(),
                 [
-                    'Content-Type' =>
-                        'application/zip',
+                    'Content-Type' => 'application/zip',
                 ]
             )
             ->deleteFileAfterSend(
@@ -372,8 +370,8 @@ final class AdminTransformationImplementationRequestController
     public function validateStandardIntakeUpload(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
-        \App\Services\Diagnosis\DataTransformationBiStandardIntakeValidationService $validationService
-    ): \Illuminate\Http\JsonResponse {
+        DataTransformationBiStandardIntakeValidationService $validationService
+    ): JsonResponse {
         $this->authorizeAdmin(
             $request
         );
@@ -385,7 +383,7 @@ final class AdminTransformationImplementationRequestController
         );
 
         $validator =
-            \Illuminate\Support\Facades\Validator::make(
+            Validator::make(
                 $request->all(),
                 [
                     'file' => [
@@ -400,12 +398,10 @@ final class AdminTransformationImplementationRequestController
             return response()->json(
                 [
                     'ok' => false,
-                    'message' =>
-                        'No se pudo recibir el archivo de intake.',
-                    'errors' =>
-                        $validator
-                            ->errors()
-                            ->toArray(),
+                    'message' => 'No se pudo recibir el archivo de intake.',
+                    'errors' => $validator
+                        ->errors()
+                        ->toArray(),
                 ],
                 422
             );
@@ -423,8 +419,7 @@ final class AdminTransformationImplementationRequestController
             return response()->json(
                 [
                     'ok' => false,
-                    'message' =>
-                        'El archivo recibido no es válido.',
+                    'message' => 'El archivo recibido no es válido.',
                     'errors' => [
                         'file' => [
                             'El archivo recibido no es válido.',
@@ -456,8 +451,7 @@ final class AdminTransformationImplementationRequestController
             return response()->json(
                 [
                     'ok' => false,
-                    'message' =>
-                        'Formato de intake no soportado.',
+                    'message' => 'Formato de intake no soportado.',
                     'errors' => [
                         'file' => [
                             'Selecciona un archivo XLSX '
@@ -480,8 +474,7 @@ final class AdminTransformationImplementationRequestController
             return response()->json(
                 [
                     'ok' => false,
-                    'message' =>
-                        'No se pudo acceder al archivo temporal recibido.',
+                    'message' => 'No se pudo acceder al archivo temporal recibido.',
                     'errors' => [
                         'file' => [
                             'No se pudo acceder al archivo temporal recibido.',
@@ -531,8 +524,7 @@ final class AdminTransformationImplementationRequestController
             return response()->json(
                 [
                     'ok' => false,
-                    'message' =>
-                        'El contenido del archivo no corresponde '
+                    'message' => 'El contenido del archivo no corresponde '
                         .'al formato seleccionado.',
                     'errors' => [
                         'file' => [
@@ -557,24 +549,19 @@ final class AdminTransformationImplementationRequestController
                 'ok' => true,
 
                 'file' => [
-                    'name' =>
-                        $originalName,
+                    'name' => $originalName,
 
-                    'extension' =>
-                        $extension,
+                    'extension' => $extension,
 
-                    'size_bytes' =>
-                        (int) (
-                            $file->getSize()
-                            ?: 0
-                        ),
+                    'size_bytes' => (int) (
+                        $file->getSize()
+                        ?: 0
+                    ),
 
-                    'mime_type' =>
-                        $serverMime,
+                    'mime_type' => $serverMime,
                 ],
 
-                'validation' =>
-                    $result,
+                'validation' => $result,
             ]
         );
     }
@@ -590,8 +577,8 @@ final class AdminTransformationImplementationRequestController
     public function ingestStandardIntakeUpload(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
-        \App\Services\Diagnosis\DataTransformationBiStandardIntakeIngestionService $ingestionService
-    ): \Illuminate\Http\JsonResponse {
+        DataTransformationBiStandardIntakeIngestionService $ingestionService
+    ): JsonResponse {
         $this->authorizeAdmin(
             $request
         );
@@ -603,7 +590,7 @@ final class AdminTransformationImplementationRequestController
         );
 
         $validator =
-            \Illuminate\Support\Facades\Validator::make(
+            Validator::make(
                 $request->all(),
                 [
                     'file' => [
@@ -619,13 +606,11 @@ final class AdminTransformationImplementationRequestController
                 [
                     'ok' => false,
 
-                    'message' =>
-                        'No se pudo recibir el archivo para staging.',
+                    'message' => 'No se pudo recibir el archivo para staging.',
 
-                    'errors' =>
-                        $validator
-                            ->errors()
-                            ->toArray(),
+                    'errors' => $validator
+                        ->errors()
+                        ->toArray(),
                 ],
                 422
             );
@@ -644,8 +629,7 @@ final class AdminTransformationImplementationRequestController
                 [
                     'ok' => false,
 
-                    'message' =>
-                        'El archivo recibido no es válido.',
+                    'message' => 'El archivo recibido no es válido.',
 
                     'errors' => [
                         'file' => [
@@ -661,7 +645,7 @@ final class AdminTransformationImplementationRequestController
             $request->user();
 
         abort_unless(
-            $actor instanceof \App\Models\User,
+            $actor instanceof User,
             403
         );
 
@@ -674,17 +658,15 @@ final class AdminTransformationImplementationRequestController
                         $actor
                     );
         } catch (
-            \Illuminate\Validation\ValidationException $exception
+            ValidationException $exception
         ) {
             return response()->json(
                 [
                     'ok' => false,
 
-                    'message' =>
-                        'El archivo no pudo ingresarse al staging.',
+                    'message' => 'El archivo no pudo ingresarse al staging.',
 
-                    'errors' =>
-                        $exception->errors(),
+                    'errors' => $exception->errors(),
                 ],
                 422
             );
@@ -696,16 +678,13 @@ final class AdminTransformationImplementationRequestController
 
         return response()->json(
             [
-                'ok' =>
-                    true,
+                'ok' => true,
 
-                'message' =>
-                    $reused
+                'message' => $reused
                         ? 'Este archivo ya había sido ingresado y se reutilizó el batch existente.'
                         : 'Archivo validado e ingresado correctamente al staging.',
 
-                'ingestion' =>
-                    $result,
+                'ingestion' => $result,
             ],
             $reused
                 ? 200
@@ -721,10 +700,10 @@ final class AdminTransformationImplementationRequestController
      * or commercial/activation state.
      */
     public function profileStandardIntakeBatch(
-        \Illuminate\Http\Request $request,
-        \App\Models\TransformationImplementationRequest $implementationRequest,
-        \App\Services\Diagnosis\DataTransformationBiStagingProfilingService $profilingService
-    ): \Illuminate\Http\JsonResponse {
+        Request $request,
+        TransformationImplementationRequest $implementationRequest,
+        DataTransformationBiStagingProfilingService $profilingService
+    ): JsonResponse {
         $this->authorizeAdmin(
             $request
         );
@@ -736,7 +715,7 @@ final class AdminTransformationImplementationRequestController
         );
 
         $validator =
-            \Illuminate\Support\Facades\Validator::make(
+            Validator::make(
                 $request->all(),
                 [
                     'batch_id' => [
@@ -750,16 +729,13 @@ final class AdminTransformationImplementationRequestController
         if ($validator->fails()) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        'No se pudo iniciar el análisis de calidad.',
+                    'message' => 'No se pudo iniciar el análisis de calidad.',
 
-                    'errors' =>
-                        $validator
-                            ->errors()
-                            ->toArray(),
+                    'errors' => $validator
+                        ->errors()
+                        ->toArray(),
                 ],
                 422
             );
@@ -769,12 +745,12 @@ final class AdminTransformationImplementationRequestController
             $request->user();
 
         abort_unless(
-            $actor instanceof \App\Models\User,
+            $actor instanceof User,
             403
         );
 
         $batch =
-            \App\Models\DataTransformationBiIntakeBatch::query()
+            DataTransformationBiIntakeBatch::query()
                 ->where(
                     'id',
                     (int) $validator->validated()['batch_id']
@@ -789,8 +765,7 @@ final class AdminTransformationImplementationRequestController
                 )
                 ->where(
                     'status',
-                    \App\Models\DataTransformationBiIntakeBatch
-                        ::STATUS_COMPLETED
+                    DataTransformationBiIntakeBatch::STATUS_COMPLETED
                 )
                 ->firstOrFail();
 
@@ -807,11 +782,9 @@ final class AdminTransformationImplementationRequestController
 
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        'No se pudo completar el perfilado y la evaluación de calidad del staging.',
+                    'message' => 'No se pudo completar el perfilado y la evaluación de calidad del staging.',
                 ],
                 422
             );
@@ -819,19 +792,16 @@ final class AdminTransformationImplementationRequestController
 
         return response()->json(
             [
-                'ok' =>
-                    true,
+                'ok' => true,
 
-                'message' =>
-                    ((int) (
-                        $result['blocking_issue_count']
-                        ?? 0
-                    )) > 0
+                'message' => ((int) (
+                    $result['blocking_issue_count']
+                    ?? 0
+                )) > 0
                         ? 'Análisis completado. Hay incidencias bloqueantes que deben resolverse antes de normalizar.'
                         : 'Perfilado y evaluación de calidad completados correctamente.',
 
-                'processing' =>
-                    $result,
+                'processing' => $result,
             ]
         );
     }
@@ -843,10 +813,10 @@ final class AdminTransformationImplementationRequestController
      * normalization service itself enforces the blocking-quality gate.
      */
     public function normalizeStandardIntakeProcessingRun(
-        \Illuminate\Http\Request $request,
-        \App\Models\TransformationImplementationRequest $implementationRequest,
-        \App\Services\Diagnosis\DataTransformationBiStagingNormalizationService $normalizationService
-    ): \Illuminate\Http\JsonResponse {
+        Request $request,
+        TransformationImplementationRequest $implementationRequest,
+        DataTransformationBiStagingNormalizationService $normalizationService
+    ): JsonResponse {
         $this->authorizeAdmin(
             $request
         );
@@ -858,7 +828,7 @@ final class AdminTransformationImplementationRequestController
         );
 
         $validator =
-            \Illuminate\Support\Facades\Validator::make(
+            Validator::make(
                 $request->all(),
                 [
                     'processing_run_id' => [
@@ -872,16 +842,13 @@ final class AdminTransformationImplementationRequestController
         if ($validator->fails()) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        'No se pudo iniciar la normalización.',
+                    'message' => 'No se pudo iniciar la normalización.',
 
-                    'errors' =>
-                        $validator
-                            ->errors()
-                            ->toArray(),
+                    'errors' => $validator
+                        ->errors()
+                        ->toArray(),
                 ],
                 422
             );
@@ -891,12 +858,12 @@ final class AdminTransformationImplementationRequestController
             $request->user();
 
         abort_unless(
-            $actor instanceof \App\Models\User,
+            $actor instanceof User,
             403
         );
 
         $run =
-            \App\Models\DataTransformationBiProcessingRun::query()
+            DataTransformationBiProcessingRun::query()
                 ->where(
                     'id',
                     (int) $validator
@@ -927,23 +894,18 @@ final class AdminTransformationImplementationRequestController
 
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        ((int) $run->blocking_issue_count) > 0
+                    'message' => ((int) $run->blocking_issue_count) > 0
                             ? 'La normalización está bloqueada porque existen incidencias de calidad que deben resolverse primero.'
                             : 'No se pudo completar la normalización del staging.',
 
                     'processing' => [
-                        'run_id' =>
-                            (int) $run->id,
+                        'run_id' => (int) $run->id,
 
-                        'status' =>
-                            (string) $run->status,
+                        'status' => (string) $run->status,
 
-                        'blocking_issue_count' =>
-                            (int) $run->blocking_issue_count,
+                        'blocking_issue_count' => (int) $run->blocking_issue_count,
                     ],
                 ],
                 422
@@ -952,16 +914,13 @@ final class AdminTransformationImplementationRequestController
 
         return response()->json(
             [
-                'ok' =>
-                    true,
+                'ok' => true,
 
-                'message' =>
-                    ($result['reused'] ?? false)
+                'message' => ($result['reused'] ?? false)
                         ? 'La normalización ya estaba completada y se reutilizó el procesamiento existente.'
                         : 'Normalización completada correctamente.',
 
-                'processing' =>
-                    $result,
+                'processing' => $result,
             ]
         );
     }
@@ -1081,79 +1040,64 @@ final class AdminTransformationImplementationRequestController
                 ->get()
                 ->map(
                     fn ($event): array => [
-                        'id' =>
-                            (int) $event->id,
+                        'id' => (int) $event->id,
 
-                        'event_type' =>
+                        'event_type' => (string) $event->event_type,
+
+                        'event_label' => $this->eventLabel(
                             (string) $event->event_type,
-
-                        'event_label' =>
-                            $this->eventLabel(
-                                (string) $event->event_type,
-                                $event->from_status
-                                    ? (string) $event->from_status
-                                    : null,
-                                $event->to_status
-                                    ? (string) $event->to_status
-                                    : null
-                            ),
-
-                        'from_status' =>
                             $event->from_status
                                 ? (string) $event->from_status
                                 : null,
+                            $event->to_status
+                                ? (string) $event->to_status
+                                : null
+                        ),
 
-                        'from_status_label' =>
-                            $event->from_status
+                        'from_status' => $event->from_status
+                                ? (string) $event->from_status
+                                : null,
+
+                        'from_status_label' => $event->from_status
                                 ? $this->statusLabel(
                                     (string) $event->from_status
                                 )
                                 : null,
 
-                        'to_status' =>
-                            (string) $event->to_status,
+                        'to_status' => (string) $event->to_status,
 
-                        'to_status_label' =>
-                            $this->statusLabel(
-                                (string) $event->to_status
-                            ),
+                        'to_status_label' => $this->statusLabel(
+                            (string) $event->to_status
+                        ),
 
-                        'actor_type' =>
-                            (string) $event->actor_type,
+                        'actor_type' => (string) $event->actor_type,
 
-                        'actor_type_label' =>
-                            $this->actorTypeLabel(
-                                (string) $event->actor_type
-                            ),
+                        'actor_type_label' => $this->actorTypeLabel(
+                            (string) $event->actor_type
+                        ),
 
-                        'actor' =>
-                            $event->actor_user_id
+                        'actor' => $event->actor_user_id
                                 ? [
-                                    'id' =>
-                                        (int) $event->actor_user_id,
+                                'id' => (int) $event->actor_user_id,
 
-                                    'name' =>
-                                        $event->actor_name
-                                            ? (string) $event->actor_name
-                                            : null,
+                                'name' => $event->actor_name
+                                        ? (string) $event->actor_name
+                                        : null,
 
-                                    'email' =>
-                                        $event->actor_email
-                                            ? (string) $event->actor_email
-                                            : null,
-                                ]
+                                'email' => $event->actor_email
+                                        ? (string) $event->actor_email
+                                        : null,
+                            ]
                                 : null,
 
-                        'notes' =>
-                            $this->eventNotesLabel(
-                                (string) $event->event_type,
-                                $event->notes
-                                    ? (string) $event->notes
-                                    : null
-                            ),
+                        'notes' => $this->eventNotesLabel(
+                            (string) $event->event_type,
+                            $event->notes
+                                ? (string) $event->notes
+                                : null
+                        ),
 
-                        'occurred_at' =>
-                            $event->occurred_at
+                        'occurred_at' => $event->occurred_at
                                 ? (string) $event->occurred_at
                                 : null,
                     ]
@@ -1167,7 +1111,7 @@ final class AdminTransformationImplementationRequestController
             );
 
         $latestDefinition =
-            \App\Models\TransformationImplementationDefinition::query()
+            TransformationImplementationDefinition::query()
                 ->where(
                     'transformation_implementation_request_id',
                     $implementationRequest->id
@@ -1191,10 +1135,10 @@ final class AdminTransformationImplementationRequestController
 
         if (
             $implementationRequest->status
-            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+            === TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
         ) {
             $agreementEvents =
-                \App\Models\TransformationImplementationRequestEvent::query()
+                TransformationImplementationRequestEvent::query()
                     ->where(
                         'transformation_implementation_request_id',
                         $implementationRequest->id
@@ -1262,7 +1206,7 @@ final class AdminTransformationImplementationRequestController
                     )
                 ) {
                     $agreedDefinition =
-                        \App\Models\TransformationImplementationDefinition::query()
+                        TransformationImplementationDefinition::query()
                             ->whereKey(
                                 $agreedDefinitionId
                             )
@@ -1301,7 +1245,7 @@ final class AdminTransformationImplementationRequestController
                     ) {
                         $definitionFunctionalClosureAvailable =
                             $agreedDefinition->status
-                                === \App\Models\TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                                === TransformationImplementationDefinition::STATUS_UNDER_REVIEW
                             && data_get(
                                 $agreedDefinition->readiness,
                                 'state'
@@ -1313,36 +1257,28 @@ final class AdminTransformationImplementationRequestController
                             && $agreedDefinition->ready_at === null;
 
                         $functionalClosureContext = [
-                            'agreement_event_id' =>
-                                (int) $agreementEvent->id,
+                            'agreement_event_id' => (int) $agreementEvent->id,
 
-                            'definition_id' =>
-                                (int) $agreedDefinition->id,
+                            'definition_id' => (int) $agreedDefinition->id,
 
-                            'definition_version' =>
-                                (int) $agreedDefinition->version,
+                            'definition_version' => (int) $agreedDefinition->version,
 
-                            'definition_status' =>
-                                (string) $agreedDefinition->status,
+                            'definition_status' => (string) $agreedDefinition->status,
 
-                            'definition_ready' =>
-                                (bool) data_get(
-                                    $agreedDefinition->readiness,
-                                    'definition_ready',
-                                    false
-                                ),
+                            'definition_ready' => (bool) data_get(
+                                $agreedDefinition->readiness,
+                                'definition_ready',
+                                false
+                            ),
 
-                            'ready_at' =>
-                                $agreedDefinition->ready_at
-                                    ?->toISOString(),
+                            'ready_at' => $agreedDefinition->ready_at
+                                ?->toISOString(),
 
-                            'tenant_agreed_at' =>
-                                $implementationRequest
-                                    ->definition_agreed_at
-                                    ?->toISOString(),
+                            'tenant_agreed_at' => $implementationRequest
+                                ->definition_agreed_at
+                                ?->toISOString(),
 
-                            'can_finalize' =>
-                                $definitionFunctionalClosureAvailable,
+                            'can_finalize' => $definitionFunctionalClosureAvailable,
                         ];
                     }
                 }
@@ -1363,10 +1299,10 @@ final class AdminTransformationImplementationRequestController
 
         if (
             $implementationRequest->status
-            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+            === TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
         ) {
             $agreementEventsForCommercialGate =
-                \App\Models\TransformationImplementationRequestEvent::query()
+                TransformationImplementationRequestEvent::query()
                     ->where(
                         'transformation_implementation_request_id',
                         $implementationRequest->id
@@ -1412,7 +1348,7 @@ final class AdminTransformationImplementationRequestController
 
                 $agreedDefinitionForCommercialGate =
                     $agreedDefinitionIdForCommercialGate > 0
-                        ? \App\Models\TransformationImplementationDefinition::query()
+                        ? TransformationImplementationDefinition::query()
                             ->whereKey(
                                 $agreedDefinitionIdForCommercialGate
                             )
@@ -1446,7 +1382,7 @@ final class AdminTransformationImplementationRequestController
                         : null;
 
                 $functionalClosureEventsForCommercialGate =
-                    \App\Models\TransformationImplementationRequestEvent::query()
+                    TransformationImplementationRequestEvent::query()
                         ->where(
                             'transformation_implementation_request_id',
                             $implementationRequest->id
@@ -1521,7 +1457,7 @@ final class AdminTransformationImplementationRequestController
                         ?? 0
                     ) === (int) $agreedDefinitionForCommercialGate->version
                     && $agreedDefinitionForCommercialGate->status
-                        === \App\Models\TransformationImplementationDefinition::STATUS_READY
+                        === TransformationImplementationDefinition::STATUS_READY
                     && data_get(
                         $agreedDefinitionForCommercialGate->readiness,
                         'state'
@@ -1561,39 +1497,29 @@ final class AdminTransformationImplementationRequestController
                         true;
 
                     $readyForCommercialContext = [
-                        'agreement_event_id' =>
-                            (int) $agreementEventForCommercialGate->id,
+                        'agreement_event_id' => (int) $agreementEventForCommercialGate->id,
 
-                        'functional_closure_event_id' =>
-                            (int) $functionalClosureEventForCommercialGate->id,
+                        'functional_closure_event_id' => (int) $functionalClosureEventForCommercialGate->id,
 
-                        'definition_id' =>
-                            (int) $agreedDefinitionForCommercialGate->id,
+                        'definition_id' => (int) $agreedDefinitionForCommercialGate->id,
 
-                        'definition_version' =>
-                            (int) $agreedDefinitionForCommercialGate->version,
+                        'definition_version' => (int) $agreedDefinitionForCommercialGate->version,
 
-                        'definition_status' =>
-                            (string) $agreedDefinitionForCommercialGate->status,
+                        'definition_status' => (string) $agreedDefinitionForCommercialGate->status,
 
-                        'definition_ready' =>
-                            true,
+                        'definition_ready' => true,
 
-                        'ready_at' =>
-                            $agreedDefinitionForCommercialGate
-                                ->ready_at
-                                ?->toISOString(),
+                        'ready_at' => $agreedDefinitionForCommercialGate
+                            ->ready_at
+                            ?->toISOString(),
 
-                        'request_status' =>
-                            (string) $implementationRequest->status,
+                        'request_status' => (string) $implementationRequest->status,
 
-                        'ready_for_commercial_at' =>
-                            $implementationRequest
-                                ->ready_for_commercial_at
-                                ?->toISOString(),
+                        'ready_for_commercial_at' => $implementationRequest
+                            ->ready_for_commercial_at
+                            ?->toISOString(),
 
-                        'can_mark_ready_for_commercial' =>
-                            true,
+                        'can_mark_ready_for_commercial' => true,
                     ];
                 }
             }
@@ -1605,32 +1531,26 @@ final class AdminTransformationImplementationRequestController
          */
         if (
             $implementationRequest->status
-            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
+            === TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
         ) {
             $readyForCommercialContext = [
-                'agreement_event_id' =>
-                    null,
+                'agreement_event_id' => null,
 
-                'functional_closure_event_id' =>
-                    null,
+                'functional_closure_event_id' => null,
 
-                'definition_id' =>
-                    $latestDefinition
+                'definition_id' => $latestDefinition
                         ? (int) $latestDefinition->id
                         : null,
 
-                'definition_version' =>
-                    $latestDefinition
+                'definition_version' => $latestDefinition
                         ? (int) $latestDefinition->version
                         : null,
 
-                'definition_status' =>
-                    $latestDefinition
+                'definition_status' => $latestDefinition
                         ? (string) $latestDefinition->status
                         : null,
 
-                'definition_ready' =>
-                    $latestDefinition
+                'definition_ready' => $latestDefinition
                         ? (bool) data_get(
                             $latestDefinition->readiness,
                             'definition_ready',
@@ -1638,21 +1558,17 @@ final class AdminTransformationImplementationRequestController
                         )
                         : false,
 
-                'ready_at' =>
-                    $latestDefinition
-                        ?->ready_at
-                        ?->toISOString(),
+                'ready_at' => $latestDefinition
+                    ?->ready_at
+                    ?->toISOString(),
 
-                'request_status' =>
-                    (string) $implementationRequest->status,
+                'request_status' => (string) $implementationRequest->status,
 
-                'ready_for_commercial_at' =>
-                    $implementationRequest
-                        ->ready_for_commercial_at
-                        ?->toISOString(),
+                'ready_for_commercial_at' => $implementationRequest
+                    ->ready_for_commercial_at
+                    ?->toISOString(),
 
-                'can_mark_ready_for_commercial' =>
-                    false,
+                'can_mark_ready_for_commercial' => false,
             ];
         }
 
@@ -1684,10 +1600,10 @@ final class AdminTransformationImplementationRequestController
 
         $definitionReadyForTenantReview =
             $implementationRequest->status
-                === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
             && $latestDefinition !== null
             && $latestDefinition->status
-                === \App\Models\TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                === TransformationImplementationDefinition::STATUS_UNDER_REVIEW
             && data_get(
                 $latestDefinition->responsibility_model,
                 'party_assignment_status'
@@ -1735,7 +1651,7 @@ final class AdminTransformationImplementationRequestController
 
         $definitionRevisionAvailable =
             $implementationRequest->status
-                === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED
+                === TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED
             && $latestDefinition !== null
             && (int) $latestDefinition
                 ->transformation_implementation_request_id
@@ -1752,7 +1668,7 @@ final class AdminTransformationImplementationRequestController
                 (string) $implementationRequest->capability_key
             )
             && $latestDefinition->status
-                === \App\Models\TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                === TransformationImplementationDefinition::STATUS_UNDER_REVIEW
             && data_get(
                 $latestDefinition->source_snapshot,
                 'source_type'
@@ -1775,15 +1691,13 @@ final class AdminTransformationImplementationRequestController
             collect(
                 $events
             )->first(
-                fn (array $event): bool =>
-                    ($event['event_type'] ?? null)
+                fn (array $event): bool => ($event['event_type'] ?? null)
                         === 'status_transition'
                     && ($event['from_status'] ?? null)
-                        === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
+                        === TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
                     && ($event['to_status'] ?? null)
-                        === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED
+                        === TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED
             );
-
 
         $revisionProvenance =
             $latestDefinition
@@ -1802,7 +1716,7 @@ final class AdminTransformationImplementationRequestController
                     'revision_of_definition_id'
                 ] ?? null
             )
-                ? \App\Models\TransformationImplementationDefinition::query()
+                ? TransformationImplementationDefinition::query()
                     ->whereKey(
                         $revisionProvenance[
                             'revision_of_definition_id'
@@ -1818,79 +1732,65 @@ final class AdminTransformationImplementationRequestController
         $definitionRevisionContext =
             $definitionRevisionAvailable
                 ? [
-                    'previous_definition_id' =>
-                        (int) $latestDefinition->id,
+                    'previous_definition_id' => (int) $latestDefinition->id,
 
-                    'previous_definition_version' =>
-                        (int) $latestDefinition->version,
+                    'previous_definition_version' => (int) $latestDefinition->version,
 
-                    'previous_definition_status' =>
-                        (string) $latestDefinition->status,
+                    'previous_definition_status' => (string) $latestDefinition->status,
 
-                    'tenant_change_reason' =>
-                        $tenantChangesEvent['notes']
+                    'tenant_change_reason' => $tenantChangesEvent['notes']
                             ?? null,
 
-                    'changes_requested_at' =>
-                        $implementationRequest->changes_requested_at
-                            ?->toISOString(),
+                    'changes_requested_at' => $implementationRequest->changes_requested_at
+                        ?->toISOString(),
 
-                    'current_definition_version' =>
-                        null,
+                    'current_definition_version' => null,
                 ]
                 : (
                     $implementationRequest->status
-                        === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                        === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
                     && $latestDefinition !== null
                     && (int) $latestDefinition->version >= 2
                     && is_array(
                         $revisionProvenance
                     )
                         ? [
-                            'previous_definition_id' =>
-                                (int) (
-                                    $revisionProvenance[
-                                        'revision_of_definition_id'
-                                    ]
-                                    ?? 0
-                                ),
+                            'previous_definition_id' => (int) (
+                                $revisionProvenance[
+                                    'revision_of_definition_id'
+                                ]
+                                ?? 0
+                            ),
 
-                            'previous_definition_version' =>
-                                (int) (
-                                    $revisionProvenance[
-                                        'revision_of_definition_version'
-                                    ]
-                                    ?? 0
-                                ),
+                            'previous_definition_version' => (int) (
+                                $revisionProvenance[
+                                    'revision_of_definition_version'
+                                ]
+                                ?? 0
+                            ),
 
-                            'previous_definition_status' =>
-                                $revisionPreviousDefinition
+                            'previous_definition_status' => $revisionPreviousDefinition
                                     ? (string) $revisionPreviousDefinition->status
                                     : null,
 
-                            'tenant_change_reason' =>
-                                (
-                                    $revisionProvenance[
-                                        'tenant_change_reason'
-                                    ]
-                                    ?? null
-                                ),
+                            'tenant_change_reason' => (
+                                $revisionProvenance[
+                                    'tenant_change_reason'
+                                ]
+                                ?? null
+                            ),
 
-                            'changes_requested_at' =>
-                                (
-                                    $revisionProvenance[
-                                        'tenant_changes_requested_at'
-                                    ]
-                                    ?? null
-                                ),
+                            'changes_requested_at' => (
+                                $revisionProvenance[
+                                    'tenant_changes_requested_at'
+                                ]
+                                ?? null
+                            ),
 
-                            'current_definition_version' =>
-                                (int) $latestDefinition->version,
+                            'current_definition_version' => (int) $latestDefinition->version,
                         ]
                         : null
                 );
-
-
 
         /*
          * P6_PERSISTED_DATA_BI_STATE
@@ -1913,7 +1813,7 @@ final class AdminTransformationImplementationRequestController
             === 'data_transformation_bi'
         ) {
             $latestIntakeBatch =
-                \App\Models\DataTransformationBiIntakeBatch::query()
+                DataTransformationBiIntakeBatch::query()
                     ->where(
                         'company_id',
                         (int) $context->company_id
@@ -1924,15 +1824,14 @@ final class AdminTransformationImplementationRequestController
                     )
                     ->where(
                         'status',
-                        \App\Models\DataTransformationBiIntakeBatch
-                            ::STATUS_COMPLETED
+                        DataTransformationBiIntakeBatch::STATUS_COMPLETED
                     )
                     ->orderByDesc('id')
                     ->first();
 
             if ($latestIntakeBatch !== null) {
                 $domainRows =
-                    \App\Models\DataTransformationBiIntakeBatchDomain::query()
+                    DataTransformationBiIntakeBatchDomain::query()
                         ->where(
                             'data_transformation_bi_intake_batch_id',
                             (int) $latestIntakeBatch->id
@@ -1951,57 +1850,41 @@ final class AdminTransformationImplementationRequestController
                     $domains[
                         (string) $domainRow->domain_key
                     ] = [
-                        'source_row_count' =>
-                            (int) $domainRow->source_row_count,
+                        'source_row_count' => (int) $domainRow->source_row_count,
 
-                        'staged_row_count' =>
-                            (int) $domainRow->staged_row_count,
+                        'staged_row_count' => (int) $domainRow->staged_row_count,
 
-                        'rejected_row_count' =>
-                            (int) $domainRow->rejected_row_count,
+                        'rejected_row_count' => (int) $domainRow->rejected_row_count,
                     ];
                 }
 
                 $ingestionState = [
-                    'ok' =>
-                        true,
+                    'ok' => true,
 
-                    'message' =>
-                        'Estado recuperado del último staging completado.',
+                    'message' => 'Estado recuperado del último staging completado.',
 
                     'ingestion' => [
-                        'reused' =>
-                            true,
+                        'reused' => true,
 
-                        'batch_id' =>
-                            (int) $latestIntakeBatch->id,
+                        'batch_id' => (int) $latestIntakeBatch->id,
 
-                        'status' =>
-                            (string) $latestIntakeBatch->status,
+                        'status' => (string) $latestIntakeBatch->status,
 
-                        'schema_version' =>
-                            (int) $latestIntakeBatch->schema_version,
+                        'schema_version' => (int) $latestIntakeBatch->schema_version,
 
-                        'format' =>
-                            (string) $latestIntakeBatch->source_format,
+                        'format' => (string) $latestIntakeBatch->source_format,
 
-                        'original_filename' =>
-                            (string) $latestIntakeBatch->original_filename,
+                        'original_filename' => (string) $latestIntakeBatch->original_filename,
 
-                        'domain_count' =>
-                            (int) $latestIntakeBatch->domain_count,
+                        'domain_count' => (int) $latestIntakeBatch->domain_count,
 
-                        'source_row_count' =>
-                            (int) $latestIntakeBatch->source_row_count,
+                        'source_row_count' => (int) $latestIntakeBatch->source_row_count,
 
-                        'staged_row_count' =>
-                            (int) $latestIntakeBatch->staged_row_count,
+                        'staged_row_count' => (int) $latestIntakeBatch->staged_row_count,
 
-                        'rejected_row_count' =>
-                            (int) $latestIntakeBatch->rejected_row_count,
+                        'rejected_row_count' => (int) $latestIntakeBatch->rejected_row_count,
 
-                        'domains' =>
-                            $domains,
+                        'domains' => $domains,
                     ],
                 ];
 
@@ -2012,7 +1895,7 @@ final class AdminTransformationImplementationRequestController
                     null;
 
                 $latestProcessingRun =
-                    \App\Models\DataTransformationBiProcessingRun::query()
+                    DataTransformationBiProcessingRun::query()
                         ->where(
                             'data_transformation_bi_intake_batch_id',
                             (int) $latestIntakeBatch->id
@@ -2030,80 +1913,59 @@ final class AdminTransformationImplementationRequestController
 
                 if ($latestProcessingRun !== null) {
                     $profileSummary = [
-                        'run_id' =>
-                            (int) $latestProcessingRun->id,
+                        'run_id' => (int) $latestProcessingRun->id,
 
-                        'batch_id' =>
-                            (int) $latestProcessingRun
-                                ->data_transformation_bi_intake_batch_id,
+                        'batch_id' => (int) $latestProcessingRun
+                            ->data_transformation_bi_intake_batch_id,
 
-                        'company_id' =>
-                            (int) $latestProcessingRun->company_id,
+                        'company_id' => (int) $latestProcessingRun->company_id,
 
-                        'profiling_version' =>
-                            (int) $latestProcessingRun->profiling_version,
+                        'profiling_version' => (int) $latestProcessingRun->profiling_version,
 
-                        'normalization_version' =>
-                            (int) $latestProcessingRun->normalization_version,
+                        'normalization_version' => (int) $latestProcessingRun->normalization_version,
 
-                        'status' =>
-                            (string) $latestProcessingRun->status,
+                        'status' => (string) $latestProcessingRun->status,
 
-                        'source_row_count' =>
-                            (int) $latestProcessingRun->source_row_count,
+                        'source_row_count' => (int) $latestProcessingRun->source_row_count,
 
-                        'profiled_row_count' =>
-                            (int) $latestProcessingRun->profiled_row_count,
+                        'profiled_row_count' => (int) $latestProcessingRun->profiled_row_count,
 
-                        'normalized_row_count' =>
-                            (int) $latestProcessingRun->normalized_row_count,
+                        'normalized_row_count' => (int) $latestProcessingRun->normalized_row_count,
 
-                        'issue_count' =>
-                            (int) $latestProcessingRun->issue_count,
+                        'issue_count' => (int) $latestProcessingRun->issue_count,
 
-                        'blocking_issue_count' =>
-                            (int) $latestProcessingRun->blocking_issue_count,
+                        'blocking_issue_count' => (int) $latestProcessingRun->blocking_issue_count,
 
-                        'warning_issue_count' =>
-                            (int) $latestProcessingRun->warning_issue_count,
+                        'warning_issue_count' => (int) $latestProcessingRun->warning_issue_count,
 
-                        'domain_profile_count' =>
-                            $latestProcessingRun
-                                ->domainProfiles()
-                                ->count(),
+                        'domain_profile_count' => $latestProcessingRun
+                            ->domainProfiles()
+                            ->count(),
 
-                        'field_profile_count' =>
-                            $latestProcessingRun
-                                ->fieldProfiles()
-                                ->count(),
+                        'field_profile_count' => $latestProcessingRun
+                            ->fieldProfiles()
+                            ->count(),
 
-                        'normalization_pending' =>
-                            $latestProcessingRun->status
-                            !== \App\Models\DataTransformationBiProcessingRun
-                                ::STATUS_COMPLETED,
+                        'normalization_pending' => $latestProcessingRun->status
+                            !== DataTransformationBiProcessingRun::STATUS_COMPLETED,
 
-                        'reused' =>
-                            true,
+                        'reused' => true,
                     ];
 
                     $profileState = [
-                        'ok' =>
-                            true,
+                        'ok' => true,
 
-                        'message' =>
-                            'Estado de perfilado y calidad recuperado.',
+                        'message' => 'Estado de perfilado y calidad recuperado.',
 
-                        'processing' =>
-                            $profileSummary,
+                        'processing' => $profileSummary,
                     ];
 
                     if (
                         $latestProcessingRun->status
-                        === \App\Models\DataTransformationBiProcessingRun
-                            ::STATUS_COMPLETED
+                        === DataTransformationBiProcessingRun::STATUS_COMPLETED
                     ) {
                         $normalizationChanges =
-                            \App\Models\DataTransformationBiNormalizedRow::query()
+                            DataTransformationBiNormalizedRow::query()
                                 ->where(
                                     'data_transformation_bi_processing_run_id',
                                     (int) $latestProcessingRun->id
@@ -2113,77 +1975,58 @@ final class AdminTransformationImplementationRequestController
                                 );
 
                         $normalizationState = [
-                            'ok' =>
-                                true,
+                            'ok' => true,
 
-                            'message' =>
-                                'Estado de normalización completada recuperado.',
+                            'message' => 'Estado de normalización completada recuperado.',
 
                             'processing' => [
-                                'run_id' =>
-                                    (int) $latestProcessingRun->id,
+                                'run_id' => (int) $latestProcessingRun->id,
 
-                                'batch_id' =>
-                                    (int) $latestProcessingRun
-                                        ->data_transformation_bi_intake_batch_id,
+                                'batch_id' => (int) $latestProcessingRun
+                                    ->data_transformation_bi_intake_batch_id,
 
-                                'company_id' =>
-                                    (int) $latestProcessingRun->company_id,
+                                'company_id' => (int) $latestProcessingRun->company_id,
 
-                                'status' =>
-                                    (string) $latestProcessingRun->status,
+                                'status' => (string) $latestProcessingRun->status,
 
-                                'profiling_version' =>
-                                    (int) $latestProcessingRun
-                                        ->profiling_version,
+                                'profiling_version' => (int) $latestProcessingRun
+                                    ->profiling_version,
 
-                                'normalization_version' =>
-                                    (int) $latestProcessingRun
-                                        ->normalization_version,
+                                'normalization_version' => (int) $latestProcessingRun
+                                    ->normalization_version,
 
-                                'source_row_count' =>
-                                    (int) $latestProcessingRun
-                                        ->source_row_count,
+                                'source_row_count' => (int) $latestProcessingRun
+                                    ->source_row_count,
 
-                                'profiled_row_count' =>
-                                    (int) $latestProcessingRun
-                                        ->profiled_row_count,
+                                'profiled_row_count' => (int) $latestProcessingRun
+                                    ->profiled_row_count,
 
-                                'normalized_row_count' =>
-                                    (int) $latestProcessingRun
-                                        ->normalized_row_count,
+                                'normalized_row_count' => (int) $latestProcessingRun
+                                    ->normalized_row_count,
 
-                                'issue_count' =>
-                                    (int) $latestProcessingRun
-                                        ->issue_count,
+                                'issue_count' => (int) $latestProcessingRun
+                                    ->issue_count,
 
-                                'blocking_issue_count' =>
-                                    (int) $latestProcessingRun
-                                        ->blocking_issue_count,
+                                'blocking_issue_count' => (int) $latestProcessingRun
+                                    ->blocking_issue_count,
 
-                                'warning_issue_count' =>
-                                    (int) $latestProcessingRun
-                                        ->warning_issue_count,
+                                'warning_issue_count' => (int) $latestProcessingRun
+                                    ->warning_issue_count,
 
-                                'normalization_change_count' =>
-                                    (int) $normalizationChanges,
+                                'normalization_change_count' => (int) $normalizationChanges,
 
-                                'reused' =>
-                                    true,
+                                'reused' => true,
                             ],
                         ];
                     }
                 }
 
                 $standardIntakePersistedState = [
-                    'ingestion' =>
-                        $ingestionState,
+                    'ingestion' => $ingestionState,
 
-                    'profile' =>
-                        $profileState,
+                    'profile' => $profileState,
 
-                    'normalization' =>
-                        $normalizationState,
+                    'normalization' => $normalizationState,
                 ];
             }
         }
@@ -2203,334 +2046,272 @@ final class AdminTransformationImplementationRequestController
         ) {
             $standardIntakeV2State =
                 app(
-                    \App\Services\Diagnosis\DataTransformationBiIntakeV2StateService::class
+                    DataTransformationBiIntakeV2StateService::class
                 )
                     ->forRequest(
                         $implementationRequest
                     );
         }
 
-
         return Inertia::render(
             'Admin/Transformation360/ImplementationRequests/Show',
             [
-                'modern_commercial' =>
-                    app(\App\Services\Diagnosis\TransformationImplementationCommercialProjection::class)
-                        ->forAdmin($implementationRequest),
+                'modern_commercial' => app(TransformationImplementationCommercialProjection::class)
+                    ->forAdmin($implementationRequest),
 
                 'implementation_request' => [
-                    'id' =>
-                        (int) $context->id,
+                    'id' => (int) $context->id,
 
-                    'status' =>
-                        (string) $context->status,
+                    'status' => (string) $context->status,
 
-                    'status_label' =>
-                        $this->statusLabel(
-                            (string) $context->status
-                        ),
+                    'status_label' => $this->statusLabel(
+                        (string) $context->status
+                    ),
 
-                    'attempt' =>
-                        (int) $context->attempt,
+                    'attempt' => (int) $context->attempt,
 
-                    'source_type' =>
-                        (string) $context->source_type,
+                    'source_type' => (string) $context->source_type,
 
                     // UX01_T8_ADMIN_NEEDS_V1
-                    'business_needs' =>
-                        is_array(data_get($snapshot, 'business_needs.groups'))
+                    'business_needs' => is_array(data_get($snapshot, 'business_needs.groups'))
                         && is_array(data_get($snapshot, 'business_needs.improvements'))
                         && is_string(data_get($snapshot, 'business_needs.need'))
                         && is_string(data_get($snapshot, 'business_needs.expected_result'))
                             ? data_get($snapshot, 'business_needs')
                             : null,
 
-                    'tenant_note' =>
-                        $context->tenant_note
+                    'tenant_note' => $context->tenant_note
                             ? (string) $context->tenant_note
                             : null,
 
-                    'internal_notes' =>
-                        $context->internal_notes
+                    'internal_notes' => $context->internal_notes
                             ? (string) $context->internal_notes
                             : null,
 
-                    'requested_at' =>
-                        $context->requested_at
+                    'requested_at' => $context->requested_at
                             ? (string) $context->requested_at
                             : null,
 
-                    'review_started_at' =>
-                        $context->review_started_at
+                    'review_started_at' => $context->review_started_at
                             ? (string) $context->review_started_at
                             : null,
 
-                    'definition_started_at' =>
-                        $context->definition_started_at
+                    'definition_started_at' => $context->definition_started_at
                             ? (string) $context->definition_started_at
                             : null,
 
-                    'tenant_review_requested_at' =>
-                        $context->tenant_review_requested_at
+                    'tenant_review_requested_at' => $context->tenant_review_requested_at
                             ? (string) $context->tenant_review_requested_at
                             : null,
 
-                    'changes_requested_at' =>
-                        $context->changes_requested_at
+                    'changes_requested_at' => $context->changes_requested_at
                             ? (string) $context->changes_requested_at
                             : null,
 
-                    'definition_agreed_at' =>
-                        $context->definition_agreed_at
+                    'definition_agreed_at' => $context->definition_agreed_at
                             ? (string) $context->definition_agreed_at
                             : null,
 
-                    'ready_for_commercial_at' =>
-                        $context->ready_for_commercial_at
+                    'ready_for_commercial_at' => $context->ready_for_commercial_at
                             ? (string) $context->ready_for_commercial_at
                             : null,
 
-                    'cancelled_at' =>
-                        $context->cancelled_at
+                    'cancelled_at' => $context->cancelled_at
                             ? (string) $context->cancelled_at
                             : null,
 
-                    'cancellation_reason' =>
-                        $context->cancellation_reason
+                    'cancellation_reason' => $context->cancellation_reason
                             ? (string) $context->cancellation_reason
                             : null,
                 ],
 
                 'company' => [
-                    'id' =>
-                        (int) $context->company_id,
+                    'id' => (int) $context->company_id,
 
-                    'name' =>
-                        (string) (
-                            $context->company_name
-                            ?: data_get(
-                                $snapshot,
-                                'company.name',
-                                'Empresa'
-                            )
-                        ),
+                    'name' => (string) (
+                        $context->company_name
+                        ?: data_get(
+                            $snapshot,
+                            'company.name',
+                            'Empresa'
+                        )
+                    ),
 
-                    'subscriber_id' =>
-                        $context->subscriber_id
-                            ? (int) $context->subscriber_id
-                            : null,
+                    'subscriber_id' => $context->subscriber_id
+                        ? (int) $context->subscriber_id
+                        : null,
                 ],
 
                 'assessment' => [
-                    'id' =>
-                        (int) $context->diagnosis_assessment_id,
+                    'id' => (int) $context->diagnosis_assessment_id,
 
-                    'organization_name' =>
-                        $context->organization_name
-                            ? (string) $context->organization_name
-                            : null,
+                    'organization_name' => $context->organization_name
+                        ? (string) $context->organization_name
+                        : null,
 
-                    'status' =>
-                        $context->assessment_status
-                            ? (string) $context->assessment_status
-                            : null,
+                    'status' => $context->assessment_status
+                        ? (string) $context->assessment_status
+                        : null,
 
-                    'published_at' =>
-                        $context->assessment_published_at
-                            ? (string) $context->assessment_published_at
-                            : null,
+                    'published_at' => $context->assessment_published_at
+                        ? (string) $context->assessment_published_at
+                        : null,
                 ],
 
                 'plan' => [
-                    'id' =>
-                        (int) $context->transformation_implementation_plan_id,
+                    'id' => (int) $context->transformation_implementation_plan_id,
 
-                    'version' =>
-                        $context->plan_version
-                            ? (int) $context->plan_version
-                            : null,
+                    'version' => $context->plan_version
+                        ? (int) $context->plan_version
+                        : null,
 
-                    'status' =>
-                        $context->plan_status
-                            ? (string) $context->plan_status
-                            : null,
+                    'status' => $context->plan_status
+                        ? (string) $context->plan_status
+                        : null,
 
-                    'presented_at' =>
-                        $context->plan_presented_at
-                            ? (string) $context->plan_presented_at
-                            : null,
+                    'presented_at' => $context->plan_presented_at
+                        ? (string) $context->plan_presented_at
+                        : null,
                 ],
 
                 'phase' => [
-                    'id' =>
-                        $context->phase_id
-                            ? (int) $context->phase_id
-                            : null,
+                    'id' => $context->phase_id
+                        ? (int) $context->phase_id
+                        : null,
 
-                    'sequence' =>
-                        $context->phase_sequence
-                            ? (int) $context->phase_sequence
-                            : (
-                                data_get(
-                                    $snapshot,
-                                    'phase.sequence'
-                                )
-                                ? (int) data_get(
-                                    $snapshot,
-                                    'phase.sequence'
-                                )
-                                : null
-                            ),
-
-                    'name' =>
-                        $context->phase_name
-                            ? (string) $context->phase_name
-                            : data_get(
+                    'sequence' => $context->phase_sequence
+                        ? (int) $context->phase_sequence
+                        : (
+                            data_get(
                                 $snapshot,
-                                'phase.name'
-                            ),
+                                'phase.sequence'
+                            )
+                            ? (int) data_get(
+                                $snapshot,
+                                'phase.sequence'
+                            )
+                            : null
+                        ),
+
+                    'name' => $context->phase_name
+                        ? (string) $context->phase_name
+                        : data_get(
+                            $snapshot,
+                            'phase.name'
+                        ),
                 ],
 
                 'capability' => [
-                    'phase_capability_id' =>
-                        (int) $context->transformation_implementation_phase_capability_id,
+                    'phase_capability_id' => (int) $context->transformation_implementation_phase_capability_id,
 
-                    'key' =>
-                        (string) $context->capability_key,
+                    'key' => (string) $context->capability_key,
 
-                    'label' =>
-                        (string) (
-                            $context->capability_label
-                            ?: data_get(
-                                $snapshot,
-                                'capability.label',
-                                $this->capabilityLabel(
-                                    (string) $context->capability_key
-                                )
-                            )
-                        ),
-
-                    'summary' =>
-                        $context->capability_summary
-                            ? (string) $context->capability_summary
-                            : null,
-
-                    'purpose' =>
-                        data_get(
+                    'label' => (string) (
+                        $context->capability_label
+                        ?: data_get(
                             $snapshot,
-                            'capability.purpose'
-                        ),
+                            'capability.label',
+                            $this->capabilityLabel(
+                                (string) $context->capability_key
+                            )
+                        )
+                    ),
+
+                    'summary' => $context->capability_summary
+                        ? (string) $context->capability_summary
+                        : null,
+
+                    'purpose' => data_get(
+                        $snapshot,
+                        'capability.purpose'
+                    ),
                 ],
 
-                'requested_by' =>
-                    $context->requested_by_user_id
+                'requested_by' => $context->requested_by_user_id
                         ? [
-                            'id' =>
-                                (int) $context->requested_by_user_id,
+                        'id' => (int) $context->requested_by_user_id,
 
-                            'name' =>
-                                $context->requested_by_name
-                                    ? (string) $context->requested_by_name
-                                    : null,
+                        'name' => $context->requested_by_name
+                                ? (string) $context->requested_by_name
+                                : null,
 
-                            'email' =>
-                                $context->requested_by_email
-                                    ? (string) $context->requested_by_email
-                                    : null,
-                        ]
+                        'email' => $context->requested_by_email
+                                ? (string) $context->requested_by_email
+                                : null,
+                    ]
                         : null,
 
-                'assigned_to' =>
-                    $context->assigned_to_user_id
+                'assigned_to' => $context->assigned_to_user_id
                         ? [
-                            'id' =>
-                                (int) $context->assigned_to_user_id,
+                        'id' => (int) $context->assigned_to_user_id,
 
-                            'name' =>
-                                $context->assigned_to_name
-                                    ? (string) $context->assigned_to_name
-                                    : null,
+                        'name' => $context->assigned_to_name
+                                ? (string) $context->assigned_to_name
+                                : null,
 
-                            'email' =>
-                                $context->assigned_to_email
-                                    ? (string) $context->assigned_to_email
-                                    : null,
-                        ]
+                        'email' => $context->assigned_to_email
+                                ? (string) $context->assigned_to_email
+                                : null,
+                    ]
                         : null,
 
-                'events' =>
-                    $events,
+                'events' => $events,
 
-                'standard_intake_persisted_state' =>
-                    $standardIntakePersistedState,
+                'standard_intake_persisted_state' => $standardIntakePersistedState,
 
-                'standard_intake_v2_state' =>
-                    $standardIntakeV2State,
+                'standard_intake_v2_state' => $standardIntakeV2State,
 
-                'admin_users' =>
-                    User::query()
-                        ->where(
-                            'role',
-                            'admin'
-                        )
-                        ->orderBy('name')
-                        ->orderBy('id')
-                        ->get([
-                            'id',
-                            'name',
-                            'email',
-                        ])
-                        ->map(
-                            fn (User $user): array => [
-                                'id' =>
-                                    (int) $user->id,
+                'admin_users' => User::query()
+                    ->where(
+                        'role',
+                        'admin'
+                    )
+                    ->orderBy('name')
+                    ->orderBy('id')
+                    ->get([
+                        'id',
+                        'name',
+                        'email',
+                    ])
+                    ->map(
+                        fn (User $user): array => [
+                            'id' => (int) $user->id,
 
-                                'name' =>
-                                    (string) $user->name,
+                            'name' => (string) $user->name,
 
-                                'email' =>
-                                    (string) $user->email,
-                            ]
-                        )
-                        ->values()
-                        ->all(),
+                            'email' => (string) $user->email,
+                        ]
+                    )
+                    ->values()
+                    ->all(),
 
-                                'definition' =>
-                    $latestDefinition
+                'definition' => $latestDefinition
                         ? [
-                            'id' =>
-                                (int) $latestDefinition->id,
+                            'id' => (int) $latestDefinition->id,
 
-                            'version' =>
-                                (int) $latestDefinition->version,
+                            'version' => (int) $latestDefinition->version,
 
-                            'status' =>
-                                (string) $latestDefinition->status,
+                            'status' => (string) $latestDefinition->status,
 
-                            'capability_key' =>
-                                (string) $latestDefinition->capability_key,
+                            'capability_key' => (string) $latestDefinition->capability_key,
 
-                            'created_at' =>
-                                $latestDefinition
-                                    ->created_at
-                                    ?->toISOString(),
+                            'created_at' => $latestDefinition
+                                ->created_at
+                                ?->toISOString(),
 
-                            'content_prepared' =>
-                                $definitionContentPrepared,
+                            'content_prepared' => $definitionContentPrepared,
 
-                            'deliverable_count' =>
-                                is_array(
-                                    $latestDefinition->deliverables
-                                )
+                            'deliverable_count' => is_array(
+                                $latestDefinition->deliverables
+                            )
                                     ? count(
                                         $latestDefinition->deliverables
                                     )
                                     : 0,
 
-                            'dependency_count' =>
-                                is_array(
-                                    $latestDefinition->dependencies
-                                )
+                            'dependency_count' => is_array(
+                                $latestDefinition->dependencies
+                            )
                                     ? count(
                                         $latestDefinition->dependencies
                                     )
@@ -2538,42 +2319,34 @@ final class AdminTransformationImplementationRequestController
                         ]
                         : null,
 
-                'definition_review' =>
-                    $latestDefinition
+                'definition_review' => $latestDefinition
                         ? [
-                            'implementation_scope' =>
-                                $latestDefinition
-                                    ->implementation_scope
+                            'implementation_scope' => $latestDefinition
+                                ->implementation_scope
                                 ?? [],
 
-                            'deliverables' =>
-                                $latestDefinition
-                                    ->deliverables
+                            'deliverables' => $latestDefinition
+                                ->deliverables
                                 ?? [],
 
-                            'dependencies' =>
-                                $latestDefinition
-                                    ->dependencies
+                            'dependencies' => $latestDefinition
+                                ->dependencies
                                 ?? [],
 
-                            'responsibility_model' =>
-                                $latestDefinition
-                                    ->responsibility_model
+                            'responsibility_model' => $latestDefinition
+                                ->responsibility_model
                                 ?? [],
 
-                            'readiness' =>
-                                $latestDefinition
-                                    ->readiness
+                            'readiness' => $latestDefinition
+                                ->readiness
                                 ?? [],
 
-                            'reviewed_at' =>
-                                $latestDefinition
-                                    ->reviewed_at
-                                    ?->toISOString(),
+                            'reviewed_at' => $latestDefinition
+                                ->reviewed_at
+                                ?->toISOString(),
 
-                            'reviewed_by_user_id' =>
-                                $latestDefinition
-                                    ->reviewed_by_user_id
+                            'reviewed_by_user_id' => $latestDefinition
+                                ->reviewed_by_user_id
                                     !== null
                                         ? (int) $latestDefinition
                                             ->reviewed_by_user_id
@@ -2581,76 +2354,62 @@ final class AdminTransformationImplementationRequestController
                         ]
                         : null,
 
-                'functional_closure_context' =>
-                    $functionalClosureContext,
+                'functional_closure_context' => $functionalClosureContext,
 
-                'ready_for_commercial_context' =>
-                    $readyForCommercialContext,
+                'ready_for_commercial_context' => $readyForCommercialContext,
 
-                'definition_revision_context' =>
-                    $definitionRevisionContext,
+                'definition_revision_context' => $definitionRevisionContext,
 
                 'actions' => [
-    'can_create_definition_revision' =>
-        $definitionRevisionAvailable,
+                    'can_create_definition_revision' => $definitionRevisionAvailable,
 
-    'definition_revision_endpoint' =>
-        $definitionRevisionAvailable
-            ? route(
-                'admin.transformation360.implementation_requests.definition.revision.create',
-                [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
-                ]
-            )
-            : null,
-
-                    'can_create_definition' =>
-                        $implementationRequest->status
-                            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
-                        && $latestDefinition === null,
-
-                    'definition_create_endpoint' =>
-                        $implementationRequest->status
-                            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    'definition_revision_endpoint' => $definitionRevisionAvailable
                             ? route(
-                                'admin.transformation360.implementation_requests.definition.create',
+                                'admin.transformation360.implementation_requests.definition.revision.create',
                                 [
-                                    'implementationRequest' =>
-                                        $implementationRequest->id,
+                                    'implementationRequest' => $implementationRequest->id,
                                 ]
                             )
                             : null,
 
-                    'can_generate_definition' =>
-                        $implementationRequest->status
-                            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    'can_create_definition' => $implementationRequest->status
+                            === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                        && $latestDefinition === null,
+
+                    'definition_create_endpoint' => $implementationRequest->status
+                            === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                            ? route(
+                                'admin.transformation360.implementation_requests.definition.create',
+                                [
+                                    'implementationRequest' => $implementationRequest->id,
+                                ]
+                            )
+                            : null,
+
+                    'can_generate_definition' => $implementationRequest->status
+                            === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
                         && $latestDefinition !== null
                         && $latestDefinition->status
-                            === \App\Models\TransformationImplementationDefinition::STATUS_DRAFT
+                            === TransformationImplementationDefinition::STATUS_DRAFT
                         && $latestDefinition->isEditable()
                         && ! $definitionContentPrepared,
 
-                    'definition_generate_endpoint' =>
-                        $implementationRequest->status
-                            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    'definition_generate_endpoint' => $implementationRequest->status
+                            === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
                         && $latestDefinition !== null
                             ? route(
                                 'admin.transformation360.implementation_requests.definition.generate',
                                 [
-                                    'implementationRequest' =>
-                                        $implementationRequest->id,
+                                    'implementationRequest' => $implementationRequest->id,
 
-                                    'definition' =>
-                                        $latestDefinition->id,
+                                    'definition' => $latestDefinition->id,
                                 ]
                             )
                             : null,
 
                     // BI13_T2 · URL separada del generador de contenido.
-                    'functional_proposals_preview_endpoint' =>
-                        $implementationRequest->status
-                            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    'functional_proposals_preview_endpoint' => $implementationRequest->status
+                            === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
                         && (string) $implementationRequest->capability_key === 'data_transformation_bi'
                         && $latestDefinition !== null
                         && $latestDefinition->isEditable()
@@ -2664,106 +2423,85 @@ final class AdminTransformationImplementationRequestController
                             )
                             : null,
 
-                    'can_review_definition' =>
-                        $implementationRequest->status
-                            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    'can_review_definition' => $implementationRequest->status
+                            === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
                         && $latestDefinition !== null
                         && $latestDefinition->isEditable()
                         && $definitionContentPrepared,
 
-                    'definition_review_endpoint' =>
-                        $implementationRequest->status
-                            === \App\Services\Diagnosis\TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    'definition_review_endpoint' => $implementationRequest->status
+                            === TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
                         && $latestDefinition !== null
                             ? route(
                                 'admin.transformation360.implementation_requests.definition.review',
                                 [
-                                    'implementationRequest' =>
-                                        $implementationRequest->id,
+                                    'implementationRequest' => $implementationRequest->id,
 
-                                    'definition' =>
-                                        $latestDefinition->id,
+                                    'definition' => $latestDefinition->id,
                                 ]
                             )
                             : null,
 
-                    'can_submit_definition_for_tenant_review' =>
-                        $definitionReadyForTenantReview,
+                    'can_submit_definition_for_tenant_review' => $definitionReadyForTenantReview,
 
-                    'definition_submit_tenant_review_endpoint' =>
-                        $definitionReadyForTenantReview
+                    'definition_submit_tenant_review_endpoint' => $definitionReadyForTenantReview
                             ? route(
                                 'admin.transformation360.implementation_requests.definition.submit_tenant_review',
                                 [
-                                    'implementationRequest' =>
-                                        $implementationRequest->id,
+                                    'implementationRequest' => $implementationRequest->id,
 
-                                    'definition' =>
-                                        $latestDefinition->id,
+                                    'definition' => $latestDefinition->id,
                                 ]
                             )
                             : null,
 
-                    'can_mark_ready_for_commercial' =>
-                        $readyForCommercialAvailable,
+                    'can_mark_ready_for_commercial' => $readyForCommercialAvailable,
 
-                    'ready_for_commercial_endpoint' =>
-                        $readyForCommercialAvailable
+                    'ready_for_commercial_endpoint' => $readyForCommercialAvailable
                             ? route(
                                 'admin.transformation360.implementation_requests.ready_for_commercial',
                                 [
-                                    'implementationRequest' =>
-                                        $implementationRequest->id,
+                                    'implementationRequest' => $implementationRequest->id,
                                 ]
                             )
                             : null,
 
-                    'can_finalize_definition_functionally' =>
-                        $definitionFunctionalClosureAvailable,
+                    'can_finalize_definition_functionally' => $definitionFunctionalClosureAvailable,
 
-                    'definition_functional_finalize_endpoint' =>
-                        $definitionFunctionalClosureAvailable
+                    'definition_functional_finalize_endpoint' => $definitionFunctionalClosureAvailable
                             ? route(
                                 'admin.transformation360.implementation_requests.definition.functional_finalize',
                                 [
-                                    'implementationRequest' =>
-                                        $implementationRequest->id,
+                                    'implementationRequest' => $implementationRequest->id,
                                 ]
                             )
                             : null,
 
-                    'can_mutate' =>
-                        true,
+                    'can_mutate' => true,
 
-                    'assign_endpoint' =>
-                        route(
-                            'admin.transformation360.implementation_requests.assign',
-                            [
-                                'implementationRequest' =>
-                                    $context->id,
-                            ],
-                            false
-                        ),
+                    'assign_endpoint' => route(
+                        'admin.transformation360.implementation_requests.assign',
+                        [
+                            'implementationRequest' => $context->id,
+                        ],
+                        false
+                    ),
 
-                    'transition_endpoint' =>
-                        route(
-                            'admin.transformation360.implementation_requests.transition',
-                            [
-                                'implementationRequest' =>
-                                    $context->id,
-                            ],
-                            false
-                        ),
+                    'transition_endpoint' => route(
+                        'admin.transformation360.implementation_requests.transition',
+                        [
+                            'implementationRequest' => $context->id,
+                        ],
+                        false
+                    ),
 
-                    'allowed_transitions' =>
-                        $this->allowedAdminTransitions(
-                            (string) $context->status
-                        ),
+                    'allowed_transitions' => $this->allowedAdminTransitions(
+                        (string) $context->status
+                    ),
                 ],
             ]
         );
     }
-
 
     public function assign(
         Request $request,
@@ -2872,14 +2610,11 @@ final class AdminTransformationImplementationRequestController
 
         $message =
             match ($targetStatus) {
-                TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW =>
-                    'La solicitud fue recibida y está en revisión por LAUDA.',
+                TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW => 'La solicitud fue recibida y está en revisión por LAUDA.',
 
-                TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION =>
-                    'La solicitud pasó a preparación de definición.',
+                TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION => 'La solicitud pasó a preparación de definición.',
 
-                default =>
-                    'Estado de la solicitud actualizado.',
+                default => 'Estado de la solicitud actualizado.',
             };
 
         return back()->with(
@@ -2902,105 +2637,83 @@ final class AdminTransformationImplementationRequestController
         object $row
     ): array {
         return [
-            'id' =>
-                (int) $row->id,
+            'id' => (int) $row->id,
 
             'company' => [
-                'id' =>
-                    (int) $row->company_id,
+                'id' => (int) $row->company_id,
 
-                'name' =>
-                    (string) (
-                        $row->company_name
-                        ?: 'Empresa'
-                    ),
+                'name' => (string) (
+                    $row->company_name
+                    ?: 'Empresa'
+                ),
             ],
 
-            'assessment_id' =>
-                (int) $row->diagnosis_assessment_id,
+            'assessment_id' => (int) $row->diagnosis_assessment_id,
 
-            'plan_id' =>
-                (int) $row->transformation_implementation_plan_id,
+            'plan_id' => (int) $row->transformation_implementation_plan_id,
 
-            'phase_capability_id' =>
-                (int) $row->transformation_implementation_phase_capability_id,
+            'phase_capability_id' => (int) $row->transformation_implementation_phase_capability_id,
 
-            'capability_key' =>
-                (string) $row->capability_key,
+            'capability_key' => (string) $row->capability_key,
 
-            'capability_label' =>
-                (string) (
-                    $row->capability_label
-                    ?: $this->capabilityLabel(
-                        (string) $row->capability_key
-                    )
-                ),
+            'capability_label' => (string) (
+                $row->capability_label
+                ?: $this->capabilityLabel(
+                    (string) $row->capability_key
+                )
+            ),
 
-            'attempt' =>
-                (int) $row->attempt,
+            'attempt' => (int) $row->attempt,
 
-            'status' =>
-                (string) $row->status,
+            'status' => (string) $row->status,
 
-            'status_label' =>
-                $this->statusLabel(
-                    (string) $row->status
-                ),
+            'status_label' => $this->statusLabel(
+                (string) $row->status
+            ),
 
-            'tenant_note' =>
-                $row->tenant_note
+            'tenant_note' => $row->tenant_note
                     ? (string) $row->tenant_note
                     : null,
 
-            'requested_at' =>
-                $row->requested_at
+            'requested_at' => $row->requested_at
                     ? (string) $row->requested_at
                     : null,
 
-            'requested_by' =>
-                $row->requested_by_name
+            'requested_by' => $row->requested_by_name
                 || $row->requested_by_email
                     ? [
-                        'name' =>
-                            $row->requested_by_name
-                                ? (string) $row->requested_by_name
-                                : null,
+                    'name' => $row->requested_by_name
+                            ? (string) $row->requested_by_name
+                            : null,
 
-                        'email' =>
-                            $row->requested_by_email
-                                ? (string) $row->requested_by_email
-                                : null,
-                    ]
+                    'email' => $row->requested_by_email
+                            ? (string) $row->requested_by_email
+                            : null,
+                ]
                     : null,
 
-            'assigned_to' =>
-                $row->assigned_to_name
+            'assigned_to' => $row->assigned_to_name
                 || $row->assigned_to_email
                     ? [
-                        'name' =>
-                            $row->assigned_to_name
-                                ? (string) $row->assigned_to_name
-                                : null,
+                    'name' => $row->assigned_to_name
+                            ? (string) $row->assigned_to_name
+                            : null,
 
-                        'email' =>
-                            $row->assigned_to_email
-                                ? (string) $row->assigned_to_email
-                                : null,
-                    ]
+                    'email' => $row->assigned_to_email
+                            ? (string) $row->assigned_to_email
+                            : null,
+                ]
                     : null,
 
-            'detail_url' =>
-                route(
-                    'admin.transformation360.implementation_requests.show',
-                    [
-                        'implementationRequest' =>
-                            $row->id,
-                    ],
-                    false
-                ),
+            'detail_url' => route(
+                'admin.transformation360.implementation_requests.show',
+                [
+                    'implementationRequest' => $row->id,
+                ],
+                false
+            ),
         ];
     }
-
 
     private function allowedAdminTransitions(
         string $status
@@ -3014,8 +2727,7 @@ final class AdminTransformationImplementationRequestController
                 TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION,
             ],
 
-            default =>
-                [],
+            default => [],
         };
     }
 
@@ -3023,13 +2735,11 @@ final class AdminTransformationImplementationRequestController
     {
         return array_map(
             fn (string $status): array => [
-                'value' =>
-                    $status,
+                'value' => $status,
 
-                'label' =>
-                    $this->statusLabel(
-                        $status
-                    ),
+                'label' => $this->statusLabel(
+                    $status
+                ),
             ],
             TransformationImplementationRequestContract::STATUSES
         );
@@ -3039,32 +2749,23 @@ final class AdminTransformationImplementationRequestController
         string $status
     ): string {
         return match ($status) {
-            TransformationImplementationRequestContract::STATUS_REQUESTED =>
-                'Solicitud recibida',
+            TransformationImplementationRequestContract::STATUS_REQUESTED => 'Solicitud recibida',
 
-            TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW =>
-                'En revisión por LAUDA',
+            TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW => 'En revisión por LAUDA',
 
-            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION =>
-                'Definición en preparación',
+            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION => 'Definición en preparación',
 
-            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW =>
-                'Esperando revisión de la empresa',
+            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW => 'Esperando revisión de la empresa',
 
-            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED =>
-                'Ajustes solicitados',
+            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED => 'Ajustes solicitados',
 
-            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED =>
-                'Definición acordada',
+            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED => 'Definición acordada',
 
-            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL =>
-                'Lista para etapa comercial',
+            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL => 'Lista para etapa comercial',
 
-            TransformationImplementationRequestContract::STATUS_CANCELLED =>
-                'Cancelada',
+            TransformationImplementationRequestContract::STATUS_CANCELLED => 'Cancelada',
 
-            default =>
-                $status,
+            default => $status,
         };
     }
 
@@ -3072,11 +2773,9 @@ final class AdminTransformationImplementationRequestController
         string $capabilityKey
     ): string {
         return match ($capabilityKey) {
-            'data_transformation_bi' =>
-                'Datos e Inteligencia BI',
+            'data_transformation_bi' => 'Datos e Inteligencia BI',
 
-            default =>
-                $capabilityKey,
+            default => $capabilityKey,
         };
     }
 
@@ -3093,26 +2792,19 @@ final class AdminTransformationImplementationRequestController
         }
 
         return match ($eventType) {
-            'request_created' =>
-                'Solicitud creada',
+            'request_created' => 'Solicitud creada',
 
-            'request_assigned' =>
-                'Responsable asignado',
+            'request_assigned' => 'Responsable asignado',
 
-            'definition_created' =>
-                'Borrador funcional creado',
+            'definition_created' => 'Borrador funcional creado',
 
-            'definition_agreed_by_tenant' =>
-                'Acuerdo de Definición registrado',
+            'definition_agreed_by_tenant' => 'Acuerdo de Definición registrado',
 
-            'definition_functionally_finalized_by_lauda' =>
-                'Definición finalizada funcionalmente por LAUDA',
+            'definition_functionally_finalized_by_lauda' => 'Definición finalizada funcionalmente por LAUDA',
 
-            'request_ready_for_commercial_by_lauda' =>
-                'Solicitud lista para etapa comercial',
+            'request_ready_for_commercial_by_lauda' => 'Solicitud lista para etapa comercial',
 
-            default =>
-                'Actualización de la solicitud',
+            default => 'Actualización de la solicitud',
         };
     }
 
@@ -3154,41 +2846,33 @@ final class AdminTransformationImplementationRequestController
         return match ($transition) {
             TransformationImplementationRequestContract::STATUS_REQUESTED
                 .'|'
-                .TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW =>
-                    'Revisión iniciada por LAUDA',
+                .TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW => 'Revisión iniciada por LAUDA',
 
             TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW
                 .'|'
-                .TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION =>
-                    'Preparación de definición iniciada',
+                .TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION => 'Preparación de definición iniciada',
 
             TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
                 .'|'
-                .TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW =>
-                    'Definición enviada a revisión de la empresa',
+                .TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW => 'Definición enviada a revisión de la empresa',
 
             TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
                 .'|'
-                .TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED =>
-                    'Ajustes solicitados por la empresa',
+                .TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED => 'Ajustes solicitados por la empresa',
 
             TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED
                 .'|'
-                .TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION =>
-                    'Preparación de ajustes iniciada',
+                .TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION => 'Preparación de ajustes iniciada',
 
             TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
                 .'|'
-                .TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED =>
-                    'Definición acordada por la empresa',
+                .TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED => 'Definición acordada por la empresa',
 
             TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
                 .'|'
-                .TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL =>
-                    'Solicitud lista para etapa comercial',
+                .TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL => 'Solicitud lista para etapa comercial',
 
-            default =>
-                'Estado actualizado',
+            default => 'Estado actualizado',
         };
     }
 
@@ -3196,17 +2880,13 @@ final class AdminTransformationImplementationRequestController
         string $actorType
     ): string {
         return match ($actorType) {
-            'tenant_admin' =>
-                'Administrador de la empresa',
+            'tenant_admin' => 'Administrador de la empresa',
 
-            'lauda_admin' =>
-                'Admin LAUDA',
+            'lauda_admin' => 'Admin LAUDA',
 
-            'system' =>
-                'Sistema',
+            'system' => 'Sistema',
 
-            default =>
-                $actorType,
+            default => $actorType,
         };
     }
 

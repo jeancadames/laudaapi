@@ -5,7 +5,7 @@ it('presents the definition creation block with user facing spanish labels', fun
 
     $page = file_get_contents(
         $projectRoot
-        . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue'
+        .'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue'
     );
 
     expect($page)

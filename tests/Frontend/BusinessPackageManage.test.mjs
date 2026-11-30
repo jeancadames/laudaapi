@@ -27,9 +27,9 @@ async function load(contents) {
 }
 
 const samples = await load(`export * from ${JSON.stringify(contractPath())};`);
-const { useBusinessPackageChange, createManageClient, appRows, changeProgress, purchaseIdFrom, replacementStart, purchaseView, periodFacts, orderedNames } = await load(`
+const { useBusinessPackageChange, createManageClient, appRows, changeProgress, purchaseIdFrom, replacementStart, purchaseView, periodFacts, orderedNames, changeDate, contractTimeZone } = await load(`
     export { useBusinessPackageChange } from '@/composables/useBusinessPackageChange';
-    export { appRows, changeProgress, createManageClient, orderedNames, periodFacts, purchaseIdFrom, replacementStart } from '@/lib/businessPackageManage';
+    export { appRows, changeDate, changeProgress, contractTimeZone, createManageClient, orderedNames, periodFacts, purchaseIdFrom, replacementStart } from '@/lib/businessPackageManage';
     export { purchaseView } from '@/lib/businessPurchaseStatus';
 `);
 
@@ -371,4 +371,41 @@ test('identificador de la compra nueva desde purchase_url', () => {
     assert.equal(purchaseIdFrom('/app/business/self-service?compra=0b9a5a3e-9c0e-4bb5-9d9e-1d4d1d0c0b11'), '0b9a5a3e-9c0e-4bb5-9d9e-1d4d1d0c0b11');
     assert.equal(purchaseIdFrom(null), null);
     assert.equal(purchaseIdFrom('/x?compra=../otra'), null);
+});
+
+test('zona contractual: «Ver mi paquete» y «Administrar» muestran el mismo día (contrato en Tokio)', () => {
+    // 16:00 UTC: 23 de diciembre en Tokio, todavía 22 en Santo Domingo.
+    const START = '2026-12-22T16:00:00Z';
+    const UNTIL = '2027-01-22T20:00:00Z';
+    const money = (cents) => `RD$${cents / 100}`;
+    const now = Date.parse('2026-12-01T12:00:00Z');
+    const purchase = (extra = {}) => ({
+        purchase_id: 'n', invoice_number: 'F-2', currency: 'DOP', summary: { ...samples.preview, effective_at: START },
+        balance_cents: 0, payment: { status: 'paid', action: null }, previous_package_url: '/self-service/p1/manage', manage_url: null,
+        access: [{ product: 'ecf', status: 'pending', message: 'Podrás activar el nuevo paquete al terminar el período que ya pagaste.', action: null }],
+        current_period: { total_cents: 300000, access_until: UNTIL },
+        scheduled_change: { effective_at: START, products: ['ecf'], manage_url: '/self-service/p1/manage' },
+        ...extra,
+    });
+    const paidUntil = (p) => periodFacts(p.current_period, 'monthly', money, contractTimeZone(p), now).map((f) => `${f.label}: ${f.value}`)[1];
+
+    // Zona: la del servidor; Santo Domingo si falta o no es válida.
+    assert.equal(contractTimeZone(purchase({ timezone: 'Asia/Tokyo' })), 'Asia/Tokyo');
+    assert.equal(contractTimeZone(purchase()), 'America/Santo_Domingo', 'respuesta antigua sin zona');
+    assert.equal(contractTimeZone(purchase({ timezone: null })), 'America/Santo_Domingo');
+    assert.equal(contractTimeZone(purchase({ timezone: 'Marte/Base' })), 'America/Santo_Domingo');
+
+    // Contrato en Tokio: mismo día que «Administrar» (plan.timezone).
+    const tokyo = purchase({ timezone: 'Asia/Tokyo' });
+    const manage = { ...plan(), timezone: 'Asia/Tokyo' };
+    assert.equal(changeDate(START, contractTimeZone(tokyo), false), changeDate(START, manage.timezone, false));
+    assert.equal(changeDate(tokyo.scheduled_change.effective_at, contractTimeZone(tokyo), false), '23 de diciembre de 2026');
+    assert.match(purchaseView(tokyo).message, /23 de diciembre de 2026/, 'aviso de reemplazo');
+    assert.equal(paidUntil(tokyo), 'Acceso pagado hasta: 23 de enero de 2027');
+
+    // Respuesta antigua sin zona: Santo Domingo.
+    const old = purchase();
+    assert.match(purchaseView(old).message, /22 de diciembre de 2026/);
+    assert.equal(changeDate(old.scheduled_change.effective_at, contractTimeZone(old), false), '22 de diciembre de 2026');
+    assert.equal(paidUntil(old), 'Acceso pagado hasta: 22 de enero de 2027');
 });

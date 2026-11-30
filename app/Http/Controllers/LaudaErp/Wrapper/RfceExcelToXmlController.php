@@ -23,7 +23,7 @@ final class RfceExcelToXmlController extends Controller
 
         // ✅ TODO en private (mismo disk que el ZIP)
         $storedRel = $request->file('file')->store('dgii/uploads', 'private');
-        $inputAbs  = Storage::disk('private')->path($storedRel);
+        $inputAbs = Storage::disk('private')->path($storedRel);
 
         $zipRelPath = $service->convertToZip($inputAbs, 'compact', $company->id);
 
@@ -36,10 +36,14 @@ final class RfceExcelToXmlController extends Controller
     {
         $rel = ltrim((string) $request->query('path', ''), '/');
 
-        if ($rel === '' || str_contains($rel, '..')) abort(404);
+        if ($rel === '' || str_contains($rel, '..')) {
+            abort(404);
+        }
 
         $disk = Storage::disk('private');
-        if (!$disk->exists($rel)) abort(404);
+        if (! $disk->exists($rel)) {
+            abort(404);
+        }
 
         return $disk->download($rel, basename($rel), [
             'Content-Type' => 'application/zip',

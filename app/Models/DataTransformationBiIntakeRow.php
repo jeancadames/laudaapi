@@ -23,17 +23,13 @@ class DataTransformationBiIntakeRow extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_intake_batch_id' =>
-                'integer',
+            'data_transformation_bi_intake_batch_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'source_row_number' =>
-                'integer',
+            'source_row_number' => 'integer',
 
-            'row_payload' =>
-                'array',
+            'row_payload' => 'array',
         ];
     }
 

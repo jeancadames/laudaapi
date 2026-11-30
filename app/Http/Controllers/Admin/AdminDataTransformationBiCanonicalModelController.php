@@ -13,8 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-final class AdminDataTransformationBiCanonicalModelController
-    extends Controller
+final class AdminDataTransformationBiCanonicalModelController extends Controller
 {
     /**
      * Read-only Admin LAUDA workspace.
@@ -74,20 +73,16 @@ final class AdminDataTransformationBiCanonicalModelController
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Modelo canónico preparado correctamente.',
+            'message' => 'Modelo canónico preparado correctamente.',
 
-            'registry_id' =>
-                (int) $registry->getKey(),
+            'registry_id' => (int) $registry->getKey(),
 
-            'workspace' =>
-                $service->workspace(
-                    $implementationRequest,
-                    $actor
-                ),
+            'workspace' => $service->workspace(
+                $implementationRequest,
+                $actor
+            ),
         ]);
     }
 
@@ -153,20 +148,16 @@ final class AdminDataTransformationBiCanonicalModelController
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Entidad canónica creada correctamente.',
+            'message' => 'Entidad canónica creada correctamente.',
 
-            'entity_id' =>
-                (int) $entity->getKey(),
+            'entity_id' => (int) $entity->getKey(),
 
-            'workspace' =>
-                $service->workspace(
-                    $implementationRequest,
-                    $actor
-                ),
+            'workspace' => $service->workspace(
+                $implementationRequest,
+                $actor
+            ),
         ]);
     }
 
@@ -268,17 +259,14 @@ final class AdminDataTransformationBiCanonicalModelController
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Campos canónicos actualizados correctamente.',
+            'message' => 'Campos canónicos actualizados correctamente.',
 
-            'workspace' =>
-                $service->workspace(
-                    $implementationRequest,
-                    $actor
-                ),
+            'workspace' => $service->workspace(
+                $implementationRequest,
+                $actor
+            ),
         ]);
     }
 
@@ -382,17 +370,14 @@ final class AdminDataTransformationBiCanonicalModelController
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Relaciones canónicas actualizadas correctamente.',
+            'message' => 'Relaciones canónicas actualizadas correctamente.',
 
-            'workspace' =>
-                $service->workspace(
-                    $implementationRequest,
-                    $actor
-                ),
+            'workspace' => $service->workspace(
+                $implementationRequest,
+                $actor
+            ),
         ]);
     }
 
@@ -435,23 +420,18 @@ final class AdminDataTransformationBiCanonicalModelController
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Modelo canónico publicado correctamente.',
+            'message' => 'Modelo canónico publicado correctamente.',
 
-            'registry_id' =>
-                (int) $published->getKey(),
+            'registry_id' => (int) $published->getKey(),
 
-            'version' =>
-                (int) $published->version,
+            'version' => (int) $published->version,
 
-            'workspace' =>
-                $service->workspace(
-                    $implementationRequest,
-                    $actor
-                ),
+            'workspace' => $service->workspace(
+                $implementationRequest,
+                $actor
+            ),
         ]);
     }
 
@@ -554,14 +534,12 @@ final class AdminDataTransformationBiCanonicalModelController
         DataTransformationBiCanonicalModelService $service
     ): JsonResponse {
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'workspace' =>
-                $service->workspace(
-                    $implementationRequest,
-                    $actor
-                ),
+            'workspace' => $service->workspace(
+                $implementationRequest,
+                $actor
+            ),
         ]);
     }
 
@@ -571,14 +549,11 @@ final class AdminDataTransformationBiCanonicalModelController
     ): JsonResponse {
         return response()->json(
             [
-                'ok' =>
-                    false,
+                'ok' => false,
 
-                'message' =>
-                    $message,
+                'message' => $message,
 
-                'errors' =>
-                    $exception->errors(),
+                'errors' => $exception->errors(),
             ],
             422
         );

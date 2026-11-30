@@ -3,8 +3,9 @@
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
+use Tests\Support\RefreshAccountDatabase;
 
-uses(\Tests\Support\RefreshAccountDatabase::class);
+uses(RefreshAccountDatabase::class);
 
 test('reset password link screen can be rendered', function () {
     $response = $this->get(route('password.request'));

@@ -5,6 +5,7 @@ import { computed } from 'vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
+import CompanySwitcher from '@/components/portal/CompanySwitcher.vue';
 import {
     Sidebar,
     SidebarContent,
@@ -286,6 +287,13 @@ const brandCaption = computed(() => {
                     {{ companyName }}
                 </p>
 
+                <p
+                    v-if="tenantMode !== 'subscriber.admin'"
+                    class="mt-1 text-[11px] text-white/60"
+                >
+                    Entras con acceso de usuario
+                </p>
+
                 <div
                     v-if="tenantMode === 'subscriber.admin'"
                     class="mt-2 inline-flex max-w-full items-center rounded-md bg-white/5 px-2 py-1 text-[10px] text-white/65"
@@ -302,6 +310,8 @@ const brandCaption = computed(() => {
                         Agregar
                     </Link>
                 </div>
+
+                <CompanySwitcher />
             </div>
         </SidebarHeader>
 

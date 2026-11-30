@@ -32,7 +32,9 @@ use RuntimeException;
 final class DiagnosisRoadmapQualityTest extends TestCase
 {
     private array $previous;
+
     private array $modelState;
+
     private Container $app;
 
     protected function setUp(): void
@@ -67,9 +69,14 @@ final class DiagnosisRoadmapQualityTest extends TestCase
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->previous[1]);
         (new ReflectionProperty(Facade::class, 'resolvedInstance'))->setValue(null, $this->previous[2]);
-        if ($this->previous[3]) Model::setConnectionResolver($this->previous[3]);
-        else Model::unsetConnectionResolver();
-        foreach ($this->modelState as $name => $value) (new ReflectionProperty(Model::class, $name))->setValue(null, $value);
+        if ($this->previous[3]) {
+            Model::setConnectionResolver($this->previous[3]);
+        } else {
+            Model::unsetConnectionResolver();
+        }
+        foreach ($this->modelState as $name => $value) {
+            (new ReflectionProperty(Model::class, $name))->setValue(null, $value);
+        }
         parent::tearDown();
     }
 
@@ -157,26 +164,51 @@ final class DiagnosisRoadmapQualityTest extends TestCase
         $payload = $this->generated();
         $first = $payload['initiatives'][0]['id'];
         switch ($case) {
-            case 'empty': $payload['initiatives'] = []; break;
-            case 'missing': $payload['initiatives'][1]['dependencies'][] = 'MISSING-01'; break;
-            case 'duplicate_id': $payload['initiatives'][1]['id'] = $first; break;
-            case 'duplicate_reference': $payload['initiatives'][1]['dependencies'] = [$first, $first]; break;
-            case 'self': $payload['initiatives'][0]['dependencies'] = [$first]; break;
-            case 'cycle': $payload['initiatives'][0]['dependencies'] = [$payload['initiatives'][1]['id']]; $payload['initiatives'][1]['dependencies'] = [$first]; break;
-            case 'long_cycle': $payload['initiatives'][0]['dependencies'] = [$payload['initiatives'][2]['id']]; $payload['initiatives'][1]['dependencies'] = [$first]; $payload['initiatives'][2]['dependencies'] = [$payload['initiatives'][1]['id']]; break;
-            case 'phase': $payload['initiatives'][1]['phase'] = 0; break;
-            case 'prerequisite_later_phase': $payload['initiatives'][0]['phase'] = 4; $payload['initiatives'][0]['horizon'] = '181-365 días'; break;
-            case 'order': [$payload['initiatives'][0], $payload['initiatives'][1]] = [$payload['initiatives'][1], $payload['initiatives'][0]]; break;
-            case 'reverse_dependency': $payload['initiatives'][0]['dependencies'] = [$payload['initiatives'][array_key_last($payload['initiatives'])]['id']]; $payload['initiatives'][array_key_last($payload['initiatives'])]['dependencies'] = []; break;
-            case 'sequence': $payload['initiatives'][1]['sequence'] = 1; break;
-            case 'horizon': $payload['initiatives'][0]['horizon'] = '91-180 días'; break;
-            case 'phase_duplicate': $payload['phases'][0]['initiative_ids'][] = $first; break;
-            case 'phase_unknown': $payload['phases'][0]['initiative_ids'][] = 'MISSING-01'; break;
-            case 'phase_missing': $payload['phases'][0]['initiative_ids'] = []; break;
-            case 'phase_order': $payload['phases'] = array_reverse($payload['phases']); break;
-            case 'malformed': $payload['initiatives'][0]['dependencies'] = 'STR-01'; break;
-            case 'malformed_item': $payload['initiatives'][0] = 'STR-01'; break;
-            case 'nonlist': $payload['initiatives'] = ['STR-01' => $payload['initiatives'][0]]; break;
+            case 'empty': $payload['initiatives'] = [];
+                break;
+            case 'missing': $payload['initiatives'][1]['dependencies'][] = 'MISSING-01';
+                break;
+            case 'duplicate_id': $payload['initiatives'][1]['id'] = $first;
+                break;
+            case 'duplicate_reference': $payload['initiatives'][1]['dependencies'] = [$first, $first];
+                break;
+            case 'self': $payload['initiatives'][0]['dependencies'] = [$first];
+                break;
+            case 'cycle': $payload['initiatives'][0]['dependencies'] = [$payload['initiatives'][1]['id']];
+                $payload['initiatives'][1]['dependencies'] = [$first];
+                break;
+            case 'long_cycle': $payload['initiatives'][0]['dependencies'] = [$payload['initiatives'][2]['id']];
+                $payload['initiatives'][1]['dependencies'] = [$first];
+                $payload['initiatives'][2]['dependencies'] = [$payload['initiatives'][1]['id']];
+                break;
+            case 'phase': $payload['initiatives'][1]['phase'] = 0;
+                break;
+            case 'prerequisite_later_phase': $payload['initiatives'][0]['phase'] = 4;
+                $payload['initiatives'][0]['horizon'] = '181-365 días';
+                break;
+            case 'order': [$payload['initiatives'][0], $payload['initiatives'][1]] = [$payload['initiatives'][1], $payload['initiatives'][0]];
+                break;
+            case 'reverse_dependency': $payload['initiatives'][0]['dependencies'] = [$payload['initiatives'][array_key_last($payload['initiatives'])]['id']];
+                $payload['initiatives'][array_key_last($payload['initiatives'])]['dependencies'] = [];
+                break;
+            case 'sequence': $payload['initiatives'][1]['sequence'] = 1;
+                break;
+            case 'horizon': $payload['initiatives'][0]['horizon'] = '91-180 días';
+                break;
+            case 'phase_duplicate': $payload['phases'][0]['initiative_ids'][] = $first;
+                break;
+            case 'phase_unknown': $payload['phases'][0]['initiative_ids'][] = 'MISSING-01';
+                break;
+            case 'phase_missing': $payload['phases'][0]['initiative_ids'] = [];
+                break;
+            case 'phase_order': $payload['phases'] = array_reverse($payload['phases']);
+                break;
+            case 'malformed': $payload['initiatives'][0]['dependencies'] = 'STR-01';
+                break;
+            case 'malformed_item': $payload['initiatives'][0] = 'STR-01';
+                break;
+            case 'nonlist': $payload['initiatives'] = ['STR-01' => $payload['initiatives'][0]];
+                break;
         }
         $report = new DiagnosisRoadmapPublicationProbe(['status' => 'draft', 'roadmap' => $payload]);
         $before = $report->getAttributes();
@@ -286,11 +318,19 @@ final class DiagnosisRoadmapQualityTest extends TestCase
         $before = $roadmap->getAttributes();
         $service = new DiagnosisDetailedRoadmapService(new DiagnosisDetailedRoadmapGenerator);
         foreach (['regenerateDraft', 'publish', 'markUnderReview'] as $method) {
-            try { $service->{$method}($roadmap, new User); self::fail('Published history must remain intact'); }
-            catch (ValidationException) { self::assertSame($before, $roadmap->getAttributes()); }
+            try {
+                $service->{$method}($roadmap, new User);
+                self::fail('Published history must remain intact');
+            } catch (ValidationException) {
+                self::assertSame($before, $roadmap->getAttributes());
+            }
         }
-        try { $service->saveReviewNotes($roadmap, new User, 'No alterar historia'); self::fail('Published history must remain intact'); }
-        catch (ValidationException) { self::assertSame($before, $roadmap->getAttributes()); }
+        try {
+            $service->saveReviewNotes($roadmap, new User, 'No alterar historia');
+            self::fail('Published history must remain intact');
+        } catch (ValidationException) {
+            self::assertSame($before, $roadmap->getAttributes());
+        }
         $rules = (new UpdateDiagnosisDetailedRoadmapReviewRequest)->rules();
         self::assertSame(['review_notes'], array_keys($rules));
         $validated = $this->app['validator']->make(['review_notes' => 'Revisar prerrequisitos', 'initiatives' => []], $rules)->validated();
@@ -332,10 +372,16 @@ final class DiagnosisRoadmapReadinessMemory extends MySqlConnection
 
     public function select($query, $bindings = [], $useReadPdo = true)
     {
-        if (str_contains($query, 'from `diagnosis_detailed_roadmaps`')) return [['id' => 80, 'version' => 1, 'status' => 'draft', 'roadmap' => json_encode($this->payload)]];
-        if (str_contains($query, 'from `diagnosis_expanded_reports`')) return [['id' => 70, 'version' => 1, 'status' => 'published', 'published_at' => '2026-11-03 00:00:00']];
+        if (str_contains($query, 'from `diagnosis_detailed_roadmaps`')) {
+            return [['id' => 80, 'version' => 1, 'status' => 'draft', 'roadmap' => json_encode($this->payload)]];
+        }
+        if (str_contains($query, 'from `diagnosis_expanded_reports`')) {
+            return [['id' => 70, 'version' => 1, 'status' => 'published', 'published_at' => '2026-11-03 00:00:00']];
+        }
         foreach (['diagnosis_access_requests', 'transformation_implementation_plans', 'diagnosis_deliverable_validations'] as $table) {
-            if (str_contains($query, 'from `'.$table.'`')) return [];
+            if (str_contains($query, 'from `'.$table.'`')) {
+                return [];
+            }
         }
         throw new RuntimeException('Unexpected query in pure readiness QA: '.$query);
     }

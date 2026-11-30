@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class DataTransformationBiTenantPublishedHistoryContractTest
-    extends TestCase
+final class DataTransformationBiTenantPublishedHistoryContractTest extends TestCase
 {
     public function test_history_is_company_scoped_and_published_only(): void
     {

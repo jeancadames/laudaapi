@@ -18,14 +18,11 @@ final class TransformationCapabilityNeedEvaluationService
         return TransformationCapabilityNeedEvaluation::query()
             ->firstOrCreate(
                 [
-                    'transformation_capability_need_id' =>
-                        $need->id,
+                    'transformation_capability_need_id' => $need->id,
                 ],
                 [
-                    'status' =>
-                        TransformationCapabilityNeedEvaluation::STATUS_PENDING,
-                    'generation_version' =>
-                        0,
+                    'status' => TransformationCapabilityNeedEvaluation::STATUS_PENDING,
+                    'generation_version' => 0,
                 ]
             );
     }
@@ -91,8 +88,7 @@ final class TransformationCapabilityNeedEvaluationService
                 : []
         )
             ->map(
-                fn ($question) =>
-                    trim((string) $question)
+                fn ($question) => trim((string) $question)
             )
             ->filter()
             ->values()
@@ -128,12 +124,9 @@ final class TransformationCapabilityNeedEvaluationService
                 if (! $evaluation) {
                     $evaluation =
                         TransformationCapabilityNeedEvaluation::create([
-                            'transformation_capability_need_id' =>
-                                $need->id,
-                            'status' =>
-                                TransformationCapabilityNeedEvaluation::STATUS_PENDING,
-                            'generation_version' =>
-                                0,
+                            'transformation_capability_need_id' => $need->id,
+                            'status' => TransformationCapabilityNeedEvaluation::STATUS_PENDING,
+                            'generation_version' => 0,
                         ]);
                 }
 
@@ -142,73 +135,55 @@ final class TransformationCapabilityNeedEvaluationService
                     + 1;
 
                 $evaluation->forceFill([
-                    'status' =>
-                        $evaluation->status
+                    'status' => $evaluation->status
                             === TransformationCapabilityNeedEvaluation::STATUS_EVALUATED
                                 ? TransformationCapabilityNeedEvaluation::STATUS_EVALUATED
                                 : TransformationCapabilityNeedEvaluation::STATUS_DRAFT_GENERATED,
 
-                    'suggested_result' =>
-                        $suggestedResult,
+                    'suggested_result' => $suggestedResult,
 
-                    'suggested_findings' =>
-                        $this->nullableString(
-                            $draft['suggested_findings']
-                            ?? null
-                        ),
+                    'suggested_findings' => $this->nullableString(
+                        $draft['suggested_findings']
+                        ?? null
+                    ),
 
-                    'suggested_recommendation' =>
-                        $this->nullableString(
-                            $draft['suggested_recommendation']
-                            ?? null
-                        ),
+                    'suggested_recommendation' => $this->nullableString(
+                        $draft['suggested_recommendation']
+                        ?? null
+                    ),
 
-                    'suggested_priority' =>
-                        $suggestedPriority,
+                    'suggested_priority' => $suggestedPriority,
 
-                    'suggested_questions' =>
-                        $questions,
+                    'suggested_questions' => $questions,
 
-                    'generation_context' =>
-                        $generationContext,
+                    'generation_context' => $generationContext,
 
-                    'generation_version' =>
-                        $nextVersion,
+                    'generation_version' => $nextVersion,
 
-                    'generated_at' =>
-                        now(),
+                    'generated_at' => now(),
                 ])->save();
 
                 AuditService::log(
                     'transformation_capability_need_evaluation_draft_generated',
                     $evaluation,
                     [
-                        'company_id' =>
-                            $need->activation?->company_id,
+                        'company_id' => $need->activation?->company_id,
 
-                        'activation_id' =>
-                            $need->transformation_capability_activation_id,
+                        'activation_id' => $need->transformation_capability_activation_id,
 
-                        'need_id' =>
-                            $need->id,
+                        'need_id' => $need->id,
 
-                        'need_key' =>
-                            $need->need_key,
+                        'need_key' => $need->need_key,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'suggested_result' =>
-                            $suggestedResult,
+                        'suggested_result' => $suggestedResult,
 
-                        'generation_version' =>
-                            $nextVersion,
+                        'generation_version' => $nextVersion,
 
-                        'human_decision_changed' =>
-                            false,
+                        'human_decision_changed' => false,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
                     ]
                 );
 
@@ -325,65 +300,47 @@ final class TransformationCapabilityNeedEvaluationService
                 if (! $evaluation) {
                     $evaluation =
                         TransformationCapabilityNeedEvaluation::create([
-                            'transformation_capability_need_id' =>
-                                $need->id,
-                            'status' =>
-                                TransformationCapabilityNeedEvaluation::STATUS_PENDING,
-                            'generation_version' =>
-                                0,
+                            'transformation_capability_need_id' => $need->id,
+                            'status' => TransformationCapabilityNeedEvaluation::STATUS_PENDING,
+                            'generation_version' => 0,
                         ]);
                 }
 
                 $evaluation->forceFill([
-                    'status' =>
-                        TransformationCapabilityNeedEvaluation::STATUS_EVALUATED,
+                    'status' => TransformationCapabilityNeedEvaluation::STATUS_EVALUATED,
 
-                    'result' =>
-                        $result,
+                    'result' => $result,
 
-                    'findings' =>
-                        $findings,
+                    'findings' => $findings,
 
-                    'recommendation' =>
-                        $recommendation,
+                    'recommendation' => $recommendation,
 
-                    'priority' =>
-                        $priority,
+                    'priority' => $priority,
 
-                    'evaluated_by_user_id' =>
-                        $actor->id,
+                    'evaluated_by_user_id' => $actor->id,
 
-                    'evaluated_at' =>
-                        now(),
+                    'evaluated_at' => now(),
                 ])->save();
 
                 AuditService::log(
                     'transformation_capability_need_evaluated',
                     $evaluation,
                     [
-                        'company_id' =>
-                            $need->activation?->company_id,
+                        'company_id' => $need->activation?->company_id,
 
-                        'activation_id' =>
-                            $need->transformation_capability_activation_id,
+                        'activation_id' => $need->transformation_capability_activation_id,
 
-                        'need_id' =>
-                            $need->id,
+                        'need_id' => $need->id,
 
-                        'need_key' =>
-                            $need->need_key,
+                        'need_key' => $need->need_key,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'result' =>
-                            $result,
+                        'result' => $result,
 
-                        'priority' =>
-                            $priority,
+                        'priority' => $priority,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
                     ]
                 );
 
@@ -448,67 +405,48 @@ final class TransformationCapabilityNeedEvaluationService
                         : TransformationCapabilityNeedEvaluation::STATUS_PENDING;
 
                 $evaluation->forceFill([
-                    'status' =>
-                        $newStatus,
+                    'status' => $newStatus,
 
-                    'result' =>
-                        null,
+                    'result' => null,
 
-                    'findings' =>
-                        null,
+                    'findings' => null,
 
-                    'recommendation' =>
-                        null,
+                    'recommendation' => null,
 
-                    'priority' =>
-                        null,
+                    'priority' => null,
 
-                    'evaluated_by_user_id' =>
-                        null,
+                    'evaluated_by_user_id' => null,
 
-                    'evaluated_at' =>
-                        null,
+                    'evaluated_at' => null,
                 ])->save();
 
                 AuditService::log(
                     'transformation_capability_need_evaluation_reset',
                     $evaluation,
                     [
-                        'company_id' =>
-                            $need->activation?->company_id,
+                        'company_id' => $need->activation?->company_id,
 
-                        'activation_id' =>
-                            $need->transformation_capability_activation_id,
+                        'activation_id' => $need->transformation_capability_activation_id,
 
-                        'need_id' =>
-                            $need->id,
+                        'need_id' => $need->id,
 
-                        'need_key' =>
-                            $need->need_key,
+                        'need_key' => $need->need_key,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'previous_result' =>
-                            $previousResult,
+                        'previous_result' => $previousResult,
 
-                        'previous_priority' =>
-                            $previousPriority,
+                        'previous_priority' => $previousPriority,
 
-                        'new_status' =>
-                            $newStatus,
+                        'new_status' => $newStatus,
 
-                        'generated_draft_preserved' =>
-                            $hasGeneratedDraft,
+                        'generated_draft_preserved' => $hasGeneratedDraft,
 
-                        'generation_version' =>
-                            (int) $evaluation->generation_version,
+                        'generation_version' => (int) $evaluation->generation_version,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
 
-                        'activation_status_changed' =>
-                            false,
+                        'activation_status_changed' => false,
                     ]
                 );
 
@@ -517,7 +455,6 @@ final class TransformationCapabilityNeedEvaluationService
             3
         );
     }
-
 
     public function summaryForActivation(
         TransformationCapabilityActivation $activation
@@ -528,45 +465,34 @@ final class TransformationCapabilityNeedEvaluationService
             ->get();
 
         $evaluated = $needs->filter(
-            fn (TransformationCapabilityNeed $need): bool =>
-                $need->evaluation?->status
+            fn (TransformationCapabilityNeed $need): bool => $need->evaluation?->status
                     === TransformationCapabilityNeedEvaluation::STATUS_EVALUATED
         );
 
         return [
-            'total' =>
-                $needs->count(),
+            'total' => $needs->count(),
 
-            'evaluated' =>
-                $evaluated->count(),
+            'evaluated' => $evaluated->count(),
 
-            'pending' =>
-                $needs->count()
+            'pending' => $needs->count()
                     - $evaluated->count(),
 
-            'requires_attention' =>
-                $evaluated->filter(
-                    fn (TransformationCapabilityNeed $need): bool =>
-                        $need->evaluation?->result
-                            === TransformationCapabilityNeedEvaluation::RESULT_REQUIRES_ATTENTION
-                )->count(),
+            'requires_attention' => $evaluated->filter(
+                fn (TransformationCapabilityNeed $need): bool => $need->evaluation?->result
+                        === TransformationCapabilityNeedEvaluation::RESULT_REQUIRES_ATTENTION
+            )->count(),
 
-            'adequate' =>
-                $evaluated->filter(
-                    fn (TransformationCapabilityNeed $need): bool =>
-                        $need->evaluation?->result
-                            === TransformationCapabilityNeedEvaluation::RESULT_ADEQUATE
-                )->count(),
+            'adequate' => $evaluated->filter(
+                fn (TransformationCapabilityNeed $need): bool => $need->evaluation?->result
+                        === TransformationCapabilityNeedEvaluation::RESULT_ADEQUATE
+            )->count(),
 
-            'not_applicable' =>
-                $evaluated->filter(
-                    fn (TransformationCapabilityNeed $need): bool =>
-                        $need->evaluation?->result
-                            === TransformationCapabilityNeedEvaluation::RESULT_NOT_APPLICABLE
-                )->count(),
+            'not_applicable' => $evaluated->filter(
+                fn (TransformationCapabilityNeed $need): bool => $need->evaluation?->result
+                        === TransformationCapabilityNeedEvaluation::RESULT_NOT_APPLICABLE
+            )->count(),
 
-            'all_evaluated' =>
-                $needs->isNotEmpty()
+            'all_evaluated' => $needs->isNotEmpty()
                 && $evaluated->count()
                     === $needs->count(),
         ];

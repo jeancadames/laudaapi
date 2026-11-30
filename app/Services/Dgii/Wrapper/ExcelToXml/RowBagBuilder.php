@@ -53,10 +53,14 @@ final class RowBagBuilder
 
         foreach ($rowValuesByColIndex as $colIndex => $valueRaw) {
             $headerRaw = $headersByColIndex[$colIndex] ?? null;
-            if (!$headerRaw) continue;
+            if (! $headerRaw) {
+                continue;
+            }
 
             $headerRaw = $this->normalizeHeader((string) $headerRaw);
-            if ($headerRaw === '') continue;
+            if ($headerRaw === '') {
+                continue;
+            }
 
             if ($this->isIgnoredHeader($headerRaw)) {
                 continue;
@@ -65,10 +69,14 @@ final class RowBagBuilder
             $value = $this->normalizeCellValue($valueRaw);
 
             // Regla máxima: #e o vacío => no se incluye
-            if ($this->isSkippableCellValue($value)) continue;
+            if ($this->isSkippableCellValue($value)) {
+                continue;
+            }
 
             [$path, $idxKey] = $this->resolveHeaderToPathAndIdxKey($headerRaw, $index, $warnings);
-            if ($path === null) continue;
+            if ($path === null) {
+                continue;
+            }
 
             $bag[$path][$idxKey] = $value;
         }
@@ -80,12 +88,14 @@ final class RowBagBuilder
     {
         $header = $this->normalizeHeader($header);
         $originalBaseLower = mb_strtolower($this->stripAllIndicesAndPath($header));
+
         return isset($this->ignoreHeadersLower[$originalBaseLower]);
     }
 
     public function isSkippableCellValue($value): bool
     {
         $value = $this->normalizeCellValue($value);
+
         return $value === null || $value === '' || $value === '#e';
     }
 
@@ -105,12 +115,16 @@ final class RowBagBuilder
     private function normalizeHeader(string $h): string
     {
         $h = str_replace("\xC2\xA0", ' ', $h);
+
         return trim($h);
     }
 
     private function normalizeCellValue($value): ?string
     {
-        if ($value === null) return null;
+        if ($value === null) {
+            return null;
+        }
+
         return trim((string) $value);
     }
 
@@ -128,22 +142,31 @@ final class RowBagBuilder
 
             foreach ($segments as $seg) {
                 $seg = trim($seg);
-                if ($seg === '') continue;
+                if ($seg === '') {
+                    continue;
+                }
 
                 [$name, $segIdxs] = $this->splitNameAndIndices($seg);
                 $name = $this->applyAlias($name);
 
                 $names[] = $name;
-                foreach ($segIdxs as $i) $indices[] = $i;
+                foreach ($segIdxs as $i) {
+                    $indices[] = $i;
+                }
             }
 
-            if (empty($indices)) $indices = [1];
+            if (empty($indices)) {
+                $indices = [1];
+            }
+
             return [implode('.', $names), $this->indicesToIdxKey($indices)];
         }
 
         // Header plano: ENCF, NumeroLinea[2], TipoCodigo[4][1], NumeroLineaDoR[3], etc.
         [$originalName, $indices] = $this->splitNameAndIndices($header);
-        if (empty($indices)) $indices = [1];
+        if (empty($indices)) {
+            $indices = [1];
+        }
 
         $originalLower = mb_strtolower(trim($originalName));
 
@@ -174,11 +197,12 @@ final class RowBagBuilder
         }
 
         $warnings[] = "Header '{$header}' no encontrado como leaf en XSD.";
+
         return [null, '1'];
     }
 
     /**
-     * @param int[] $indices
+     * @param  int[]  $indices
      * @param array<int, array{
      *     path:string,
      *     leaf:string,
@@ -216,7 +240,7 @@ final class RowBagBuilder
         // 3) Si sigue ambiguo, intentar preferencia general por leaf sobre el subconjunto filtrado.
         $prefLeaf = $this->preferredLeafPath[mb_strtolower($leafName)] ?? null;
         if ($prefLeaf) {
-            if (!empty($byDepth) && $this->candidatePathExists($prefLeaf, $byDepth)) {
+            if (! empty($byDepth) && $this->candidatePathExists($prefLeaf, $byDepth)) {
                 return $prefLeaf;
             }
 
@@ -230,9 +254,9 @@ final class RowBagBuilder
             "Header ambiguo '%s': leaf '%s' existe en múltiples rutas y ninguna pudo resolverse de forma segura por contexto. Índices=%s | candidatos=%s",
             $header,
             $leafName,
-            '[' . implode(',', $indices) . ']',
+            '['.implode(',', $indices).']',
             implode(' | ', array_map(
-                static fn (array $candidate): string => $candidate['path'] . ' {depth=' . $candidate['repeatable_depth'] . '}',
+                static fn (array $candidate): string => $candidate['path'].' {depth='.$candidate['repeatable_depth'].'}',
                 $candidates
             ))
         );
@@ -241,7 +265,7 @@ final class RowBagBuilder
     }
 
     /**
-     * @param array<int, array{path:string}> $candidates
+     * @param  array<int, array{path:string}>  $candidates
      */
     private function candidatePathExists(string $path, array $candidates): bool
     {
@@ -269,6 +293,7 @@ final class RowBagBuilder
             $name = trim($m[1]);
             preg_match_all('/\[(\d+)\]/', $m[2], $mm);
             $indices = array_map('intval', $mm[1] ?? []);
+
             return [$name, $indices];
         }
 
@@ -278,12 +303,16 @@ final class RowBagBuilder
     private function applyAlias(string $name): string
     {
         $key = mb_strtolower(trim($name));
+
         return $this->aliases[$key] ?? trim($name);
     }
 
     private function indicesToIdxKey(array $indices): string
     {
-        if (empty($indices)) return '1';
+        if (empty($indices)) {
+            return '1';
+        }
+
         return implode('.', array_map('intval', $indices));
     }
 
@@ -299,6 +328,7 @@ final class RowBagBuilder
             $h = end($parts) ?: $h;
         }
         $h = preg_replace('/\[\d+\]/', '', $h) ?? $h;
+
         return trim($h);
     }
 }

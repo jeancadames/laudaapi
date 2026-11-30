@@ -17,6 +17,7 @@ use Illuminate\Database\ConnectionResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\MySqlConnection;
+use Illuminate\Database\QueryException;
 use Illuminate\Events\Dispatcher;
 use LogicException;
 use PDO;
@@ -579,7 +580,7 @@ final class DataBiFullFlowScopeGuardTest extends TestCase
                     self::assertSame(1, $primary->update($update['sql'], $update['bindings']));
                 });
                 self::assertFalse($failInsert);
-            } catch (\Illuminate\Database\QueryException $error) {
+            } catch (QueryException $error) {
                 self::assertTrue($failInsert);
                 self::assertSame($failure, $error->getPrevious());
                 self::assertArrayNotHasKey($table, $scope->owned);

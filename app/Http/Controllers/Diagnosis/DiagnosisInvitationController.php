@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Diagnosis;
 
 use App\Http\Controllers\Controller;
+use App\Services\Subscribers\CompanyContextResolver;
 use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
 use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,7 +22,7 @@ class DiagnosisInvitationController extends Controller
         Request $request,
         DiagnosisAccessRequest $access
     ): Response|RedirectResponse {
-        if (!$request->hasValidSignature()) {
+        if (! $request->hasValidSignature()) {
             $url = app('url');
 
             $hasCorrectSignature =
@@ -29,7 +30,7 @@ class DiagnosisInvitationController extends Controller
 
             $isExpired =
                 $hasCorrectSignature
-                && !$url->signatureHasNotExpired($request);
+                && ! $url->signatureHasNotExpired($request);
 
             return Inertia::render(
                 'Diagnosis/InvitationExpired',
@@ -53,7 +54,7 @@ class DiagnosisInvitationController extends Controller
 
         $access->loadMissing(['user', 'assessment']);
 
-        if (!$access->user || !$access->assessment) {
+        if (! $access->user || ! $access->assessment) {
             abort(404);
         }
 
@@ -71,18 +72,18 @@ class DiagnosisInvitationController extends Controller
             abort(403, 'La invitación pertenece a otro usuario.');
         }
 
-        if (!$access->user->email_verified_at) {
+        if (! $access->user->email_verified_at) {
             $access->user->forceFill([
                 'email_verified_at' => now(),
             ])->save();
         }
 
-        if (!$request->user()) {
+        if (! $request->user()) {
             Auth::login($access->user, true);
             $request->session()->regenerate();
         }
 
-        if (!$access->invitation_accepted_at) {
+        if (! $access->invitation_accepted_at) {
             $access->forceFill([
                 'status' => DiagnosisAccessRequest::STATUS_ACTIVE,
                 'invitation_accepted_at' => now(),
@@ -107,7 +108,7 @@ class DiagnosisInvitationController extends Controller
     ): Response|RedirectResponse {
         $this->authorizeAccessOwner($request, $access);
 
-        if (!$request->user()->must_change_password) {
+        if (! $request->user()->must_change_password) {
             return redirect()->route('diagnosis.show', $access->assessment);
         }
 
@@ -157,25 +158,12 @@ class DiagnosisInvitationController extends Controller
             ->get()
             ->first(fn (DiagnosisAssessment $candidate): bool => Gate::allows('view', $candidate));
 
-        if (! $assessment) {
-            $subscriberIds = $user->activeSubscribers()
-                ->wherePivotIn('role', ['owner', 'admin'])
-                ->pluck('subscribers.id');
-
-            $companyIds = \App\Models\Company::query()
-                ->whereIn('subscriber_id', $subscriberIds)
-                ->where('active', true)
-                ->pluck('id');
-
-            $assessment = DiagnosisAssessment::query()
-                ->whereIn('organization_id', $companyIds)
-                ->where('is_active', true)
-                ->latest('id')
-                ->get()
-                ->first(fn (DiagnosisAssessment $candidate): bool => Gate::allows('view', $candidate));
+        if (! $assessment && ($company = app(CompanyContextResolver::class)->resolve($user))) {
+            $assessment = DiagnosisAssessment::forCompany($company)->where('is_active', true)
+                ->latest('id')->get()->first(fn ($candidate) => Gate::allows('view', $candidate));
         }
 
-        if (!$assessment) {
+        if (! $assessment) {
             return redirect('/')->with('error', 'No encontramos un diagnóstico asignado a tu usuario.');
         }
 

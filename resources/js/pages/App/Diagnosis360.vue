@@ -83,6 +83,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const sending = ref(false);
+const requestError = ref('');
 const startedAutomatically = ref(false);
 
 const isActive = computed(
@@ -97,7 +98,7 @@ const isPending = computed(
 
 const stateLabel = computed(() => {
     if (props.state.reassessment_pending) {
-        return 'Nueva evaluación pendiente';
+        return 'Nuevo ciclo en curso';
     }
 
     if (isActive.value) {
@@ -112,12 +113,12 @@ const stateLabel = computed(() => {
         return 'Habilitado';
     }
 
-    if (isPending.value) return 'Pendiente de confirmación';
+    if (isPending.value) return 'Solicitud en revisión';
 
     return 'Disponible';
 });
 
-function requestDiagnosis() {
+function requestDiagnosis(newCycle = false) {
     if (
         sending.value
         || props.state.request_blocked
@@ -125,13 +126,15 @@ function requestDiagnosis() {
         return;
     }
 
+    requestError.value = '';
     sending.value = true;
 
     router.post(
         props.endpoints.request,
-        {},
+        { company_id: props.company.id, previous_assessment_id: newCycle ? props.state.assessment?.id : null },
         {
             preserveScroll: true,
+            onError: (errors) => { requestError.value = Object.values(errors)[0] ?? 'No se pudo iniciar la evaluación.'; },
             onFinish: () => {
                 sending.value = false;
             },
@@ -195,23 +198,25 @@ onMounted(() => {
                     <article class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
                         <FileText class="h-6 w-6 text-slate-700 dark:text-slate-200" />
                         <p class="mt-3 text-sm font-black text-slate-950 dark:text-white">
-                            Tres entregables gratuitos
+                            Informe de Diagnóstico
                         </p>
                         <p class="mt-1 text-sm leading-6 text-slate-500">
-                            Recibe la evaluación inicial, el Informe Ampliado y el Roadmap Detallado como parte del diagnóstico gratuito.
+                            Consulta tu situación actual y tus prioridades al finalizar la evaluación.
                         </p>
                     </article>
 
                     <article class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
                         <ShieldCheck class="h-6 w-6 text-emerald-600" />
                         <p class="mt-3 text-sm font-black text-slate-950 dark:text-white">
-                            Aprobación de Admin LAUDA
+                            Acceso desde tu empresa
                         </p>
                         <p class="mt-1 text-sm leading-6 text-slate-500">
-                            Admin LAUDA revisa y aprueba la solicitud antes de habilitar el cuestionario.
+                            Puedes comenzar y retomar el cuestionario desde tu cuenta.
                         </p>
                     </article>
                 </section>
+
+                <p v-if="requestError" role="alert" class="text-sm text-destructive">{{ requestError }}</p>
 
                 <!-- DIAGNOSIS_REQUEST_BLOCKED_NOTICE -->
                 <section
@@ -253,16 +258,16 @@ onMounted(() => {
                 </section>
 
                 <section
-                    v-if="!props.state.exists"
+                    v-if="!props.state.exists || props.state.workflow?.status === 'pending'"
                     class="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950"
                 >
                     <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p class="text-lg font-black text-slate-950 dark:text-white">
-                                Solicita tu evaluación
+                                Comienza tu evaluación
                             </p>
                             <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-                                Tu solicitud será revisada por Admin LAUDA antes de habilitar el diagnóstico gratuito.
+                                Tu progreso se guarda al avanzar entre pasos.
                             </p>
                         </div>
 
@@ -271,16 +276,16 @@ onMounted(() => {
                             type="button"
                             :disabled="sending"
                             class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-60"
-                            @click="requestDiagnosis"
+                            @click="requestDiagnosis(props.state.reassessment_pending)"
                         >
-                            {{ sending ? 'Registrando…' : 'Solicitar Diagnóstico 360' }}
+                            {{ sending ? 'Registrando…' : 'Comenzar diagnóstico' }}
                             <ArrowRight class="h-4 w-4" />
                         </button>
                     </div>
                 </section>
 
                 <section
-                    v-if="isPending"
+                    v-if="isPending && props.state.workflow?.status !== 'pending'"
                     class="rounded-[1.75rem] border border-amber-200 bg-amber-50/70 p-6 dark:border-amber-900/60 dark:bg-amber-950/20"
                 >
                     <div class="flex items-start gap-4">
@@ -290,14 +295,14 @@ onMounted(() => {
 
                         <div class="min-w-0 flex-1">
                             <h2 class="font-black text-slate-950 dark:text-white">
-                                Pendiente de confirmación
+                                Solicitud en revisión
                             </h2>
                             <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
                                 <template v-if="props.state.reassessment_pending">
-                                    La nueva evaluación está pendiente de confirmación. Tu evaluación actual continúa activa hasta que LAUDA habilite el nuevo ciclo.
+                                    Tu evaluación actual continúa activa mientras se revisa la incidencia del nuevo ciclo.
                                 </template>
                                 <template v-else>
-                                    La solicitud gratuita fue registrada y está pendiente de aprobación por Admin LAUDA.
+                                    Puedes consultar el estado de esta incidencia con el equipo de LAUDA.
                                 </template>
                             </p>
                         </div>
@@ -319,7 +324,7 @@ onMounted(() => {
                                     Diagnóstico habilitado
                                 </h2>
                                 <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                                    La solicitud fue confirmada. Puedes comenzar o continuar el diagnóstico desde aquí.
+                                    Abre el diagnóstico de tu empresa para consultar su progreso o resultado.
                                 </p>
                             </div>
                         </div>
@@ -330,9 +335,9 @@ onMounted(() => {
                                 type="button"
                                 :disabled="sending"
                                 class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 px-5 text-sm font-bold text-slate-800 transition hover:bg-white disabled:opacity-60 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-900"
-                                @click="requestDiagnosis"
+                                @click="requestDiagnosis(true)"
                             >
-                                {{ sending ? 'Registrando…' : 'Solicitar nueva evaluación' }}
+                                {{ sending ? 'Registrando…' : 'Iniciar nueva evaluación' }}
                             </button>
 
                             <a

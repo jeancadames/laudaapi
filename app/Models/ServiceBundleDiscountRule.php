@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ServiceBundleDiscountRule extends Model
 {
     public const TYPE_PERCENTAGE = 'percentage';
+
     public const TYPE_FIXED_AMOUNT = 'fixed_amount';
 
     protected $fillable = [

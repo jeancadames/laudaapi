@@ -24,8 +24,8 @@ class AdminContactRequestController extends Controller
         });
 
         // Filtro por estado
-        $base->when($status === 'unread', fn($q) => $q->whereNull('read_at'))
-            ->when($status === 'read', fn($q) => $q->whereNotNull('read_at'));
+        $base->when($status === 'unread', fn ($q) => $q->whereNull('read_at'))
+            ->when($status === 'read', fn ($q) => $q->whereNotNull('read_at'));
 
         // Profesional: no leídos primero, luego recientes
         $contacts = $base

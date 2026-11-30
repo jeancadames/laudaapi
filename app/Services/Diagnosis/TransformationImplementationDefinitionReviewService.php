@@ -129,65 +129,47 @@ final class TransformationImplementationDefinitionReviewService
                     );
 
                 $locked->forceFill([
-                    'implementation_scope' =>
-                        $scope,
+                    'implementation_scope' => $scope,
 
-                    'deliverables' =>
-                        $deliverables,
+                    'deliverables' => $deliverables,
 
-                    'dependencies' =>
-                        $dependencies,
+                    'dependencies' => $dependencies,
 
-                    'responsibility_model' =>
-                        $responsibilityModel,
+                    'responsibility_model' => $responsibilityModel,
 
-                    'readiness' =>
-                        $readiness,
+                    'readiness' => $readiness,
 
-                    'status' =>
-                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW,
+                    'status' => TransformationImplementationDefinition::STATUS_UNDER_REVIEW,
 
-                    'reviewed_by_user_id' =>
-                        $actor->id,
+                    'reviewed_by_user_id' => $actor->id,
 
-                    'reviewed_at' =>
-                        now(),
+                    'reviewed_at' => now(),
 
-                    'ready_at' =>
-                        null,
+                    'ready_at' => null,
 
-                    'updated_by_user_id' =>
-                        $actor->id,
+                    'updated_by_user_id' => $actor->id,
                 ])->save();
 
                 AuditService::log(
                     'transformation_implementation_definition_review_saved',
                     $locked,
                     [
-                        'definition_id' =>
-                            $locked->id,
+                        'definition_id' => $locked->id,
 
-                        'definition_version' =>
-                            $locked->version,
+                        'definition_version' => $locked->version,
 
-                        'plan_id' =>
-                            $locked
-                                ->transformation_implementation_plan_id,
+                        'plan_id' => $locked
+                            ->transformation_implementation_plan_id,
 
-                        'reviewed_by_user_id' =>
-                            $actor->id,
+                        'reviewed_by_user_id' => $actor->id,
 
-                        'definition_ready' =>
-                            false,
+                        'definition_ready' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'commercial_context_attached' =>
-                            false,
+                        'commercial_context_attached' => false,
 
-                        'pricing_attached' =>
-                            false,
+                        'pricing_attached' => false,
                     ]
                 );
 
@@ -277,63 +259,46 @@ final class TransformationImplementationDefinitionReviewService
                 ] = [];
 
                 $locked->forceFill([
-                    'status' =>
-                        TransformationImplementationDefinition::STATUS_READY,
+                    'status' => TransformationImplementationDefinition::STATUS_READY,
 
-                    'readiness' =>
-                        $readiness,
+                    'readiness' => $readiness,
 
-                    'reviewed_by_user_id' =>
-                        $actor->id,
+                    'reviewed_by_user_id' => $actor->id,
 
-                    'reviewed_at' =>
-                        $locked->reviewed_at
+                    'reviewed_at' => $locked->reviewed_at
                         ?? now(),
 
-                    'ready_at' =>
-                        now(),
+                    'ready_at' => now(),
 
-                    'updated_by_user_id' =>
-                        $actor->id,
+                    'updated_by_user_id' => $actor->id,
                 ])->save();
 
                 AuditService::log(
                     'transformation_implementation_definition_ready',
                     $locked,
                     [
-                        'definition_id' =>
-                            $locked->id,
+                        'definition_id' => $locked->id,
 
-                        'definition_version' =>
-                            $locked->version,
+                        'definition_version' => $locked->version,
 
-                        'plan_id' =>
-                            $locked
-                                ->transformation_implementation_plan_id,
+                        'plan_id' => $locked
+                            ->transformation_implementation_plan_id,
 
-                        'technical_readiness' =>
-                            true,
+                        'technical_readiness' => true,
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'commercial_context_attached' =>
-                            false,
+                        'commercial_context_attached' => false,
 
-                        'pricing_attached' =>
-                            false,
+                        'pricing_attached' => false,
 
-                        'billing_created' =>
-                            false,
+                        'billing_created' => false,
 
-                        'subscription_created' =>
-                            false,
+                        'subscription_created' => false,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
                     ]
                 );
 
@@ -365,8 +330,7 @@ final class TransformationImplementationDefinitionReviewService
                 : [];
 
         foreach (
-            self::REQUIRED_CONFIRMATIONS
-            as $key
+            self::REQUIRED_CONFIRMATIONS as $key
         ) {
             if (
                 array_key_exists(
@@ -404,21 +368,18 @@ final class TransformationImplementationDefinitionReviewService
         $blockers = [];
 
         foreach (
-            self::REQUIRED_CONFIRMATIONS
-            as $key
+            self::REQUIRED_CONFIRMATIONS as $key
         ) {
             if (
                 ($validation[$key] ?? null)
                 !== true
             ) {
                 $blockers[] = [
-                    'key' =>
-                        $key,
+                    'key' => $key,
 
-                    'message' =>
-                        $this->confirmationMessage(
-                            $key
-                        ),
+                    'message' => $this->confirmationMessage(
+                        $key
+                    ),
                 ];
             }
         }
@@ -426,29 +387,21 @@ final class TransformationImplementationDefinitionReviewService
         return array_merge(
             $current,
             [
-                'state' =>
-                    'under_review',
+                'state' => 'under_review',
 
-                'definition_ready' =>
-                    false,
+                'definition_ready' => false,
 
-                'technical_readiness' =>
-                    false,
+                'technical_readiness' => false,
 
-                'ready_for_execution' =>
-                    false,
+                'ready_for_execution' => false,
 
-                'execution_started' =>
-                    false,
+                'execution_started' => false,
 
-                'human_review_required' =>
-                    true,
+                'human_review_required' => true,
 
-                'human_validation' =>
-                    $validation,
+                'human_validation' => $validation,
 
-                'validation_evidence' =>
-                    $input[
+                'validation_evidence' => $input[
                         'validation_evidence'
                     ]
                     ?? (
@@ -458,8 +411,7 @@ final class TransformationImplementationDefinitionReviewService
                         ?? []
                     ),
 
-                'blockers' =>
-                    $blockers,
+                'blockers' => $blockers,
             ]
         );
     }
@@ -483,8 +435,7 @@ final class TransformationImplementationDefinitionReviewService
         $normalized = [];
 
         foreach (
-            $assignments
-            as $index => $assignment
+            $assignments as $index => $assignment
         ) {
             if (! is_array($assignment)) {
                 throw ValidationException::withMessages([
@@ -538,14 +489,11 @@ final class TransformationImplementationDefinitionReviewService
                 array_merge(
                     $assignment,
                     [
-                        'initiative_id' =>
-                            $initiativeId,
+                        'initiative_id' => $initiativeId,
 
-                        'responsible_party' =>
-                            $party,
+                        'responsible_party' => $party,
 
-                        'confirmation_status' =>
-                            'confirmed',
+                        'confirmation_status' => 'confirmed',
                     ]
                 );
         }
@@ -553,17 +501,13 @@ final class TransformationImplementationDefinitionReviewService
         return array_merge(
             $model,
             [
-                'assignments' =>
-                    $normalized,
+                'assignments' => $normalized,
 
-                'unresolved' =>
-                    [],
+                'unresolved' => [],
 
-                'confirmation_required' =>
-                    false,
+                'confirmation_required' => false,
 
-                'party_assignment_status' =>
-                    'confirmed',
+                'party_assignment_status' => 'confirmed',
             ]
         );
     }
@@ -641,8 +585,7 @@ final class TransformationImplementationDefinitionReviewService
             );
 
         foreach (
-            self::REQUIRED_CONFIRMATIONS
-            as $key
+            self::REQUIRED_CONFIRMATIONS as $key
         ) {
             if (
                 ($validation[$key] ?? null)
@@ -690,26 +633,19 @@ final class TransformationImplementationDefinitionReviewService
         string $key
     ): string {
         return match ($key) {
-            'scope_confirmed' =>
-                'Confirmar el alcance de implementación.',
+            'scope_confirmed' => 'Confirmar el alcance de implementación.',
 
-            'deliverables_confirmed' =>
-                'Confirmar los entregables.',
+            'deliverables_confirmed' => 'Confirmar los entregables.',
 
-            'dependencies_confirmed' =>
-                'Confirmar las dependencias.',
+            'dependencies_confirmed' => 'Confirmar las dependencias.',
 
-            'inputs_validated' =>
-                'Validar los insumos requeridos.',
+            'inputs_validated' => 'Validar los insumos requeridos.',
 
-            'accesses_validated' =>
-                'Validar los accesos requeridos.',
+            'accesses_validated' => 'Validar los accesos requeridos.',
 
-            'responsibilities_confirmed' =>
-                'Confirmar las responsabilidades.',
+            'responsibilities_confirmed' => 'Confirmar las responsabilidades.',
 
-            default =>
-                'Completar la validación requerida.',
+            default => 'Completar la validación requerida.',
         };
     }
 }

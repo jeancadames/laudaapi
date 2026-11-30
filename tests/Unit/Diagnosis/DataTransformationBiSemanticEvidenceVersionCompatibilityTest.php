@@ -8,8 +8,7 @@ use Illuminate\Validation\ValidationException;
 use ReflectionMethod;
 use Tests\TestCase;
 
-final class DataTransformationBiSemanticEvidenceVersionCompatibilityTest
-    extends TestCase
+final class DataTransformationBiSemanticEvidenceVersionCompatibilityTest extends TestCase
 {
     public function test_historical_v1_evaluation_resolves_as_v1(): void
     {
@@ -54,11 +53,10 @@ final class DataTransformationBiSemanticEvidenceVersionCompatibilityTest
         array $snapshot
     ): int {
         $evaluation =
-            new DataTransformationBiEvaluation();
+            new DataTransformationBiEvaluation;
 
         $evaluation->forceFill([
-            'evidence_snapshot' =>
-                $snapshot,
+            'evidence_snapshot' => $snapshot,
         ]);
 
         $method =

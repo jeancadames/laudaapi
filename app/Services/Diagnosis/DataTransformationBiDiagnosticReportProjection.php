@@ -31,10 +31,9 @@ final class DataTransformationBiDiagnosticReportProjection
         );
 
         $diagnosticAnalysis =
-            DataTransformationBiDiagnosticAnalysisWorkspaceProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticAnalysisWorkspaceProjection::fromEvaluation(
+                $evaluation
+            );
 
         $findings =
             $evaluation
@@ -50,47 +49,36 @@ final class DataTransformationBiDiagnosticReportProjection
                                 ->getRelation('sources');
 
                         return [
-                            'id' =>
-                                (int) $finding->getKey(),
+                            'id' => (int) $finding->getKey(),
 
-                            'finding_type' =>
-                                (string) $finding->finding_type,
+                            'finding_type' => (string) $finding->finding_type,
 
-                            'title' =>
-                                (string) $finding->title,
+                            'title' => (string) $finding->title,
 
-                            'details' =>
-                                (string) $finding->details,
+                            'details' => (string) $finding->details,
 
-                            'recommendation' =>
-                                $finding->recommendation !== null
+                            'recommendation' => $finding->recommendation !== null
                                     ? (string) $finding->recommendation
                                     : null,
 
-                            'priority' =>
-                                $finding->priority !== null
+                            'priority' => $finding->priority !== null
                                     ? (string) $finding->priority
                                     : null,
 
-                            'evidence_version' =>
-                                (int) $finding->evidence_version,
+                            'evidence_version' => (int) $finding->evidence_version,
 
-                            'evidence_current' =>
-                                (int) $finding->evidence_version
+                            'evidence_current' => (int) $finding->evidence_version
                                 === (int) $evaluation->evidence_version,
 
-                            'sort_order' =>
-                                (int) $finding->sort_order,
+                            'sort_order' => (int) $finding->sort_order,
 
-                            'source_ids' =>
-                                $sources
-                                    ->pluck('id')
-                                    ->map(
-                                        static fn ($id): int =>
-                                            (int) $id
-                                    )
-                                    ->values()
-                                    ->all(),
+                            'source_ids' => $sources
+                                ->pluck('id')
+                                ->map(
+                                    static fn ($id): int => (int) $id
+                                )
+                                ->values()
+                                ->all(),
                         ];
                     }
                 )
@@ -99,19 +87,15 @@ final class DataTransformationBiDiagnosticReportProjection
 
         return [
             'report_context' => [
-                'evaluation_status' =>
-                    (string) $evaluation->status,
+                'evaluation_status' => (string) $evaluation->status,
 
-                'evidence_version' =>
-                    (int) $evaluation->evidence_version,
+                'evidence_version' => (int) $evaluation->evidence_version,
 
-                'evidence_captured_at' =>
-                    $evaluation
-                        ->evidence_captured_at
-                        ?->toISOString(),
+                'evidence_captured_at' => $evaluation
+                    ->evidence_captured_at
+                    ?->toISOString(),
 
-                'analysis_schema_version' =>
-                    is_array($diagnosticAnalysis)
+                'analysis_schema_version' => is_array($diagnosticAnalysis)
                         ? (
                             $diagnosticAnalysis[
                                 'analysis_schema_version'
@@ -120,8 +104,7 @@ final class DataTransformationBiDiagnosticReportProjection
                         )
                         : null,
 
-                'analysis_generated_at' =>
-                    is_array($diagnosticAnalysis)
+                'analysis_generated_at' => is_array($diagnosticAnalysis)
                         ? (
                             $diagnosticAnalysis[
                                 'generated_at'
@@ -130,15 +113,13 @@ final class DataTransformationBiDiagnosticReportProjection
                         )
                         : null,
 
-                'published_at' =>
-                    $evaluation
-                        ->published_at
-                        ?->toISOString(),
+                'published_at' => $evaluation
+                    ->published_at
+                    ?->toISOString(),
 
-                'evaluated_source_count' =>
-                    self::evaluatedSourceCount(
-                        $diagnosticAnalysis
-                    ),
+                'evaluated_source_count' => self::evaluatedSourceCount(
+                    $diagnosticAnalysis
+                ),
             ],
 
             'scope_statement' => [
@@ -163,8 +144,7 @@ final class DataTransformationBiDiagnosticReportProjection
              * historical:
              * unavailable remains unavailable.
              */
-            'structural_analysis' =>
-                $diagnosticAnalysis,
+            'structural_analysis' => $diagnosticAnalysis,
 
             /*
              * Human-authored professional layer.
@@ -172,67 +152,52 @@ final class DataTransformationBiDiagnosticReportProjection
              * This projection only presents existing findings.
              */
             'professional_findings' => [
-                'count' =>
-                    count(
-                        $findings
-                    ),
+                'count' => count(
+                    $findings
+                ),
 
-                'weakness_count' =>
-                    self::findingCountByType(
-                        $findings,
-                        DataTransformationBiEvaluationFinding
-                            ::TYPE_WEAKNESS
-                    ),
-
-                'opportunity_count' =>
-                    self::findingCountByType(
-                        $findings,
-                        DataTransformationBiEvaluationFinding
-                            ::TYPE_OPPORTUNITY
-                    ),
-
-                'observation_count' =>
-                    self::findingCountByType(
-                        $findings,
-                        DataTransformationBiEvaluationFinding
-                            ::TYPE_OBSERVATION
-                    ),
-
-                'stale_count' =>
-                    count(
-                        array_filter(
-                            $findings,
-                            static fn (array $finding): bool =>
-                                ($finding['evidence_current'] ?? false)
-                                !== true
-                        )
-                    ),
-
-                'items' =>
+                'weakness_count' => self::findingCountByType(
                     $findings,
+                    DataTransformationBiEvaluationFinding::TYPE_WEAKNESS
+                ),
+
+                'opportunity_count' => self::findingCountByType(
+                    $findings,
+                    DataTransformationBiEvaluationFinding::TYPE_OPPORTUNITY
+                ),
+
+                'observation_count' => self::findingCountByType(
+                    $findings,
+                    DataTransformationBiEvaluationFinding::TYPE_OBSERVATION
+                ),
+
+                'stale_count' => count(
+                    array_filter(
+                        $findings,
+                        static fn (array $finding): bool => ($finding['evidence_current'] ?? false)
+                            !== true
+                    )
+                ),
+
+                'items' => $findings,
             ],
 
             'interpretation_boundaries' => [
-                'structural_analysis_authority' =>
-                    'diagnostic_analysis_projection',
+                'structural_analysis_authority' => 'diagnostic_analysis_projection',
 
-                'professional_findings_authority' =>
-                    'human_evaluation_findings',
+                'professional_findings_authority' => 'human_evaluation_findings',
 
-                'presentation_only' =>
-                    true,
+                'presentation_only' => true,
 
-                'automatic_findings' =>
-                    false,
+                'automatic_findings' => false,
 
-                'automatic_recommendations' =>
-                    false,
+                'automatic_recommendations' => false,
             ],
         ];
     }
 
     /**
-     * @param array<string,mixed>|null $diagnosticAnalysis
+     * @param  array<string,mixed>|null  $diagnosticAnalysis
      */
     private static function evaluatedSourceCount(
         ?array $diagnosticAnalysis
@@ -267,7 +232,7 @@ final class DataTransformationBiDiagnosticReportProjection
     }
 
     /**
-     * @param list<array<string,mixed>> $findings
+     * @param  list<array<string,mixed>>  $findings
      */
     private static function findingCountByType(
         array $findings,
@@ -276,8 +241,7 @@ final class DataTransformationBiDiagnosticReportProjection
         return count(
             array_filter(
                 $findings,
-                static fn (array $finding): bool =>
-                    ($finding['finding_type'] ?? null)
+                static fn (array $finding): bool => ($finding['finding_type'] ?? null)
                     === $findingType
             )
         );
@@ -294,12 +258,10 @@ final class DataTransformationBiDiagnosticReportProjection
         }
 
         foreach (
-            $evaluation->getRelation('findings')
-            as $finding
+            $evaluation->getRelation('findings') as $finding
         ) {
             if (
-                ! $finding instanceof
-                    DataTransformationBiEvaluationFinding
+                ! $finding instanceof DataTransformationBiEvaluationFinding
             ) {
                 throw new \LogicException(
                     'Diagnostic report projection received '

@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceOwnershipBoundaryContractTest
-    extends TestCase
+final class DataTransformationBiSourceOwnershipBoundaryContractTest extends TestCase
 {
     private string $adminRoutes;
 
@@ -145,5 +144,4 @@ final class DataTransformationBiSourceOwnershipBoundaryContractTest
             );
         }
     }
-
 }

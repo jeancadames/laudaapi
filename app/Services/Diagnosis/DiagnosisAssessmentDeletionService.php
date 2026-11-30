@@ -87,8 +87,8 @@ class DiagnosisAssessmentDeletionService
         throw ValidationException::withMessages([
             'assessment' => [
                 'El diagnóstico no puede eliminarse porque tiene historial o dependencias: '
-                . implode(', ', $blockers)
-                . '.',
+                .implode(', ', $blockers)
+                .'.',
             ],
         ]);
     }

@@ -36,8 +36,8 @@ class SocialTechnicalActivationContractTest extends TestCase
         foreach ([
             "'monthly_price' =>",
             "'yearly_price' =>",
-            "Subscription::",
-            "SubscriptionItem::",
+            'Subscription::',
+            'SubscriptionItem::',
         ] as $forbidden) {
             $this->assertStringNotContainsString(
                 $forbidden,

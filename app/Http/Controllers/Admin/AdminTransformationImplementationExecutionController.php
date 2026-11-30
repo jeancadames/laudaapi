@@ -10,11 +10,13 @@ use App\Models\TransformationImplementationCapabilityGoLive;
 use App\Models\TransformationImplementationPhase;
 use App\Models\TransformationImplementationPhaseCapability;
 use App\Models\TransformationImplementationPlan;
+use App\Models\TransformationImplementationSubscriptionActivation;
+use App\Models\TransformationImplementationSubscriptionItemActivation;
 use App\Services\Diagnosis\DiagnosisAccessService;
 use App\Services\Diagnosis\TransformationImplementationExecutionService;
 use App\Services\Diagnosis\TransformationImplementationGoLiveService;
-use App\Services\Diagnosis\TransformationImplementationPostGoLiveSubscriptionService;
 use App\Services\Diagnosis\TransformationImplementationPostGoLiveServiceActivationService;
+use App\Services\Diagnosis\TransformationImplementationPostGoLiveSubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,20 +35,18 @@ class AdminTransformationImplementationExecutionController extends Controller
 
         $plan->load([
             'phases' => fn ($query) => $query->orderBy('sequence'),
-            'phases.capabilities' => fn ($query) =>
-                $query->orderBy('sequence'),
+            'phases.capabilities' => fn ($query) => $query->orderBy('sequence'),
             'phases.execution',
             'phases.capabilities.execution',
             'phases.capabilities.latestGoLive',
         ]);
 
         $subscriptionActivations =
-            \App\Models\TransformationImplementationSubscriptionActivation::query()
+            TransformationImplementationSubscriptionActivation::query()
                 ->whereIn(
                     'transformation_implementation_capability_go_live_id',
                     $plan->phases
-                        ->flatMap(fn ($phase) =>
-                            $phase->capabilities
+                        ->flatMap(fn ($phase) => $phase->capabilities
                         )
                         ->pluck('latestGoLive.id')
                         ->filter()
@@ -63,12 +63,11 @@ class AdminTransformationImplementationExecutionController extends Controller
                 );
 
         $serviceActivations =
-            \App\Models\TransformationImplementationSubscriptionItemActivation::query()
+            TransformationImplementationSubscriptionItemActivation::query()
                 ->whereIn(
                     'transformation_implementation_capability_go_live_id',
                     $plan->phases
-                        ->flatMap(fn ($phase) =>
-                            $phase->capabilities
+                        ->flatMap(fn ($phase) => $phase->capabilities
                         )
                         ->pluck('latestGoLive.id')
                         ->filter()
@@ -92,24 +91,20 @@ class AdminTransformationImplementationExecutionController extends Controller
                 ],
                 'assessment' => [
                     'id' => $plan->diagnosis_assessment_id,
-                    'organization_name' =>
-                        $plan->assessment?->organization_name,
+                    'organization_name' => $plan->assessment?->organization_name,
                 ],
                 'plan' => [
                     'id' => $plan->id,
                     'version' => $plan->version,
                     'status' => $plan->status,
-                    'selected_modality_label' =>
-                        $plan->selected_modality_label,
-                    'accepted_at' =>
-                        $plan->accepted_at?->toISOString(),
+                    'selected_modality_label' => $plan->selected_modality_label,
+                    'accepted_at' => $plan->accepted_at?->toISOString(),
                     'phases' => $plan->phases->map(
-                        fn (TransformationImplementationPhase $phase) =>
-                            $this->serializePhase(
-                                $phase,
-                                $subscriptionActivations,
-                                $serviceActivations
-                            )
+                        fn (TransformationImplementationPhase $phase) => $this->serializePhase(
+                            $phase,
+                            $subscriptionActivations,
+                            $serviceActivations
+                        )
                     )->values(),
                 ],
                 'endpoints' => [
@@ -117,8 +112,7 @@ class AdminTransformationImplementationExecutionController extends Controller
                         'admin.diagnosis_requests.implementation_plan.show',
                         $contact
                     ),
-                    'base' =>
-                        "/admin/diagnosis-requests/{$contact->id}/implementation-plan/execution",
+                    'base' => "/admin/diagnosis-requests/{$contact->id}/implementation-plan/execution",
                 ],
             ]
         );
@@ -259,8 +253,7 @@ class AdminTransformationImplementationExecutionController extends Controller
             $request->user()?->id,
             [
                 'source' => 'admin_execution_ui',
-                'completion_notes' =>
-                    $validated['completion_notes'] ?? null,
+                'completion_notes' => $validated['completion_notes'] ?? null,
                 'completed_at' => now()->toISOString(),
             ]
         );
@@ -362,15 +355,13 @@ class AdminTransformationImplementationExecutionController extends Controller
                 'technical_readiness' => true,
                 'operational_readiness' => true,
                 'client_readiness' => true,
-                'confirmed_by_user_id' =>
-                    $request->user()?->id,
+                'confirmed_by_user_id' => $request->user()?->id,
                 'confirmed_at' => now()->toISOString(),
             ],
             $request->user()?->id,
             [
                 'source' => 'admin_execution_ui',
-                'notes' =>
-                    $validated['readiness_notes'] ?? null,
+                'notes' => $validated['readiness_notes'] ?? null,
             ]
         );
 
@@ -410,8 +401,7 @@ class AdminTransformationImplementationExecutionController extends Controller
             $request->user()?->id,
             [
                 'source' => 'admin_execution_ui',
-                'notes' =>
-                    $validated['go_live_notes'] ?? null,
+                'notes' => $validated['go_live_notes'] ?? null,
                 'confirmed_at' => now()->toISOString(),
             ]
         );
@@ -617,6 +607,7 @@ class AdminTransformationImplementationExecutionController extends Controller
     ): array {
         $subscriptionActivations ??= collect();
         $serviceActivations ??= collect();
+
         return [
             'id' => $phase->id,
             'sequence' => $phase->sequence,
@@ -625,9 +616,8 @@ class AdminTransformationImplementationExecutionController extends Controller
             'execution' => $phase->execution ? [
                 'id' => $phase->execution->id,
                 'status' => $phase->execution->status,
-                'progress_percentage' =>
-                    (float) $phase->execution
-                        ->progress_percentage,
+                'progress_percentage' => (float) $phase->execution
+                    ->progress_percentage,
             ] : null,
             'capabilities' => $phase->capabilities->map(
                 fn (
@@ -635,10 +625,8 @@ class AdminTransformationImplementationExecutionController extends Controller
                 ) => [
                     'id' => $capability->id,
                     'sequence' => $capability->sequence,
-                    'capability_key' =>
-                        $capability->capability_key,
-                    'capability_label' =>
-                        $capability->capability_label,
+                    'capability_key' => $capability->capability_key,
+                    'capability_label' => $capability->capability_label,
                     'kind' => data_get(
                         $capability->source_snapshot,
                         'kind'
@@ -653,31 +641,22 @@ class AdminTransformationImplementationExecutionController extends Controller
                     ),
                     'execution' => $capability->execution ? [
                         'id' => $capability->execution->id,
-                        'status' =>
-                            $capability->execution->status,
-                        'progress_percentage' =>
-                            (float) $capability->execution
-                                ->progress_percentage,
-                        'started_at' =>
-                            $capability->execution
-                                ->started_at?->toISOString(),
-                        'completed_at' =>
-                            $capability->execution
-                                ->completed_at?->toISOString(),
+                        'status' => $capability->execution->status,
+                        'progress_percentage' => (float) $capability->execution
+                            ->progress_percentage,
+                        'started_at' => $capability->execution
+                            ->started_at?->toISOString(),
+                        'completed_at' => $capability->execution
+                            ->completed_at?->toISOString(),
                     ] : null,
                     'go_live' => $capability->latestGoLive ? [
-                        'id' =>
-                            $capability->latestGoLive->id,
-                        'attempt' =>
-                            $capability->latestGoLive->attempt,
-                        'status' =>
-                            $capability->latestGoLive->status,
-                        'ready_at' =>
-                            $capability->latestGoLive
-                                ->ready_at?->toISOString(),
-                        'went_live_at' =>
-                            $capability->latestGoLive
-                                ->went_live_at?->toISOString(),
+                        'id' => $capability->latestGoLive->id,
+                        'attempt' => $capability->latestGoLive->attempt,
+                        'status' => $capability->latestGoLive->status,
+                        'ready_at' => $capability->latestGoLive
+                            ->ready_at?->toISOString(),
+                        'went_live_at' => $capability->latestGoLive
+                            ->went_live_at?->toISOString(),
                         'subscription_activation' => (
                             $activation =
                                 $subscriptionActivations->get(
@@ -685,75 +664,52 @@ class AdminTransformationImplementationExecutionController extends Controller
                                 )
                         ) ? [
                             'id' => $activation->id,
-                            'activation_type' =>
-                                $activation->activation_type,
-                            'subscriber_id' =>
-                                $activation->subscriber_id,
-                            'company_id' =>
-                                $activation->company_id,
-                            'subscriber' =>
-                                $activation->subscriber ? [
-                                    'id' =>
-                                        $activation->subscriber->id,
-                                    'name' =>
-                                        $activation->subscriber->name,
-                                    'currency' =>
-                                        $activation->subscriber->currency,
-                                ] : null,
-                            'company' =>
-                                $activation->company ? [
-                                    'id' =>
-                                        $activation->company->id,
-                                    'name' =>
-                                        $activation->company->name,
-                                    'currency' =>
-                                        $activation->company->currency,
-                                ] : null,
-                            'subscription_id' =>
-                                $activation->subscription_id,
-                            'subscription' =>
-                                $activation->subscription ? [
-                                    'id' =>
-                                        $activation
-                                            ->subscription
-                                            ->id,
-                                    'status' =>
-                                        $activation
-                                            ->subscription
-                                            ->status,
-                                    'billing_cycle' =>
-                                        $activation
-                                            ->subscription
-                                            ->billing_cycle,
-                                    'currency' =>
-                                        $activation
-                                            ->subscription
-                                            ->currency,
-                                    'subtotal_amount' =>
-                                        (float) $activation
-                                            ->subscription
-                                            ->subtotal_amount,
-                                    'discount_amount' =>
-                                        (float) $activation
-                                            ->subscription
-                                            ->discount_amount,
-                                    'tax_amount' =>
-                                        (float) $activation
-                                            ->subscription
-                                            ->tax_amount,
-                                    'total_amount' =>
-                                        (float) $activation
-                                            ->subscription
-                                            ->total_amount,
-                                    'starts_at' =>
-                                        $activation
-                                            ->subscription
-                                            ->starts_at?->toISOString(),
-                                    'current_period_end' =>
-                                        $activation
-                                            ->subscription
-                                            ->current_period_end?->toISOString(),
-                                ] : null,
+                            'activation_type' => $activation->activation_type,
+                            'subscriber_id' => $activation->subscriber_id,
+                            'company_id' => $activation->company_id,
+                            'subscriber' => $activation->subscriber ? [
+                                'id' => $activation->subscriber->id,
+                                'name' => $activation->subscriber->name,
+                                'currency' => $activation->subscriber->currency,
+                            ] : null,
+                            'company' => $activation->company ? [
+                                'id' => $activation->company->id,
+                                'name' => $activation->company->name,
+                                'currency' => $activation->company->currency,
+                            ] : null,
+                            'subscription_id' => $activation->subscription_id,
+                            'subscription' => $activation->subscription ? [
+                                'id' => $activation
+                                    ->subscription
+                                    ->id,
+                                'status' => $activation
+                                    ->subscription
+                                    ->status,
+                                'billing_cycle' => $activation
+                                    ->subscription
+                                    ->billing_cycle,
+                                'currency' => $activation
+                                    ->subscription
+                                    ->currency,
+                                'subtotal_amount' => (float) $activation
+                                    ->subscription
+                                    ->subtotal_amount,
+                                'discount_amount' => (float) $activation
+                                    ->subscription
+                                    ->discount_amount,
+                                'tax_amount' => (float) $activation
+                                    ->subscription
+                                    ->tax_amount,
+                                'total_amount' => (float) $activation
+                                    ->subscription
+                                    ->total_amount,
+                                'starts_at' => $activation
+                                    ->subscription
+                                    ->starts_at?->toISOString(),
+                                'current_period_end' => $activation
+                                    ->subscription
+                                    ->current_period_end?->toISOString(),
+                            ] : null,
                         ] : null,
                         'service_activation' => (
                             $serviceActivation =
@@ -761,75 +717,56 @@ class AdminTransformationImplementationExecutionController extends Controller
                                     $capability->latestGoLive->id
                                 )
                         ) ? [
-                            'id' =>
-                                $serviceActivation->id,
-                            'activation_type' =>
-                                $serviceActivation
-                                    ->activation_type,
-                            'service_id' =>
-                                $serviceActivation->service_id,
-                            'service' =>
-                                $serviceActivation->service ? [
-                                    'id' =>
-                                        $serviceActivation
-                                            ->service
-                                            ->id,
-                                    'key' =>
-                                        $serviceActivation
-                                            ->service
-                                            ->key,
-                                    'name' =>
-                                        $serviceActivation
-                                            ->service
-                                            ->name,
-                                ] : null,
-                            'subscription_item_id' =>
-                                $serviceActivation
-                                    ->subscription_item_id,
-                            'subscription_item' =>
-                                $serviceActivation
-                                    ->subscriptionItem ? [
-                                    'id' =>
-                                        $serviceActivation
+                            'id' => $serviceActivation->id,
+                            'activation_type' => $serviceActivation
+                                ->activation_type,
+                            'service_id' => $serviceActivation->service_id,
+                            'service' => $serviceActivation->service ? [
+                                'id' => $serviceActivation
+                                    ->service
+                                    ->id,
+                                'key' => $serviceActivation
+                                    ->service
+                                    ->key,
+                                'name' => $serviceActivation
+                                    ->service
+                                    ->name,
+                            ] : null,
+                            'subscription_item_id' => $serviceActivation
+                                ->subscription_item_id,
+                            'subscription_item' => $serviceActivation
+                                ->subscriptionItem ? [
+                                        'id' => $serviceActivation
                                             ->subscriptionItem
                                             ->id,
-                                    'status' =>
-                                        $serviceActivation
+                                        'status' => $serviceActivation
                                             ->subscriptionItem
                                             ->status,
-                                    'billing_model' =>
-                                        $serviceActivation
+                                        'billing_model' => $serviceActivation
                                             ->subscriptionItem
                                             ->billing_model,
-                                    'quantity' =>
-                                        (int) $serviceActivation
+                                        'quantity' => (int) $serviceActivation
                                             ->subscriptionItem
                                             ->quantity,
-                                    'unit_price' =>
-                                        (float) $serviceActivation
+                                        'unit_price' => (float) $serviceActivation
                                             ->subscriptionItem
                                             ->unit_price,
-                                    'amount' =>
-                                        (float) $serviceActivation
+                                        'amount' => (float) $serviceActivation
                                             ->subscriptionItem
                                             ->amount,
-                                    'currency' =>
-                                        $serviceActivation
+                                        'currency' => $serviceActivation
                                             ->subscriptionItem
                                             ->currency,
-                                    'block_size' =>
-                                        $serviceActivation
+                                        'block_size' => $serviceActivation
                                             ->subscriptionItem
                                             ->block_size,
-                                    'included_units' =>
-                                        $serviceActivation
+                                        'included_units' => $serviceActivation
                                             ->subscriptionItem
                                             ->included_units,
-                                    'unit_name' =>
-                                        $serviceActivation
+                                        'unit_name' => $serviceActivation
                                             ->subscriptionItem
                                             ->unit_name,
-                                ] : null,
+                                    ] : null,
                         ] : null,
                     ] : null,
                 ]

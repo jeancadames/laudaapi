@@ -35,8 +35,7 @@ class DiagnosisExecutiveSummaryGeneratorTest extends TestCase
                 'distribution',
                 'last_mile',
             ],
-            'business_activity_description' =>
-                'Operador logístico de almacenamiento, distribución y última milla.',
+            'business_activity_description' => 'Operador logístico de almacenamiento, distribución y última milla.',
         ];
 
         $first = $this->generator->generate(
@@ -86,11 +85,9 @@ class DiagnosisExecutiveSummaryGeneratorTest extends TestCase
     {
         $profile = [
             'business_activity_type' => 'services',
-            'business_sector' =>
-                'professional_services',
+            'business_sector' => 'professional_services',
             'customer_market' => 'b2b',
-            'business_activity_description' =>
-                'Servicios profesionales recurrentes para empresas.',
+            'business_activity_description' => 'Servicios profesionales recurrentes para empresas.',
         ];
 
         $generated = $this->generator->generate(
@@ -120,8 +117,7 @@ class DiagnosisExecutiveSummaryGeneratorTest extends TestCase
             'business_activity_type' => 'goods',
             'business_sector' => 'distribution',
             'customer_market' => 'both',
-            'business_activity_description' =>
-                'Distribución de mercancías a empresas y clientes finales.',
+            'business_activity_description' => 'Distribución de mercancías a empresas y clientes finales.',
         ];
 
         $generated = $this->generator->generate(
@@ -172,14 +168,12 @@ class DiagnosisExecutiveSummaryGeneratorTest extends TestCase
     {
         return [
             'maturity_score' => 11,
-            'maturity_level' =>
-                'Empresa tradicional',
+            'maturity_level' => 'Empresa tradicional',
             'capacity_score' => 33,
             'urgency_score' => 35,
             'urgency_level' => 'Media',
             'recommended_modality' => 'managed',
-            'recommended_modality_label' =>
-                'LAUDA 360 Gestionado',
+            'recommended_modality_label' => 'LAUDA 360 Gestionado',
             'dimension_scores' => [
                 'strategy_leadership' => 0,
                 'people_culture' => 15,

@@ -64,10 +64,8 @@ class DiagnosisDetailedRoadmapGenerator
                         'business_sector' => $assessment->business_sector,
                         'customer_market' => $assessment->customer_market,
                         'sales_channels' => $assessment->sales_channels ?? [],
-                        'logistics_operation_types' =>
-                            $assessment->logistics_operation_types ?? [],
-                        'business_activity_description' =>
-                            $assessment->business_activity_description,
+                        'logistics_operation_types' => $assessment->logistics_operation_types ?? [],
+                        'business_activity_description' => $assessment->business_activity_description,
                     ],
                 ],
                 'expanded_report' => $report ? [
@@ -107,52 +105,47 @@ class DiagnosisDetailedRoadmapGenerator
                     ['code' => 'H3', 'label' => '91-180 días'],
                     ['code' => 'H4', 'label' => '181-365 días'],
                 ],
-                'transformation_capabilities' =>
-                    $this->transformationCapabilities(
-                        $assessment
-                    ),
-                'service_capabilities' =>
-                    TransformationServiceCapabilityCatalog::all(),
+                'transformation_capabilities' => $this->transformationCapabilities(
+                    $assessment
+                ),
+                'service_capabilities' => TransformationServiceCapabilityCatalog::all(),
                 'phases' => $this->phases($initiatives),
                 'initiatives' => $initiatives,
                 'governance' => [
-                    'weekly' => 'Seguimiento operativo de iniciativas activas.',
-                    'monthly' =>
-                        'Comité de transformación: avance, riesgos, decisiones y dependencias.',
-                    'quarterly' =>
-                        'Repriorización del roadmap y medición de beneficios.',
-                    'required_roles' => [
-                        'Patrocinador ejecutivo',
-                        'Líder de transformación',
-                        'Responsable funcional por iniciativa',
-                        'Responsable tecnológico cuando aplique',
-                        'Responsable de datos/KPI',
-                    ],
+                'weekly' => 'Seguimiento operativo de iniciativas activas.',
+                'monthly' => 'Comité de transformación: avance, riesgos, decisiones y dependencias.',
+                'quarterly' => 'Repriorización del roadmap y medición de beneficios.',
+                'required_roles' => [
+                    'Patrocinador ejecutivo',
+                    'Líder de transformación',
+                    'Responsable funcional por iniciativa',
+                    'Responsable tecnológico cuando aplique',
+                    'Responsable de datos/KPI',
+                ],
                 ],
                 'success_framework' => [
-                    'business_outcomes' => [
-                        'crecimiento o protección de ingresos',
-                        'mejora de experiencia del cliente',
-                        'reducción de tiempos y reprocesos',
-                        'mayor control y trazabilidad',
-                        'decisiones basadas en datos',
-                    ],
-                    'execution_controls' => [
-                        '% iniciativas en fecha',
-                        '% iniciativas con responsable',
-                        '% dependencias resueltas antes de ejecución',
-                        '% iniciativas con KPI y línea base',
-                    ],
-                    'baseline' => [
-                        'maturity_score' => $assessment->maturity_score,
-                        'capacity_score' => $assessment->capacity_score,
-                        'urgency_score' => $assessment->urgency_score,
-                    ],
+                'business_outcomes' => [
+                    'crecimiento o protección de ingresos',
+                    'mejora de experiencia del cliente',
+                    'reducción de tiempos y reprocesos',
+                    'mayor control y trazabilidad',
+                    'decisiones basadas en datos',
+                ],
+                'execution_controls' => [
+                    '% iniciativas en fecha',
+                    '% iniciativas con responsable',
+                    '% dependencias resueltas antes de ejecución',
+                    '% iniciativas con KPI y línea base',
+                ],
+                'baseline' => [
+                    'maturity_score' => $assessment->maturity_score,
+                    'capacity_score' => $assessment->capacity_score,
+                    'urgency_score' => $assessment->urgency_score,
+                ],
                 ],
                 'scope_note' => [
-                    'title' => 'Alcance del Roadmap Detallado',
-                    'body' =>
-                        'Este Roadmap forma parte del diagnóstico gratuito y no autoriza ejecución ni contratación. El Roadmap define qué transformar, en qué secuencia, con qué responsables, dependencias, esfuerzo e indicadores. También identifica capacidades de Transformación Detallada como la Guía de Procesos y Procedimientos, Branding e Identidad Digital cuando corresponda y Transformación e Inteligencia de Datos para BI cuando la dimensión de Datos e Inteligencia evidencia esa necesidad. La ejecución técnica, elaboración e implantación de procedimientos, branding, extracción, limpieza, normalización y modelado de datos, parametrización, desarrollo, integración y gestión del cambio se definen y se cotizan por separado, y se planifican en la Etapa de Implementación.',
+                'title' => 'Alcance del Roadmap Detallado',
+                'body' => 'Este Roadmap forma parte del diagnóstico gratuito y no autoriza ejecución ni contratación. El Roadmap define qué transformar, en qué secuencia, con qué responsables, dependencias, esfuerzo e indicadores. También identifica capacidades de Transformación Detallada como la Guía de Procesos y Procedimientos, Branding e Identidad Digital cuando corresponda y Transformación e Inteligencia de Datos para BI cuando la dimensión de Datos e Inteligencia evidencia esa necesidad. La ejecución técnica, elaboración e implantación de procedimientos, branding, extracción, limpieza, normalización y modelado de datos, parametrización, desarrollo, integración y gestión del cambio se definen y se cotizan por separado, y se planifican en la Etapa de Implementación.',
                 ],
             ],
         ];
@@ -160,6 +153,25 @@ class DiagnosisDetailedRoadmapGenerator
         (new DiagnosisRoadmapDependencies)->assertValid($generated['roadmap']);
 
         return $generated;
+    }
+
+    /** La ruta gratuita conserva todos los motivos y agrupa una misma solución en un paso. */
+    public function adoptionRoadmap(array $recommendations, DiagnosisAssessment $assessment): array
+    {
+        $initiatives = [];
+        $phases = [];
+        foreach (collect($recommendations)->groupBy('key') as $key => $matches) {
+            $first = $matches->first();
+            $initiatives[] = [
+                'id' => $key, 'title' => $first['solution'],
+                'objective' => $matches->pluck('goal')->unique()->implode(' · '),
+                'recommendations' => $matches->values()->all(),
+            ];
+            $phases[] = ['number' => count($phases) + 1, 'title' => $first['solution'], 'initiative_ids' => [$key]];
+        }
+        return ['initiatives' => $initiatives, 'phases' => $phases ?: [
+            ['number' => 1, 'title' => 'Conservar las capacidades actuales y revisar las necesidades pendientes', 'initiative_ids' => []],
+        ], 'transformation_capabilities' => $this->transformationCapabilities($assessment)];
     }
 
     public function generateFromAssessment(
@@ -237,18 +249,13 @@ class DiagnosisDetailedRoadmapGenerator
             && $dataPriority !== 'sustain';
 
         return [
-            'title' =>
-                'Capacidades de Transformación Detallada',
+            'title' => 'Capacidades de Transformación Detallada',
 
             'procedures_guide' => [
-                'title' =>
-                    'Guía de Procesos y Procedimientos LAUDA 360',
-                'type' =>
-                    'structural',
-                'recommended' =>
-                    true,
-                'purpose' =>
-                    'Documentar cómo debe operar la empresa después de la transformación, reduciendo dependencia de conocimiento informal y facilitando adopción, control y continuidad.',
+                'title' => 'Guía de Procesos y Procedimientos LAUDA 360',
+                'type' => 'structural',
+                'recommended' => true,
+                'purpose' => 'Documentar cómo debe operar la empresa después de la transformación, reduciendo dependencia de conocimiento informal y facilitando adopción, control y continuidad.',
                 'includes' => [
                     'Objetivo y alcance del proceso.',
                     'Responsables y participantes.',
@@ -266,21 +273,15 @@ class DiagnosisDetailedRoadmapGenerator
                     'Vigente',
                     'Sustituido',
                 ],
-                'commercial_note' =>
-                    'El Roadmap identifica y estructura esta capacidad. La elaboración detallada, validación e implantación de las guías se define y cotiza en la fase de ejecución de la transformación.',
+                'commercial_note' => 'El Roadmap identifica y estructura esta capacidad. La elaboración detallada, validación e implantación de las guías se define y cotiza en la fase de ejecución de la transformación.',
             ],
 
             'branding_identity' => [
-                'title' =>
-                    'Branding e Identidad Digital',
-                'type' =>
-                    'optional',
-                'recommended' =>
-                    $brandingRecommended,
-                'requires_lauda_review' =>
-                    true,
-                'purpose' =>
-                    'Alinear posicionamiento, identidad y aplicación digital de la marca cuando la situación del cliente limite la experiencia, comunicación o adopción de nuevos canales.',
+                'title' => 'Branding e Identidad Digital',
+                'type' => 'optional',
+                'recommended' => $brandingRecommended,
+                'requires_lauda_review' => true,
+                'purpose' => 'Alinear posicionamiento, identidad y aplicación digital de la marca cuando la situación del cliente limite la experiencia, comunicación o adopción de nuevos canales.',
                 'includes' => [
                     'Diagnóstico de marca y consistencia.',
                     'Posicionamiento y propuesta de valor.',
@@ -290,35 +291,26 @@ class DiagnosisDetailedRoadmapGenerator
                     'Brand Kit Digital.',
                     'Aplicación a web, ecommerce, redes y documentos.',
                 ],
-                'recommendation_basis' =>
-                    $brandingRecommended
+                'recommendation_basis' => $brandingRecommended
                     ? 'El cliente declaró una necesidad relacionada con marca o identidad en su contexto de negocio. LAUDA debe validarla antes de incluir ejecución.'
                     : 'Capacidad opcional. Se activa cuando la revisión LAUDA confirma que la identidad o el posicionamiento limitan la transformación.',
-                'commercial_note' =>
-                    'Branding no modifica el scoring del diagnóstico. Su ejecución se cotiza como parte de la transformación cuando corresponda.',
+                'commercial_note' => 'Branding no modifica el scoring del diagnóstico. Su ejecución se cotiza como parte de la transformación cuando corresponda.',
             ],
 
             'data_transformation_bi' => [
-                'title' =>
-                    'Transformación e Inteligencia de Datos para BI',
+                'title' => 'Transformación e Inteligencia de Datos para BI',
 
-                'type' =>
-                    'professional_service',
+                'type' => 'professional_service',
 
-                'recommended' =>
-                    $dataTransformationBiRecommended,
+                'recommended' => $dataTransformationBiRecommended,
 
-                'requires_lauda_review' =>
-                    true,
+                'requires_lauda_review' => true,
 
-                'data_dimension_score' =>
-                    $dataScore,
+                'data_dimension_score' => $dataScore,
 
-                'data_priority' =>
-                    $dataPriority,
+                'data_priority' => $dataPriority,
 
-                'purpose' =>
-                    'Crear una capa fundacional de datos confiable y reutilizable para BI y progresivamente para CRM, precios, inventario, compras, CxC, planificación, alertas e inteligencia de LAUDA.',
+                'purpose' => 'Crear una capa fundacional de datos confiable y reutilizable para BI y progresivamente para CRM, precios, inventario, compras, CxC, planificación, alertas e inteligencia de LAUDA.',
 
                 'includes' => [
                     'Clientes, calidad de datos, comportamiento, segmentos e industrias.',
@@ -376,8 +368,7 @@ class DiagnosisDetailedRoadmapGenerator
                     ],
                 ],
 
-                'recommendation_basis' =>
-                    $dataScore === null
+                'recommendation_basis' => $dataScore === null
                         ? 'El Diagnóstico no dispone de una puntuación numérica para la dimensión Datos e Inteligencia. LAUDA debe identificar las fuentes y la complejidad antes de recomendar ejecución.'
                         : (
                             $dataTransformationBiRecommended
@@ -393,18 +384,14 @@ class DiagnosisDetailedRoadmapGenerator
                                 )
                         ),
 
-                'commercial_note' =>
-                    'LAUDA 360 únicamente detecta, recomienda y delimita esta necesidad. La extracción, ETL, transformación productiva, warehouse, dashboards, integración de fuentes y ejecución se definen y cotizan únicamente en la Etapa de Implementación. No se crea automáticamente precio, factura, pago, suscripción ni contratación.',
+                'commercial_note' => 'LAUDA 360 únicamente detecta, recomienda y delimita esta necesidad. La extracción, ETL, transformación productiva, warehouse, dashboards, integración de fuentes y ejecución se definen y cotizan únicamente en la Etapa de Implementación. No se crea automáticamente precio, factura, pago, suscripción ni contratación.',
 
-                'automatic_price_changes' =>
-                    false,
+                'automatic_price_changes' => false,
 
-                'activation_policy' =>
-                    'implementation_only',
+                'activation_policy' => 'implementation_only',
             ],
 
-            'score_note' =>
-                'Las capacidades de procedimientos, branding y transformación de datos para BI utilizan el diagnóstico como contexto de recomendación y no modifican la puntuación oficial del Diagnóstico LAUDA 360.',
+            'score_note' => 'Las capacidades de procedimientos, branding y transformación de datos para BI utilizan el diagnóstico como contexto de recomendación y no modifican la puntuación oficial del Diagnóstico LAUDA 360.',
         ];
     }
 
@@ -429,8 +416,7 @@ class DiagnosisDetailedRoadmapGenerator
 
         usort(
             $result,
-            fn (array $a, array $b): int =>
-                $a['score'] <=> $b['score']
+            fn (array $a, array $b): int => $a['score'] <=> $b['score']
         );
 
         return $result;
@@ -447,8 +433,7 @@ class DiagnosisDetailedRoadmapGenerator
         $definitions = [
             'strategy' => [
                 'title' => 'Formalizar gobierno y agenda de transformación',
-                'objective' =>
-                    'Convertir la transformación en una agenda priorizada, medible y patrocinada por dirección.',
+                'objective' => 'Convertir la transformación en una agenda priorizada, medible y patrocinada por dirección.',
                 'owner' => 'Dirección / líder de transformación',
                 'effort' => 'medium',
                 'dependencies' => [],
@@ -465,8 +450,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'people' => [
                 'title' => 'Desarrollar capacidad interna y adopción',
-                'objective' =>
-                    'Asegurar roles, capacidades y disciplina para sostener los cambios.',
+                'objective' => 'Asegurar roles, capacidades y disciplina para sostener los cambios.',
                 'owner' => 'Dirección + responsables funcionales',
                 'effort' => 'medium',
                 'dependencies' => ['STR-01'],
@@ -483,8 +467,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'presence' => [
                 'title' => 'Ordenar experiencia y canales digitales',
-                'objective' =>
-                    'Construir una experiencia coherente entre presencia, captación, servicio y conversión.',
+                'objective' => 'Construir una experiencia coherente entre presencia, captación, servicio y conversión.',
                 'owner' => 'Comercial / Marketing / Servicio',
                 'effort' => 'medium',
                 'dependencies' => ['STR-01'],
@@ -501,8 +484,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'commercial' => [
                 'title' => 'Digitalizar el ciclo comercial y de clientes',
-                'objective' =>
-                    'Dar trazabilidad a oportunidades, cotizaciones, ventas, seguimiento y postventa.',
+                'objective' => 'Dar trazabilidad a oportunidades, cotizaciones, ventas, seguimiento y postventa.',
                 'owner' => 'Dirección Comercial',
                 'effort' => 'medium',
                 'dependencies' => ['STR-01', 'PPL-01'],
@@ -519,8 +501,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'operations' => [
                 'title' => 'Estandarizar y digitalizar procesos críticos',
-                'objective' =>
-                    'Reducir reprocesos, errores y tareas informales antes de automatizar.',
+                'objective' => 'Reducir reprocesos, errores y tareas informales antes de automatizar.',
                 'owner' => 'Operaciones',
                 'effort' => 'high',
                 'dependencies' => ['STR-01', 'PPL-01'],
@@ -538,8 +519,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'technology' => [
                 'title' => 'Definir arquitectura e integración prioritaria',
-                'objective' =>
-                    'Reducir silos tecnológicos y conectar procesos sobre fuentes maestras.',
+                'objective' => 'Reducir silos tecnológicos y conectar procesos sobre fuentes maestras.',
                 'owner' => 'Tecnología / Dirección',
                 'effort' => 'high',
                 'dependencies' => ['OPS-01', 'COM-01'],
@@ -556,8 +536,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'data' => [
                 'title' => 'Construir datos confiables e inteligencia de gestión',
-                'objective' =>
-                    'Convertir la operación digital en indicadores recurrentes para decisión.',
+                'objective' => 'Convertir la operación digital en indicadores recurrentes para decisión.',
                 'owner' => 'Dirección + responsables de datos',
                 'effort' => 'medium',
                 'dependencies' => ['OPS-01', 'TEC-01'],
@@ -574,8 +553,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'governance' => [
                 'title' => 'Fortalecer seguridad, continuidad y control',
-                'objective' =>
-                    'Reducir exposición operativa y establecer gobierno digital mínimo.',
+                'objective' => 'Reducir exposición operativa y establecer gobierno digital mínimo.',
                 'owner' => 'Dirección / Tecnología / Administración',
                 'effort' => 'medium',
                 'dependencies' => ['STR-01'],
@@ -614,7 +592,7 @@ class DiagnosisDetailedRoadmapGenerator
         }
 
         return [
-            'id' => $dimension['code'] . '-01',
+            'id' => $dimension['code'].'-01',
             'dimension' => $key,
             'dimension_label' => $dimension['label'],
             'source_score' => $score,
@@ -655,8 +633,7 @@ class DiagnosisDetailedRoadmapGenerator
                 'source_score' => null,
                 'priority' => 'high',
                 'title' => 'Conectar el flujo logístico de punta a punta',
-                'objective' =>
-                    'Unificar trazabilidad física y documental desde recepción hasta facturación/cobranza.',
+                'objective' => 'Unificar trazabilidad física y documental desde recepción hasta facturación/cobranza.',
                 'actions' => [
                     'Conectar recepción, almacenamiento e inventario.',
                     'Trazar preparación/picking, empaque y despacho.',
@@ -676,8 +653,7 @@ class DiagnosisDetailedRoadmapGenerator
                 ],
                 'phase' => 3,
                 'horizon' => '91-180 días',
-                'rationale' =>
-                    'El perfil comercial identifica una operación logística.',
+                'rationale' => 'El perfil comercial identifica una operación logística.',
             ];
         }
 
@@ -689,8 +665,7 @@ class DiagnosisDetailedRoadmapGenerator
                 'source_score' => null,
                 'priority' => 'high',
                 'title' => 'Digitalizar la operación de transporte',
-                'objective' =>
-                    'Conectar planificación, asignación, ejecución, seguimiento, evidencia y liquidación.',
+                'objective' => 'Conectar planificación, asignación, ejecución, seguimiento, evidencia y liquidación.',
                 'actions' => [
                     'Estandarizar planificación y asignación.',
                     'Trazar ejecución e incidencias.',
@@ -707,8 +682,7 @@ class DiagnosisDetailedRoadmapGenerator
                 ],
                 'phase' => 3,
                 'horizon' => '91-180 días',
-                'rationale' =>
-                    'El perfil comercial identifica transporte como sector principal.',
+                'rationale' => 'El perfil comercial identifica transporte como sector principal.',
             ];
         }
 
@@ -717,8 +691,7 @@ class DiagnosisDetailedRoadmapGenerator
         $map = [
             'goods' => [
                 'title' => 'Conectar el ciclo comercial y operativo de bienes',
-                'objective' =>
-                    'Alinear catálogo, precios, inventario, pedido, despacho, facturación y cobranza.',
+                'objective' => 'Alinear catálogo, precios, inventario, pedido, despacho, facturación y cobranza.',
                 'actions' => [
                     'Alinear catálogo y precios.',
                     'Conectar disponibilidad e inventario con ventas.',
@@ -733,8 +706,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'services' => [
                 'title' => 'Conectar el ciclo completo de servicios',
-                'objective' =>
-                    'Dar trazabilidad desde captación hasta ejecución, facturación y renovación.',
+                'objective' => 'Dar trazabilidad desde captación hasta ejecución, facturación y renovación.',
                 'actions' => [
                     'Estandarizar captación y cotización.',
                     'Conectar agenda/proyecto y recursos.',
@@ -749,8 +721,7 @@ class DiagnosisDetailedRoadmapGenerator
             ],
             'mixed' => [
                 'title' => 'Integrar bienes y servicios en un solo flujo',
-                'objective' =>
-                    'Evitar procesos y datos separados cuando forman parte de una misma relación comercial.',
+                'objective' => 'Evitar procesos y datos separados cuando forman parte de una misma relación comercial.',
                 'actions' => [
                     'Definir ciclo común de cliente y venta.',
                     'Relacionar inventario/despacho con ejecución.',
@@ -786,8 +757,7 @@ class DiagnosisDetailedRoadmapGenerator
             'success_metrics' => $d['metrics'],
             'phase' => 3,
             'horizon' => '91-180 días',
-            'rationale' =>
-                'La iniciativa contextualiza el Roadmap al modelo comercial declarado.',
+            'rationale' => 'La iniciativa contextualiza el Roadmap al modelo comercial declarado.',
         ];
     }
 
@@ -826,8 +796,7 @@ class DiagnosisDetailedRoadmapGenerator
             'source_score' => null,
             'priority' => 'medium',
             'title' => 'Institucionalizar mejora continua e inteligencia',
-            'objective' =>
-                'Mantener el roadmap vivo y escalar automatización e inteligencia sobre procesos estables.',
+            'objective' => 'Mantener el roadmap vivo y escalar automatización e inteligencia sobre procesos estables.',
             'actions' => [
                 'Revisar prioridades, riesgos y dependencias trimestralmente.',
                 'Medir beneficios contra línea base.',
@@ -898,8 +867,13 @@ class DiagnosisDetailedRoadmapGenerator
 
     private function impact(float $score, float $urgency): string
     {
-        if ($score <= 40 || $urgency >= 75) return 'high';
-        if ($score <= 70 || $urgency >= 50) return 'medium';
+        if ($score <= 40 || $urgency >= 75) {
+            return 'high';
+        }
+        if ($score <= 70 || $urgency >= 50) {
+            return 'medium';
+        }
+
         return 'low';
     }
 

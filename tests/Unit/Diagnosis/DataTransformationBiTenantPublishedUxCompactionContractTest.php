@@ -39,8 +39,7 @@ final class DataTransformationBiTenantPublishedUxCompactionContractTest extends 
                 'Consulta la definición acordada',
                 'tenantDefinitionReview.version',
                 'Revisión LAUDA completada',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -60,8 +59,7 @@ final class DataTransformationBiTenantPublishedUxCompactionContractTest extends 
                 '.source_count',
                 'sourceWorkspaceStatusLabel',
                 'Solo lectura',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -110,8 +108,7 @@ final class DataTransformationBiTenantPublishedUxCompactionContractTest extends 
                 'capabilityIncludesForDisplay.length',
                 'área contemplada',
                 'áreas contempladas',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -151,8 +148,7 @@ final class DataTransformationBiTenantPublishedUxCompactionContractTest extends 
                 'submitSourceWorkspaceForEvaluation',
                 'createSourceAsset',
                 'updateSourceAsset',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -194,8 +190,7 @@ final class DataTransformationBiTenantPublishedUxCompactionContractTest extends 
                 'Fuentes activas',
                 'selectedSource',
                 'readOnlySourceTabs',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -231,8 +226,7 @@ final class DataTransformationBiTenantPublishedUxCompactionContractTest extends 
                 'Informe diagnóstico de datos e inteligencia BI',
                 'D2D_TENANT_PUBLISHED_DIAGNOSTIC_ANALYSIS_UI',
                 'D2G_TENANT_PUBLISHED_FINDINGS',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -254,8 +248,7 @@ final class DataTransformationBiTenantPublishedUxCompactionContractTest extends 
                 'publishedFindingGroups',
                 'Resultado del Diagnóstico 360 inicial.',
                 'LAUDA no reconstruye resultados históricos',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

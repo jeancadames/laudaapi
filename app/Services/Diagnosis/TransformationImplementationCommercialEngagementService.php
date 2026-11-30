@@ -21,8 +21,7 @@ final class TransformationImplementationCommercialEngagementService
         private readonly SubscriberResolver $subscriberResolver,
         private readonly CompanyContextResolver $companyResolver,
         private readonly TenantAccessService $tenantAccessService
-    ) {
-    }
+    ) {}
 
     private const READY_FOR_COMMERCIAL_EVENT =
         'request_ready_for_commercial_by_lauda';
@@ -265,36 +264,26 @@ final class TransformationImplementationCommercialEngagementService
                 $engagement =
                     TransformationImplementationCommercialEngagement::query()
                         ->create([
-                            'transformation_implementation_request_id' =>
-                                $lockedRequest->id,
+                            'transformation_implementation_request_id' => $lockedRequest->id,
 
-                            'transformation_implementation_definition_id' =>
-                                $definition->id,
+                            'transformation_implementation_definition_id' => $definition->id,
 
-                            'company_id' =>
-                                $lockedRequest->company_id,
+                            'company_id' => $lockedRequest->company_id,
 
-                            'transformation_implementation_phase_capability_id' =>
-                                $lockedRequest
-                                    ->transformation_implementation_phase_capability_id,
+                            'transformation_implementation_phase_capability_id' => $lockedRequest
+                                ->transformation_implementation_phase_capability_id,
 
-                            'capability_key' =>
-                                $lockedRequest->capability_key,
+                            'capability_key' => $lockedRequest->capability_key,
 
-                            'version' =>
-                                $version,
+                            'version' => $version,
 
-                            'status' =>
-                                TransformationImplementationCommercialEngagement::STATUS_DRAFT,
+                            'status' => TransformationImplementationCommercialEngagement::STATUS_DRAFT,
 
-                            'currency' =>
-                                $currency,
+                            'currency' => $currency,
 
-                            'price_amount' =>
-                                $priceAmount,
+                            'price_amount' => $priceAmount,
 
-                            'duration_days' =>
-                                $durationDays,
+                            'duration_days' => $durationDays,
 
                             /*
                              * Functional snapshots copied from the exact
@@ -303,80 +292,57 @@ final class TransformationImplementationCommercialEngagementService
                              * They are commercial evidence snapshots.
                              * The Definition itself remains untouched.
                              */
-                            'scope_snapshot' =>
-                                $definition->implementation_scope,
+                            'scope_snapshot' => $definition->implementation_scope,
 
-                            'deliverables_snapshot' =>
-                                $definition->deliverables,
+                            'deliverables_snapshot' => $definition->deliverables,
 
                             'contract_scope_schema_version' => 1,
-                            'contracted_scope_snapshot' =>
-                                $contracted['contracted_scope_snapshot'],
-                            'contracted_deliverables_snapshot' =>
-                                $contracted['contracted_deliverables_snapshot'],
-                            'commercial_terms_snapshot' =>
-                                $commercialTerms,
+                            'contracted_scope_snapshot' => $contracted['contracted_scope_snapshot'],
+                            'contracted_deliverables_snapshot' => $contracted['contracted_deliverables_snapshot'],
+                            'commercial_terms_snapshot' => $commercialTerms,
 
-                            'internal_notes' =>
-                                $data['internal_notes']
+                            'internal_notes' => $data['internal_notes']
                                 ?? null,
 
-                            'created_by_user_id' =>
-                                $actor->id,
+                            'created_by_user_id' => $actor->id,
 
-                            'updated_by_user_id' =>
-                                $actor->id,
+                            'updated_by_user_id' => $actor->id,
                         ]);
 
                 AuditService::log(
                     'transformation_implementation_commercial_engagement_draft_created',
                     $engagement,
                     [
-                        'request_id' =>
-                            (int) $lockedRequest->id,
+                        'request_id' => (int) $lockedRequest->id,
 
-                        'commercial_engagement_id' =>
-                            (int) $engagement->id,
+                        'commercial_engagement_id' => (int) $engagement->id,
 
-                        'commercial_engagement_version' =>
-                            (int) $engagement->version,
+                        'commercial_engagement_version' => (int) $engagement->version,
 
-                        'definition_id' =>
-                            (int) $definition->id,
+                        'definition_id' => (int) $definition->id,
 
-                        'definition_version' =>
-                            (int) $definition->version,
+                        'definition_version' => (int) $definition->version,
 
-                        'ready_for_commercial_event_id' =>
-                            (int) $readyEvent->id,
+                        'ready_for_commercial_event_id' => (int) $readyEvent->id,
 
-                        'company_id' =>
-                            (int) $lockedRequest->company_id,
+                        'company_id' => (int) $lockedRequest->company_id,
 
-                        'phase_capability_id' =>
-                            (int) $lockedRequest
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => (int) $lockedRequest
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            (string) $lockedRequest->capability_key,
+                        'capability_key' => (string) $lockedRequest->capability_key,
 
-                        'status' =>
-                            TransformationImplementationCommercialEngagement::STATUS_DRAFT,
+                        'status' => TransformationImplementationCommercialEngagement::STATUS_DRAFT,
 
-                        'presented' =>
-                            false,
+                        'presented' => false,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
 
-                        'implementation_authorized' =>
-                            false,
+                        'implementation_authorized' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'actor_user_id' =>
-                            (int) $actor->id,
+                        'actor_user_id' => (int) $actor->id,
                     ]
                 );
 
@@ -529,74 +495,53 @@ final class TransformationImplementationCommercialEngagementService
                 }
 
                 $lockedEngagement->forceFill([
-                    'status' =>
-                        TransformationImplementationCommercialEngagement::STATUS_PRESENTED,
+                    'status' => TransformationImplementationCommercialEngagement::STATUS_PRESENTED,
 
-                    'presented_by_user_id' =>
-                        $actor->id,
+                    'presented_by_user_id' => $actor->id,
 
-                    'presented_at' =>
-                        now(),
+                    'presented_at' => now(),
 
-                    'updated_by_user_id' =>
-                        $actor->id,
+                    'updated_by_user_id' => $actor->id,
                 ])->save();
 
                 AuditService::log(
                     'transformation_implementation_commercial_engagement_presented',
                     $lockedEngagement,
                     [
-                        'request_id' =>
-                            (int) $request->id,
+                        'request_id' => (int) $request->id,
 
-                        'commercial_engagement_id' =>
-                            (int) $lockedEngagement->id,
+                        'commercial_engagement_id' => (int) $lockedEngagement->id,
 
-                        'commercial_engagement_version' =>
-                            (int) $lockedEngagement->version,
+                        'commercial_engagement_version' => (int) $lockedEngagement->version,
 
-                        'definition_id' =>
-                            (int) $definition->id,
+                        'definition_id' => (int) $definition->id,
 
-                        'definition_version' =>
-                            (int) $definition->version,
+                        'definition_version' => (int) $definition->version,
 
-                        'ready_for_commercial_event_id' =>
-                            (int) $readyEvent->id,
+                        'ready_for_commercial_event_id' => (int) $readyEvent->id,
 
-                        'company_id' =>
-                            (int) $request->company_id,
+                        'company_id' => (int) $request->company_id,
 
-                        'phase_capability_id' =>
-                            (int) $request
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => (int) $request
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            (string) $request->capability_key,
+                        'capability_key' => (string) $request->capability_key,
 
-                        'status' =>
-                            TransformationImplementationCommercialEngagement::STATUS_PRESENTED,
+                        'status' => TransformationImplementationCommercialEngagement::STATUS_PRESENTED,
 
-                        'price_amount' =>
-                            (string) $lockedEngagement->price_amount,
+                        'price_amount' => (string) $lockedEngagement->price_amount,
 
-                        'currency' =>
-                            (string) $lockedEngagement->currency,
+                        'currency' => (string) $lockedEngagement->currency,
 
-                        'duration_days' =>
-                            (int) $lockedEngagement->duration_days,
+                        'duration_days' => (int) $lockedEngagement->duration_days,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
 
-                        'implementation_authorized' =>
-                            false,
+                        'implementation_authorized' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'actor_user_id' =>
-                            (int) $actor->id,
+                        'actor_user_id' => (int) $actor->id,
                     ]
                 );
 
@@ -759,62 +704,45 @@ final class TransformationImplementationCommercialEngagementService
                 }
 
                 $lockedEngagement->forceFill([
-                    'status' =>
-                        TransformationImplementationCommercialEngagement::STATUS_ACCEPTED,
+                    'status' => TransformationImplementationCommercialEngagement::STATUS_ACCEPTED,
 
-                    'accepted_by_user_id' =>
-                        $actor->id,
+                    'accepted_by_user_id' => $actor->id,
 
-                    'accepted_at' =>
-                        now(),
+                    'accepted_at' => now(),
 
-                    'updated_by_user_id' =>
-                        $actor->id,
+                    'updated_by_user_id' => $actor->id,
                 ])->save();
 
                 AuditService::log(
                     'transformation_implementation_commercial_engagement_accepted_by_tenant',
                     $lockedEngagement,
                     [
-                        'request_id' =>
-                            (int) $request->id,
+                        'request_id' => (int) $request->id,
 
-                        'commercial_engagement_id' =>
-                            (int) $lockedEngagement->id,
+                        'commercial_engagement_id' => (int) $lockedEngagement->id,
 
-                        'commercial_engagement_version' =>
-                            (int) $lockedEngagement->version,
+                        'commercial_engagement_version' => (int) $lockedEngagement->version,
 
-                        'definition_id' =>
-                            (int) $definition->id,
+                        'definition_id' => (int) $definition->id,
 
-                        'definition_version' =>
-                            (int) $definition->version,
+                        'definition_version' => (int) $definition->version,
 
-                        'company_id' =>
-                            (int) $request->company_id,
+                        'company_id' => (int) $request->company_id,
 
-                        'phase_capability_id' =>
-                            (int) $request
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => (int) $request
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            (string) $request->capability_key,
+                        'capability_key' => (string) $request->capability_key,
 
-                        'status' =>
-                            TransformationImplementationCommercialEngagement::STATUS_ACCEPTED,
+                        'status' => TransformationImplementationCommercialEngagement::STATUS_ACCEPTED,
 
-                        'commercial_acceptance' =>
-                            true,
+                        'commercial_acceptance' => true,
 
-                        'implementation_authorized' =>
-                            false,
+                        'implementation_authorized' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'actor_user_id' =>
-                            (int) $actor->id,
+                        'actor_user_id' => (int) $actor->id,
                     ]
                 );
 
@@ -1226,7 +1154,7 @@ final class TransformationImplementationCommercialEngagementService
     }
 
     /**
-     * @param array<string,mixed> $metadata
+     * @param  array<string,mixed>  $metadata
      */
     private function assertDefinitionContext(
         TransformationImplementationRequest $request,

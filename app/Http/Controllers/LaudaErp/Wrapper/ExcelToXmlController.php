@@ -63,7 +63,7 @@ class ExcelToXmlController extends Controller
             'exists' => $exists,
         ]);
 
-        if (!$exists) {
+        if (! $exists) {
             abort(404);
         }
 

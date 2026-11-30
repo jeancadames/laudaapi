@@ -79,7 +79,7 @@ class DataTransformationBiStandardIntakeResourceGuard
         }
 
         $zip =
-            new ZipArchive();
+            new ZipArchive;
 
         if (
             $zip->open($path)
@@ -117,7 +117,7 @@ class DataTransformationBiStandardIntakeResourceGuard
                 > $maxEntries
             ) {
                 $errors[] =
-                    "El archivo contiene demasiadas entradas "
+                    'El archivo contiene demasiadas entradas '
                     ."({$zip->numFiles}); el máximo permitido "
                     ."para este formato es {$maxEntries}.";
             }
@@ -137,7 +137,7 @@ class DataTransformationBiStandardIntakeResourceGuard
 
                 if (! is_array($stat)) {
                     $errors[] =
-                        "No se pudo inspeccionar la entrada "
+                        'No se pudo inspeccionar la entrada '
                         ."{$index} del archivo.";
 
                     continue;
@@ -256,24 +256,19 @@ class DataTransformationBiStandardIntakeResourceGuard
             'errors' => $errors,
             'warnings' => [],
             'limits' => [
-                'xlsx_entries' =>
-                    self::MAX_XLSX_ENTRIES,
+                'xlsx_entries' => self::MAX_XLSX_ENTRIES,
 
-                'csv_zip_entries' =>
-                    self::MAX_CSV_ZIP_ENTRIES,
+                'csv_zip_entries' => self::MAX_CSV_ZIP_ENTRIES,
 
-                'entry_uncompressed_bytes' =>
-                    $format === 'xlsx'
+                'entry_uncompressed_bytes' => $format === 'xlsx'
                         ? self::MAX_XLSX_ENTRY_UNCOMPRESSED_BYTES
                         : self::MAX_ENTRY_UNCOMPRESSED_BYTES,
 
-                'total_uncompressed_bytes' =>
-                    $format === 'xlsx'
+                'total_uncompressed_bytes' => $format === 'xlsx'
                         ? self::MAX_XLSX_TOTAL_UNCOMPRESSED_BYTES
                         : self::MAX_TOTAL_UNCOMPRESSED_BYTES,
 
-                'compression_ratio' =>
-                    self::MAX_COMPRESSION_RATIO,
+                'compression_ratio' => self::MAX_COMPRESSION_RATIO,
             ],
         ];
     }

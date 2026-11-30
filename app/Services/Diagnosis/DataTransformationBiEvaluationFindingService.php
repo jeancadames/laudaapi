@@ -48,39 +48,28 @@ final class DataTransformationBiEvaluationFindingService
 
                 $finding =
                     DataTransformationBiEvaluationFinding::create([
-                        'data_transformation_bi_evaluation_id' =>
-                            $lockedEvaluation->getKey(),
+                        'data_transformation_bi_evaluation_id' => $lockedEvaluation->getKey(),
 
-                        'company_id' =>
-                            (int) $lockedEvaluation->company_id,
+                        'company_id' => (int) $lockedEvaluation->company_id,
 
-                        'finding_type' =>
-                            $normalized['finding_type'],
+                        'finding_type' => $normalized['finding_type'],
 
-                        'title' =>
-                            $normalized['title'],
+                        'title' => $normalized['title'],
 
-                        'details' =>
-                            $normalized['details'],
+                        'details' => $normalized['details'],
 
-                        'recommendation' =>
-                            $normalized['recommendation'],
+                        'recommendation' => $normalized['recommendation'],
 
-                        'priority' =>
-                            $normalized['priority'],
+                        'priority' => $normalized['priority'],
 
-                        'evidence_version' =>
-                            (int) $lockedEvaluation
-                                ->evidence_version,
+                        'evidence_version' => (int) $lockedEvaluation
+                            ->evidence_version,
 
-                        'sort_order' =>
-                            $nextSortOrder,
+                        'sort_order' => $nextSortOrder,
 
-                        'created_by_user_id' =>
-                            $actor->getKey(),
+                        'created_by_user_id' => $actor->getKey(),
 
-                        'updated_by_user_id' =>
-                            $actor->getKey(),
+                        'updated_by_user_id' => $actor->getKey(),
                     ]);
 
                 $finding
@@ -140,27 +129,20 @@ final class DataTransformationBiEvaluationFindingService
                  * finding against the current evidence version.
                  */
                 $lockedFinding->forceFill([
-                    'finding_type' =>
-                        $normalized['finding_type'],
+                    'finding_type' => $normalized['finding_type'],
 
-                    'title' =>
-                        $normalized['title'],
+                    'title' => $normalized['title'],
 
-                    'details' =>
-                        $normalized['details'],
+                    'details' => $normalized['details'],
 
-                    'recommendation' =>
-                        $normalized['recommendation'],
+                    'recommendation' => $normalized['recommendation'],
 
-                    'priority' =>
-                        $normalized['priority'],
+                    'priority' => $normalized['priority'],
 
-                    'evidence_version' =>
-                        (int) $lockedEvaluation
-                            ->evidence_version,
+                    'evidence_version' => (int) $lockedEvaluation
+                        ->evidence_version,
 
-                    'updated_by_user_id' =>
-                        $actor->getKey(),
+                    'updated_by_user_id' => $actor->getKey(),
                 ])->save();
 
                 $lockedFinding
@@ -218,8 +200,7 @@ final class DataTransformationBiEvaluationFindingService
                             'data_transformation_bi_source_assets.id'
                         )
                         ->map(
-                            fn ($id): int =>
-                                (int) $id
+                            fn ($id): int => (int) $id
                         )
                         ->values()
                         ->all();
@@ -230,12 +211,10 @@ final class DataTransformationBiEvaluationFindingService
                 );
 
                 $lockedFinding->forceFill([
-                    'evidence_version' =>
-                        (int) $lockedEvaluation
-                            ->evidence_version,
+                    'evidence_version' => (int) $lockedEvaluation
+                        ->evidence_version,
 
-                    'updated_by_user_id' =>
-                        $actor->getKey(),
+                    'updated_by_user_id' => $actor->getKey(),
                 ])->save();
 
                 $this->audit(
@@ -283,8 +262,7 @@ final class DataTransformationBiEvaluationFindingService
                             'data_transformation_bi_source_assets.id'
                         )
                         ->map(
-                            fn ($id): int =>
-                                (int) $id
+                            fn ($id): int => (int) $id
                         )
                         ->values()
                         ->all();
@@ -448,23 +426,17 @@ final class DataTransformationBiEvaluationFindingService
         );
 
         return [
-            'finding_type' =>
-                $findingType,
+            'finding_type' => $findingType,
 
-            'title' =>
-                $title,
+            'title' => $title,
 
-            'details' =>
-                $details,
+            'details' => $details,
 
-            'recommendation' =>
-                $recommendation,
+            'recommendation' => $recommendation,
 
-            'priority' =>
-                $priority,
+            'priority' => $priority,
 
-            'source_ids' =>
-                $sourceIds,
+            'source_ids' => $sourceIds,
         ];
     }
 
@@ -533,7 +505,7 @@ final class DataTransformationBiEvaluationFindingService
      * Sources are optional, but any selected source must belong
      * to the exact evidence snapshot currently under review.
      *
-     * @param list<int> $sourceIds
+     * @param  list<int>  $sourceIds
      */
     private function assertEvidenceSources(
         DataTransformationBiEvaluation $evaluation,
@@ -609,7 +581,7 @@ final class DataTransformationBiEvaluationFindingService
     }
 
     /**
-     * @param list<int> $sourceIds
+     * @param  list<int>  $sourceIds
      */
     private function audit(
         string $event,
@@ -622,37 +594,27 @@ final class DataTransformationBiEvaluationFindingService
             $event,
             $finding,
             [
-                'company_id' =>
-                    (int) $evaluation->company_id,
+                'company_id' => (int) $evaluation->company_id,
 
-                'evaluation_id' =>
-                    (int) $evaluation->getKey(),
+                'evaluation_id' => (int) $evaluation->getKey(),
 
-                'intake_session_id' =>
-                    (int) $evaluation
-                        ->data_transformation_bi_intake_session_id,
+                'intake_session_id' => (int) $evaluation
+                    ->data_transformation_bi_intake_session_id,
 
-                'finding_type' =>
-                    (string) $finding->finding_type,
+                'finding_type' => (string) $finding->finding_type,
 
-                'priority' =>
-                    $finding->priority,
+                'priority' => $finding->priority,
 
-                'evidence_version' =>
-                    (int) $finding
-                        ->evidence_version,
+                'evidence_version' => (int) $finding
+                    ->evidence_version,
 
-                'source_asset_ids' =>
-                    $sourceIds,
+                'source_asset_ids' => $sourceIds,
 
-                'actor_user_id' =>
-                    (int) $actor->getKey(),
+                'actor_user_id' => (int) $actor->getKey(),
 
-                'automatic_score' =>
-                    false,
+                'automatic_score' => false,
 
-                'implementation_started' =>
-                    false,
+                'implementation_started' => false,
             ]
         );
     }

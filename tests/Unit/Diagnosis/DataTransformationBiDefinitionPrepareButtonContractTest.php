@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDefinitionPrepareButtonContractTest
-    extends TestCase
+final class DataTransformationBiDefinitionPrepareButtonContractTest extends TestCase
 {
     public function test_initial_prepare_does_not_receive_click_event_as_reprepare_flag(): void
     {

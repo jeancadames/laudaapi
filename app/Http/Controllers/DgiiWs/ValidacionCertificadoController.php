@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers\DgiiWs;
 
-use Illuminate\Http\Request;
 use App\Services\DgiiWs\DgiiWsActivityLogger;
-use App\Http\Controllers\DgiiWs\BaseDgiiWsController;
+use Illuminate\Http\Request;
 
 class ValidacionCertificadoController extends BaseDgiiWsController
 {
     public function __invoke(Request $request)
     {
-        $t0  = hrtime(true);
+        $t0 = hrtime(true);
         $cid = DgiiWsActivityLogger::correlationId($request);
 
         try {
             $company = $this->company($request);
 
             $semilla = $this->getPrivate($this->wsAuthPath($company, 'semilla.txt'));
-            if (!$semilla) {
+            if (! $semilla) {
                 $durationMs = (int) ((hrtime(true) - $t0) / 1_000_000);
 
                 DgiiWsActivityLogger::logInbound($request, [
@@ -40,7 +39,7 @@ class ValidacionCertificadoController extends BaseDgiiWsController
             // body entrante (DGII manda XML firmado)
             $rawIn = (string) $request->getContent();
 
-            $inPath = $this->wsLogPath($company, 'auth', now()->format('Ymd_His') . '_validacion_in.xml');
+            $inPath = $this->wsLogPath($company, 'auth', now()->format('Ymd_His').'_validacion_in.xml');
             $this->putPrivate($inPath, $rawIn !== '' ? $rawIn : '<empty/>');
 
             // emitir token WS (1 hora)
@@ -48,28 +47,28 @@ class ValidacionCertificadoController extends BaseDgiiWsController
             $tokenFull = (string) ($issued['token'] ?? '');
 
             $xmlOut = '<?xml version="1.0" encoding="UTF-8"?>'
-                . '<RespuestaAutenticacion>'
-                . '<token>' . e($tokenFull) . '</token>'
-                . '<expira>' . e($issued['expires_at']->toIso8601String()) . '</expira>'
-                . '<expedido>' . e($issued['issued_at']->toIso8601String()) . '</expedido>'
-                . '</RespuestaAutenticacion>';
+                .'<RespuestaAutenticacion>'
+                .'<token>'.e($tokenFull).'</token>'
+                .'<expira>'.e($issued['expires_at']->toIso8601String()).'</expira>'
+                .'<expedido>'.e($issued['issued_at']->toIso8601String()).'</expedido>'
+                .'</RespuestaAutenticacion>';
 
             // ✅ auditoría (archivo OUT) — si quieres full token guardado aquí, déjalo tal cual
             // Si prefieres NO guardar el token completo, cambia a $xmlOutMasked.
-            $outPath = $this->wsLogPath($company, 'auth', now()->format('Ymd_His') . '_validacion_out.xml');
+            $outPath = $this->wsLogPath($company, 'auth', now()->format('Ymd_His').'_validacion_out.xml');
             $this->putPrivate($outPath, $xmlOut);
 
             // Para el activity log, guardamos token masked (seguridad)
             $tokenMasked = $tokenFull !== ''
-                ? (substr($tokenFull, 0, 6) . '…' . substr($tokenFull, -6))
+                ? (substr($tokenFull, 0, 6).'…'.substr($tokenFull, -6))
                 : '';
 
             $xmlOutMasked = '<?xml version="1.0" encoding="UTF-8"?>'
-                . '<RespuestaAutenticacion>'
-                . '<token>' . e($tokenMasked) . '</token>'
-                . '<expira>' . e($issued['expires_at']->toIso8601String()) . '</expira>'
-                . '<expedido>' . e($issued['issued_at']->toIso8601String()) . '</expedido>'
-                . '</RespuestaAutenticacion>';
+                .'<RespuestaAutenticacion>'
+                .'<token>'.e($tokenMasked).'</token>'
+                .'<expira>'.e($issued['expires_at']->toIso8601String()).'</expira>'
+                .'<expedido>'.e($issued['issued_at']->toIso8601String()).'</expedido>'
+                .'</RespuestaAutenticacion>';
 
             $durationMs = (int) ((hrtime(true) - $t0) / 1_000_000);
 
@@ -99,6 +98,7 @@ class ValidacionCertificadoController extends BaseDgiiWsController
 
             $resp = $this->respondXml(200, $xmlOut);
             $resp->headers->set('X-Correlation-Id', $cid);
+
             return $resp;
         } catch (\Throwable $e) {
             $durationMs = (int) ((hrtime(true) - $t0) / 1_000_000);

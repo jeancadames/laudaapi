@@ -14,8 +14,7 @@ class DiagnosisResultPublishedMail extends Mailable
     public function __construct(
         public DiagnosisAssessment $assessment,
         public string $resultUrl
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {

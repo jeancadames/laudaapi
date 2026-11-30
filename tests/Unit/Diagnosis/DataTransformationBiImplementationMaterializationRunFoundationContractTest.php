@@ -5,33 +5,28 @@ namespace Tests\Unit\Diagnosis;
 use App\Models\DataTransformationBiImplementationMaterializationRun;
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationMaterializationRunFoundationContractTest
-    extends TestCase
+class DataTransformationBiImplementationMaterializationRunFoundationContractTest extends TestCase
 {
     public function test_run_model_has_async_lifecycle_contract(): void
     {
         $this->assertSame(
             'queued',
-            DataTransformationBiImplementationMaterializationRun
-                ::STATUS_QUEUED
+            DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED
         );
 
         $this->assertSame(
             'processing',
-            DataTransformationBiImplementationMaterializationRun
-                ::STATUS_PROCESSING
+            DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING
         );
 
         $this->assertSame(
             'completed',
-            DataTransformationBiImplementationMaterializationRun
-                ::STATUS_COMPLETED
+            DataTransformationBiImplementationMaterializationRun::STATUS_COMPLETED
         );
 
         $this->assertSame(
             'failed',
-            DataTransformationBiImplementationMaterializationRun
-                ::STATUS_FAILED
+            DataTransformationBiImplementationMaterializationRun::STATUS_FAILED
         );
 
         $this->assertSame(
@@ -41,8 +36,7 @@ class DataTransformationBiImplementationMaterializationRunFoundationContractTest
                 'completed',
                 'failed',
             ],
-            DataTransformationBiImplementationMaterializationRun
-                ::STATUSES
+            DataTransformationBiImplementationMaterializationRun::STATUSES
         );
     }
 
@@ -81,8 +75,7 @@ class DataTransformationBiImplementationMaterializationRunFoundationContractTest
                 'queued_at',
                 'started_at',
                 'finished_at',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -97,8 +90,7 @@ class DataTransformationBiImplementationMaterializationRunFoundationContractTest
                 'resulting_intake_batch_id',
                 'processing_run_id',
                 'intake_batch_id',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -128,8 +120,7 @@ class DataTransformationBiImplementationMaterializationRunFoundationContractTest
                 'source_row_number',
                 'source_row_sha256',
                 'canonical_payload_sha256',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

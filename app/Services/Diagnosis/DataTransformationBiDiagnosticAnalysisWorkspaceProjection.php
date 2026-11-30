@@ -74,56 +74,47 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjection
                 : [];
 
         $snapshot =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $evidenceSnapshot,
-                    (int) $evaluation
-                        ->evidence_version,
-                    (string) $evaluation
-                        ->evidence_sha256
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $evidenceSnapshot,
+                (int) $evaluation
+                    ->evidence_version,
+                (string) $evaluation
+                    ->evidence_sha256
+            );
 
         return [
-            'mode' =>
-                self::MODE_PREVIEW,
+            'mode' => self::MODE_PREVIEW,
 
-            'frozen' =>
-                false,
+            'frozen' => false,
 
-            'available' =>
-                ($snapshot['available'] ?? false)
+            'available' => ($snapshot['available'] ?? false)
                 === true,
 
-            'analysis_schema_version' =>
-                self::positiveIntegerOrNull(
-                    $snapshot[
-                        'schema_version'
-                    ]
-                    ?? null
-                ),
+            'analysis_schema_version' => self::positiveIntegerOrNull(
+                $snapshot[
+                    'schema_version'
+                ]
+                ?? null
+            ),
 
-            'evidence_version' =>
-                self::positiveIntegerOrNull(
-                    $evaluation
-                        ->evidence_version
-                ),
+            'evidence_version' => self::positiveIntegerOrNull(
+                $evaluation
+                    ->evidence_version
+            ),
 
-            'generated_at' =>
-                null,
+            'generated_at' => null,
 
-            'unavailable_reason' =>
-                isset(
-                    $snapshot[
-                        'unavailable_reason'
-                    ]
-                )
+            'unavailable_reason' => isset(
+                $snapshot[
+                    'unavailable_reason'
+                ]
+            )
                     ? (string) $snapshot[
                         'unavailable_reason'
                     ]
                     : null,
 
-            'snapshot' =>
-                $snapshot,
+            'snapshot' => $snapshot,
         ];
     }
 
@@ -147,25 +138,21 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjection
             && $snapshot !== []
         ) {
             return [
-                'mode' =>
-                    self::MODE_FROZEN,
+                'mode' => self::MODE_FROZEN,
 
-                'frozen' =>
-                    true,
+                'frozen' => true,
 
-                'available' =>
-                    ($snapshot['available'] ?? false)
+                'available' => ($snapshot['available'] ?? false)
                     === true,
 
                 /*
                  * Preserve the exact persisted contract version.
                  * Never substitute the current code version.
                  */
-                'analysis_schema_version' =>
-                    self::positiveIntegerOrNull(
-                        $evaluation
-                            ->diagnostic_analysis_schema_version
-                    )
+                'analysis_schema_version' => self::positiveIntegerOrNull(
+                    $evaluation
+                        ->diagnostic_analysis_schema_version
+                )
                     ?? self::positiveIntegerOrNull(
                         $snapshot[
                             'schema_version'
@@ -173,23 +160,20 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjection
                         ?? null
                     ),
 
-                'evidence_version' =>
-                    self::positiveIntegerOrNull(
-                        $evaluation
-                            ->diagnostic_analysis_evidence_version
-                    ),
-
-                'generated_at' =>
+                'evidence_version' => self::positiveIntegerOrNull(
                     $evaluation
-                        ->diagnostic_analysis_generated_at
-                        ?->toISOString(),
+                        ->diagnostic_analysis_evidence_version
+                ),
 
-                'unavailable_reason' =>
-                    isset(
-                        $snapshot[
-                            'unavailable_reason'
-                        ]
-                    )
+                'generated_at' => $evaluation
+                    ->diagnostic_analysis_generated_at
+                    ?->toISOString(),
+
+                'unavailable_reason' => isset(
+                    $snapshot[
+                        'unavailable_reason'
+                    ]
+                )
                         ? (string) $snapshot[
                             'unavailable_reason'
                         ]
@@ -201,8 +185,7 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjection
                  * Do not merge with current source payloads and do
                  * not re-run the current diagnostic rules.
                  */
-                'snapshot' =>
-                    $snapshot,
+                'snapshot' => $snapshot,
             ];
         }
 
@@ -242,32 +225,24 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjection
             && $evidenceSchemaVersion < 2
         ) {
             return [
-                'mode' =>
-                    self::MODE_HISTORICAL_UNAVAILABLE,
+                'mode' => self::MODE_HISTORICAL_UNAVAILABLE,
 
-                'frozen' =>
-                    false,
+                'frozen' => false,
 
-                'available' =>
-                    false,
+                'available' => false,
 
-                'analysis_schema_version' =>
-                    null,
+                'analysis_schema_version' => null,
 
-                'evidence_version' =>
-                    self::positiveIntegerOrNull(
-                        $evaluation
-                            ->evidence_version
-                    ),
+                'evidence_version' => self::positiveIntegerOrNull(
+                    $evaluation
+                        ->evidence_version
+                ),
 
-                'generated_at' =>
-                    null,
+                'generated_at' => null,
 
-                'unavailable_reason' =>
-                    'diagnostic_analysis_not_available_for_historical_evaluation',
+                'unavailable_reason' => 'diagnostic_analysis_not_available_for_historical_evaluation',
 
-                'snapshot' =>
-                    null,
+                'snapshot' => null,
             ];
         }
 
@@ -277,32 +252,24 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjection
          * of silently recomputing it.
          */
         return [
-            'mode' =>
-                self::MODE_FROZEN_UNAVAILABLE,
+            'mode' => self::MODE_FROZEN_UNAVAILABLE,
 
-            'frozen' =>
-                false,
+            'frozen' => false,
 
-            'available' =>
-                false,
+            'available' => false,
 
-            'analysis_schema_version' =>
-                null,
+            'analysis_schema_version' => null,
 
-            'evidence_version' =>
-                self::positiveIntegerOrNull(
-                    $evaluation
-                        ->evidence_version
-                ),
+            'evidence_version' => self::positiveIntegerOrNull(
+                $evaluation
+                    ->evidence_version
+            ),
 
-            'generated_at' =>
-                null,
+            'generated_at' => null,
 
-            'unavailable_reason' =>
-                'frozen_diagnostic_analysis_snapshot_not_available',
+            'unavailable_reason' => 'frozen_diagnostic_analysis_snapshot_not_available',
 
-            'snapshot' =>
-                null,
+            'snapshot' => null,
         ];
     }
 

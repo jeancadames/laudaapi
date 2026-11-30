@@ -14,7 +14,7 @@ return new class extends Migration
                 ->first();
 
             if (! $service) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     'Service social no existe.'
                 );
             }
@@ -32,7 +32,7 @@ return new class extends Migration
                 || $service->monthly_price !== null
                 || $service->yearly_price !== null
             ) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     'Social no coincide con el staging '
                     .'certificado para activación técnica.'
                 );
@@ -101,7 +101,7 @@ return new class extends Migration
                 ->exists();
 
             if ($activeItems) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     'No se puede desactivar Social: '
                     .'existen entitlements activos.'
                 );
@@ -127,8 +127,7 @@ return new class extends Migration
                 ->update([
                     'active' => false,
                     'billable' => false,
-                    'badge' =>
-                        'Integración en preparación',
+                    'badge' => 'Integración en preparación',
                     'config' => json_encode(
                         $config,
                         JSON_UNESCAPED_SLASHES

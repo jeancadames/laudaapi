@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourceAuthorizationFoundationTest
-    extends TestCase
+final class DataTransformationBiTenantSourceAuthorizationFoundationTest extends TestCase
 {
     private string $authorizer;
 
@@ -61,8 +60,7 @@ final class DataTransformationBiTenantSourceAuthorizationFoundationTest
                 'TenantAccessService',
                 'TenantAccessService::SUBSCRIBER_ADMIN',
                 "'tenant_admin'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -80,8 +78,7 @@ final class DataTransformationBiTenantSourceAuthorizationFoundationTest
                 'company->getKey()',
                 'company->subscriber_id',
                 '$subscriberId',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -98,8 +95,7 @@ final class DataTransformationBiTenantSourceAuthorizationFoundationTest
                 "\$request->input('subscriber_id'",
                 "\$request->input('implementation_request_id'",
                 "\$request->input('tenant_admin'",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -112,8 +108,8 @@ final class DataTransformationBiTenantSourceAuthorizationFoundationTest
     {
         $pattern =
             "~Route::middleware\\(\\['auth', 'verified'\\]\\)"
-            ."\\s*->group\\(function \\(\\): void \\{"
-            ."\\s*Route::post\\("
+            .'\\s*->group\\(function \\(\\): void \\{'
+            .'\\s*Route::post\\('
             ."\\s*'/app/transformacion-360/datos-bi/definition/acordar'~s";
 
         self::assertSame(
@@ -156,8 +152,7 @@ final class DataTransformationBiTenantSourceAuthorizationFoundationTest
                 'AppHubDataTransformationBiDefinitionReviewController::class',
                 "'agree'",
                 'app.transformation.data_bi.definition.agree',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -171,8 +166,7 @@ final class DataTransformationBiTenantSourceAuthorizationFoundationTest
                 '{definition}',
                 '{company}',
                 '{subscriber}',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

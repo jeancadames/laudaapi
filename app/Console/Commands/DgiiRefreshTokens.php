@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 class DgiiRefreshTokens extends Command
 {
     protected $signature = 'dgii:tokens:refresh {--company_id=}';
+
     protected $description = 'Renueva tokens DGII para compañías con dgii_token_auto=1';
 
     public function handle(DgiiTokenManager $tm): int
@@ -26,6 +27,7 @@ class DgiiRefreshTokens extends Command
 
         if ($settings->isEmpty()) {
             $this->info('No hay compañías con auto token activo.');
+
             return self::SUCCESS;
         }
 
@@ -33,7 +35,9 @@ class DgiiRefreshTokens extends Command
             try {
                 // ✅ si no tienes refresh_before_seconds configurado, usa 90s por defecto
                 $refreshBefore = (int) ($setting->dgii_token_refresh_before_seconds ?? 90);
-                if ($refreshBefore <= 0) $refreshBefore = 90;
+                if ($refreshBefore <= 0) {
+                    $refreshBefore = 90;
+                }
 
                 // ✅ esta llamada debe: usar cache si aún sirve, o renovar si está por vencer
                 $tm->getValidToken($setting, $refreshBefore);
@@ -51,9 +55,10 @@ class DgiiRefreshTokens extends Command
                         'dgii_token_last_error' => mb_substr($e->getMessage(), 0, 255),
                         'dgii_token_last_requested_at' => now(),
                     ])->save();
-                } catch (\Throwable $ignored) {}
+                } catch (\Throwable $ignored) {
+                }
 
-                $this->error("FAIL company_id={$setting->company_id}: " . $e->getMessage());
+                $this->error("FAIL company_id={$setting->company_id}: ".$e->getMessage());
             }
         }
 

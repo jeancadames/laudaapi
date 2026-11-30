@@ -13,8 +13,7 @@ final class EnsureTenantAdminArea
     public function __construct(
         private readonly SubscriberResolver $subscriberResolver,
         private readonly TenantAccessService $tenantAccessService,
-    ) {
-    }
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -9,6 +9,7 @@ use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
 use App\Models\DiagnosisExpandedReport;
 use App\Services\Diagnosis\DiagnosisAccessService;
+use App\Services\Diagnosis\DiagnosisCommercialNotificationService;
 use App\Services\Diagnosis\DiagnosisDeliverableValidationService;
 use App\Services\Diagnosis\DiagnosisExpandedReportService;
 use Illuminate\Http\RedirectResponse;
@@ -51,18 +52,13 @@ class AdminDiagnosisExpandedReportController extends Controller
                 ],
                 'assessment' => [
                     'id' => $assessment->id,
-                    'organization_name' =>
-                        $assessment->organization_name,
+                    'organization_name' => $assessment->organization_name,
                     'status' => $assessment->status,
-                    'published_at' =>
-                        $assessment->published_at
-                            ?->toISOString(),
-                    'maturity_score' =>
-                        $assessment->maturity_score,
-                    'capacity_score' =>
-                        $assessment->capacity_score,
-                    'urgency_score' =>
-                        $assessment->urgency_score,
+                    'published_at' => $assessment->published_at
+                        ?->toISOString(),
+                    'maturity_score' => $assessment->maturity_score,
+                    'capacity_score' => $assessment->capacity_score,
+                    'urgency_score' => $assessment->urgency_score,
                 ],
                 'report' => $report
                     ? $this->serializeReport(
@@ -70,22 +66,20 @@ class AdminDiagnosisExpandedReportController extends Controller
                         $contact
                     )
                     : null,
-                'tenant_validation' =>
-                    $validations->closureForAssessment(
-                        $assessment
-                    )['expanded_report'],
-                'can_generate' =>
-                    $assessment->status === 'reviewed'
+                'tenant_validation' => $validations->closureForAssessment(
+                    $assessment
+                )['expanded_report'],
+                'can_generate' => $assessment->status === 'reviewed'
                     && $assessment->published_at !== null,
                 'endpoints' => [
-                    'back' => route(
-                        'admin.diagnosis_requests.show',
-                        $contact
-                    ),
-                    'generate' => route(
-                        'admin.diagnosis_requests.expanded_report.generate',
-                        $contact
-                    ),
+                'back' => route(
+                    'admin.diagnosis_requests.show',
+                    $contact
+                ),
+                'generate' => route(
+                    'admin.diagnosis_requests.expanded_report.generate',
+                    $contact
+                ),
                 ],
             ]
         );
@@ -213,7 +207,7 @@ class AdminDiagnosisExpandedReportController extends Controller
         DiagnosisExpandedReport $report,
         DiagnosisAccessService $accessService,
         DiagnosisExpandedReportService $reportService,
-        \App\Services\Diagnosis\DiagnosisCommercialNotificationService $notificationService,
+        DiagnosisCommercialNotificationService $notificationService,
         DiagnosisDeliverableValidationService $validations
     ): RedirectResponse {
         $assessment = $this->assessmentFor(
@@ -297,29 +291,22 @@ class AdminDiagnosisExpandedReportController extends Controller
             'currency' => $report->currency,
             'subtotal' => (string) $report->subtotal,
             'tax_rate' => (string) $report->tax_rate,
-            'tax_amount' =>
-                (string) $report->tax_amount,
+            'tax_amount' => (string) $report->tax_amount,
             'total' => (string) $report->total,
             'sections' => $report->sections ?? [],
             'review_notes' => $report->review_notes,
-            'reviewed_at' =>
-                $report->reviewed_at?->toISOString(),
-            'published_at' =>
-                $report->published_at?->toISOString(),
+            'reviewed_at' => $report->reviewed_at?->toISOString(),
+            'published_at' => $report->published_at?->toISOString(),
             'generated_by' => $report->generatedBy
                 ? [
-                    'name' =>
-                        $report->generatedBy->name,
-                    'email' =>
-                        $report->generatedBy->email,
+                    'name' => $report->generatedBy->name,
+                    'email' => $report->generatedBy->email,
                 ]
                 : null,
             'reviewed_by' => $report->reviewedBy
                 ? [
-                    'name' =>
-                        $report->reviewedBy->name,
-                    'email' =>
-                        $report->reviewedBy->email,
+                    'name' => $report->reviewedBy->name,
+                    'email' => $report->reviewedBy->email,
                 ]
                 : null,
             'endpoints' => [

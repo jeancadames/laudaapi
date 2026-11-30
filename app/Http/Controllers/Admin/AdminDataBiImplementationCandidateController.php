@@ -41,6 +41,7 @@ final class AdminDataBiImplementationCandidateController extends Controller
             ->map(static function (DataTransformationBiImplementationCandidate $candidate): array {
                 $origin = (array) $candidate->origin_snapshot;
                 $challenge = (array) ($origin['challenge'] ?? []);
+
                 return [
                     'id' => (int) $candidate->getKey(),
                     'challenge_id' => (int) $candidate->origin_challenge_id,
@@ -154,6 +155,7 @@ final class AdminDataBiImplementationCandidateController extends Controller
     {
         $actor = $request->user();
         abort_unless($actor instanceof User && (string) $actor->role === 'admin', 403);
+
         return $actor;
     }
 

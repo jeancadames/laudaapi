@@ -13,14 +13,20 @@ class DgiiCertificateRequirements
             ->get(['id', 'type', 'status', 'has_private_key', 'password_ok', 'is_default', 'meta']);
 
         // Presencia simple por tipo (NO requiere default)
-        $hasCer = $certs->contains(fn($c) => $c->type === 'cer');
-        $hasP12 = $certs->contains(fn($c) => $c->type === 'p12');
-        $hasPfx = $certs->contains(fn($c) => $c->type === 'pfx');
+        $hasCer = $certs->contains(fn ($c) => $c->type === 'cer');
+        $hasP12 = $certs->contains(fn ($c) => $c->type === 'p12');
+        $hasPfx = $certs->contains(fn ($c) => $c->type === 'pfx');
 
         $missingTypes = [];
-        if (!$hasCer) $missingTypes[] = 'cer';
-        if (!$hasP12) $missingTypes[] = 'p12';
-        if (!$hasPfx) $missingTypes[] = 'pfx';
+        if (! $hasCer) {
+            $missingTypes[] = 'cer';
+        }
+        if (! $hasP12) {
+            $missingTypes[] = 'p12';
+        }
+        if (! $hasPfx) {
+            $missingTypes[] = 'pfx';
+        }
 
         $hasAllTypes = empty($missingTypes);
 
@@ -34,30 +40,38 @@ class DgiiCertificateRequirements
                 $meta = is_array($decoded) ? $decoded : [];
             }
 
-            if (!is_array($meta)) {
+            if (! is_array($meta)) {
                 $meta = (array) ($meta ?? []);
             }
 
             // ✅ Acepta claves comunes (evita falsos negativos)
-            return !empty($meta['p12_password_enc'])
-                || !empty($meta['pfx_password_enc'])
-                || !empty($meta['password_enc']);
+            return ! empty($meta['p12_password_enc'])
+                || ! empty($meta['pfx_password_enc'])
+                || ! empty($meta['password_enc']);
         };
 
         $isPotentialSigner = function ($c): bool {
             return in_array($c->type, ['p12', 'pfx'], true)
-                && !in_array($c->status, ['invalid', 'revoked'], true);
+                && ! in_array($c->status, ['invalid', 'revoked'], true);
         };
 
         // “Usable para firmar” (solo p12/pfx)
         $usableSigner = $certs->first(function ($c) use ($metaHasEnc, $isPotentialSigner) {
-            if (!$isPotentialSigner($c)) return false;
-            if (!(bool) $c->has_private_key) return false;
+            if (! $isPotentialSigner($c)) {
+                return false;
+            }
+            if (! (bool) $c->has_private_key) {
+                return false;
+            }
 
             // ✅ robusto: evita bug por tinyint/string/null
-            if (!(bool) $c->password_ok) return false;
+            if (! (bool) $c->password_ok) {
+                return false;
+            }
 
-            if (!$metaHasEnc($c)) return false;
+            if (! $metaHasEnc($c)) {
+                return false;
+            }
 
             return true;
         });
@@ -65,42 +79,38 @@ class DgiiCertificateRequirements
         // why_blocked: causa exacta
         $whyBlocked = null;
 
-        if (!$hasAllTypes) {
-            $whyBlocked = 'Faltan certificados: ' . implode(', ', $missingTypes);
+        if (! $hasAllTypes) {
+            $whyBlocked = 'Faltan certificados: '.implode(', ', $missingTypes);
         } else {
-            $hasAnyP12Pfx = $certs->contains(fn($c) => in_array($c->type, ['p12', 'pfx'], true));
+            $hasAnyP12Pfx = $certs->contains(fn ($c) => in_array($c->type, ['p12', 'pfx'], true));
 
-            if (!$hasAnyP12Pfx) {
+            if (! $hasAnyP12Pfx) {
                 $whyBlocked = 'No hay P12/PFX para firmar.';
             } else {
                 $hasKeyOk = $certs->contains(
-                    fn($c) =>
-                    in_array($c->type, ['p12', 'pfx'], true) && (bool) $c->has_private_key
+                    fn ($c) => in_array($c->type, ['p12', 'pfx'], true) && (bool) $c->has_private_key
                 );
 
                 // ✅ robusto
                 $hasPwdOk = $certs->contains(
-                    fn($c) =>
-                    in_array($c->type, ['p12', 'pfx'], true) && (bool) $c->password_ok
+                    fn ($c) => in_array($c->type, ['p12', 'pfx'], true) && (bool) $c->password_ok
                 );
 
                 $hasEncOk = $certs->contains(
-                    fn($c) =>
-                    in_array($c->type, ['p12', 'pfx'], true) && $metaHasEnc($c)
+                    fn ($c) => in_array($c->type, ['p12', 'pfx'], true) && $metaHasEnc($c)
                 );
 
                 $hasValidStatus = $certs->contains(
-                    fn($c) =>
-                    in_array($c->type, ['p12', 'pfx'], true) && !in_array($c->status, ['invalid', 'revoked'], true)
+                    fn ($c) => in_array($c->type, ['p12', 'pfx'], true) && ! in_array($c->status, ['invalid', 'revoked'], true)
                 );
 
-                if (!$hasValidStatus) {
+                if (! $hasValidStatus) {
                     $whyBlocked = 'P12/PFX con estado inválido o revocado.';
-                } elseif (!$hasKeyOk) {
+                } elseif (! $hasKeyOk) {
                     $whyBlocked = 'P12/PFX sin llave privada.';
-                } elseif (!$hasPwdOk) {
+                } elseif (! $hasPwdOk) {
                     $whyBlocked = 'P12/PFX con password inválido.';
-                } elseif (!$hasEncOk) {
+                } elseif (! $hasEncOk) {
                     $whyBlocked = 'P12/PFX OK pero falta el password cifrado en meta (no guardado).';
                 } else {
                     $whyBlocked = 'P12/PFX presentes pero no hay ninguno usable para firmar.';

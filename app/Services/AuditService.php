@@ -13,9 +13,7 @@ class AuditService
      * - HTTP: usa request()->ip() / request()->userAgent() / Auth::id()
      * - Console/Queue: ip=null, user_agent="console:<cmd>", user_id=null
      *
-     * @param  string  $event
      * @param  mixed|null  $model
-     * @param  array  $data
      * @param  array  $context  Overrides: ['ip' => ?, 'user_agent' => ?, 'user_id' => ?]
      */
     public static function log(string $event, $model = null, array $data = [], array $context = []): AuditLog
@@ -32,7 +30,7 @@ class AuditService
             $ip = null;
 
             $cmd = $_SERVER['argv'][1] ?? 'console';
-            $ua = $ua ?: ('console:' . $cmd);
+            $ua = $ua ?: ('console:'.$cmd);
 
             $userId = $userId ?: null;
         }

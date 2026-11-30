@@ -3,9 +3,11 @@
 use App\Models\ContactRequest;
 use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
+use App\Models\DiagnosisDeliverableValidation;
 use App\Models\User;
-use Tests\Support\TransactsDiagnosisDatabase;
+use App\Services\Diagnosis\DiagnosisAssessmentDeletionService;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\TransactsDiagnosisDatabase;
 
 uses(TransactsDiagnosisDatabase::class);
 
@@ -541,7 +543,7 @@ test('deletion service reports downstream blockers', function () {
     ] = diagnosisLifecycleFixture();
 
     $service = app(
-        \App\Services\Diagnosis\DiagnosisAssessmentDeletionService::class
+        DiagnosisAssessmentDeletionService::class
     );
 
     $tables = [
@@ -580,16 +582,15 @@ test('real downstream dependency blocks assessment deletion and is preserved', f
         'assessment' => $assessment,
     ] = diagnosisLifecycleFixture();
 
-    $validation = \App\Models\DiagnosisDeliverableValidation::create([
+    $validation = DiagnosisDeliverableValidation::create([
         'diagnosis_assessment_id' => $assessment->id,
-        'deliverable_type' =>
-            \App\Models\DiagnosisDeliverableValidation::TYPE_EXPANDED_REPORT,
+        'deliverable_type' => DiagnosisDeliverableValidation::TYPE_EXPANDED_REPORT,
         'deliverable_id' => 999999,
         'deliverable_version' => 1,
     ]);
 
     $service = app(
-        \App\Services\Diagnosis\DiagnosisAssessmentDeletionService::class
+        DiagnosisAssessmentDeletionService::class
     );
 
     expect($service->blockers($assessment))
@@ -612,7 +613,7 @@ test('real downstream dependency blocks assessment deletion and is preserved', f
     )->toBeTrue();
 
     expect(
-        \App\Models\DiagnosisDeliverableValidation::query()
+        DiagnosisDeliverableValidation::query()
             ->whereKey($validation->id)
             ->exists()
     )->toBeTrue();

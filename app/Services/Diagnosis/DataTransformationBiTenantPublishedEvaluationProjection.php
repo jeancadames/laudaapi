@@ -92,8 +92,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
             ->orderByDesc('id')
             ->limit(20)
             ->get()
-            ->map(fn (DataTransformationBiEvaluation $evaluation) =>
-                $this->project($evaluation)
+            ->map(fn (DataTransformationBiEvaluation $evaluation) => $this->project($evaluation)
             )
             ->filter(fn ($result) => is_array($result))
             ->values()
@@ -139,95 +138,77 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
                                 ->sources
                                 ->pluck('display_name')
                                 ->filter(
-                                    static fn ($name): bool =>
-                                        is_string($name)
+                                    static fn ($name): bool => is_string($name)
                                         && trim($name) !== ''
                                 )
                                 ->map(
-                                    static fn ($name): string =>
-                                        trim(
-                                            (string) $name
-                                        )
+                                    static fn ($name): string => trim(
+                                        (string) $name
+                                    )
                                 )
                                 ->unique()
                                 ->values()
                                 ->all();
 
                         return [
-                            'finding_type' =>
-                                (string) $finding->finding_type,
+                            'finding_type' => (string) $finding->finding_type,
 
-                            'title' =>
-                                (string) $finding->title,
+                            'title' => (string) $finding->title,
 
-                            'details' =>
-                                (string) $finding->details,
+                            'details' => (string) $finding->details,
 
-                            'recommendation' =>
-                                $finding->recommendation !== null
+                            'recommendation' => $finding->recommendation !== null
                                     ? (string) $finding->recommendation
                                     : null,
 
-                            'priority' =>
-                                $finding->priority !== null
+                            'priority' => $finding->priority !== null
                                     ? (string) $finding->priority
                                     : null,
 
-                            'sources' =>
-                                $sources,
+                            'sources' => $sources,
                         ];
                     }
                 )
                 ->values();
 
         return [
-            'published_at' =>
-                $evaluation
-                    ->published_at
-                    ?->toISOString(),
+            'published_at' => $evaluation
+                ->published_at
+                ?->toISOString(),
 
             'summary' => [
-                'weakness_count' =>
-                    $findings
-                        ->where(
-                            'finding_type',
-                            DataTransformationBiEvaluationFinding
-                                ::TYPE_WEAKNESS
-                        )
-                        ->count(),
+                'weakness_count' => $findings
+                    ->where(
+                        'finding_type',
+                        DataTransformationBiEvaluationFinding::TYPE_WEAKNESS
+                    )
+                    ->count(),
 
-                'opportunity_count' =>
-                    $findings
-                        ->where(
-                            'finding_type',
-                            DataTransformationBiEvaluationFinding
-                                ::TYPE_OPPORTUNITY
-                        )
-                        ->count(),
+                'opportunity_count' => $findings
+                    ->where(
+                        'finding_type',
+                        DataTransformationBiEvaluationFinding::TYPE_OPPORTUNITY
+                    )
+                    ->count(),
 
-                'observation_count' =>
-                    $findings
-                        ->where(
-                            'finding_type',
-                            DataTransformationBiEvaluationFinding
-                                ::TYPE_OBSERVATION
-                        )
-                        ->count(),
+                'observation_count' => $findings
+                    ->where(
+                        'finding_type',
+                        DataTransformationBiEvaluationFinding::TYPE_OBSERVATION
+                    )
+                    ->count(),
             ],
 
             // D2D_TENANT_PUBLISHED_DIAGNOSTIC_ANALYSIS
-            'diagnostic_analysis' =>
-                $this->tenantDiagnosticAnalysis(
-                    $evaluation
-                ),
+            'diagnostic_analysis' => $this->tenantDiagnosticAnalysis(
+                $evaluation
+            ),
 
-            'executive_summary' =>
-                $this->tenantExecutiveSummary(
-                    $evaluation
-                ),
+            'executive_summary' => $this->tenantExecutiveSummary(
+                $evaluation
+            ),
 
-            'findings' =>
-                $findings->all(),
+            'findings' => $findings->all(),
         ];
     }
 
@@ -340,8 +321,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
             'analysis_count' => $validAnalysisCount,
             'supported_count' => $counts['supported'],
             'partial_count' => $counts['partial'],
-            'insufficient_evidence_count' =>
-                $counts['not_supported_by_current_evidence'],
+            'insufficient_evidence_count' => $counts['not_supported_by_current_evidence'],
         ];
     }
 
@@ -421,8 +401,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
         $analyses = [];
 
         foreach (
-            $snapshot['analyses']
-            as $analysis
+            $snapshot['analyses'] as $analysis
         ) {
             $projected =
                 $this
@@ -496,75 +475,67 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
             'label' => $label,
             'status' => $status,
 
-            'required_signal_keys' =>
-                $this->tenantStringList(
+            'required_signal_keys' => $this->tenantStringList(
+                $analysis[
+                    'required_signal_keys'
+                ]
+                ?? []
+            ),
+
+            'observed_signal_keys' => $this->tenantStringList(
+                $analysis[
+                    'observed_signal_keys'
+                ]
+                ?? []
+            ),
+
+            'supporting_source_count' => max(
+                0,
+                (int) (
                     $analysis[
-                        'required_signal_keys'
+                        'supporting_source_count'
                     ]
-                    ?? []
-                ),
+                    ?? 0
+                )
+            ),
 
-            'observed_signal_keys' =>
-                $this->tenantStringList(
+            'evidence_column_count' => max(
+                0,
+                (int) (
                     $analysis[
-                        'observed_signal_keys'
+                        'evidence_column_count'
                     ]
-                    ?? []
-                ),
+                    ?? 0
+                )
+            ),
 
-            'supporting_source_count' =>
-                max(
-                    0,
-                    (int) (
-                        $analysis[
-                            'supporting_source_count'
-                        ]
-                        ?? 0
-                    )
-                ),
+            'coverage_counts' => $this->tenantNumericMap(
+                $analysis[
+                    'coverage_counts'
+                ]
+                ?? []
+            ),
 
-            'evidence_column_count' =>
-                max(
-                    0,
-                    (int) (
-                        $analysis[
-                            'evidence_column_count'
-                        ]
-                        ?? 0
-                    )
-                ),
+            'observed_type_families' => $this->tenantStringList(
+                $analysis[
+                    'observed_type_families'
+                ]
+                ?? []
+            ),
 
-            'coverage_counts' =>
-                $this->tenantNumericMap(
-                    $analysis[
-                        'coverage_counts'
-                    ]
-                    ?? []
-                ),
+            'declared_domain_context' => $this->tenantDomainList(
+                $analysis[
+                    'declared_domain_context'
+                ]
+                ?? []
+            ),
 
-            'observed_type_families' =>
-                $this->tenantStringList(
-                    $analysis[
-                        'observed_type_families'
-                    ]
-                    ?? []
-                ),
-
-            'declared_domain_context' =>
-                $this->tenantDomainList(
-                    $analysis[
-                        'declared_domain_context'
-                    ]
-                    ?? []
-                ),
-
-            'supporting_evidence' =>
-                $this->tenantSupportingEvidenceList(
-                    $analysis[
-                        'supporting_evidence'
-                    ]
-                    ?? []
-                ),
+            'supporting_evidence' => $this->tenantSupportingEvidenceList(
+                $analysis[
+                    'supporting_evidence'
+                ]
+                ?? []
+            ),
         ];
     }
 
@@ -586,44 +557,39 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
             }
 
             $result[] = [
-                'display_name' =>
-                    $this->tenantNullableString(
-                        $item['display_name']
-                        ?? null
-                    ),
+                'display_name' => $this->tenantNullableString(
+                    $item['display_name']
+                    ?? null
+                ),
 
-                'declared_domains' =>
-                    $this->tenantDomainList(
+                'declared_domains' => $this->tenantDomainList(
+                    $item[
+                        'declared_domains'
+                    ]
+                    ?? []
+                ),
+
+                'matched_column_count' => max(
+                    0,
+                    (int) (
                         $item[
-                            'declared_domains'
+                            'matched_column_count'
                         ]
-                        ?? []
-                    ),
+                        ?? 0
+                    )
+                ),
 
-                'matched_column_count' =>
-                    max(
-                        0,
-                        (int) (
-                            $item[
-                                'matched_column_count'
-                            ]
-                            ?? 0
-                        )
-                    ),
+                'coverage_counts' => $this->tenantNumericMap(
+                    $item[
+                        'coverage_counts'
+                    ]
+                    ?? []
+                ),
 
-                'coverage_counts' =>
-                    $this->tenantNumericMap(
-                        $item[
-                            'coverage_counts'
-                        ]
-                        ?? []
-                    ),
-
-                'columns' =>
-                    $this->tenantDiagnosticColumnList(
-                        $item['columns']
-                        ?? []
-                    ),
+                'columns' => $this->tenantDiagnosticColumnList(
+                    $item['columns']
+                    ?? []
+                ),
             ];
         }
 
@@ -648,55 +614,47 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
             }
 
             $result[] = [
-                'sheet_index' =>
-                    isset($column['sheet_index'])
+                'sheet_index' => isset($column['sheet_index'])
                         ? (int) $column['sheet_index']
                         : null,
 
-                'sheet_name' =>
-                    $this->tenantNullableString(
-                        $column['sheet_name']
-                        ?? null
-                    ),
+                'sheet_name' => $this->tenantNullableString(
+                    $column['sheet_name']
+                    ?? null
+                ),
 
-                'column_key' =>
-                    $this->tenantNullableString(
-                        $column['column_key']
-                        ?? null
-                    ),
+                'column_key' => $this->tenantNullableString(
+                    $column['column_key']
+                    ?? null
+                ),
 
-                'column_index' =>
-                    isset($column['column_index'])
+                'column_index' => isset($column['column_index'])
                         ? (int) $column['column_index']
                         : null,
 
-                'header' =>
-                    $this->tenantNullableString(
-                        $column['header']
-                        ?? null
-                    ),
+                'header' => $this->tenantNullableString(
+                    $column['header']
+                    ?? null
+                ),
 
-                'matched_term' =>
-                    $this->tenantNullableString(
-                        $column['matched_term']
-                        ?? null
-                    ),
+                'matched_term' => $this->tenantNullableString(
+                    $column['matched_term']
+                    ?? null
+                ),
 
-                'coverage_status' =>
-                    $this->tenantNullableString(
-                        $column[
-                            'coverage_status'
-                        ]
-                        ?? null
-                    ),
+                'coverage_status' => $this->tenantNullableString(
+                    $column[
+                        'coverage_status'
+                    ]
+                    ?? null
+                ),
 
-                'observed_type_families' =>
-                    $this->tenantStringList(
-                        $column[
-                            'observed_type_families'
-                        ]
-                        ?? []
-                    ),
+                'observed_type_families' => $this->tenantStringList(
+                    $column[
+                        'observed_type_families'
+                    ]
+                    ?? []
+                ),
             ];
         }
 
@@ -734,11 +692,10 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
 
             $result[] = [
                 'domain' => $name,
-                'group' =>
-                    $this->tenantNullableString(
-                        $domain['group']
-                        ?? null
-                    ),
+                'group' => $this->tenantNullableString(
+                    $domain['group']
+                    ?? null
+                ),
             ];
         }
 
@@ -790,8 +747,7 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
         $result = [];
 
         foreach (
-            $values
-            as $key => $value
+            $values as $key => $value
         ) {
             if (
                 ! is_string($key)
@@ -825,5 +781,4 @@ final class DataTransformationBiTenantPublishedEvaluationProjection
             ? $normalized
             : null;
     }
-
 }

@@ -15,8 +15,7 @@ final class SubscriberTenantUserController extends Controller
 {
     public function __construct(
         private readonly TenantUserManagementService $users
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -39,12 +38,11 @@ final class SubscriberTenantUserController extends Controller
         $admins = collect($members)
             ->where('active', true)
             ->filter(
-                fn (array $member): bool =>
-                    in_array(
-                        $member['role'],
-                        ['owner', 'admin'],
-                        true
-                    )
+                fn (array $member): bool => in_array(
+                    $member['role'],
+                    ['owner', 'admin'],
+                    true
+                )
             )
             ->count();
 
@@ -58,20 +56,17 @@ final class SubscriberTenantUserController extends Controller
                 [
                     'value' => 'owner',
                     'label' => 'Propietario',
-                    'description' =>
-                        'Control total de la empresa en LAUDA.',
+                    'description' => 'Control total de la empresa en LAUDA.',
                 ],
                 [
                     'value' => 'admin',
                     'label' => 'Administrador',
-                    'description' =>
-                        'Panel de control, aplicaciones, empresa y facturación.',
+                    'description' => 'Panel de control, aplicaciones, empresa y facturación.',
                 ],
                 [
                     'value' => 'member',
                     'label' => 'Usuario',
-                    'description' =>
-                        'Solo abre las aplicaciones que se le asignen.',
+                    'description' => 'Solo abre las aplicaciones que se le asignen.',
                 ],
             ],
             'summary' => [

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\URL;
 class ActivationsAutoFollowUp extends Command
 {
     protected $signature = 'activations:auto-followup {--dry-run : No envía correos ni actualiza DB, solo simula}';
+
     protected $description = 'Envía recordatorio automático a las 12h (pending) y descarta a las 24h (pending).';
 
     public function handle(): int
@@ -32,11 +33,11 @@ class ActivationsAutoFollowUp extends Command
         $this->send12hPendingReminder($dryRun, $stats);
         $this->send24hFinalAndDiscard($dryRun, $stats);
 
-        $this->info('ActivationsAutoFollowUp finished' . ($dryRun ? ' (dry-run)' : '') . '.');
-        $this->line('12h candidates: ' . $stats['pending_12h_candidates']);
-        $this->line('12h processed:  ' . $stats['pending_12h_processed']);
-        $this->line('24h candidates: ' . $stats['pending_24h_candidates']);
-        $this->line('24h processed:  ' . $stats['pending_24h_processed']);
+        $this->info('ActivationsAutoFollowUp finished'.($dryRun ? ' (dry-run)' : '').'.');
+        $this->line('12h candidates: '.$stats['pending_12h_candidates']);
+        $this->line('12h processed:  '.$stats['pending_12h_processed']);
+        $this->line('24h candidates: '.$stats['pending_24h_candidates']);
+        $this->line('24h processed:  '.$stats['pending_24h_processed']);
 
         return self::SUCCESS;
     }
@@ -79,12 +80,12 @@ class ActivationsAutoFollowUp extends Command
                         $meta = $activation->metadata ?? [];
 
                         // idempotencia
-                        if (!empty($meta['auto_reminder_12h_sent_at'])) {
+                        if (! empty($meta['auto_reminder_12h_sent_at'])) {
                             return;
                         }
 
                         // NO extender expiración: usar expires_at guardado, o fallback created_at+24h
-                        $expiresAt = !empty($meta['activation_email_expires_at'])
+                        $expiresAt = ! empty($meta['activation_email_expires_at'])
                             ? Carbon::parse($meta['activation_email_expires_at'])
                             : $activation->created_at->copy()->addHours(24);
 
@@ -101,6 +102,7 @@ class ActivationsAutoFollowUp extends Command
 
                         if ($dryRun) {
                             $stats['pending_12h_processed']++;
+
                             return;
                         }
 
@@ -133,23 +135,23 @@ class ActivationsAutoFollowUp extends Command
                     });
 
                     // ✅ enviar mail fuera de transacción
-                    if (!$dryRun && $mailToSend) {
+                    if (! $dryRun && $mailToSend) {
                         Mail::to($mailToSend['to'])->queue($mailToSend['mailable']);
                     }
 
                     // ✅ audit fuera de transacción
-                    if (!$dryRun && $auditPayload) {
+                    if (! $dryRun && $auditPayload) {
                         try {
                             AuditService::log($auditPayload['event'], $auditPayload['model'], $auditPayload['data']);
                         } catch (\Throwable $e) {
-                            Log::warning('Audit log failed (12h reminder): ' . $e->getMessage(), [
+                            Log::warning('Audit log failed (12h reminder): '.$e->getMessage(), [
                                 'activation_id' => $row->id,
                                 'exception' => $e,
                             ]);
                         }
                     }
                 } catch (\Throwable $e) {
-                    Log::error('Auto 12h pending reminder failed: ' . $e->getMessage(), [
+                    Log::error('Auto 12h pending reminder failed: '.$e->getMessage(), [
                         'activation_id' => $row->id,
                         'exception' => $e,
                     ]);
@@ -193,12 +195,13 @@ class ActivationsAutoFollowUp extends Command
                         $meta = $activation->metadata ?? [];
 
                         // idempotencia
-                        if (!empty($meta['auto_final_24h_sent_at'])) {
+                        if (! empty($meta['auto_final_24h_sent_at'])) {
                             return;
                         }
 
                         if ($dryRun) {
                             $stats['pending_24h_processed']++;
+
                             return;
                         }
 
@@ -230,22 +233,22 @@ class ActivationsAutoFollowUp extends Command
                         $stats['pending_24h_processed']++;
                     });
 
-                    if (!$dryRun && $mailToSend) {
+                    if (! $dryRun && $mailToSend) {
                         Mail::to($mailToSend['to'])->queue($mailToSend['mailable']);
                     }
 
-                    if (!$dryRun && $auditPayload) {
+                    if (! $dryRun && $auditPayload) {
                         try {
                             AuditService::log($auditPayload['event'], $auditPayload['model'], $auditPayload['data']);
                         } catch (\Throwable $e) {
-                            Log::warning('Audit log failed (24h discard): ' . $e->getMessage(), [
+                            Log::warning('Audit log failed (24h discard): '.$e->getMessage(), [
                                 'activation_id' => $row->id,
                                 'exception' => $e,
                             ]);
                         }
                     }
                 } catch (\Throwable $e) {
-                    Log::error('Auto 24h discard failed: ' . $e->getMessage(), [
+                    Log::error('Auto 24h discard failed: '.$e->getMessage(), [
                         'activation_id' => $row->id,
                         'exception' => $e,
                     ]);

@@ -9,24 +9,25 @@ use App\Models\DataTransformationBiSourceAssetMapping;
 use App\Models\TransformationImplementationRequest;
 use App\Models\User;
 use App\Services\Diagnosis\DataTransformationBiIntakeV2DomainDeliveryService;
-use App\Services\Diagnosis\DataTransformationBiSourceDomainRegistry;
-use App\Services\Diagnosis\DataTransformationBiSourceAssetService;
-use App\Services\Diagnosis\DataTransformationBiSourceAssetStructureService;
-use App\Services\Diagnosis\DataTransformationBiSourceAssetDataUploadService;
-use App\Services\Diagnosis\DataTransformationBiSourceAssetProfilingDispatchService;
-use App\Services\Diagnosis\DataTransformationBiSourceAssetMappingService;
-use App\Services\Diagnosis\DataTransformationBiSourceDomainUploadService;
-use App\Services\Diagnosis\DataTransformationBiSqlServerExtractionAssistant;
 use App\Services\Diagnosis\DataTransformationBiIntakeV2SessionResolutionService;
 use App\Services\Diagnosis\DataTransformationBiIntakeV2SessionService;
 use App\Services\Diagnosis\DataTransformationBiIntakeV2StagingMaterializationService;
 use App\Services\Diagnosis\DataTransformationBiIntakeV2StateService;
+use App\Services\Diagnosis\DataTransformationBiSourceAssetMappingService;
+use App\Services\Diagnosis\DataTransformationBiSourceAssetProfilingDispatchService;
+use App\Services\Diagnosis\DataTransformationBiSourceDiagnosticReadModel;
+use App\Services\Diagnosis\DataTransformationBiSourceDomainRegistry;
+use App\Services\Diagnosis\DataTransformationBiSourceDomainUploadService;
+use App\Services\Diagnosis\DataTransformationBiSqlServerExtractionAssistant;
+use App\Services\Diagnosis\DataTransformationBiStandardIntakeSchema;
+use App\Services\Diagnosis\DataTransformationBiStandardIntakeTemplateService;
 use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceGate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class AdminDataTransformationBiIntakeV2Controller extends Controller
 {
@@ -66,16 +67,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Sesión de intake preparada correctamente.',
+            'message' => 'Sesión de intake preparada correctamente.',
 
-            'state' =>
-                $stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
 
@@ -104,10 +102,9 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
             );
 
         $sourceNative =
-            DataTransformationBiSourceDomainRegistry
-                ::supports(
-                    $domain
-                );
+            DataTransformationBiSourceDomainRegistry::supports(
+                $domain
+            );
 
         $validator =
             Validator::make(
@@ -118,8 +115,7 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
                         'file',
                         $sourceNative
                             ? 'max:'
-                                .DataTransformationBiSourceDomainUploadService
-                                    ::MAX_UPLOAD_KILOBYTES
+                                .DataTransformationBiSourceDomainUploadService::MAX_UPLOAD_KILOBYTES
                             : 'max:2048',
                     ],
                 ]
@@ -128,16 +124,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         if ($validator->fails()) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        'No se pudo recibir el archivo del dominio.',
+                    'message' => 'No se pudo recibir el archivo del dominio.',
 
-                    'errors' =>
-                        $validator
-                            ->errors()
-                            ->toArray(),
+                    'errors' => $validator
+                        ->errors()
+                        ->toArray(),
                 ],
                 422
             );
@@ -154,11 +147,9 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         ) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        'El archivo recibido no es válido.',
+                    'message' => 'El archivo recibido no es válido.',
 
                     'errors' => [
                         'file' => [
@@ -212,21 +203,17 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                $sourceNative
+            'message' => $sourceNative
                     ? 'Archivo fuente recibido y analizado correctamente.'
                     : 'Dominio cargado y validado correctamente.',
 
-            'source_file' =>
-                $sourceFilePayload,
+            'source_file' => $sourceFilePayload,
 
-            'state' =>
-                $stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
 
@@ -277,16 +264,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Dominio marcado como sin datos.',
+            'message' => 'Dominio marcado como sin datos.',
 
-            'state' =>
-                $stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
 
@@ -337,16 +321,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Dominio reutilizado desde el dataset canónico anterior.',
+            'message' => 'Dominio reutilizado desde el dataset canónico anterior.',
 
-            'state' =>
-                $stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
 
@@ -395,23 +376,19 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                ($result['valid'] ?? false)
+            'ok' => ($result['valid'] ?? false)
                 === true,
 
-            'message' =>
-                ($result['valid'] ?? false)
+            'message' => ($result['valid'] ?? false)
                 === true
                     ? 'Validación relacional completada correctamente.'
                     : 'La sesión presenta incidencias relacionales.',
 
-            'resolution' =>
-                $result,
+            'resolution' => $result,
 
-            'state' =>
-                $stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
 
@@ -461,11 +438,9 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                ($result['reused'] ?? false)
+            'message' => ($result['reused'] ?? false)
                     ? 'El staging de esta sesión ya existía y fue reutilizado.'
                     : 'Sesión materializada correctamente en staging.',
 
@@ -473,16 +448,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
              * Same logical shape expected by the existing post-staging
              * profiling UI: this is the completed intake batch summary.
              */
-            'ingestion' =>
-                $result,
+            'ingestion' => $result,
 
-            'state' =>
-                $stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
-
 
     /*
      * D15E_DOMAIN_TEMPLATE_CONTROLLER
@@ -547,16 +519,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
 
         return response()->json(
             [
-                'ok' =>
-                    true,
+                'ok' => true,
 
-                'message' =>
-                    'Profiling técnico encolado correctamente.',
+                'message' => 'Profiling técnico encolado correctamente.',
 
-                'source_asset' =>
-                    $this->sourceAssetPayload(
-                        $queuedAsset
-                    ),
+                'source_asset' => $this->sourceAssetPayload(
+                    $queuedAsset
+                ),
             ],
             202
         );
@@ -590,17 +559,14 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
             );
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'source_asset' =>
-                $this->sourceAssetPayload(
-                    $asset->fresh()
-                    ?? $asset
-                ),
+            'source_asset' => $this->sourceAssetPayload(
+                $asset->fresh()
+                ?? $asset
+            ),
         ]);
     }
-
 
     /**
      * Read-only Admin LAUDA mapping workspace.
@@ -660,11 +626,9 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'workspace' =>
-                $workspace,
+            'workspace' => $workspace,
         ]);
     }
 
@@ -753,17 +717,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Mapeo LAUDA preparado correctamente.',
+            'message' => 'Mapeo LAUDA preparado correctamente.',
 
-            'mapping_id' =>
-                (int) $mapping->getKey(),
+            'mapping_id' => (int) $mapping->getKey(),
 
-            'workspace' =>
-                $workspace,
+            'workspace' => $workspace,
         ]);
     }
 
@@ -891,17 +851,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Decisiones de mapeo guardadas correctamente.',
+            'message' => 'Decisiones de mapeo guardadas correctamente.',
 
-            'mapping_id' =>
-                (int) $mapping->getKey(),
+            'mapping_id' => (int) $mapping->getKey(),
 
-            'workspace' =>
-                $workspace,
+            'workspace' => $workspace,
         ]);
     }
 
@@ -979,20 +935,15 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Mapeo LAUDA listo para validación.',
+            'message' => 'Mapeo LAUDA listo para validación.',
 
-            'mapping_id' =>
-                (int) $mapping->getKey(),
+            'mapping_id' => (int) $mapping->getKey(),
 
-            'status' =>
-                (string) $mapping->status,
+            'status' => (string) $mapping->status,
 
-            'workspace' =>
-                $workspace,
+            'workspace' => $workspace,
         ]);
     }
 
@@ -1070,28 +1021,21 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Mapeo LAUDA validado correctamente.',
+            'message' => 'Mapeo LAUDA validado correctamente.',
 
-            'mapping_id' =>
-                (int) $mapping->getKey(),
+            'mapping_id' => (int) $mapping->getKey(),
 
-            'status' =>
-                (string) $mapping->status,
+            'status' => (string) $mapping->status,
 
-            'validated_at' =>
-                $mapping->validated_at?->toISOString(),
+            'validated_at' => $mapping->validated_at?->toISOString(),
 
-            'validated_by_user_id' =>
-                $mapping->validated_by_user_id !== null
+            'validated_by_user_id' => $mapping->validated_by_user_id !== null
                     ? (int) $mapping->validated_by_user_id
                     : null,
 
-            'workspace' =>
-                $workspace,
+            'workspace' => $workspace,
         ]);
     }
 
@@ -1110,10 +1054,9 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         );
 
         abort_unless(
-            DataTransformationBiSourceDomainRegistry
-                ::supports(
-                    $domain
-                ),
+            DataTransformationBiSourceDomainRegistry::supports(
+                $domain
+            ),
             404
         );
 
@@ -1137,8 +1080,7 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
                         'required',
                         'string',
                         'max:'
-                        .DataTransformationBiSqlServerExtractionAssistant
-                            ::MAX_STRUCTURE_LENGTH,
+                        .DataTransformationBiSqlServerExtractionAssistant::MAX_STRUCTURE_LENGTH,
                     ],
                 ]
             );
@@ -1146,16 +1088,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         if ($validator->fails()) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        'No se pudo interpretar la estructura de SQL Server.',
+                    'message' => 'No se pudo interpretar la estructura de SQL Server.',
 
-                    'errors' =>
-                        $validator
-                            ->errors()
-                            ->toArray(),
+                    'errors' => $validator
+                        ->errors()
+                        ->toArray(),
                 ],
                 422
             );
@@ -1184,17 +1123,13 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         }
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                'Consulta de extracción preparada correctamente.',
+            'message' => 'Consulta de extracción preparada correctamente.',
 
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'preview' =>
-                $preview,
+            'preview' => $preview,
         ]);
     }
 
@@ -1202,8 +1137,8 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         Request $request,
         TransformationImplementationRequest $implementationRequest,
         string $domain,
-        \App\Services\Diagnosis\DataTransformationBiStandardIntakeTemplateService $templates
-    ): \Symfony\Component\HttpFoundation\BinaryFileResponse {
+        DataTransformationBiStandardIntakeTemplateService $templates
+    ): BinaryFileResponse {
         $this->actor(
             $request
         );
@@ -1215,8 +1150,7 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         abort_unless(
             in_array(
                 $domain,
-                \App\Services\Diagnosis\DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             ),
             404
@@ -1236,8 +1170,7 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
                         $domain
                     ),
                 [
-                    'Content-Type' =>
-                        'text/csv; charset=UTF-8',
+                    'Content-Type' => 'text/csv; charset=UTF-8',
                 ]
             )
             ->deleteFileAfterSend(
@@ -1249,8 +1182,8 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         Request $request,
         TransformationImplementationRequest $implementationRequest,
         string $domain,
-        \App\Services\Diagnosis\DataTransformationBiStandardIntakeTemplateService $templates
-    ): \Symfony\Component\HttpFoundation\BinaryFileResponse {
+        DataTransformationBiStandardIntakeTemplateService $templates
+    ): BinaryFileResponse {
         $this->actor(
             $request
         );
@@ -1262,8 +1195,7 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         abort_unless(
             in_array(
                 $domain,
-                \App\Services\Diagnosis\DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             ),
             404
@@ -1283,8 +1215,7 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
                         $domain
                     ),
                 [
-                    'Content-Type' =>
-                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 ]
             )
             ->deleteFileAfterSend(
@@ -1359,14 +1290,11 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
     ): JsonResponse {
         return response()->json(
             [
-                'ok' =>
-                    false,
+                'ok' => false,
 
-                'message' =>
-                    $message,
+                'message' => $message,
 
-                'errors' =>
-                    $exception->errors(),
+                'errors' => $exception->errors(),
             ],
             422
         );
@@ -1381,11 +1309,9 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
 
         return response()->json(
             [
-                'ok' =>
-                    false,
+                'ok' => false,
 
-                'message' =>
-                    $exception->getMessage(),
+                'message' => $exception->getMessage(),
             ],
             422
         );
@@ -1461,127 +1387,95 @@ final class AdminDataTransformationBiIntakeV2Controller extends Controller
         DataTransformationBiSourceAsset $asset
     ): array {
         return [
-            'id' =>
-                (int) $asset->getKey(),
+            'id' => (int) $asset->getKey(),
 
-            'display_name' =>
-                (string) $asset->display_name,
+            'display_name' => (string) $asset->display_name,
 
-            'source_object_name' =>
-                (string) $asset->source_object_name,
+            'source_object_name' => (string) $asset->source_object_name,
 
-            'description' =>
-                $asset->description !== null
+            'description' => $asset->description !== null
                     ? (string) $asset->description
                     : null,
 
-            'origin_system' =>
-                $asset->origin_system !== null
+            'origin_system' => $asset->origin_system !== null
                     ? (string) $asset->origin_system
                     : null,
 
-
-            'owner' =>
-                $asset->owner !== null
+            'owner' => $asset->owner !== null
                     ? (string) $asset->owner
                     : null,
 
-'structure_format' =>
-                $asset->structure_format !== null
-                    ? (string) $asset->structure_format
-                    : null,
+            'structure_format' => $asset->structure_format !== null
+                                ? (string) $asset->structure_format
+                                : null,
 
-            'structure_text' =>
-                $asset->structure_text !== null
+            'structure_text' => $asset->structure_text !== null
                     ? (string) $asset->structure_text
                     : null,
 
-            'delivery_format' =>
-                $asset->delivery_format !== null
+            'delivery_format' => $asset->delivery_format !== null
                     ? (string) $asset->delivery_format
                     : null,
 
-            'status' =>
-                (string) $asset->status,
+            'status' => (string) $asset->status,
 
-            'structure_status' =>
-                (string) $asset->structure_status,
+            'structure_status' => (string) $asset->structure_status,
 
-            'data_status' =>
-                (string) $asset->data_status,
+            'data_status' => (string) $asset->data_status,
 
-            'structure_snapshot' =>
-                $asset->structure_snapshot,
+            'structure_snapshot' => $asset->structure_snapshot,
 
-            'profiling_snapshot' =>
-                $asset->profiling_snapshot,
+            'profiling_snapshot' => $asset->profiling_snapshot,
 
-            'diagnostic_summary' =>
-                \App\Services\Diagnosis\DataTransformationBiSourceDiagnosticReadModel
-                    ::fromSnapshot(
-                        is_array(
-                            $asset->profiling_snapshot
-                        )
-                            ? $asset->profiling_snapshot
-                            : null
-                    ),
+            'diagnostic_summary' => DataTransformationBiSourceDiagnosticReadModel::fromSnapshot(
+                is_array(
+                    $asset->profiling_snapshot
+                )
+                    ? $asset->profiling_snapshot
+                    : null
+            ),
 
-            'profiling_status' =>
-                (string) (
-                    $asset->profiling_status
-                    ?? DataTransformationBiSourceAsset
-                        ::PROFILING_IDLE
-                ),
+            'profiling_status' => (string) (
+                $asset->profiling_status
+                ?? DataTransformationBiSourceAsset::PROFILING_IDLE
+            ),
 
-            'profiling_queued_at' =>
-                $asset->profiling_queued_at
-                    ?->toISOString(),
+            'profiling_queued_at' => $asset->profiling_queued_at
+                ?->toISOString(),
 
-            'profiling_started_at' =>
-                $asset->profiling_started_at
-                    ?->toISOString(),
+            'profiling_started_at' => $asset->profiling_started_at
+                ?->toISOString(),
 
-            'profiling_finished_at' =>
-                $asset->profiling_finished_at
-                    ?->toISOString(),
+            'profiling_finished_at' => $asset->profiling_finished_at
+                ?->toISOString(),
 
-            'sort_order' =>
-                (int) $asset->sort_order,
+            'sort_order' => (int) $asset->sort_order,
 
-            'structure_analyzed_at' =>
-                $asset->structure_analyzed_at
-                    ?->toISOString(),
+            'structure_analyzed_at' => $asset->structure_analyzed_at
+                ?->toISOString(),
 
-            'data_received_at' =>
-                $asset->data_received_at
-                    ?->toISOString(),
+            'data_received_at' => $asset->data_received_at
+                ?->toISOString(),
 
-            'profiled_at' =>
-                $asset->profiled_at
-                    ?->toISOString(),
+            'profiled_at' => $asset->profiled_at
+                ?->toISOString(),
 
-            'archived_at' =>
-                $asset->archived_at
-                    ?->toISOString(),
+            'archived_at' => $asset->archived_at
+                ?->toISOString(),
 
-            'failure_code' =>
-                $asset->failure_code !== null
+            'failure_code' => $asset->failure_code !== null
                     ? (string) $asset->failure_code
                     : null,
 
-            'failure_message' =>
-                $asset->failure_message !== null
+            'failure_message' => $asset->failure_message !== null
                     ? (string) $asset->failure_message
                     : null,
 
-            'created_at' =>
-                $asset->created_at
-                    ?->toISOString(),
+            'created_at' => $asset->created_at
+                ?->toISOString(),
 
-            'updated_at' =>
-                $asset->updated_at
-                    ?->toISOString(),
+            'updated_at' => $asset->updated_at
+                ?->toISOString(),
         ];
     }
-
 }

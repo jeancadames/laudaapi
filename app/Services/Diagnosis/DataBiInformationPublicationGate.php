@@ -35,7 +35,7 @@ final class DataBiInformationPublicationGate
     {
         $db = DB::connection();
 
-        if (!self::allowedEnvironment(
+        if (! self::allowedEnvironment(
             app()->environment(),
             $db->getDriverName(),
             $db->getDatabaseName()

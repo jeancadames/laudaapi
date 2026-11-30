@@ -6,8 +6,8 @@ use App\Models\ContactRequest;
 use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
 use App\Models\User;
-use Tests\Support\RefreshAccountDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\RefreshAccountDatabase;
 use Tests\TestCase;
 
 class DiagnosisAdminDashboardTest extends TestCase

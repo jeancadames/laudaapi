@@ -1,20 +1,33 @@
 <?php
 
+use App\Http\Middleware\AdminDataBiDeclarationJson;
+use App\Http\Middleware\BusinessIdentityResponse;
+use App\Http\Middleware\DataBiDeclarativeReviewAudience;
+use App\Http\Middleware\DataBiDeclarativeReviewJson;
+use App\Http\Middleware\DataBiTenantDeclarationJson;
+use App\Http\Middleware\EnsureActivationAccepted;
+use App\Http\Middleware\EnsureActiveSubscription;
+use App\Http\Middleware\EnsureAppHubOnboarded;
+use App\Http\Middleware\EnsureErpAccess;
+use App\Http\Middleware\EnsureServiceEntitled;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ResolveCompanyFromHost;
+use App\Http\Middleware\ResolveCompanyFromSubdomain;
+use App\Http\Middleware\ResolvePortalCompany;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Responses\DataBiDeclarativeReviewErrors;
+use App\Http\Responses\PortalErrorResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use App\Http\Middleware\RoleMiddleware;
-use App\Http\Middleware\EnsureActiveSubscription;
-use App\Http\Middleware\EnsureActivationAccepted;
-use App\Http\Middleware\EnsureAppHubOnboarded;
-use App\Http\Middleware\EnsureServiceEntitled;
-use App\Http\Middleware\EnsureErpAccess;
-use App\Http\Middleware\ResolveCompanyFromHost;
-use App\Http\Middleware\ResolveCompanyFromSubdomain;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * ✅ OpenSSL Legacy Provider (OpenSSL 3.x)
@@ -25,48 +38,53 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
  *   .env => OPENSSL_CONF=/etc/ssl/openssl-legacy.cnf
  */
 
-
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: [
-            __DIR__ . '/../routes/web.php',
-            __DIR__ . '/../routes/erp.php',
-            __DIR__ . '/../routes/admin.php',
-            __DIR__ . '/../routes/subscriber.php',
+            __DIR__.'/../routes/web.php',
+            __DIR__.'/../routes/erp.php',
+            __DIR__.'/../routes/admin.php',
+            __DIR__.'/../routes/subscriber.php',
+            __DIR__.'/../routes/portal_support.php',
         ],
-        commands: __DIR__ . '/../routes/console.php',
+        commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
             Route::middleware('api')->group(base_path('routes/business_commercial_api.php'));
             // ✅ DGII WS: sin prefix /api, pero con middleware 'api' (stateless)
             Route::middleware('api')
                 ->group(base_path('routes/dgii_ws.php'));
+
+            Route::middleware('web')
+                ->get('/{portalPath}', fn () => abort(404))
+                ->where('portalPath', '(?:app|erp|subscriber)(?:/.*)?')
+                ->fallback();
         },
     )
 
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prependToPriorityList(\Illuminate\Cookie\Middleware\EncryptCookies::class, \App\Http\Middleware\BusinessIdentityResponse::class);
+        $middleware->prependToPriorityList(EncryptCookies::class, BusinessIdentityResponse::class);
 
         // T4F-B3: errores JSON antes de web; canal autorizado antes de resolver IDs.
         $middleware->prependToPriorityList(
-            \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            \App\Http\Middleware\DataBiDeclarativeReviewJson::class
+            EncryptCookies::class,
+            DataBiDeclarativeReviewJson::class
         );
         $middleware->prependToPriorityList(
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \App\Http\Middleware\DataBiDeclarativeReviewAudience::class
+            SubstituteBindings::class,
+            DataBiDeclarativeReviewAudience::class
         );
 
         // T4F-A: JSON y no-store también en errores auth/role/binding del GET Admin.
         $middleware->prependToPriorityList(
-            \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            \App\Http\Middleware\AdminDataBiDeclarationJson::class
+            EncryptCookies::class,
+            AdminDataBiDeclarationJson::class
         );
 
         // T4D: envolver web/CSRF/auth/binding solo cuando la ruta registra este middleware.
         $middleware->prependToPriorityList(
-            \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            \App\Http\Middleware\DataBiTenantDeclarationJson::class
+            EncryptCookies::class,
+            DataBiTenantDeclarationJson::class
         );
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
@@ -95,18 +113,23 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             HandleAppearance::class,
+            ResolvePortalCompany::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            return app(PortalErrorResponse::class)->respond($request, $response);
+        });
+
         // B3 únicamente: también sanitizar fallos de BD durante auth/binding, antes del controlador.
-        $exceptions->render(function (\Illuminate\Database\QueryException $error, \Illuminate\Http\Request $request) {
-            if (!in_array(\App\Http\Middleware\DataBiDeclarativeReviewJson::class, $request->route()?->middleware() ?? [], true)) {
+        $exceptions->render(function (QueryException $error, Request $request) {
+            if (! in_array(DataBiDeclarativeReviewJson::class, $request->route()?->middleware() ?? [], true)) {
                 return null;
             }
-            [$code, $message, $status] = \App\Http\Responses\DataBiDeclarativeReviewErrors::infrastructure($error);
+            [$code, $message, $status] = DataBiDeclarativeReviewErrors::infrastructure($error);
 
-            return \App\Http\Middleware\DataBiDeclarativeReviewJson::error($code, $message, $status);
+            return DataBiDeclarativeReviewJson::error($code, $message, $status);
         });
     })->create();

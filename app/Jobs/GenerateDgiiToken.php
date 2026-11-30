@@ -25,7 +25,7 @@ class GenerateDgiiToken implements ShouldQueue
         $setting = DgiiCompanySetting::query()->findOrFail($this->settingId);
 
         // Si apagaron auto entre que se encoló y ejecutó => no hacer nada
-        if (!$setting->dgii_token_auto) {
+        if (! $setting->dgii_token_auto) {
             return;
         }
 

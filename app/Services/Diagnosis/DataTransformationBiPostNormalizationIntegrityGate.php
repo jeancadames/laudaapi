@@ -13,10 +13,8 @@ final class DataTransformationBiPostNormalizationIntegrityGate
     private const CHUNK_SIZE = 500;
 
     public function __construct(
-        private readonly DataTransformationBiCanonicalIdentity
-            $canonicalIdentity
-    ) {
-    }
+        private readonly DataTransformationBiCanonicalIdentity $canonicalIdentity
+    ) {}
 
     /**
      * Assert that one fully-normalized run is internally usable.
@@ -223,9 +221,7 @@ final class DataTransformationBiPostNormalizationIntegrityGate
         DataTransformationBiIntakeBatch $batch
     ): void {
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::relationships()
-            as $relationship
+            DataTransformationBiStandardIntakeSchema::relationships() as $relationship
         ) {
             $fromDomain =
                 (string) $relationship[
@@ -248,8 +244,7 @@ final class DataTransformationBiPostNormalizationIntegrityGate
                 ];
 
             $targetIdentity =
-                DataTransformationBiStandardIntakeSchema
-                    ::identityKeys()[$toDomain]
+                DataTransformationBiStandardIntakeSchema::identityKeys()[$toDomain]
                 ?? [];
 
             if (
@@ -260,7 +255,7 @@ final class DataTransformationBiPostNormalizationIntegrityGate
             ) {
                 throw new RuntimeException(
                     "La relación {$fromDomain}.{$fromField} "
-                    ."no apunta a una identidad canónica simple "
+                    .'no apunta a una identidad canónica simple '
                     ."soportada en {$toDomain}.{$toField}."
                 );
             }
@@ -314,8 +309,7 @@ final class DataTransformationBiPostNormalizationIntegrityGate
                                     ->hashForIdentityValues(
                                         $toDomain,
                                         [
-                                            $toField =>
-                                                $value,
+                                            $toField => $value,
                                         ]
                                     );
 
@@ -348,12 +342,11 @@ final class DataTransformationBiPostNormalizationIntegrityGate
                                 ->map(
                                     static fn (
                                         mixed $hash
-                                    ): string =>
-                                        strtolower(
-                                            trim(
-                                                (string) $hash
-                                            )
+                                    ): string => strtolower(
+                                        trim(
+                                            (string) $hash
                                         )
+                                    )
                                 )
                                 ->all();
 
@@ -365,8 +358,8 @@ final class DataTransformationBiPostNormalizationIntegrityGate
 
                         if ($requiredHashes !== []) {
                             throw new RuntimeException(
-                                "El dataset normalizado contiene "
-                                ."relaciones canónicas no resolubles: "
+                                'El dataset normalizado contiene '
+                                .'relaciones canónicas no resolubles: '
                                 ."{$fromDomain}.{$fromField} -> "
                                 ."{$toDomain}.{$toField}."
                             );

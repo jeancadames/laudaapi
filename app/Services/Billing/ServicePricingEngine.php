@@ -13,8 +13,11 @@ use Illuminate\Validation\ValidationException;
 class ServicePricingEngine
 {
     public const MODEL_FLAT = 'flat';
+
     public const MODEL_PER_USER = 'per_user';
+
     public const MODEL_SEAT_BLOCK = 'seat_block';
+
     public const MODEL_USAGE = 'usage';
 
     public const PRICING_VERSION = 'global-v2';
@@ -42,30 +45,24 @@ class ServicePricingEngine
             === self::MODEL_USAGE
         ) {
             return [
-                'pricing_version' =>
-                    self::PRICING_VERSION,
-                'billing_model' =>
-                    self::MODEL_USAGE,
+                'pricing_version' => self::PRICING_VERSION,
+                'billing_model' => self::MODEL_USAGE,
                 'currency' => $currency,
                 'cycle' => $cycle,
                 'quantity' => 1,
                 'quantity_source' => 'usage',
                 'unit_price' => 0.0,
                 'amount' => 0.0,
-                'block_size' =>
-                    $service->block_size,
-                'included_units' =>
-                    (int) (
-                        $service->included_units
-                        ?? 0
-                    ),
-                'unit_name' =>
-                    $service->unit_name,
-                'overage_unit_price' =>
-                    (float) (
-                        $service->overage_unit_price
-                        ?? 0
-                    ),
+                'block_size' => $service->block_size,
+                'included_units' => (int) (
+                    $service->included_units
+                    ?? 0
+                ),
+                'unit_name' => $service->unit_name,
+                'overage_unit_price' => (float) (
+                    $service->overage_unit_price
+                    ?? 0
+                ),
                 'tier_id' => null,
                 'tier_min_quantity' => null,
                 'tier_max_quantity' => null,
@@ -90,16 +87,12 @@ class ServicePricingEngine
             );
 
             return [
-                'pricing_version' =>
-                    self::PRICING_VERSION,
-                'billing_model' =>
-                    self::MODEL_PER_USER,
+                'pricing_version' => self::PRICING_VERSION,
+                'billing_model' => self::MODEL_PER_USER,
                 'currency' => $currency,
                 'cycle' => $cycle,
-                'quantity' =>
-                    $resolvedQuantity,
-                'quantity_source' =>
-                    $quantitySource,
+                'quantity' => $resolvedQuantity,
+                'quantity_source' => $quantitySource,
                 'unit_price' => $price,
                 'amount' => round(
                     $price
@@ -108,8 +101,7 @@ class ServicePricingEngine
                 ),
                 'block_size' => null,
                 'included_units' => null,
-                'unit_name' =>
-                    $service->unit_name
+                'unit_name' => $service->unit_name
                     ?: 'usuario',
                 'overage_unit_price' => null,
                 'tier_id' => null,
@@ -152,30 +144,22 @@ class ServicePricingEngine
                     : null;
 
             return [
-                'pricing_version' =>
-                    self::PRICING_VERSION,
-                'billing_model' =>
-                    self::MODEL_SEAT_BLOCK,
+                'pricing_version' => self::PRICING_VERSION,
+                'billing_model' => self::MODEL_SEAT_BLOCK,
                 'currency' => $currency,
                 'cycle' => $cycle,
-                'quantity' =>
-                    $resolvedQuantity,
-                'quantity_source' =>
-                    $quantitySource,
+                'quantity' => $resolvedQuantity,
+                'quantity_source' => $quantitySource,
                 'unit_price' => $price,
                 'amount' => $price,
                 'block_size' => $blockSize,
                 'included_units' => null,
-                'unit_name' =>
-                    $service->unit_name
+                'unit_name' => $service->unit_name
                     ?: 'usuario',
                 'overage_unit_price' => null,
-                'tier_id' =>
-                    (int) $tier->id,
-                'tier_min_quantity' =>
-                    (int) $tier->min_quantity,
-                'tier_max_quantity' =>
-                    $tier->max_quantity !== null
+                'tier_id' => (int) $tier->id,
+                'tier_min_quantity' => (int) $tier->min_quantity,
+                'tier_max_quantity' => $tier->max_quantity !== null
                         ? (int) $tier->max_quantity
                         : null,
             ];
@@ -187,10 +171,8 @@ class ServicePricingEngine
         );
 
         return [
-            'pricing_version' =>
-                self::PRICING_VERSION,
-            'billing_model' =>
-                self::MODEL_FLAT,
+            'pricing_version' => self::PRICING_VERSION,
+            'billing_model' => self::MODEL_FLAT,
             'currency' => $currency,
             'cycle' => $cycle,
             'quantity' => 1,
@@ -222,8 +204,7 @@ class ServicePricingEngine
 
         if (! in_array($cycle, ['monthly', 'yearly'], true)) {
             throw ValidationException::withMessages([
-                'billing_cycle' =>
-                    'El ciclo de facturación debe ser monthly o yearly.',
+                'billing_cycle' => 'El ciclo de facturación debe ser monthly o yearly.',
             ]);
         }
 
@@ -232,8 +213,7 @@ class ServicePricingEngine
             || (int) $plan->service_id !== (int) $service->id
         ) {
             throw ValidationException::withMessages([
-                'service_plan' =>
-                    'El plan no está activo o no pertenece al Service.',
+                'service_plan' => 'El plan no está activo o no pertenece al Service.',
             ]);
         }
 
@@ -252,8 +232,7 @@ class ServicePricingEngine
             true
         )) {
             throw ValidationException::withMessages([
-                'billing_model' =>
-                    'El billing_model del ServicePlan no es compatible.',
+                'billing_model' => 'El billing_model del ServicePlan no es compatible.',
             ]);
         }
 
@@ -281,8 +260,7 @@ class ServicePricingEngine
                 'block_size' => $plan->block_size,
                 'included_units' => (int) ($plan->included_units ?? 0),
                 'unit_name' => $plan->unit_name,
-                'overage_unit_price' =>
-                    (float) ($plan->overage_unit_price ?? 0),
+                'overage_unit_price' => (float) ($plan->overage_unit_price ?? 0),
                 'tier_id' => null,
                 'tier_min_quantity' => null,
                 'tier_max_quantity' => null,
@@ -343,8 +321,7 @@ class ServicePricingEngine
                 'overage_unit_price' => null,
                 'tier_id' => (int) $tier->id,
                 'tier_min_quantity' => (int) $tier->min_quantity,
-                'tier_max_quantity' =>
-                    $tier->max_quantity !== null
+                'tier_max_quantity' => $tier->max_quantity !== null
                         ? (int) $tier->max_quantity
                         : null,
             ]);
@@ -388,8 +365,7 @@ class ServicePricingEngine
 
         if ($tiers->count() !== 1) {
             throw ValidationException::withMessages([
-                'pricing_tier' =>
-                    'El plan seat_block debe resolver exactamente un tier.',
+                'pricing_tier' => 'El plan seat_block debe resolver exactamente un tier.',
             ]);
         }
 
@@ -400,8 +376,7 @@ class ServicePricingEngine
             !== $currency
         ) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda del tier debe coincidir con el ServicePlan.',
+                'currency' => 'La moneda del tier debe coincidir con el ServicePlan.',
             ]);
         }
 
@@ -431,15 +406,13 @@ class ServicePricingEngine
             || ! preg_match('/^[A-Z]{3}$/', $subscriptionCurrency)
         ) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'Plan y Subscription deben usar moneda ISO de tres letras.',
+                'currency' => 'Plan y Subscription deben usar moneda ISO de tres letras.',
             ]);
         }
 
         if ($planCurrency !== $subscriptionCurrency) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda del ServicePlan debe coincidir '
+                'currency' => 'La moneda del ServicePlan debe coincidir '
                     .'con la moneda comercial del Subscriber.',
             ]);
         }
@@ -458,8 +431,7 @@ class ServicePricingEngine
 
         if ($rawPrice === null) {
             throw ValidationException::withMessages([
-                'price' =>
-                    "El ServicePlan no tiene precio {$cycle} configurado.",
+                'price' => "El ServicePlan no tiene precio {$cycle} configurado.",
             ]);
         }
 
@@ -467,8 +439,7 @@ class ServicePricingEngine
 
         if ($price < 0) {
             throw ValidationException::withMessages([
-                'price' =>
-                    'El precio del ServicePlan no puede ser negativo.',
+                'price' => 'El precio del ServicePlan no puede ser negativo.',
             ]);
         }
 
@@ -516,15 +487,13 @@ class ServicePricingEngine
 
         if ($tiers->isEmpty()) {
             throw ValidationException::withMessages([
-                'pricing_tier' =>
-                    "No existe un tier seat_block {$cycle} para {$quantity} usuarios.",
+                'pricing_tier' => "No existe un tier seat_block {$cycle} para {$quantity} usuarios.",
             ]);
         }
 
         if ($tiers->count() !== 1) {
             throw ValidationException::withMessages([
-                'pricing_tier' =>
-                    'La configuración seat_block es ambigua: más de un tier resuelve la cantidad.',
+                'pricing_tier' => 'La configuración seat_block es ambigua: más de un tier resuelve la cantidad.',
             ]);
         }
 
@@ -544,8 +513,7 @@ class ServicePricingEngine
             !== $currency
         ) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda del tier debe coincidir con Service y Subscription.',
+                'currency' => 'La moneda del tier debe coincidir con Service y Subscription.',
             ]);
         }
 
@@ -554,8 +522,7 @@ class ServicePricingEngine
             < 0
         ) {
             throw ValidationException::withMessages([
-                'price' =>
-                    'El precio del tier no puede ser negativo.',
+                'price' => 'El precio del tier no puede ser negativo.',
             ]);
         }
 
@@ -580,8 +547,7 @@ class ServicePricingEngine
             true
         )) {
             throw ValidationException::withMessages([
-                'billing_cycle' =>
-                    'El ciclo de facturación debe ser monthly o yearly.',
+                'billing_cycle' => 'El ciclo de facturación debe ser monthly o yearly.',
             ]);
         }
 
@@ -611,8 +577,7 @@ class ServicePricingEngine
             true
         )) {
             throw ValidationException::withMessages([
-                'billing_model' =>
-                    'El billing_model del Service no es compatible.',
+                'billing_model' => 'El billing_model del Service no es compatible.',
             ]);
         }
 
@@ -652,18 +617,15 @@ class ServicePricingEngine
                 : 'DOP';
 
         foreach ([
-            'service' =>
-                $serviceCurrency,
-            'subscription' =>
-                $subscriptionCurrency,
+            'service' => $serviceCurrency,
+            'subscription' => $subscriptionCurrency,
         ] as $field => $value) {
             if (! preg_match(
                 '/^[A-Z]{3}$/',
                 $value
             )) {
                 throw ValidationException::withMessages([
-                    'currency' =>
-                        "La moneda {$field} debe usar un código ISO de tres letras.",
+                    'currency' => "La moneda {$field} debe usar un código ISO de tres letras.",
                 ]);
             }
         }
@@ -673,8 +635,7 @@ class ServicePricingEngine
             !== $subscriptionCurrency
         ) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda del Service debe coincidir con la moneda de la Subscription. '
+                'currency' => 'La moneda del Service debe coincidir con la moneda de la Subscription. '
                     .'No se permite conversión FX implícita.',
             ]);
         }
@@ -696,8 +657,7 @@ class ServicePricingEngine
             && $rawPrice === null
         ) {
             throw ValidationException::withMessages([
-                'price' =>
-                    "El Service facturable no tiene precio {$cycle} configurado.",
+                'price' => "El Service facturable no tiene precio {$cycle} configurado.",
             ]);
         }
 
@@ -708,8 +668,7 @@ class ServicePricingEngine
 
         if ($price < 0) {
             throw ValidationException::withMessages([
-                'price' =>
-                    'El precio del Service no puede ser negativo.',
+                'price' => 'El precio del Service no puede ser negativo.',
             ]);
         }
 
@@ -723,8 +682,7 @@ class ServicePricingEngine
         if ($quantity !== null) {
             if ($quantity < 1) {
                 throw ValidationException::withMessages([
-                    'quantity' =>
-                        'La cantidad de usuarios debe ser mayor o igual a 1.',
+                    'quantity' => 'La cantidad de usuarios debe ser mayor o igual a 1.',
                 ]);
             }
 

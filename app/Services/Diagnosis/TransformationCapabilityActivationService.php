@@ -17,8 +17,7 @@ class TransformationCapabilityActivationService
     public function __construct(
         private readonly TransformationCapabilityNeedService $needs,
         private readonly TransformationCapabilityDecisionService $decisions
-    ) {
-    }
+    ) {}
 
     public function activateFromRoadmap(
         Company $company,
@@ -140,8 +139,7 @@ class TransformationCapabilityActivationService
                         $sourceType,
                         $roadmapDefinition
                     ),
-                    'status' =>
-                        TransformationCapabilityActivation::STATUS_ACTIVATED,
+                    'status' => TransformationCapabilityActivation::STATUS_ACTIVATED,
                     'activated_by_user_id' => $actor->id,
                     'activated_at' => now(),
                     'started_at' => null,
@@ -183,8 +181,7 @@ class TransformationCapabilityActivationService
                 $sourceType,
                 $roadmapDefinition
             ),
-            'status' =>
-                TransformationCapabilityActivation::STATUS_ACTIVATED,
+            'status' => TransformationCapabilityActivation::STATUS_ACTIVATED,
             'activated_by_user_id' => $actor->id,
             'activated_at' => now(),
         ]);
@@ -215,8 +212,7 @@ class TransformationCapabilityActivationService
     ): array {
         return [
             'catalog' => [
-                'capability_key' =>
-                    $definition['capability_key'] ?? $capabilityKey,
+                'capability_key' => $definition['capability_key'] ?? $capabilityKey,
                 'title' => $definition['title'] ?? $capabilityKey,
                 'kind' => 'professional_service',
                 'category' => $definition['category'] ?? null,
@@ -232,8 +228,7 @@ class TransformationCapabilityActivationService
             ],
             'activation_origin' => [
                 'type' => $sourceType,
-                'manual' =>
-                    $sourceType
+                'manual' => $sourceType
                         === TransformationCapabilityActivation::SOURCE_MANUAL,
             ],
             'roadmap' => $roadmapDefinition ?? [],
@@ -241,8 +236,7 @@ class TransformationCapabilityActivationService
                 'recommended' => (bool) (
                     $roadmapDefinition['recommended'] ?? false
                 ),
-                'basis' =>
-                    $roadmapDefinition['recommendation_basis'] ?? null,
+                'basis' => $roadmapDefinition['recommendation_basis'] ?? null,
             ],
             'free_activation_contract' => [
                 'free' => true,
@@ -410,8 +404,7 @@ class TransformationCapabilityActivationService
                 $locked,
                 [
                     'company_id' => $locked->company_id,
-                    'assessment_id' =>
-                        $locked->diagnosis_assessment_id,
+                    'assessment_id' => $locked->diagnosis_assessment_id,
                     'capability_key' => $locked->capability_key,
                     'actor_user_id' => $actor->id,
                     'status' => $targetStatus,

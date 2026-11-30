@@ -29,8 +29,7 @@ class DiagnosisBusinessProfileServiceTest extends TestCase
                 'physical',
                 'salesforce',
             ],
-            'business_activity_description' =>
-                'Venta de productos al detalle y a empresas.',
+            'business_activity_description' => 'Venta de productos al detalle y a empresas.',
         ]);
 
         $validator = Validator::make(
@@ -55,8 +54,7 @@ class DiagnosisBusinessProfileServiceTest extends TestCase
                 'contracts',
                 'projects',
             ],
-            'business_activity_description' =>
-                'Venta de equipos con implementación y soporte.',
+            'business_activity_description' => 'Venta de equipos con implementación y soporte.',
         ]);
 
         $validator = Validator::make(
@@ -75,8 +73,7 @@ class DiagnosisBusinessProfileServiceTest extends TestCase
             'customer_market' => 'b2b',
             'sales_channels' => ['contracts'],
             'logistics_operation_types' => [],
-            'business_activity_description' =>
-                'Operador logístico para clientes empresariales.',
+            'business_activity_description' => 'Operador logístico para clientes empresariales.',
         ]);
 
         $validator = Validator::make(
@@ -116,8 +113,7 @@ class DiagnosisBusinessProfileServiceTest extends TestCase
             'business_sector' => 'other',
             'customer_market' => 'b2c',
             'sales_channels' => ['physical'],
-            'business_activity_description' =>
-                'Prestación de servicios especializados al consumidor.',
+            'business_activity_description' => 'Prestación de servicios especializados al consumidor.',
         ]);
 
         $validator = Validator::make(
@@ -145,8 +141,7 @@ class DiagnosisBusinessProfileServiceTest extends TestCase
                 'last_mile',
             ],
             'logistics_operation_other' => 'No aplica',
-            'business_activity_description' =>
-                'Distribución comercial de productos a empresas.',
+            'business_activity_description' => 'Distribución comercial de productos a empresas.',
         ]);
 
         $this->assertSame(

@@ -76,8 +76,7 @@ final class DataTransformationBiTenantSourceWorkspaceGate
                 'visible' => true,
                 'can_manage' => true,
                 'state' => 'enabled',
-                'message' =>
-                    'La entrega de fuentes está habilitada para esta implementación.',
+                'message' => 'La entrega de fuentes está habilitada para esta implementación.',
             ];
         }
 
@@ -85,8 +84,7 @@ final class DataTransformationBiTenantSourceWorkspaceGate
             'visible' => true,
             'can_manage' => false,
             'state' => 'pending_definition_agreement',
-            'message' =>
-                'La solicitud ya fue recibida. La entrega de fuentes se habilitará cuando la definición funcional quede acordada.',
+            'message' => 'La solicitud ya fue recibida. La entrega de fuentes se habilitará cuando la definición funcional quede acordada.',
         ];
     }
 

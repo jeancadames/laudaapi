@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 final class DataBiInformationRequestVersionPolicyTest extends TestCase
 {
     private const A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
     private const B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
     public function test_first_save_creates_version_one(): void

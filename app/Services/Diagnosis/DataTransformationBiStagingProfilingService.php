@@ -21,15 +21,14 @@ final class DataTransformationBiStagingProfilingService
 
     public const NORMALIZATION_VERSION = 1;
 
-    private DataTransformationBiStandardIntakeRowValidator
-        $rowValidator;
+    private DataTransformationBiStandardIntakeRowValidator $rowValidator;
 
     public function __construct(
         ?DataTransformationBiStandardIntakeRowValidator $rowValidator = null
     ) {
         $this->rowValidator =
             $rowValidator
-            ?? new DataTransformationBiStandardIntakeRowValidator();
+            ?? new DataTransformationBiStandardIntakeRowValidator;
     }
 
     public function profile(
@@ -177,63 +176,45 @@ final class DataTransformationBiStagingProfilingService
                 if ($run === null) {
                     return DataTransformationBiProcessingRun::query()
                         ->create([
-                            'data_transformation_bi_intake_batch_id' =>
-                                (int) $lockedBatch->getKey(),
+                            'data_transformation_bi_intake_batch_id' => (int) $lockedBatch->getKey(),
 
-                            'company_id' =>
-                                (int) $lockedBatch->company_id,
+                            'company_id' => (int) $lockedBatch->company_id,
 
-                            'transformation_implementation_request_id' =>
-                                (int) $lockedBatch
-                                    ->transformation_implementation_request_id,
+                            'transformation_implementation_request_id' => (int) $lockedBatch
+                                ->transformation_implementation_request_id,
 
-                            'transformation_implementation_definition_id' =>
-                                $lockedBatch
-                                    ->transformation_implementation_definition_id,
+                            'transformation_implementation_definition_id' => $lockedBatch
+                                ->transformation_implementation_definition_id,
 
-                            'definition_version' =>
-                                $lockedBatch->definition_version,
+                            'definition_version' => $lockedBatch->definition_version,
 
-                            'schema_version' =>
-                                (int) $lockedBatch->schema_version,
+                            'schema_version' => (int) $lockedBatch->schema_version,
 
-                            'profiling_version' =>
-                                self::PROFILING_VERSION,
+                            'profiling_version' => self::PROFILING_VERSION,
 
-                            'normalization_version' =>
-                                self::NORMALIZATION_VERSION,
+                            'normalization_version' => self::NORMALIZATION_VERSION,
 
                             /*
                              * D2 completes profiling only.
                              * D3 normalization will complete the run.
                              */
-                            'status' =>
-                                DataTransformationBiProcessingRun
-                                    ::STATUS_PROCESSING,
+                            'status' => DataTransformationBiProcessingRun::STATUS_PROCESSING,
 
-                            'source_row_count' =>
-                                (int) $lockedBatch->staged_row_count,
+                            'source_row_count' => (int) $lockedBatch->staged_row_count,
 
-                            'profiled_row_count' =>
-                                0,
+                            'profiled_row_count' => 0,
 
-                            'normalized_row_count' =>
-                                0,
+                            'normalized_row_count' => 0,
 
-                            'issue_count' =>
-                                0,
+                            'issue_count' => 0,
 
-                            'blocking_issue_count' =>
-                                0,
+                            'blocking_issue_count' => 0,
 
-                            'warning_issue_count' =>
-                                0,
+                            'warning_issue_count' => 0,
 
-                            'created_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'created_by_user_id' => (int) $actor->getKey(),
 
-                            'started_at' =>
-                                now(),
+                            'started_at' => now(),
                         ]);
                 }
 
@@ -261,42 +242,29 @@ final class DataTransformationBiStagingProfilingService
 
                 $run
                     ->forceFill([
-                        'status' =>
-                            DataTransformationBiProcessingRun
-                                ::STATUS_PROCESSING,
+                        'status' => DataTransformationBiProcessingRun::STATUS_PROCESSING,
 
-                        'source_row_count' =>
-                            (int) $lockedBatch->staged_row_count,
+                        'source_row_count' => (int) $lockedBatch->staged_row_count,
 
-                        'profiled_row_count' =>
-                            0,
+                        'profiled_row_count' => 0,
 
-                        'normalized_row_count' =>
-                            0,
+                        'normalized_row_count' => 0,
 
-                        'issue_count' =>
-                            0,
+                        'issue_count' => 0,
 
-                        'blocking_issue_count' =>
-                            0,
+                        'blocking_issue_count' => 0,
 
-                        'warning_issue_count' =>
-                            0,
+                        'warning_issue_count' => 0,
 
-                        'started_at' =>
-                            now(),
+                        'started_at' => now(),
 
-                        'completed_at' =>
-                            null,
+                        'completed_at' => null,
 
-                        'failed_at' =>
-                            null,
+                        'failed_at' => null,
 
-                        'failure_code' =>
-                            null,
+                        'failure_code' => null,
 
-                        'failure_message' =>
-                            null,
+                        'failure_message' => null,
                     ])
                     ->save();
 
@@ -403,14 +371,12 @@ final class DataTransformationBiStagingProfilingService
                     ->delete();
 
                 $schema =
-                    DataTransformationBiStandardIntakeSchema
-                        ::domains();
+                    DataTransformationBiStandardIntakeSchema::domains();
 
                 $rowsByDomain = [];
 
                 foreach (
-                    array_keys($schema)
-                    as $domain
+                    array_keys($schema) as $domain
                 ) {
                     $rowsByDomain[$domain] = [];
                 }
@@ -455,8 +421,7 @@ final class DataTransformationBiStagingProfilingService
                         );
 
                 foreach (
-                    $unknownDomains
-                    as $domain => $count
+                    $unknownDomains as $domain => $count
                 ) {
                     $this->createIssue(
                         $lockedRun,
@@ -470,22 +435,19 @@ final class DataTransformationBiStagingProfilingService
                         null,
                         null,
                         [
-                            'row_count' =>
-                                $count,
+                            'row_count' => $count,
                         ]
                     );
                 }
 
                 foreach (
-                    $schema
-                    as $domain => $definition
+                    $schema as $domain => $definition
                 ) {
                     $domainRows =
                         $rows->filter(
                             static fn (
                                 DataTransformationBiIntakeRow $row
-                            ): bool =>
-                                (string) $row->domain_key
+                            ): bool => (string) $row->domain_key
                                 === $domain
                         )->values();
 
@@ -516,8 +478,7 @@ final class DataTransformationBiStagingProfilingService
                         )
                         ->where(
                             'severity',
-                            DataTransformationBiQualityIssue
-                                ::SEVERITY_BLOCKING
+                            DataTransformationBiQualityIssue::SEVERITY_BLOCKING
                         )
                         ->count();
 
@@ -529,8 +490,7 @@ final class DataTransformationBiStagingProfilingService
                         )
                         ->where(
                             'severity',
-                            DataTransformationBiQualityIssue
-                                ::SEVERITY_WARNING
+                            DataTransformationBiQualityIssue::SEVERITY_WARNING
                         )
                         ->count();
 
@@ -539,36 +499,25 @@ final class DataTransformationBiStagingProfilingService
                         /*
                          * Remains processing until D3 normalization.
                          */
-                        'status' =>
-                            DataTransformationBiProcessingRun
-                                ::STATUS_PROCESSING,
+                        'status' => DataTransformationBiProcessingRun::STATUS_PROCESSING,
 
-                        'source_row_count' =>
-                            $rows->count(),
+                        'source_row_count' => $rows->count(),
 
-                        'profiled_row_count' =>
-                            $rows->count(),
+                        'profiled_row_count' => $rows->count(),
 
-                        'normalized_row_count' =>
-                            0,
+                        'normalized_row_count' => 0,
 
-                        'issue_count' =>
-                            $issueCount,
+                        'issue_count' => $issueCount,
 
-                        'blocking_issue_count' =>
-                            $blockingCount,
+                        'blocking_issue_count' => $blockingCount,
 
-                        'warning_issue_count' =>
-                            $warningCount,
+                        'warning_issue_count' => $warningCount,
 
-                        'failed_at' =>
-                            null,
+                        'failed_at' => null,
 
-                        'failure_code' =>
-                            null,
+                        'failure_code' => null,
 
-                        'failure_message' =>
-                            null,
+                        'failure_message' => null,
                     ])
                     ->save();
             }
@@ -625,16 +574,14 @@ final class DataTransformationBiStagingProfilingService
                 ->map(
                     static fn (
                         DataTransformationBiIntakeRow $row
-                    ): string =>
-                        trim(
-                            (string) $row->identity_hash
-                        )
+                    ): string => trim(
+                        (string) $row->identity_hash
+                    )
                 )
                 ->filter(
                     static fn (
                         string $hash
-                    ): bool =>
-                        $hash !== ''
+                    ): bool => $hash !== ''
                 );
 
         $identityCount =
@@ -649,8 +596,7 @@ final class DataTransformationBiStagingProfilingService
                     static fn (
                         int $carry,
                         int $count
-                    ): int =>
-                        $carry
+                    ): int => $carry
                         + max(
                             0,
                             $count - 1
@@ -674,8 +620,7 @@ final class DataTransformationBiStagingProfilingService
                 null,
                 null,
                 [
-                    'row_count' =>
-                        $missingIdentityCount,
+                    'row_count' => $missingIdentityCount,
                 ]
             );
         }
@@ -692,15 +637,13 @@ final class DataTransformationBiStagingProfilingService
                 null,
                 null,
                 [
-                    'duplicate_row_count' =>
-                        $duplicateIdentityCount,
+                    'duplicate_row_count' => $duplicateIdentityCount,
                 ]
             );
         }
 
         foreach (
-            $definition['fields'] ?? []
-            as $field
+            $definition['fields'] ?? [] as $field
         ) {
             $this->profileField(
                 $run,
@@ -732,10 +675,9 @@ final class DataTransformationBiStagingProfilingService
                 null,
                 null,
                 [
-                    'error_count' =>
-                        count(
-                            $rowValidationErrors
-                        ),
+                    'error_count' => count(
+                        $rowValidationErrors
+                    ),
                 ]
             );
         }
@@ -761,10 +703,9 @@ final class DataTransformationBiStagingProfilingService
                 null,
                 null,
                 [
-                    'error_count' =>
-                        count(
-                            $relationErrors
-                        ),
+                    'error_count' => count(
+                        $relationErrors
+                    ),
                 ]
             );
         }
@@ -782,63 +723,48 @@ final class DataTransformationBiStagingProfilingService
 
         DataTransformationBiDomainProfile::query()
             ->create([
-                'data_transformation_bi_processing_run_id' =>
-                    (int) $run->getKey(),
+                'data_transformation_bi_processing_run_id' => (int) $run->getKey(),
 
-                'data_transformation_bi_intake_batch_id' =>
-                    (int) $batch->getKey(),
+                'data_transformation_bi_intake_batch_id' => (int) $batch->getKey(),
 
-                'company_id' =>
-                    (int) $batch->company_id,
+                'company_id' => (int) $batch->company_id,
 
-                'domain_key' =>
-                    $domain,
+                'domain_key' => $domain,
 
-                'status' =>
-                    'completed',
+                'status' => 'completed',
 
-                'row_count' =>
-                    $rowCount,
+                'row_count' => $rowCount,
 
-                'field_count' =>
-                    count(
-                        $definition['fields']
-                        ?? []
-                    ),
+                'field_count' => count(
+                    $definition['fields']
+                    ?? []
+                ),
 
-                'identity_count' =>
-                    $identityCount,
+                'identity_count' => $identityCount,
 
-                'duplicate_identity_count' =>
-                    $duplicateIdentityCount,
+                'duplicate_identity_count' => $duplicateIdentityCount,
 
-                'issue_count' =>
-                    (clone $issueQuery)
-                        ->count(),
+                'issue_count' => (clone $issueQuery)
+                    ->count(),
 
-                'blocking_issue_count' =>
-                    (clone $issueQuery)
-                        ->where(
-                            'severity',
-                            DataTransformationBiQualityIssue
-                                ::SEVERITY_BLOCKING
-                        )
-                        ->count(),
+                'blocking_issue_count' => (clone $issueQuery)
+                    ->where(
+                        'severity',
+                        DataTransformationBiQualityIssue::SEVERITY_BLOCKING
+                    )
+                    ->count(),
 
-                'warning_issue_count' =>
-                    (clone $issueQuery)
-                        ->where(
-                            'severity',
-                            DataTransformationBiQualityIssue
-                                ::SEVERITY_WARNING
-                        )
-                        ->count(),
+                'warning_issue_count' => (clone $issueQuery)
+                    ->where(
+                        'severity',
+                        DataTransformationBiQualityIssue::SEVERITY_WARNING
+                    )
+                    ->count(),
 
                 /*
                  * D3 owns normalization.
                  */
-                'normalized_row_count' =>
-                    0,
+                'normalized_row_count' => 0,
             ]);
     }
 
@@ -901,8 +827,7 @@ final class DataTransformationBiStagingProfilingService
                 ->filter(
                     static fn (
                         mixed $value
-                    ): bool =>
-                        $value === null
+                    ): bool => $value === null
                 )
                 ->count();
 
@@ -911,8 +836,7 @@ final class DataTransformationBiStagingProfilingService
                 ->filter(
                     static fn (
                         mixed $value
-                    ): bool =>
-                        is_string($value)
+                    ): bool => is_string($value)
                         && trim($value) === ''
                 )
                 ->count();
@@ -926,10 +850,9 @@ final class DataTransformationBiStagingProfilingService
                 ->filter(
                     static fn (
                         mixed $value
-                    ): bool =>
-                        ! self::blank(
-                            $value
-                        )
+                    ): bool => ! self::blank(
+                        $value
+                    )
                 );
 
         $distinctCount =
@@ -937,13 +860,12 @@ final class DataTransformationBiStagingProfilingService
                 ->map(
                     static fn (
                         mixed $value
-                    ): string =>
-                        hash(
-                            'sha256',
-                            serialize(
-                                $value
-                            )
+                    ): string => hash(
+                        'sha256',
+                        serialize(
+                            $value
                         )
+                    )
                 )
                 ->unique()
                 ->count();
@@ -961,19 +883,16 @@ final class DataTransformationBiStagingProfilingService
                     $batch,
                     $domain,
                     'required_field_incomplete',
-                    DataTransformationBiQualityIssue
-                        ::SEVERITY_BLOCKING,
+                    DataTransformationBiQualityIssue::SEVERITY_BLOCKING,
                     'El campo requerido presenta valores vacíos '
                     .'o nulos en staging.',
                     $fieldKey,
                     null,
                     null,
                     [
-                        'missing_count' =>
-                            $missingCount,
+                        'missing_count' => $missingCount,
 
-                        'row_count' =>
-                            $values->count(),
+                        'row_count' => $values->count(),
                     ]
                 );
             } else {
@@ -986,19 +905,16 @@ final class DataTransformationBiStagingProfilingService
                     $batch,
                     $domain,
                     'optional_field_incomplete',
-                    DataTransformationBiQualityIssue
-                        ::SEVERITY_INFO,
+                    DataTransformationBiQualityIssue::SEVERITY_INFO,
                     'El campo opcional presenta valores vacíos o nulos; '
                     .'se conserva como señal de completitud.',
                     $fieldKey,
                     null,
                     null,
                     [
-                        'missing_count' =>
-                            $missingCount,
+                        'missing_count' => $missingCount,
 
-                        'row_count' =>
-                            $values->count(),
+                        'row_count' => $values->count(),
                     ]
                 );
             }
@@ -1022,63 +938,47 @@ final class DataTransformationBiStagingProfilingService
 
         DataTransformationBiFieldProfile::query()
             ->create([
-                'data_transformation_bi_processing_run_id' =>
-                    (int) $run->getKey(),
+                'data_transformation_bi_processing_run_id' => (int) $run->getKey(),
 
-                'data_transformation_bi_intake_batch_id' =>
-                    (int) $batch->getKey(),
+                'data_transformation_bi_intake_batch_id' => (int) $batch->getKey(),
 
-                'company_id' =>
-                    (int) $batch->company_id,
+                'company_id' => (int) $batch->company_id,
 
-                'domain_key' =>
-                    $domain,
+                'domain_key' => $domain,
 
-                'field_key' =>
-                    $fieldKey,
+                'field_key' => $fieldKey,
 
-                'data_type' =>
-                    $type,
+                'data_type' => $type,
 
-                'required' =>
-                    $required,
+                'required' => $required,
 
-                'row_count' =>
-                    $rowCount,
+                'row_count' => $rowCount,
 
-                'non_null_count' =>
-                    $nonNullCount,
+                'non_null_count' => $nonNullCount,
 
-                'null_count' =>
-                    $nullCount,
+                'null_count' => $nullCount,
 
-                'blank_count' =>
-                    $blankCount,
+                'blank_count' => $blankCount,
 
-                'distinct_count' =>
-                    $distinctCount,
+                'distinct_count' => $distinctCount,
 
                 /*
                  * Staging arrived through I15 validation.
                  * Any later contract violation is recorded separately
                  * by the reused canonical validator.
                  */
-                'invalid_count' =>
-                    0,
+                'invalid_count' => 0,
 
-                'issue_count' =>
-                    $fieldIssueCount,
+                'issue_count' => $fieldIssueCount,
 
                 /*
                  * Aggregate-only metrics.
                  * No raw samples, minima, maxima or values are stored.
                  */
                 'metrics' => [
-                    'missing_count' =>
-                        $missingCount,
+                    'missing_count' => $missingCount,
 
-                    'completeness_percent' =>
-                        $completeness,
+                    'completeness_percent' => $completeness,
                 ],
             ]);
     }
@@ -1097,47 +997,35 @@ final class DataTransformationBiStagingProfilingService
     ): void {
         DataTransformationBiQualityIssue::query()
             ->create([
-                'data_transformation_bi_processing_run_id' =>
-                    (int) $run->getKey(),
+                'data_transformation_bi_processing_run_id' => (int) $run->getKey(),
 
-                'data_transformation_bi_intake_batch_id' =>
-                    (int) $batch->getKey(),
+                'data_transformation_bi_intake_batch_id' => (int) $batch->getKey(),
 
-                'data_transformation_bi_intake_row_id' =>
-                    null,
+                'data_transformation_bi_intake_row_id' => null,
 
-                'company_id' =>
-                    (int) $batch->company_id,
+                'company_id' => (int) $batch->company_id,
 
-                'domain_key' =>
-                    $domain,
+                'domain_key' => $domain,
 
-                'field_key' =>
-                    $fieldKey,
+                'field_key' => $fieldKey,
 
-                'source_row_number' =>
-                    $sourceRowNumber,
+                'source_row_number' => $sourceRowNumber,
 
                 /*
                  * Hash only; never a raw business identifier.
                  */
-                'identity_hash' =>
-                    $identityHash,
+                'identity_hash' => $identityHash,
 
-                'issue_code' =>
-                    $code,
+                'issue_code' => $code,
 
-                'severity' =>
-                    $severity,
+                'severity' => $severity,
 
-                'message' =>
-                    $message,
+                'message' => $message,
 
                 /*
                  * Counts and technical metadata only.
                  */
-                'meta' =>
-                    $meta,
+                'meta' => $meta,
             ]);
     }
 
@@ -1171,28 +1059,23 @@ final class DataTransformationBiStagingProfilingService
 
                 $locked
                     ->forceFill([
-                        'status' =>
-                            DataTransformationBiProcessingRun
-                                ::STATUS_FAILED,
+                        'status' => DataTransformationBiProcessingRun::STATUS_FAILED,
 
-                        'failed_at' =>
-                            now(),
+                        'failed_at' => now(),
 
-                        'failure_code' =>
-                            class_basename(
-                                $exception
-                            ),
+                        'failure_code' => class_basename(
+                            $exception
+                        ),
 
                         /*
                          * Technical failure only.
                          * No source payload is appended.
                          */
-                        'failure_message' =>
-                            mb_substr(
-                                $exception->getMessage(),
-                                0,
-                                2000
-                            ),
+                        'failure_message' => mb_substr(
+                            $exception->getMessage(),
+                            0,
+                            2000
+                        ),
                     ])
                     ->save();
             }
@@ -1206,59 +1089,43 @@ final class DataTransformationBiStagingProfilingService
         $run->refresh();
 
         return [
-            'run_id' =>
-                (int) $run->getKey(),
+            'run_id' => (int) $run->getKey(),
 
-            'batch_id' =>
-                (int) $run
-                    ->data_transformation_bi_intake_batch_id,
+            'batch_id' => (int) $run
+                ->data_transformation_bi_intake_batch_id,
 
-            'company_id' =>
-                (int) $run->company_id,
+            'company_id' => (int) $run->company_id,
 
-            'profiling_version' =>
-                (int) $run->profiling_version,
+            'profiling_version' => (int) $run->profiling_version,
 
-            'normalization_version' =>
-                (int) $run->normalization_version,
+            'normalization_version' => (int) $run->normalization_version,
 
-            'status' =>
-                (string) $run->status,
+            'status' => (string) $run->status,
 
-            'source_row_count' =>
-                (int) $run->source_row_count,
+            'source_row_count' => (int) $run->source_row_count,
 
-            'profiled_row_count' =>
-                (int) $run->profiled_row_count,
+            'profiled_row_count' => (int) $run->profiled_row_count,
 
-            'normalized_row_count' =>
-                (int) $run->normalized_row_count,
+            'normalized_row_count' => (int) $run->normalized_row_count,
 
-            'issue_count' =>
-                (int) $run->issue_count,
+            'issue_count' => (int) $run->issue_count,
 
-            'blocking_issue_count' =>
-                (int) $run->blocking_issue_count,
+            'blocking_issue_count' => (int) $run->blocking_issue_count,
 
-            'warning_issue_count' =>
-                (int) $run->warning_issue_count,
+            'warning_issue_count' => (int) $run->warning_issue_count,
 
-            'domain_profile_count' =>
-                $run
-                    ->domainProfiles()
-                    ->count(),
+            'domain_profile_count' => $run
+                ->domainProfiles()
+                ->count(),
 
-            'field_profile_count' =>
-                $run
-                    ->fieldProfiles()
-                    ->count(),
+            'field_profile_count' => $run
+                ->fieldProfiles()
+                ->count(),
 
-            'normalization_pending' =>
-                $run->status
+            'normalization_pending' => $run->status
                 !== DataTransformationBiProcessingRun::STATUS_COMPLETED,
 
-            'reused' =>
-                $reused,
+            'reused' => $reused,
         ];
     }
 

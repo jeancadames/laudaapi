@@ -29,8 +29,7 @@ class BundleDiscountEngine
             $currency
         )) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda de la Subscription debe ser ISO de tres letras.',
+                'currency' => 'La moneda de la Subscription debe ser ISO de tres letras.',
             ]);
         }
 
@@ -68,8 +67,7 @@ class BundleDiscountEngine
                 && $itemCurrency !== $currency
             ) {
                 throw ValidationException::withMessages([
-                    'currency' =>
-                        'Todos los SubscriptionItems deben compartir moneda con la Subscription.',
+                    'currency' => 'Todos los SubscriptionItems deben compartir moneda con la Subscription.',
                 ]);
             }
 
@@ -93,11 +91,10 @@ class BundleDiscountEngine
             ->where('active', true)
             ->whereHas(
                 'bundleService',
-                fn ($query) =>
-                    $query->where(
-                        'active',
-                        true
-                    )
+                fn ($query) => $query->where(
+                    'active',
+                    true
+                )
             )
             ->orderByDesc('priority')
             ->orderBy('id')
@@ -141,11 +138,10 @@ class BundleDiscountEngine
             $matchesRequired = collect(
                 $requiredIds
             )->every(
-                fn (int $serviceId): bool =>
-                    array_key_exists(
-                        $serviceId,
-                        $amountByService
-                    )
+                fn (int $serviceId): bool => array_key_exists(
+                    $serviceId,
+                    $amountByService
+                )
             );
 
             if (! $matchesRequired) {
@@ -166,19 +162,17 @@ class BundleDiscountEngine
             $matchedIds = array_values(
                 array_filter(
                     $includedIds,
-                    fn (int $serviceId): bool =>
-                        array_key_exists(
-                            $serviceId,
-                            $amountByService
-                        )
+                    fn (int $serviceId): bool => array_key_exists(
+                        $serviceId,
+                        $amountByService
+                    )
                 )
             );
 
             $bundleBase = round(
                 array_sum(
                     array_map(
-                        fn (int $serviceId): float =>
-                            $amountByService[
+                        fn (int $serviceId): float => $amountByService[
                                 $serviceId
                             ],
                         $matchedIds
@@ -198,37 +192,25 @@ class BundleDiscountEngine
             );
 
             $snapshot = [
-                'pricing_version' =>
-                    self::PRICING_VERSION,
-                'rule_id' =>
-                    (int) $rule->id,
-                'bundle_service_id' =>
-                    (int) $rule->bundle_service_id,
+                'pricing_version' => self::PRICING_VERSION,
+                'rule_id' => (int) $rule->id,
+                'bundle_service_id' => (int) $rule->bundle_service_id,
                 'code' => $rule->code,
                 'name' => $rule->name,
-                'discount_type' =>
-                    $rule->discount_type,
-                'discount_value' =>
-                    (float) $rule->discount_value,
-                'discount_amount' =>
-                    $discount,
-                'bundle_base_amount' =>
-                    $bundleBase,
+                'discount_type' => $rule->discount_type,
+                'discount_value' => (float) $rule->discount_value,
+                'discount_amount' => $discount,
+                'bundle_base_amount' => $bundleBase,
                 'currency' => $currency,
-                'priority' =>
-                    (int) $rule->priority,
-                'required_service_ids' =>
-                    $requiredIds,
-                'matched_service_ids' =>
-                    $matchedIds,
+                'priority' => (int) $rule->priority,
+                'required_service_ids' => $requiredIds,
+                'matched_service_ids' => $matchedIds,
             ];
 
             $candidates[] = [
                 'rule' => $rule,
-                'discount_amount' =>
-                    $discount,
-                'bundle_base_amount' =>
-                    $bundleBase,
+                'discount_amount' => $discount,
+                'bundle_base_amount' => $bundleBase,
                 'snapshot' => $snapshot,
             ];
         }
@@ -273,21 +255,15 @@ class BundleDiscountEngine
         $winner = $candidates[0];
 
         return [
-            'pricing_version' =>
-                self::PRICING_VERSION,
+            'pricing_version' => self::PRICING_VERSION,
             'matched' => true,
-            'rule_id' =>
-                (int) $winner['rule']->id,
-            'bundle_service_id' =>
-                (int) $winner['rule']
-                    ->bundle_service_id,
+            'rule_id' => (int) $winner['rule']->id,
+            'bundle_service_id' => (int) $winner['rule']
+                ->bundle_service_id,
             'currency' => $currency,
-            'bundle_base_amount' =>
-                $winner['bundle_base_amount'],
-            'discount_amount' =>
-                $winner['discount_amount'],
-            'snapshot' =>
-                $winner['snapshot'],
+            'bundle_base_amount' => $winner['bundle_base_amount'],
+            'discount_amount' => $winner['discount_amount'],
+            'snapshot' => $winner['snapshot'],
         ];
     }
 
@@ -303,8 +279,7 @@ class BundleDiscountEngine
 
         if ($value < 0) {
             throw ValidationException::withMessages([
-                'discount_value' =>
-                    'El descuento no puede ser negativo.',
+                'discount_value' => 'El descuento no puede ser negativo.',
             ]);
         }
 
@@ -314,8 +289,7 @@ class BundleDiscountEngine
         ) {
             if ($value > 100) {
                 throw ValidationException::withMessages([
-                    'discount_value' =>
-                        'El porcentaje del bundle no puede superar 100.',
+                    'discount_value' => 'El porcentaje del bundle no puede superar 100.',
                 ]);
             }
 
@@ -348,8 +322,7 @@ class BundleDiscountEngine
                     !== $subscriptionCurrency
             ) {
                 throw ValidationException::withMessages([
-                    'currency' =>
-                        'El fixed_amount del bundle debe usar la misma moneda de la Subscription.',
+                    'currency' => 'El fixed_amount del bundle debe usar la misma moneda de la Subscription.',
                 ]);
             }
 
@@ -363,8 +336,7 @@ class BundleDiscountEngine
         }
 
         throw ValidationException::withMessages([
-            'discount_type' =>
-                'El tipo de descuento del bundle no es compatible.',
+            'discount_type' => 'El tipo de descuento del bundle no es compatible.',
         ]);
     }
 
@@ -372,8 +344,7 @@ class BundleDiscountEngine
         string $currency
     ): array {
         return [
-            'pricing_version' =>
-                self::PRICING_VERSION,
+            'pricing_version' => self::PRICING_VERSION,
             'matched' => false,
             'rule_id' => null,
             'bundle_service_id' => null,

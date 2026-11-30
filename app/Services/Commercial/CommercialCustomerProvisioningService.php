@@ -48,8 +48,7 @@ class CommercialCustomerProvisioningService
 
         if (! $workflow || ! $workflow->user) {
             throw ValidationException::withMessages([
-                'user' =>
-                    'El diagnóstico debe tener un usuario cliente vinculado antes del provisioning comercial.',
+                'user' => 'El diagnóstico debe tener un usuario cliente vinculado antes del provisioning comercial.',
             ]);
         }
 
@@ -64,8 +63,7 @@ class CommercialCustomerProvisioningService
 
         if ($companyName === '') {
             throw ValidationException::withMessages([
-                'company' =>
-                    'No se pudo determinar el nombre comercial de la empresa.',
+                'company' => 'No se pudo determinar el nombre comercial de la empresa.',
             ]);
         }
 
@@ -145,8 +143,7 @@ class CommercialCustomerProvisioningService
 
                 if ($activeSubscriberIds->count() > 1) {
                     throw ValidationException::withMessages([
-                        'subscriber' =>
-                            'El usuario pertenece a varios Subscribers activos. Debe identificarse explícitamente cuál corresponde a este diagnóstico.',
+                        'subscriber' => 'El usuario pertenece a varios Subscribers activos. Debe identificarse explícitamente cuál corresponde a este diagnóstico.',
                     ]);
                 }
 
@@ -166,8 +163,7 @@ class CommercialCustomerProvisioningService
 
             if ($subscriber && ! $subscriber->active) {
                 throw ValidationException::withMessages([
-                    'subscriber' =>
-                        'El Subscriber comercial existente está inactivo y no puede reutilizarse automáticamente.',
+                    'subscriber' => 'El Subscriber comercial existente está inactivo y no puede reutilizarse automáticamente.',
                 ]);
             }
 
@@ -181,17 +177,14 @@ class CommercialCustomerProvisioningService
                     ),
                     'country_code' => 'DO',
                     'currency' => 'DOP',
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
                     'provider' => null,
                     'provider_mode' => 'live',
                     'provider_customer_id' => null,
                     'active' => true,
                     'meta' => [
-                        'source' =>
-                            'commercial_customer_provisioning',
-                        'diagnosis_assessment_id' =>
-                            $assessment?->id,
+                        'source' => 'commercial_customer_provisioning',
+                        'diagnosis_assessment_id' => $assessment?->id,
                     ],
                 ]);
 
@@ -243,8 +236,7 @@ class CommercialCustomerProvisioningService
                     !== (int) $subscriber->id
                 ) {
                     throw ValidationException::withMessages([
-                        'company' =>
-                            'La Company comercial histórica no pertenece al Subscriber resuelto.',
+                        'company' => 'La Company comercial histórica no pertenece al Subscriber resuelto.',
                     ]);
                 }
             } else {
@@ -265,10 +257,8 @@ class CommercialCustomerProvisioningService
                         'slug',
                         Str::slug($companyName) ?: 'company'
                     ),
-                    'currency' =>
-                        $subscriber->currency ?: 'DOP',
-                    'timezone' =>
-                        $subscriber->timezone
+                    'currency' => $subscriber->currency ?: 'DOP',
+                    'timezone' => $subscriber->timezone
                         ?: 'America/Santo_Domingo',
                     'owner_user_id' => $user->id,
                     'subscriber_id' => $subscriber->id,
@@ -279,8 +269,7 @@ class CommercialCustomerProvisioningService
             } else {
                 if (! $company->active) {
                     throw ValidationException::withMessages([
-                        'company' =>
-                            'La Company comercial existente está inactiva y no puede reutilizarse automáticamente.',
+                        'company' => 'La Company comercial existente está inactiva y no puede reutilizarse automáticamente.',
                     ]);
                 }
 
@@ -357,8 +346,7 @@ class CommercialCustomerProvisioningService
 
             if (! $subscriber || ! $company) {
                 throw ValidationException::withMessages([
-                    'commercial_history' =>
-                        'El diagnóstico contiene una referencia comercial incompleta a Subscriber/Company.',
+                    'commercial_history' => 'El diagnóstico contiene una referencia comercial incompleta a Subscriber/Company.',
                 ]);
             }
 
@@ -367,8 +355,7 @@ class CommercialCustomerProvisioningService
                 !== (int) $subscriber->id
             ) {
                 throw ValidationException::withMessages([
-                    'commercial_history' =>
-                        'El Subscriber y la Company del historial comercial del diagnóstico no coinciden.',
+                    'commercial_history' => 'El Subscriber y la Company del historial comercial del diagnóstico no coinciden.',
                 ]);
             }
 

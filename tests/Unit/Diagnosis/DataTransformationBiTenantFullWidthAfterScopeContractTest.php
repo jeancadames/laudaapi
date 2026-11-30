@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantFullWidthAfterScopeContractTest
-    extends TestCase
+final class DataTransformationBiTenantFullWidthAfterScopeContractTest extends TestCase
 {
     private function ui(): string
     {

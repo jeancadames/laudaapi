@@ -7,10 +7,11 @@ use App\Models\Company;
 use App\Models\Service;
 use App\Services\BusinessIdentity\CentralIdentityService;
 use App\Services\BusinessIdentity\IdentityToken;
+use App\Services\BusinessIdentity\ManagedPilotAccess;
 use App\Services\LaudaErp\ServiceAccessResolver;
 use App\Services\LaudaErp\ServiceLaunchTokenFactory;
-use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\CompanyContextResolver;
+use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -102,10 +103,13 @@ class ServiceLaunchController extends Controller
 
     private function openExternal(Request $request, $user, Company $company, Service $service): RedirectResponse
     {
-        if (config('business_identity.enabled') && in_array($service->service_key, IdentityToken::SERVICES, true)) {
+        if ((in_array($service->service_key, ManagedPilotAccess::SERVICES, true) && ManagedPilotAccess::includes($company, $service->service_key))
+            || (! in_array($service->service_key, ManagedPilotAccess::SERVICES, true) && config('business_identity.enabled') && in_array($service->service_key, IdentityToken::SERVICES, true))) {
             return redirect()->away(app(CentralIdentityService::class)->launch($user, $company, $service))
                 ->withHeaders(['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer']);
         }
+
+        abort_if(in_array($service->service_key, ['crm', 'tesoreria', 'rrhh', 'asistente'], true), 403);
 
         $externalUrl = rtrim((string) ($service->external_url ?? ''), '/');
         $launchPath = trim((string) ($service->launch_path ?? '/launch'));
@@ -120,9 +124,9 @@ class ServiceLaunchController extends Controller
             service: $service,
         );
 
-        $path = $launchPath !== '' ? '/' . ltrim($launchPath, '/') : '/launch';
+        $path = $launchPath !== '' ? '/'.ltrim($launchPath, '/') : '/launch';
 
-        return redirect()->away($externalUrl . $path . '?token=' . urlencode($token));
+        return redirect()->away($externalUrl.$path.'?token='.urlencode($token));
     }
 
     private function openEmbedded(Service $service): RedirectResponse

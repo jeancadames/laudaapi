@@ -3,7 +3,6 @@
 namespace App\Services\Diagnosis;
 
 use App\Models\TransformationCapabilityActivation;
-use App\Models\TransformationCapabilityNeed;
 use App\Models\TransformationCapabilityNeedEvaluation;
 use App\Models\User;
 use App\Services\AuditService;
@@ -16,8 +15,7 @@ final class BrandingIdentityAutomaticEvaluationService
         private readonly BrandingIdentityEvaluationContextService $context,
         private readonly BrandingIdentityEvaluationDraftGenerator $generator,
         private readonly TransformationCapabilityNeedEvaluationService $evaluations
-    ) {
-    }
+    ) {}
 
     public function generatePending(
         TransformationCapabilityActivation $activation,
@@ -89,54 +87,41 @@ final class BrandingIdentityAutomaticEvaluationService
             'branding_identity_automatic_drafts_generated',
             $activation,
             [
-                'company_id' =>
-                    $activation->company_id,
+                'company_id' => $activation->company_id,
 
-                'assessment_id' =>
-                    $activation
-                        ->diagnosis_assessment_id,
+                'assessment_id' => $activation
+                    ->diagnosis_assessment_id,
 
-                'actor_user_id' =>
-                    $actor->id,
+                'actor_user_id' => $actor->id,
 
-                'generated_count' =>
-                    $generated,
+                'generated_count' => $generated,
 
-                'skipped_evaluated_count' =>
-                    $skippedEvaluated,
+                'skipped_evaluated_count' => $skippedEvaluated,
 
-                'generation_mode' =>
-                    $context[
+                'generation_mode' => $context[
                         'generation_mode'
                     ]
                     ?? null,
 
-                'sources' =>
-                    $context[
+                'sources' => $context[
                         'sources'
                     ]
                     ?? [],
 
-                'human_decision_changed' =>
-                    false,
+                'human_decision_changed' => false,
 
-                'activation_status_changed' =>
-                    false,
+                'activation_status_changed' => false,
 
-                'commercial_acceptance' =>
-                    false,
+                'commercial_acceptance' => false,
             ]
         );
 
         return [
-            'generated' =>
-                $generated,
+            'generated' => $generated,
 
-            'skipped_evaluated' =>
-                $skippedEvaluated,
+            'skipped_evaluated' => $skippedEvaluated,
 
-            'sources' =>
-                $context[
+            'sources' => $context[
                     'sources'
                 ]
                 ?? [],

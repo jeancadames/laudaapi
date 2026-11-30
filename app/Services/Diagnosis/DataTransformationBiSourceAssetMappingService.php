@@ -12,7 +12,6 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
 
 final class DataTransformationBiSourceAssetMappingService
 {
@@ -20,16 +19,12 @@ final class DataTransformationBiSourceAssetMappingService
         '/^[a-z][a-z0-9_]{0,99}$/';
 
     public function __construct(
-        private readonly DataTransformationBiIntakeActorAuthorizationService
-            $authorization,
+        private readonly DataTransformationBiIntakeActorAuthorizationService $authorization,
 
-        private readonly DataTransformationBiCanonicalModelService
-            $canonicalModelService,
+        private readonly DataTransformationBiCanonicalModelService $canonicalModelService,
 
-        private readonly TransformationImplementationAuthorizationGate
-            $implementationAuthorizationGate
-    ) {
-    }
+        private readonly TransformationImplementationAuthorizationGate $implementationAuthorizationGate
+    ) {}
 
     /**
      * Build the Admin LAUDA mapping workspace for one profiled source.
@@ -161,95 +156,78 @@ final class DataTransformationBiSourceAssetMappingService
                 }
 
                 $safeColumns[] = [
-                    'key' =>
-                        $columnKey,
+                    'key' => $columnKey,
 
-                    'index' =>
-                        isset($column['index'])
+                    'index' => isset($column['index'])
                             ? (int) $column['index']
                             : null,
 
-                    'header' =>
-                        array_key_exists(
-                            'header',
-                            $column
-                        )
+                    'header' => array_key_exists(
+                        'header',
+                        $column
+                    )
                         && $column['header'] !== null
                             ? (string) $column['header']
                             : null,
 
-                    'primitive_types' =>
-                        is_array(
-                            $column['primitive_types']
-                            ?? null
-                        )
+                    'primitive_types' => is_array(
+                        $column['primitive_types']
+                        ?? null
+                    )
                             ? $column['primitive_types']
                             : [],
 
-                    'empty_count' =>
-                        isset($column['empty_count'])
+                    'empty_count' => isset($column['empty_count'])
                             ? (int) $column['empty_count']
                             : null,
 
-                    'non_empty_count' =>
-                        isset($column['non_empty_count'])
+                    'non_empty_count' => isset($column['non_empty_count'])
                             ? (int) $column['non_empty_count']
                             : null,
 
-                    'empty_ratio' =>
-                        isset($column['empty_ratio'])
+                    'empty_ratio' => isset($column['empty_ratio'])
                             ? (float) $column['empty_ratio']
                             : null,
 
-                    'non_empty_ratio' =>
-                        isset($column['non_empty_ratio'])
+                    'non_empty_ratio' => isset($column['non_empty_ratio'])
                             ? (float) $column['non_empty_ratio']
                             : null,
 
-                    'min_length' =>
-                        isset($column['min_length'])
+                    'min_length' => isset($column['min_length'])
                             ? (int) $column['min_length']
                             : null,
 
-                    'max_length' =>
-                        isset($column['max_length'])
+                    'max_length' => isset($column['max_length'])
                             ? (int) $column['max_length']
                             : null,
 
-                    'profiled_value_count' =>
-                        isset($column['profiled_value_count'])
+                    'profiled_value_count' => isset($column['profiled_value_count'])
                             ? (int) $column['profiled_value_count']
                             : null,
                 ];
             }
 
             $safeSheets[] = [
-                'index' =>
-                    (int) $sheet['index'],
+                'index' => (int) $sheet['index'],
 
-                'name' =>
-                    isset($sheet['name'])
+                'name' => isset($sheet['name'])
                     && $sheet['name'] !== null
                         ? (string) $sheet['name']
                         : null,
 
-                'source_row_count' =>
-                    isset($sheet['source_row_count'])
+                'source_row_count' => isset($sheet['source_row_count'])
                         ? (int) $sheet['source_row_count']
                         : null,
 
-                'profiled_row_count' =>
-                    isset($sheet['profiled_row_count'])
+                'profiled_row_count' => isset($sheet['profiled_row_count'])
                         ? (int) $sheet['profiled_row_count']
                         : null,
 
-                'column_count' =>
-                    count(
-                        $safeColumns
-                    ),
+                'column_count' => count(
+                    $safeColumns
+                ),
 
-                'columns' =>
-                    $safeColumns,
+                'columns' => $safeColumns,
             ];
         }
 
@@ -268,16 +246,15 @@ final class DataTransformationBiSourceAssetMappingService
                     (int) $asset->getKey()
                 )
                 ->with([
-                    'fieldMappings' =>
-                        static function ($query): void {
-                            $query
-                                ->orderBy(
-                                    'canonical_field_key'
-                                )
-                                ->orderBy(
-                                    'id'
-                                );
-                        },
+                    'fieldMappings' => static function ($query): void {
+                        $query
+                            ->orderBy(
+                                'canonical_field_key'
+                            )
+                            ->orderBy(
+                                'id'
+                            );
+                    },
                 ])
                 ->orderBy(
                     'canonical_entity_key'
@@ -298,41 +275,33 @@ final class DataTransformationBiSourceAssetMappingService
                 );
 
         return [
-            'canonical_registry' =>
-                $publishedCanonicalRegistry,
+            'canonical_registry' => $publishedCanonicalRegistry,
 
             'source' => [
-                'id' =>
-                    (int) $asset->getKey(),
+                'id' => (int) $asset->getKey(),
 
-                'display_name' =>
-                    (string) $asset->display_name,
+                'display_name' => (string) $asset->display_name,
 
-                'source_object_name' =>
-                    (string) $asset->source_object_name,
+                'source_object_name' => (string) $asset->source_object_name,
 
-                'profile_version' =>
-                    (int) (
-                        $currentProfile['version']
-                        ?? 0
-                    ),
+                'profile_version' => (int) (
+                    $currentProfile['version']
+                    ?? 0
+                ),
 
-                'sheets' =>
-                    $safeSheets,
+                'sheets' => $safeSheets,
             ],
 
-            'mappings' =>
-                $mappings
-                    ->map(
-                        fn (
-                            DataTransformationBiSourceAssetMapping $mapping
-                        ): array =>
-                            $this->mappingPayload(
-                                $mapping
-                            )
+            'mappings' => $mappings
+                ->map(
+                    fn (
+                        DataTransformationBiSourceAssetMapping $mapping
+                    ): array => $this->mappingPayload(
+                        $mapping
                     )
-                    ->values()
-                    ->all(),
+                )
+                ->values()
+                ->all(),
         ];
     }
 
@@ -501,14 +470,11 @@ final class DataTransformationBiSourceAssetMappingService
                     && in_array(
                         (string) $existing->status,
                         [
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_DRAFT,
+                            DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
 
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_READY,
+                            DataTransformationBiSourceAssetMapping::STATUS_READY,
 
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_BLOCKED,
+                            DataTransformationBiSourceAssetMapping::STATUS_BLOCKED,
                         ],
                         true
                     )
@@ -520,7 +486,7 @@ final class DataTransformationBiSourceAssetMappingService
                  * Older mappings for the same logical source/entity/sheet are
                  * historical once a different artifact SHA is current.
                  */
-                                /*
+                /*
                  * The same physical bytes may be re-profiled by a newer
                  * profiler contract. An editable mapping created against an
                  * older profile version must never be silently reused.
@@ -546,25 +512,19 @@ final class DataTransformationBiSourceAssetMappingService
                     ->where(
                         'status',
                         '<>',
-                        DataTransformationBiSourceAssetMapping
-                            ::STATUS_STALE
+                        DataTransformationBiSourceAssetMapping::STATUS_STALE
                     )
                     ->update([
-                        'status' =>
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_STALE,
+                        'status' => DataTransformationBiSourceAssetMapping::STATUS_STALE,
 
-                        'validated_at' =>
-                            null,
+                        'validated_at' => null,
 
-                        'validated_by_user_id' =>
-                            null,
+                        'validated_by_user_id' => null,
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
                     ]);
 
-DataTransformationBiSourceAssetMapping::query()
+                DataTransformationBiSourceAssetMapping::query()
                     ->where(
                         'data_transformation_bi_source_asset_id',
                         (int) $lockedAsset->getKey()
@@ -601,21 +561,15 @@ DataTransformationBiSourceAssetMapping::query()
                         DataTransformationBiSourceAssetMapping::STATUS_STALE
                     )
                     ->update([
-                        'status' =>
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_STALE,
+                        'status' => DataTransformationBiSourceAssetMapping::STATUS_STALE,
 
-                        'validated_at' =>
-                            null,
+                        'validated_at' => null,
 
-                        'validated_by_user_id' =>
-                            null,
+                        'validated_by_user_id' => null,
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
 
-                        'updated_at' =>
-                            now(),
+                        'updated_at' => now(),
                     ]);
 
                 $mappingVersion =
@@ -643,53 +597,39 @@ DataTransformationBiSourceAssetMapping::query()
                     + 1;
 
                 $mapping =
-                    new DataTransformationBiSourceAssetMapping();
+                    new DataTransformationBiSourceAssetMapping;
 
                 $mapping->forceFill([
-                    'data_transformation_bi_source_asset_id' =>
-                        (int) $lockedAsset->getKey(),
+                    'data_transformation_bi_source_asset_id' => (int) $lockedAsset->getKey(),
 
-                    'data_transformation_bi_source_asset_file_id' =>
-                        (int) $artifact->getKey(),
+                    'data_transformation_bi_source_asset_file_id' => (int) $artifact->getKey(),
 
-                    'data_transformation_bi_intake_session_id' =>
-                        (int) $session->getKey(),
+                    'data_transformation_bi_intake_session_id' => (int) $session->getKey(),
 
-                    'company_id' =>
-                        (int) $implementationRequest->company_id,
+                    'company_id' => (int) $implementationRequest->company_id,
 
-                    'canonical_entity_key' =>
-                        $canonicalEntityKey,
+                    'canonical_entity_key' => $canonicalEntityKey,
 
-                    'canonical_registry_version' =>
-                        $currentRegistryVersion,
+                    'canonical_registry_version' => $currentRegistryVersion,
 
-                    'source_sha256' =>
-                        $sourceSha256,
+                    'source_sha256' => $sourceSha256,
 
-                    'source_profile_version' =>
-                        $sourceProfileVersion,
+                    'source_profile_version' => $sourceProfileVersion,
 
-                    'source_sheet_index' =>
-                        $sourceSheetIndex,
+                    'source_sheet_index' => $sourceSheetIndex,
 
-                    'source_sheet_name' =>
-                        isset($sheet['name'])
+                    'source_sheet_name' => isset($sheet['name'])
                         && is_string($sheet['name'])
                             ? $sheet['name']
                             : null,
 
-                    'mapping_version' =>
-                        $mappingVersion,
+                    'mapping_version' => $mappingVersion,
 
-                    'status' =>
-                        DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
+                    'status' => DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
 
-                    'created_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'created_by_user_id' => (int) $actor->getKey(),
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
                 ]);
 
                 $mapping->save();
@@ -702,7 +642,7 @@ DataTransformationBiSourceAssetMapping::query()
     /**
      * Replace all target-field decisions of one draft mapping.
      *
-     * @param array<int,array<string,mixed>> $decisions
+     * @param  array<int,array<string,mixed>>  $decisions
      */
     public function replaceFieldMappings(
         TransformationImplementationRequest $implementationRequest,
@@ -856,17 +796,13 @@ DataTransformationBiSourceAssetMapping::query()
                 ! in_array(
                     $mappingType,
                     [
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DIRECT,
+                        DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DEFAULT,
+                        DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT,
 
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_TRANSFORM,
+                        DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM,
 
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_UNMAPPED,
+                        DataTransformationBiSourceAssetFieldMapping::TYPE_UNMAPPED,
                     ],
                     true
                 )
@@ -907,11 +843,9 @@ DataTransformationBiSourceAssetMapping::query()
                 in_array(
                     $mappingType,
                     [
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DIRECT,
+                        DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_TRANSFORM,
+                        DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM,
                     ],
                     true
                 )
@@ -939,8 +873,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                    === DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_DEFAULT
+                    === DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT
                 && $defaultValue === null
             ) {
                 throw ValidationException::withMessages([
@@ -952,8 +885,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                    === DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_TRANSFORM
+                    === DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM
                 && (
                     $transformationKey === null
                     || $transformationKey === ''
@@ -972,8 +904,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                    !== DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_DEFAULT
+                    !== DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT
             ) {
                 $defaultValue =
                     null;
@@ -981,8 +912,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                    !== DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_TRANSFORM
+                    !== DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM
             ) {
                 $transformationKey =
                     null;
@@ -1004,20 +934,16 @@ DataTransformationBiSourceAssetMapping::query()
             }
 
             $normalized[] = [
-                'canonical_field_key' =>
-                    $canonicalFieldKey,
+                'canonical_field_key' => $canonicalFieldKey,
 
-                'source_column_key' =>
-                    $sourceColumnKey,
+                'source_column_key' => $sourceColumnKey,
 
-                'source_column_index' =>
-                    is_array($column)
+                'source_column_index' => is_array($column)
                     && isset($column['index'])
                         ? (int) $column['index']
                         : null,
 
-                'source_header' =>
-                    is_array($column)
+                'source_header' => is_array($column)
                     && array_key_exists(
                         'header',
                         $column
@@ -1026,22 +952,17 @@ DataTransformationBiSourceAssetMapping::query()
                         ? (string) $column['header']
                         : null,
 
-                'mapping_type' =>
-                    $mappingType,
+                'mapping_type' => $mappingType,
 
-                'default_value' =>
-                    $defaultValue !== null
+                'default_value' => $defaultValue !== null
                         ? (string) $defaultValue
                         : null,
 
-                'transformation_key' =>
-                    $transformationKey,
+                'transformation_key' => $transformationKey,
 
-                'configuration_snapshot' =>
-                    $configuration,
+                'configuration_snapshot' => $configuration,
 
-                'notes' =>
-                    isset($decision['notes'])
+                'notes' => isset($decision['notes'])
                         ? trim(
                             (string) $decision['notes']
                         )
@@ -1128,11 +1049,9 @@ DataTransformationBiSourceAssetMapping::query()
 
                 if (
                     (string) $locked->status
-                        === DataTransformationBiSourceAssetMapping
-                            ::STATUS_STALE
+                        === DataTransformationBiSourceAssetMapping::STATUS_STALE
                     || (string) $locked->status
-                        === DataTransformationBiSourceAssetMapping
-                            ::STATUS_VALIDATED
+                        === DataTransformationBiSourceAssetMapping::STATUS_VALIDATED
                 ) {
                     throw ValidationException::withMessages([
                         'mapping' => [
@@ -1188,69 +1107,49 @@ DataTransformationBiSourceAssetMapping::query()
 
                 foreach ($normalized as $decision) {
                     $field =
-                        new DataTransformationBiSourceAssetFieldMapping();
+                        new DataTransformationBiSourceAssetFieldMapping;
 
                     $field->forceFill([
-                        'data_transformation_bi_source_asset_mapping_id' =>
-                            (int) $locked->getKey(),
+                        'data_transformation_bi_source_asset_mapping_id' => (int) $locked->getKey(),
 
-                        'company_id' =>
-                            (int) $locked->company_id,
+                        'company_id' => (int) $locked->company_id,
 
-                        'canonical_field_key' =>
-                            $decision['canonical_field_key'],
+                        'canonical_field_key' => $decision['canonical_field_key'],
 
-                        'source_column_key' =>
-                            $decision['source_column_key'],
+                        'source_column_key' => $decision['source_column_key'],
 
-                        'source_column_index' =>
-                            $decision['source_column_index'],
+                        'source_column_index' => $decision['source_column_index'],
 
-                        'source_header' =>
-                            $decision['source_header'],
+                        'source_header' => $decision['source_header'],
 
-                        'mapping_type' =>
-                            $decision['mapping_type'],
+                        'mapping_type' => $decision['mapping_type'],
 
-                        'default_value' =>
-                            $decision['default_value'],
+                        'default_value' => $decision['default_value'],
 
-                        'transformation_key' =>
-                            $decision['transformation_key'],
+                        'transformation_key' => $decision['transformation_key'],
 
-                        'configuration_snapshot' =>
-                            $decision['configuration_snapshot'],
+                        'configuration_snapshot' => $decision['configuration_snapshot'],
 
-                        'status' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::STATUS_DRAFT,
+                        'status' => DataTransformationBiSourceAssetFieldMapping::STATUS_DRAFT,
 
-                        'notes' =>
-                            $decision['notes'],
+                        'notes' => $decision['notes'],
 
-                        'created_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'created_by_user_id' => (int) $actor->getKey(),
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
                     ]);
 
                     $field->save();
                 }
 
                 $locked->forceFill([
-                    'status' =>
-                        DataTransformationBiSourceAssetMapping
-                            ::STATUS_DRAFT,
+                    'status' => DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
 
-                    'validated_at' =>
-                        null,
+                    'validated_at' => null,
 
-                    'validated_by_user_id' =>
-                        null,
+                    'validated_by_user_id' => null,
                 ]);
 
                 $locked->save();
@@ -1359,14 +1258,11 @@ DataTransformationBiSourceAssetMapping::query()
                     ! in_array(
                         (string) $locked->status,
                         [
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_DRAFT,
+                            DataTransformationBiSourceAssetMapping::STATUS_DRAFT,
 
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_READY,
+                            DataTransformationBiSourceAssetMapping::STATUS_READY,
 
-                            DataTransformationBiSourceAssetMapping
-                                ::STATUS_BLOCKED,
+                            DataTransformationBiSourceAssetMapping::STATUS_BLOCKED,
                         ],
                         true
                     )
@@ -1403,14 +1299,11 @@ DataTransformationBiSourceAssetMapping::query()
                     $finalization['sheet'],
                     $fields,
                     [
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::STATUS_DRAFT,
+                        DataTransformationBiSourceAssetFieldMapping::STATUS_DRAFT,
 
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::STATUS_READY,
+                        DataTransformationBiSourceAssetFieldMapping::STATUS_READY,
 
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::STATUS_BLOCKED,
+                        DataTransformationBiSourceAssetFieldMapping::STATUS_BLOCKED,
                     ]
                 );
 
@@ -1420,36 +1313,25 @@ DataTransformationBiSourceAssetMapping::query()
                 $locked
                     ->fieldMappings()
                     ->update([
-                        'status' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::STATUS_READY,
+                        'status' => DataTransformationBiSourceAssetFieldMapping::STATUS_READY,
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
 
-                        'validated_by_user_id' =>
-                            null,
+                        'validated_by_user_id' => null,
 
-                        'validated_at' =>
-                            null,
+                        'validated_at' => null,
 
-                        'updated_at' =>
-                            $now,
+                        'updated_at' => $now,
                     ]);
 
                 $locked->forceFill([
-                    'status' =>
-                        DataTransformationBiSourceAssetMapping
-                            ::STATUS_READY,
+                    'status' => DataTransformationBiSourceAssetMapping::STATUS_READY,
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
 
-                    'validated_by_user_id' =>
-                        null,
+                    'validated_by_user_id' => null,
 
-                    'validated_at' =>
-                        null,
+                    'validated_at' => null,
                 ])->save();
 
                 return $locked
@@ -1552,8 +1434,7 @@ DataTransformationBiSourceAssetMapping::query()
 
                 if (
                     (string) $locked->status
-                    !== DataTransformationBiSourceAssetMapping
-                        ::STATUS_READY
+                    !== DataTransformationBiSourceAssetMapping::STATUS_READY
                 ) {
                     throw ValidationException::withMessages([
                         'mapping' => [
@@ -1587,8 +1468,7 @@ DataTransformationBiSourceAssetMapping::query()
                     $finalization['sheet'],
                     $fields,
                     [
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::STATUS_READY,
+                        DataTransformationBiSourceAssetFieldMapping::STATUS_READY,
                     ]
                 );
 
@@ -1598,36 +1478,25 @@ DataTransformationBiSourceAssetMapping::query()
                 $locked
                     ->fieldMappings()
                     ->update([
-                        'status' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::STATUS_VALIDATED,
+                        'status' => DataTransformationBiSourceAssetFieldMapping::STATUS_VALIDATED,
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
 
-                        'validated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'validated_by_user_id' => (int) $actor->getKey(),
 
-                        'validated_at' =>
-                            $now,
+                        'validated_at' => $now,
 
-                        'updated_at' =>
-                            $now,
+                        'updated_at' => $now,
                     ]);
 
                 $locked->forceFill([
-                    'status' =>
-                        DataTransformationBiSourceAssetMapping
-                            ::STATUS_VALIDATED,
+                    'status' => DataTransformationBiSourceAssetMapping::STATUS_VALIDATED,
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
 
-                    'validated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'validated_by_user_id' => (int) $actor->getKey(),
 
-                    'validated_at' =>
-                        $now,
+                    'validated_at' => $now,
                 ])->save();
 
                 return $locked
@@ -1666,109 +1535,85 @@ DataTransformationBiSourceAssetMapping::query()
                     ->get();
 
         return [
-            'id' =>
-                (int) $mapping->getKey(),
+            'id' => (int) $mapping->getKey(),
 
-            'canonical_entity_key' =>
-                (string) $mapping->canonical_entity_key,
+            'canonical_entity_key' => (string) $mapping->canonical_entity_key,
 
-            'canonical_registry_version' =>
-                (int) $mapping->canonical_registry_version,
+            'canonical_registry_version' => (int) $mapping->canonical_registry_version,
 
-            'source_profile_version' =>
-                (int) $mapping->source_profile_version,
+            'source_profile_version' => (int) $mapping->source_profile_version,
 
-            'source_sheet_index' =>
-                (int) $mapping->source_sheet_index,
+            'source_sheet_index' => (int) $mapping->source_sheet_index,
 
-            'source_sheet_name' =>
-                $mapping->source_sheet_name !== null
+            'source_sheet_name' => $mapping->source_sheet_name !== null
                     ? (string) $mapping->source_sheet_name
                     : null,
 
-            'mapping_version' =>
-                (int) $mapping->mapping_version,
+            'mapping_version' => (int) $mapping->mapping_version,
 
-            'status' =>
-                (string) $mapping->status,
+            'status' => (string) $mapping->status,
 
-            'notes' =>
-                $mapping->notes !== null
+            'notes' => $mapping->notes !== null
                     ? (string) $mapping->notes
                     : null,
 
-            'validated_at' =>
-                $mapping->validated_at
-                    ?->toISOString(),
+            'validated_at' => $mapping->validated_at
+                ?->toISOString(),
 
-            'created_at' =>
-                $mapping->created_at
-                    ?->toISOString(),
+            'created_at' => $mapping->created_at
+                ?->toISOString(),
 
-            'updated_at' =>
-                $mapping->updated_at
-                    ?->toISOString(),
+            'updated_at' => $mapping->updated_at
+                ?->toISOString(),
 
-            'fields' =>
-                $fields
-                    ->map(
-                        static function (
-                            DataTransformationBiSourceAssetFieldMapping $field
-                        ): array {
-                            return [
-                                'id' =>
-                                    (int) $field->getKey(),
+            'fields' => $fields
+                ->map(
+                    static function (
+                        DataTransformationBiSourceAssetFieldMapping $field
+                    ): array {
+                        return [
+                            'id' => (int) $field->getKey(),
 
-                                'canonical_field_key' =>
-                                    (string) $field->canonical_field_key,
+                            'canonical_field_key' => (string) $field->canonical_field_key,
 
-                                'source_column_key' =>
-                                    $field->source_column_key !== null
-                                        ? (string) $field->source_column_key
-                                        : null,
+                            'source_column_key' => $field->source_column_key !== null
+                                    ? (string) $field->source_column_key
+                                    : null,
 
-                                'source_column_index' =>
-                                    $field->source_column_index !== null
-                                        ? (int) $field->source_column_index
-                                        : null,
+                            'source_column_index' => $field->source_column_index !== null
+                                    ? (int) $field->source_column_index
+                                    : null,
 
-                                'source_header' =>
-                                    $field->source_header !== null
-                                        ? (string) $field->source_header
-                                        : null,
+                            'source_header' => $field->source_header !== null
+                                    ? (string) $field->source_header
+                                    : null,
 
-                                'mapping_type' =>
-                                    (string) $field->mapping_type,
+                            'mapping_type' => (string) $field->mapping_type,
 
-                                'default_value' =>
-                                    $field->default_value !== null
-                                        ? (string) $field->default_value
-                                        : null,
+                            'default_value' => $field->default_value !== null
+                                    ? (string) $field->default_value
+                                    : null,
 
-                                'transformation_key' =>
-                                    $field->transformation_key !== null
-                                        ? (string) $field->transformation_key
-                                        : null,
+                            'transformation_key' => $field->transformation_key !== null
+                                    ? (string) $field->transformation_key
+                                    : null,
 
-                                'configuration_snapshot' =>
-                                    is_array(
-                                        $field->configuration_snapshot
-                                    )
-                                        ? $field->configuration_snapshot
-                                        : null,
+                            'configuration_snapshot' => is_array(
+                                $field->configuration_snapshot
+                            )
+                                    ? $field->configuration_snapshot
+                                    : null,
 
-                                'status' =>
-                                    (string) $field->status,
+                            'status' => (string) $field->status,
 
-                                'notes' =>
-                                    $field->notes !== null
-                                        ? (string) $field->notes
-                                        : null,
-                            ];
-                        }
-                    )
-                    ->values()
-                    ->all(),
+                            'notes' => $field->notes !== null
+                                    ? (string) $field->notes
+                                    : null,
+                        ];
+                    }
+                )
+                ->values()
+                ->all(),
         ];
     }
 
@@ -1803,7 +1648,7 @@ DataTransformationBiSourceAssetMapping::query()
     }
 
     /**
-     * @param array<string,mixed> $registry
+     * @param  array<string,mixed>  $registry
      */
     private function canonicalRegistrySupportsEntity(
         array $registry,
@@ -1812,8 +1657,7 @@ DataTransformationBiSourceAssetMapping::query()
         foreach (
             is_array($registry['entities'] ?? null)
                 ? $registry['entities']
-                : []
-            as $entity
+                : [] as $entity
         ) {
             if (
                 is_array($entity)
@@ -1830,7 +1674,7 @@ DataTransformationBiSourceAssetMapping::query()
     }
 
     /**
-     * @param array<string,mixed> $registry
+     * @param  array<string,mixed>  $registry
      */
     private function canonicalRegistrySupportsField(
         array $registry,
@@ -1840,8 +1684,7 @@ DataTransformationBiSourceAssetMapping::query()
         foreach (
             is_array($registry['entities'] ?? null)
                 ? $registry['entities']
-                : []
-            as $entity
+                : [] as $entity
         ) {
             if (
                 ! is_array($entity)
@@ -1968,11 +1811,9 @@ DataTransformationBiSourceAssetMapping::query()
         }
 
         return [
-            'registry' =>
-                $registry,
+            'registry' => $registry,
 
-            'sheet' =>
-                $context['sheet'],
+            'sheet' => $context['sheet'],
         ];
     }
 
@@ -1984,10 +1825,10 @@ DataTransformationBiSourceAssetMapping::query()
      * the controlled executable transformation catalog promised by the
      * mapping schema.
      *
-     * @param array<string,mixed> $registry
-     * @param array<string,mixed> $sheet
-     * @param array<int,DataTransformationBiSourceAssetFieldMapping> $fields
-     * @param array<int,string> $allowedFieldStatuses
+     * @param  array<string,mixed>  $registry
+     * @param  array<string,mixed>  $sheet
+     * @param  array<int,DataTransformationBiSourceAssetFieldMapping>  $fields
+     * @param  array<int,string>  $allowedFieldStatuses
      */
     private function assertFinalizationCompleteness(
         DataTransformationBiSourceAssetMapping $mapping,
@@ -2005,8 +1846,7 @@ DataTransformationBiSourceAssetMapping::query()
                 ?? null
             )
                 ? $registry['entities']
-                : []
-            as $entity
+                : [] as $entity
         ) {
             if (
                 ! is_array($entity)
@@ -2113,8 +1953,7 @@ DataTransformationBiSourceAssetMapping::query()
         }
 
         foreach (
-            $canonicalFields
-            as $canonicalFieldKey => $canonicalField
+            $canonicalFields as $canonicalFieldKey => $canonicalField
         ) {
             $field =
                 $fieldsByKey[
@@ -2139,8 +1978,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                === DataTransformationBiSourceAssetFieldMapping
-                    ::TYPE_TRANSFORM
+                === DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM
             ) {
                 throw ValidationException::withMessages([
                     'mapping' => [
@@ -2153,8 +1991,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                === DataTransformationBiSourceAssetFieldMapping
-                    ::TYPE_DIRECT
+                === DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT
             ) {
                 $sourceColumnKey =
                     trim(
@@ -2183,8 +2020,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                === DataTransformationBiSourceAssetFieldMapping
-                    ::TYPE_DEFAULT
+                === DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT
             ) {
                 if ($field->default_value === null) {
                     throw ValidationException::withMessages([
@@ -2199,8 +2035,7 @@ DataTransformationBiSourceAssetMapping::query()
 
             if (
                 $mappingType
-                === DataTransformationBiSourceAssetFieldMapping
-                    ::TYPE_UNMAPPED
+                === DataTransformationBiSourceAssetFieldMapping::TYPE_UNMAPPED
             ) {
                 if (
                     (bool) (
@@ -2461,19 +2296,16 @@ DataTransformationBiSourceAssetMapping::query()
         }
 
         return [
-            'artifact' =>
-                $artifact,
+            'artifact' => $artifact,
 
-            'profile' =>
-                $profile,
+            'profile' => $profile,
 
-            'sheet' =>
-                $sheet,
+            'sheet' => $sheet,
         ];
     }
 
     /**
-     * @param array<string,mixed> $sheet
+     * @param  array<string,mixed>  $sheet
      * @return array<string,array<string,mixed>>
      */
     private function columnsByKey(

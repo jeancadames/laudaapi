@@ -78,8 +78,8 @@ Cotizaciones (lista, detalle y facturación), Implementación, Activación,
 Renovación, Facturas, Pagos, Métodos de pago, Mi suscripción, Mis servicios,
 Catálogo, Uso, Datos de la empresa, Usuarios, Seguridad, Soporte y Activa tu
 cuenta. Fechas y montos con `lib/portalFormat.ts` («24 nov 2026»,
-«RD$3,500.00»), nunca en formato de base de datos. `Subscriber/Dashboard` no
-tiene ruta y no se mantiene.
+«RD$3,500.00»), nunca en formato de base de datos. La entrada `/subscriber`
+redirige al Inicio del portal en `/app`.
 
 ## Panel de administración (superadmin)
 
@@ -93,3 +93,95 @@ paginación). Reglas mínimas:
 - Totales de dinero separados por moneda; nunca se suman pesos con dólares.
 - Las claves técnicas (eventos de auditoría, «Orden #N») sí se muestran al
   administrador.
+
+## Recorrido dentro del portal (/app)
+
+El Portal del cliente empieza en `/app`. La antigua entrada `/erp` redirige al
+portal. En las herramientas internas, el enlace de Inicio vuelve a `/app`.
+
+Implementado el 28 nov 2026 (rama `claude/diseno-navegacion`).
+
+- **Un solo marco.** Las pantallas de `/erp/*` (CRM, Certificación, Soporte…)
+  usan el mismo menú lateral y la misma barra que `/app` (`ErpSidebarLayout`
+  envuelve `AppSidebarLayout`). Migas siempre desde «Inicio». No se muestra el
+  menú ni los nombres del antiguo LaudaERP (`ErpSidebar.vue` queda sin uso).
+- **Menú igual en todas las pantallas.** Lo decide el rol, no la URL: no hay
+  secciones que aparezcan solo dentro de `/erp`. Las herramientas internas que
+  sigan vigentes deben entrar como tarjetas en Inicio con su `launch_url` (C5).
+- **Empresa activa a la vista.** Tarjeta del menú (nombre; RNC solo a quien
+  administra; «Entras con acceso de usuario» al resto) y, cuando el menú está
+  oculto (móvil) o contraído, en la barra superior. En móvil las migas se
+  reducen a «‹ nivel anterior».
+- **Estado de cada aplicación** (`lib/portalApps.ts`, Inicio y Panel):
+  «Activa · Abrir X» (negro) si `launch_url` abre la aplicación; «Por
+  conectar» si `connect_url` existe o `launch_url` lleva a Conexiones. Quien
+  administra ve «Conectar X» en rojo; el resto, «Revisar conexión» en blanco,
+  porque quizá sea la empresa la que debe conectar primero. Una sola frase de
+  ayuda sobre la cuadrícula, nunca repetida en cada tarjeta.
+- **Pedir acceso.** Quien entra con acceso de usuario ve en Inicio «¿Te falta
+  una aplicación o un permiso?» con la persona a quien pedirlo y «Escribir a
+  Soporte».
+- **Soporte para todos.** Entrada fija al pie del menú en cada rol. Una sola
+  pantalla (`Subscriber/Support/*`) servida en `/subscriber/support`
+  (administración) y `/erp/support` (resto); publica en la base de la URL
+  actual (`supportBaseFor`).
+- **DGII** solo en Certificación de emisor y Facturación electrónica
+  (`components/erp/DgiiTokenBadge.vue`).
+
+## Sitio público (portada y /servicios)
+
+Implementado el 28 nov 2026 (rama `claude/diseno-navegacion`).
+
+- **Marco común** `layouts/PublicLayout.vue`: encabezado (`components/public/PublicHeader.vue`),
+  contenido, sección `#contacto` con el formulario de demo/consulta y pie
+  (`PublicFooter.vue`). Siempre tema claro (`color-scheme: light`).
+- **Encabezado:** Soluciones (`/servicios`) · Diagnóstico LAUDA 360 (`/#diagnostico`) ·
+  Contacto (`#contacto`) · Iniciar sesión (`/login`) · **Solicitar demo** (rojo). Con
+  sesión: «Ir a mi portal» → `/app`. Debajo de `lg`, botón de menú con panel
+  (`aria-expanded`, Esc cierra y devuelve el foco); «Solicitar demo» sigue visible.
+- **Soluciones:** fuente única `lib/publicSolutions.ts` (claves = `config/ecosystem_hub.php`).
+  `solutionHref(clave)` lleva a `/servicios/{clave}`. El índice conserva sus
+  anclas `/servicios#clave` y sus áreas. Laravel publica solo las claves de
+  `config/public_solutions.php` y devuelve 404 para las demás.
+- **Ficha de solución:** `GET /servicios/{clave}` renderiza `Marketplace/Index`
+  con `selectedSolution: { key, visibility }`. La visibilidad `main` utiliza la
+  ficha del área correspondiente con su acción de demo. `on_request` utiliza
+  la ficha sectorial con la acción de consulta. La clave coincide con
+  `publicSolutions.ts` y se conserva como solución seleccionada en el formulario.
+  Verificado en Chromium a 390 y 1365 px con POS y Tesorería, incluidos
+  el regreso al catálogo, el ancla histórica y el 404 de una clave desconocida.
+- **Color:** mismo lenguaje que el portal (`components/public/publicUi.ts`): rojo
+  para la acción principal, negro para entrar o avanzar, blanco con borde para lo
+  secundario. Cada solución tiene un color propio solo como punto o fondo de icono.
+- **Tipografía:** Instrument Sans; título de portada 40/60 px seminegrita, secciones
+  24–30 px; texto de apoyo `slate-600`. Fondo `#F7F7F5` alternado con bandas blancas.
+- **Formularios:** etiquetas visibles, obligatorios con `*`, validación en el cliente y
+  errores del servidor junto a cada campo (`metadata.x` → `x`), foco al primer error,
+  confirmación dentro de la tarjeta (no aviso flotante), reintento tras 419.
+  Consentimiento sin marcar por defecto.
+- **Sin cifras ni eventos simulados**, sin «App Hub», sin tarjetas giratorias.
+- Las frases de LAUDA 360 que verifican las pruebas viven en la constante `copy` de
+  `Welcome.vue` (Prettier no las parte allí).
+
+## Encargo de diseño para Claude
+
+1. **Portada y catálogo público.** Recorre [`/` y `/servicios`](../routes/web.php)
+   desde móvil y escritorio. Propón una navegación pública coherente y decide qué
+   información del catálogo interesa conservar en la portada. Define el destino
+   de `/servicios` y el acceso a cada servicio desde un enlace directo. Mantén
+   visibles los recorridos de inicio de sesión, contacto y solicitud del
+   Diagnóstico LAUDA 360. El catálogo actual ofrece una solicitud de demo y la
+   portada ofrece una solicitud de diagnóstico. Documenta el destino de ambas.
+2. **Del portal al ERP interno.** Recorre `/app` y `/app/control` hasta las
+   pantallas de [CRM, herramientas fiscales y soporte](../routes/erp.php) a las
+   que puede acceder la empresa de prueba. Usa el menú lateral y el encabezado
+   del portal como referencia. Propón cómo mostrar la empresa activa, identificar
+   la herramienta abierta y volver al portal. Incluye una pantalla operativa y
+   los estados sin permiso y de error recuperable. Revisa también el enlace a
+   `Mis servicios`, que forma parte de la navegación del paquete.
+3. **Entrega.** Comparte el mapa de navegación y la propuesta de diseño en
+   escritorio y móvil. Señala qué cambios requieren rutas o datos del backend.
+   Codex verifica esos contratos, el acceso por empresa y el uso de las rutas
+   anteriores antes de cambiar sus destinos. Para ejecutar el recorrido visual,
+   usa datos de prueba y los roles de administradora de empresa y usuaria con
+   acceso limitado.

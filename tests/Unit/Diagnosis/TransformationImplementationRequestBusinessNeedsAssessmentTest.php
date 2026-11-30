@@ -10,21 +10,20 @@ use Tests\TestCase;
 
 final class TransformationImplementationRequestBusinessNeedsAssessmentTest extends TestCase
 {
-
     // BI11_T1 · Validación adicional en puntos críticos.
 
     private function transitionModels(
         array $snapshot,
         array $scope
     ): array {
-        $request = new TransformationImplementationRequest();
+        $request = new TransformationImplementationRequest;
 
         $request->forceFill([
             'capability_key' => 'data_transformation_bi',
             'source_snapshot' => $snapshot,
         ]);
 
-        $definition = new TransformationImplementationDefinition();
+        $definition = new TransformationImplementationDefinition;
 
         $definition->forceFill([
             'implementation_scope' => $scope,

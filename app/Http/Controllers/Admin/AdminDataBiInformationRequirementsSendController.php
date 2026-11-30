@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TransformationImplementationRequest;
+use App\Services\Diagnosis\DataBiInformationPublicationGate;
 use App\Services\Diagnosis\DataBiInformationRequestSendService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -41,7 +41,7 @@ final class AdminDataBiInformationRequirementsSendController extends Controller
         // Publicación únicamente si el entorno, esquema
         // y ruta del Tenant están disponibles.
         abort_unless(
-            \App\Services\Diagnosis\DataBiInformationPublicationGate::enabled(),
+            DataBiInformationPublicationGate::enabled(),
             503,
             'Publicación no disponible en este ambiente o esquema.'
         );

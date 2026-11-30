@@ -1,3 +1,4 @@
+import { SUPPORT_PATH } from '@/lib/portalApps';
 import type { NavConfigItem } from './navigation';
 
 export const navigationByRole = {
@@ -111,13 +112,15 @@ export const navigationByRole = {
             },
         ],
         footer: [
-            { title: 'Soporte', href: '/subscriber/support', icon: 'LifeBuoy' },
+            { title: 'Soporte', href: SUPPORT_PATH, icon: 'LifeBuoy' },
         ],
     },
 
     subscriber_user: {
         main: [{ title: 'Inicio', href: '/app', icon: 'LayoutGrid' }],
-        footer: [],
+        // Misma pantalla de Soporte del portal, servida donde no se exige
+        // permiso de administración (ver docs/propuesta-navegacion.md, C10).
+        footer: [{ title: 'Soporte', href: SUPPORT_PATH, icon: 'LifeBuoy' }],
     },
 
     // Alias de compatibilidad. El sidebar nuevo resuelve el lane exacto.

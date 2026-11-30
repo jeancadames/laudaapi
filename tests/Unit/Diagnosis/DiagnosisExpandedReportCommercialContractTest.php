@@ -20,7 +20,7 @@ class DiagnosisExpandedReportCommercialContractTest extends TestCase
 
     public function test_payment_accepts_company_id(): void
     {
-        $payment = new Payment();
+        $payment = new Payment;
 
         $this->assertTrue(
             $payment->isFillable('company_id')
@@ -33,7 +33,7 @@ class DiagnosisExpandedReportCommercialContractTest extends TestCase
 
     public function test_payment_transaction_maps_existing_table(): void
     {
-        $transaction = new PaymentTransaction();
+        $transaction = new PaymentTransaction;
 
         $this->assertSame(
             'payment_transactions',
@@ -47,7 +47,7 @@ class DiagnosisExpandedReportCommercialContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisExpandedReportCommercialService.php'
+            .'/app/Services/Diagnosis/DiagnosisExpandedReportCommercialService.php'
         );
 
         $this->assertStringContainsString(
@@ -92,7 +92,7 @@ class DiagnosisExpandedReportCommercialContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisExpandedReportCommercialService.php'
+            .'/app/Services/Diagnosis/DiagnosisExpandedReportCommercialService.php'
         );
 
         $this->assertStringContainsString(

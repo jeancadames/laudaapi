@@ -70,6 +70,7 @@ final class DataBiDiagnosticDraftComposerTest extends TestCase
                 'label' => 'Necesidad '.$i,
             ];
         }
+
         return [
             'request' => ['id' => 5],
             'diagnostic_business_needs' => [
@@ -83,7 +84,7 @@ final class DataBiDiagnosticDraftComposerTest extends TestCase
 
     public function test_preserves_all_needs_and_replaces_implementation_deliverables(): void
     {
-        $actual = (new DataBiDiagnosticDraftComposer())->enrich($this->base(), $this->source());
+        $actual = (new DataBiDiagnosticDraftComposer)->enrich($this->base(), $this->source());
         $scope = $actual['implementation_scope'];
         $draft = $scope['diagnostic_draft'];
         self::assertSame(9, count($draft['proposed_evaluations']));
@@ -131,7 +132,7 @@ final class DataBiDiagnosticDraftComposerTest extends TestCase
     public function test_missing_needs_does_not_change_legacy_generated_content(): void
     {
         $old = $this->base();
-        self::assertSame($old, (new DataBiDiagnosticDraftComposer())->enrich($old, ['request' => ['id' => 5]]));
+        self::assertSame($old, (new DataBiDiagnosticDraftComposer)->enrich($old, ['request' => ['id' => 5]]));
     }
 
     public function test_invalid_or_duplicate_needs_are_not_silently_dropped(): void
@@ -139,6 +140,6 @@ final class DataBiDiagnosticDraftComposerTest extends TestCase
         $source = $this->source(2);
         $source['diagnostic_business_needs']['improvements'][1]['key'] = 'need_0';
         $this->expectException(UnexpectedValueException::class);
-        (new DataBiDiagnosticDraftComposer())->enrich($this->base(), $source);
+        (new DataBiDiagnosticDraftComposer)->enrich($this->base(), $source);
     }
 }

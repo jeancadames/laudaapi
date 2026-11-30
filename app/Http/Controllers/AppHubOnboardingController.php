@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\DiagnosisAccessRequest;
+use App\Models\DiagnosisAssessment;
 use App\Models\Subscriber;
+use App\Models\User;
 use App\Services\Companies\CentralCompanyProfileService;
 use App\Services\Diagnosis\InitialDiagnosisCommercialService;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +31,7 @@ class AppHubOnboardingController extends Controller
         if ($this->hasHubContext($user)) {
             if (
                 $request->session()->get('apphub.intent')
-                === \App\Services\Diagnosis\InitialDiagnosisCommercialService::INTENT
+                === InitialDiagnosisCommercialService::INTENT
             ) {
                 return redirect()->route('app.diagnosis.show');
             }
@@ -39,7 +41,7 @@ class AppHubOnboardingController extends Controller
 
         // Mantener compatibilidad con entradas T360 existentes.
         // La unificación visual del Diagnóstico 360 corresponde a F4.12-C.
-        if ($assessment = $this->t360Assessment($user->id)) {
+        if ($assessment = $this->t360Assessment($user)) {
             return redirect()->route(
                 'diagnosis.show',
                 $assessment
@@ -81,7 +83,7 @@ class AppHubOnboardingController extends Controller
         if ($this->hasHubContext($user)) {
             if (
                 $request->session()->get('apphub.intent')
-                === \App\Services\Diagnosis\InitialDiagnosisCommercialService::INTENT
+                === InitialDiagnosisCommercialService::INTENT
             ) {
                 return redirect()->route('app.diagnosis.show');
             }
@@ -89,7 +91,7 @@ class AppHubOnboardingController extends Controller
             return redirect()->route('app.gateway');
         }
 
-        if ($assessment = $this->t360Assessment($user->id)) {
+        if ($assessment = $this->t360Assessment($user)) {
             return redirect()->route(
                 'diagnosis.show',
                 $assessment
@@ -112,11 +114,17 @@ class AppHubOnboardingController extends Controller
             $data,
             $profiles
         ): void {
+            $user->newQuery()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if ($this->hasHubContext($user)) {
+                return;
+            }
             $subscriber = $user->activeSubscribers()
                 ->orderBy('subscribers.id')
                 ->first();
 
-            if (! $subscriber) {
+            if ($subscriber) {
+                abort_unless($subscriber->active && in_array($subscriber->pivot->role, ['owner', 'admin'], true), 403);
+            } else {
                 $subscriber = Subscriber::query()->create([
                     'name' => $data['company_name'],
                     'slug' => $this->uniqueSlug(
@@ -130,18 +138,13 @@ class AppHubOnboardingController extends Controller
                     'timezone' => $data['timezone'],
                     'active' => true,
                     'meta' => [
-                        'source' =>
-                            'app_hub_direct_onboarding',
+                        'source' => 'app_hub_direct_onboarding',
                     ],
                 ]);
+                $subscriber->users()->syncWithoutDetaching([
+                    $user->id => ['role' => 'owner', 'active' => true],
+                ]);
             }
-
-            $subscriber->users()->syncWithoutDetaching([
-                $user->id => [
-                    'role' => 'owner',
-                    'active' => true,
-                ],
-            ]);
 
             $company = Company::query()
                 ->where('subscriber_id', $subscriber->id)
@@ -179,13 +182,13 @@ class AppHubOnboardingController extends Controller
             ])->save();
         });
 
-        if ($this->nativeDiagnosisWorkflow($user->id)) {
+        if ($intake = $this->nativeDiagnosisWorkflow($user->id)) {
             /*
              * Ya existe la solicitud Welcome. Ahora sí hay Company/Subscriber
              * owner y se puede preparar de forma idempotente el acceso
-             * gratuito, pendiente de aprobación administrativa.
+             * gratuito para la empresa recién creada.
              */
-            $commercial->ensure($user->fresh());
+            $commercial->ensure($user->fresh(), $intake);
 
             $request->session()->forget('apphub.intent');
 
@@ -193,7 +196,7 @@ class AppHubOnboardingController extends Controller
                 ->route('app.diagnosis.show')
                 ->with(
                     'success',
-                    'Tu empresa está lista. La solicitud gratuita del Diagnóstico 360 quedó registrada y pendiente de aprobación por Admin LAUDA.'
+                    'Tu empresa está lista. Puedes comenzar tu diagnóstico gratuito.'
                 );
         }
 
@@ -205,7 +208,7 @@ class AppHubOnboardingController extends Controller
                 ->route('app.diagnosis.show')
                 ->with(
                     'success',
-                    'Tu empresa está lista. Continuaremos con la solicitud del Diagnóstico 360.'
+                    'Tu empresa está lista. Puedes comenzar el Diagnóstico 360.'
                 );
         }
 
@@ -220,20 +223,16 @@ class AppHubOnboardingController extends Controller
     private function nativeDiagnosisWorkflow(
         int $userId
     ): ?DiagnosisAccessRequest {
-        return DiagnosisAccessRequest::query()
+        $intakes = DiagnosisAccessRequest::query()
             ->where('user_id', $userId)
-            ->where(
-                'meta->source',
-                InitialDiagnosisCommercialService::SOURCE
-            )
-            ->where(
-                'status',
-                '!=',
-                DiagnosisAccessRequest::STATUS_REJECTED
-            )
-            ->with('contactRequest')
-            ->latest('id')
-            ->first();
+            ->where('meta->source', InitialDiagnosisCommercialService::SOURCE)
+            ->where('meta->intake->source', 'welcome')
+            ->where('status', DiagnosisAccessRequest::STATUS_PENDING)
+            ->whereNull('diagnosis_assessment_id')
+            ->whereNull('meta->company_id')->whereNull('meta->subscriber_id')
+            ->with('contactRequest')->limit(2)->get();
+
+        return $intakes->count() === 1 ? $intakes->first() : null;
     }
 
     private function diagnosisProfilePrefill(
@@ -277,13 +276,10 @@ class AppHubOnboardingController extends Controller
             ->exists();
     }
 
-    private function t360Assessment(int $userId): mixed
+    private function t360Assessment(User $user): ?DiagnosisAssessment
     {
-        return DiagnosisAccessRequest::query()
-            ->where('user_id', $userId)
-            ->whereNotNull('diagnosis_assessment_id')
-            ->latest('id')
-            ->value('diagnosis_assessment_id');
+        return DiagnosisAssessment::where('user_id', $user->id)->where('is_active', true)
+            ->latest('id')->get()->first(fn ($assessment) => $user->can('view', $assessment));
     }
 
     private function uniqueSlug(

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class DataBiInformationRequest extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_SENT = 'sent'; // reservado para la futura acción de envío
 
     protected $table = 'data_bi_information_requests';

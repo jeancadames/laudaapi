@@ -2,11 +2,11 @@
 
 namespace App\Mail;
 
+use App\Models\ContactRequest;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use App\Models\ContactRequest;
 
 class ContactInternalNotificationMail extends Mailable implements ShouldQueue
 {

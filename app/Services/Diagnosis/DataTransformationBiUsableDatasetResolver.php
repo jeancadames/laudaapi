@@ -144,43 +144,32 @@ final class DataTransformationBiUsableDatasetResolver
             }
 
             return [
-                'available' =>
-                    true,
+                'available' => true,
 
-                'reason' =>
-                    'latest_successful_normalized_run',
+                'reason' => 'latest_successful_normalized_run',
 
                 'dataset' => [
-                    'processing_run_id' =>
-                        (int) $run->id,
+                    'processing_run_id' => (int) $run->id,
 
-                    'intake_batch_id' =>
-                        (int) $run
-                            ->data_transformation_bi_intake_batch_id,
+                    'intake_batch_id' => (int) $run
+                        ->data_transformation_bi_intake_batch_id,
 
-                    'definition_version' =>
-                        $run->definition_version !== null
+                    'definition_version' => $run->definition_version !== null
                             ? (int) $run->definition_version
                             : null,
 
-                    'schema_version' =>
-                        (int) $run->schema_version,
+                    'schema_version' => (int) $run->schema_version,
 
-                    'profiling_version' =>
-                        (int) $run->profiling_version,
+                    'profiling_version' => (int) $run->profiling_version,
 
-                    'normalization_version' =>
-                        (int) $run->normalization_version,
+                    'normalization_version' => (int) $run->normalization_version,
 
-                    'normalized_row_count' =>
-                        $recordedCount,
+                    'normalized_row_count' => $recordedCount,
 
-                    'has_rows' =>
-                        $recordedCount > 0,
+                    'has_rows' => $recordedCount > 0,
 
-                    'completed_at' =>
-                        $run->completed_at
-                            ?->toISOString(),
+                    'completed_at' => $run->completed_at
+                        ?->toISOString(),
                 ],
             ];
         }
@@ -220,14 +209,11 @@ final class DataTransformationBiUsableDatasetResolver
     private function unavailable(): array
     {
         return [
-            'available' =>
-                false,
+            'available' => false,
 
-            'reason' =>
-                'no_successful_normalized_dataset',
+            'reason' => 'no_successful_normalized_dataset',
 
-            'dataset' =>
-                null,
+            'dataset' => null,
         ];
     }
 }

@@ -30,7 +30,9 @@ class FiscalDocumentTotals
             $out = [];
             foreach ($taxes as $t) {
                 $rate = isset($t['rate']) ? (float) $t['rate'] : null;
-                if ($rate !== null && $rate > 1) $rate = $rate / 100;
+                if ($rate !== null && $rate > 1) {
+                    $rate = $rate / 100;
+                }
 
                 $amount = isset($t['amount']) ? (float) $t['amount'] : null;
                 if ($amount === null && $rate !== null) {
@@ -50,7 +52,9 @@ class FiscalDocumentTotals
         } else {
             $rate = $line['tax_rate'] ?? $defaultTaxRate;
             $rate = (float) $rate;
-            if ($rate > 1) $rate = $rate / 100;
+            if ($rate > 1) {
+                $rate = $rate / 100;
+            }
 
             $amount = $taxable * $rate;
             $taxTotal = $amount;

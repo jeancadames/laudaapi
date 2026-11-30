@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\DgiiWs;
 
-use Illuminate\Http\Request;
 use App\Services\DgiiWs\DgiiWsActivityLogger;
-use App\Http\Controllers\DgiiWs\BaseDgiiWsController;
+use Illuminate\Http\Request;
 
 class SemillaController extends BaseDgiiWsController
 {
     public function __invoke(Request $request)
     {
-        $t0  = hrtime(true);
+        $t0 = hrtime(true);
         $cid = DgiiWsActivityLogger::correlationId($request);
 
         try {
@@ -24,12 +23,12 @@ class SemillaController extends BaseDgiiWsController
 
             // XML respuesta
             $xml = '<?xml version="1.0" encoding="UTF-8"?>'
-                . '<SemillaResponse>'
-                . '<Semilla>' . e($semilla) . '</Semilla>'
-                . '</SemillaResponse>';
+                .'<SemillaResponse>'
+                .'<Semilla>'.e($semilla).'</Semilla>'
+                .'</SemillaResponse>';
 
             // auditoría (archivo)
-            $auditName = now()->format('Ymd_His') . '_seed.xml';
+            $auditName = now()->format('Ymd_His').'_seed.xml';
             $auditPath = $this->wsLogPath($company, 'auth', $auditName);
             $this->putPrivate($auditPath, $xml);
 

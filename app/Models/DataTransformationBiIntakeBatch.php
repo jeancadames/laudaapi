@@ -72,59 +72,41 @@ class DataTransformationBiIntakeBatch extends Model
     protected function casts(): array
     {
         return [
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'transformation_implementation_request_id' =>
-                'integer',
+            'transformation_implementation_request_id' => 'integer',
 
-            'transformation_implementation_definition_id' =>
-                'integer',
+            'transformation_implementation_definition_id' => 'integer',
 
-            'definition_version' =>
-                'integer',
+            'definition_version' => 'integer',
 
-            'schema_version' =>
-                'integer',
+            'schema_version' => 'integer',
 
-            'source_size_bytes' =>
-                'integer',
+            'source_size_bytes' => 'integer',
 
-            'validation_snapshot' =>
-                'array',
+            'validation_snapshot' => 'array',
 
-            'domain_count' =>
-                'integer',
+            'domain_count' => 'integer',
 
-            'source_row_count' =>
-                'integer',
+            'source_row_count' => 'integer',
 
-            'staged_row_count' =>
-                'integer',
+            'staged_row_count' => 'integer',
 
-            'rejected_row_count' =>
-                'integer',
+            'rejected_row_count' => 'integer',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'source_retention_until' =>
-                'datetime',
+            'source_retention_until' => 'datetime',
 
-            'source_deleted_at' =>
-                'datetime',
+            'source_deleted_at' => 'datetime',
 
-            'started_at' =>
-                'datetime',
+            'started_at' => 'datetime',
 
-            'completed_at' =>
-                'datetime',
+            'completed_at' => 'datetime',
 
-            'failed_at' =>
-                'datetime',
+            'failed_at' => 'datetime',
 
-            'purged_at' =>
-                'datetime',
+            'purged_at' => 'datetime',
         ];
     }
 

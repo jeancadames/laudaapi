@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class TransformationImplementationCommercialHttpBoundaryContractTest
-    extends TestCase
+final class TransformationImplementationCommercialHttpBoundaryContractTest extends TestCase
 {
     private function adminController(): string
     {
@@ -47,8 +46,7 @@ final class TransformationImplementationCommercialHttpBoundaryContractTest
                 "'duration_days'",
                 "'commercial_terms_snapshot'",
                 "'data_transformation_bi'",
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -72,8 +70,7 @@ final class TransformationImplementationCommercialHttpBoundaryContractTest
                 'Subscription::',
                 'Invoice::',
                 'Payment::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -98,8 +95,7 @@ final class TransformationImplementationCommercialHttpBoundaryContractTest
                 'STATUS_READY_FOR_COMMERCIAL',
                 'STATUS_PRESENTED',
                 '->accept(',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -139,8 +135,7 @@ final class TransformationImplementationCommercialHttpBoundaryContractTest
                 'commercial_engagements.store',
                 'commercial_engagements.present',
                 'commercial_engagements.authorize',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,

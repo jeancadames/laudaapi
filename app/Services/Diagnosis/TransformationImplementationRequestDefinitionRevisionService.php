@@ -24,8 +24,7 @@ final class TransformationImplementationRequestDefinitionRevisionService
 
     public function __construct(
         private readonly TransformationImplementationRequestService $requests
-    ) {
-    }
+    ) {}
 
     /**
      * Crea explícitamente la siguiente versión request-scoped.
@@ -190,105 +189,79 @@ final class TransformationImplementationRequestDefinitionRevisionService
                 $revision =
                     TransformationImplementationDefinition::query()
                         ->create([
-                            'transformation_implementation_request_id' =>
-                                $lockedRequest->id,
+                            'transformation_implementation_request_id' => $lockedRequest->id,
 
-                            'transformation_implementation_phase_capability_id' =>
-                                $lockedRequest
-                                    ->transformation_implementation_phase_capability_id,
+                            'transformation_implementation_phase_capability_id' => $lockedRequest
+                                ->transformation_implementation_phase_capability_id,
 
-                            'transformation_implementation_plan_id' =>
-                                $lockedRequest
-                                    ->transformation_implementation_plan_id,
+                            'transformation_implementation_plan_id' => $lockedRequest
+                                ->transformation_implementation_plan_id,
 
-                            'diagnosis_assessment_id' =>
-                                $lockedRequest
-                                    ->diagnosis_assessment_id,
+                            'diagnosis_assessment_id' => $lockedRequest
+                                ->diagnosis_assessment_id,
 
-                            'company_id' =>
-                                $lockedRequest
-                                    ->company_id,
+                            'company_id' => $lockedRequest
+                                ->company_id,
 
-                            'capability_key' =>
-                                $lockedRequest
-                                    ->capability_key,
+                            'capability_key' => $lockedRequest
+                                ->capability_key,
 
-                            'version' =>
-                                $nextVersion,
+                            'version' => $nextVersion,
 
-                            'status' =>
-                                TransformationImplementationDefinition::STATUS_DRAFT,
+                            'status' => TransformationImplementationDefinition::STATUS_DRAFT,
 
                             'source_snapshot' => [
-                                'source_type' =>
-                                    'implementation_request',
+                                'source_type' => 'implementation_request',
 
-                                'request_id' =>
-                                    $lockedRequest->id,
+                                'request_id' => $lockedRequest->id,
 
-                                'company_id' =>
-                                    $lockedRequest
-                                        ->company_id,
+                                'company_id' => $lockedRequest
+                                    ->company_id,
 
-                                'diagnosis_assessment_id' =>
-                                    $lockedRequest
-                                        ->diagnosis_assessment_id,
+                                'diagnosis_assessment_id' => $lockedRequest
+                                    ->diagnosis_assessment_id,
 
-                                'plan_id' =>
-                                    $lockedRequest
-                                        ->transformation_implementation_plan_id,
+                                'plan_id' => $lockedRequest
+                                    ->transformation_implementation_plan_id,
 
-                                'phase_capability_id' =>
-                                    $lockedRequest
-                                        ->transformation_implementation_phase_capability_id,
+                                'phase_capability_id' => $lockedRequest
+                                    ->transformation_implementation_phase_capability_id,
 
-                                'capability_key' =>
-                                    $lockedRequest
-                                        ->capability_key,
+                                'capability_key' => $lockedRequest
+                                    ->capability_key,
 
                                 'revision' => [
-                                    'revision_of_definition_id' =>
-                                        $latestDefinition->id,
+                                    'revision_of_definition_id' => $latestDefinition->id,
 
-                                    'revision_of_definition_version' =>
-                                        $latestDefinition->version,
+                                    'revision_of_definition_version' => $latestDefinition->version,
 
-                                    'tenant_change_event_id' =>
-                                        $changeEvent->id,
+                                    'tenant_change_event_id' => $changeEvent->id,
 
-                                    'tenant_changes_requested_at' =>
-                                        $lockedRequest
-                                            ->changes_requested_at
-                                            ?->toISOString(),
+                                    'tenant_changes_requested_at' => $lockedRequest
+                                        ->changes_requested_at
+                                        ?->toISOString(),
 
-                                    'tenant_change_reason' =>
-                                        $tenantReason,
+                                    'tenant_change_reason' => $tenantReason,
                                 ],
                             ],
 
-                            'implementation_scope' =>
-                                $scope,
+                            'implementation_scope' => $scope,
 
-                            'deliverables' =>
-                                $latestDefinition
-                                    ->deliverables,
+                            'deliverables' => $latestDefinition
+                                ->deliverables,
 
-                            'dependencies' =>
-                                $latestDefinition
-                                    ->dependencies,
+                            'dependencies' => $latestDefinition
+                                ->dependencies,
 
-                            'responsibility_model' =>
-                                $responsibilityModel,
+                            'responsibility_model' => $responsibilityModel,
 
-                            'readiness' =>
-                                $readiness,
+                            'readiness' => $readiness,
 
                             /*
                              * Internal-only provenance.
                              * No se expone al tenant.
                              */
-                            'internal_notes' =>
-                                'Revisión V'
+                            'internal_notes' => 'Revisión V'
                                 .$nextVersion
                                 .' creada desde V'
                                 .$latestDefinition->version
@@ -296,20 +269,15 @@ final class TransformationImplementationRequestDefinitionRevisionService
                                 .$changeEvent->id
                                 .'.',
 
-                            'created_by_user_id' =>
-                                $actor->id,
+                            'created_by_user_id' => $actor->id,
 
-                            'updated_by_user_id' =>
-                                $actor->id,
+                            'updated_by_user_id' => $actor->id,
 
-                            'reviewed_by_user_id' =>
-                                null,
+                            'reviewed_by_user_id' => null,
 
-                            'reviewed_at' =>
-                                null,
+                            'reviewed_at' => null,
 
-                            'ready_at' =>
-                                null,
+                            'ready_at' => null,
                         ]);
 
                 /*
@@ -333,56 +301,40 @@ final class TransformationImplementationRequestDefinitionRevisionService
                     'transformation_implementation_definition_revision_created',
                     $revision,
                     [
-                        'request_id' =>
-                            $lockedRequest->id,
+                        'request_id' => $lockedRequest->id,
 
-                        'company_id' =>
-                            $lockedRequest
-                                ->company_id,
+                        'company_id' => $lockedRequest
+                            ->company_id,
 
-                        'capability_key' =>
-                            $lockedRequest
-                                ->capability_key,
+                        'capability_key' => $lockedRequest
+                            ->capability_key,
 
-                        'previous_definition_id' =>
-                            $latestDefinition->id,
+                        'previous_definition_id' => $latestDefinition->id,
 
-                        'previous_definition_version' =>
-                            $latestDefinition
-                                ->version,
+                        'previous_definition_version' => $latestDefinition
+                            ->version,
 
-                        'revision_definition_id' =>
-                            $revision->id,
+                        'revision_definition_id' => $revision->id,
 
-                        'revision_definition_version' =>
-                            $revision->version,
+                        'revision_definition_version' => $revision->version,
 
-                        'tenant_change_event_id' =>
-                            $changeEvent->id,
+                        'tenant_change_event_id' => $changeEvent->id,
 
-                        'tenant_change_reason' =>
-                            $tenantReason,
+                        'tenant_change_reason' => $tenantReason,
 
-                        'previous_definition_modified' =>
-                            false,
+                        'previous_definition_modified' => false,
 
-                        'revision_status' =>
-                            TransformationImplementationDefinition::STATUS_DRAFT,
+                        'revision_status' => TransformationImplementationDefinition::STATUS_DRAFT,
 
-                        'definition_ready' =>
-                            false,
+                        'definition_ready' => false,
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'commercial_stage_started' =>
-                            false,
+                        'commercial_stage_started' => false,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
                     ]
                 );
 
@@ -566,43 +518,32 @@ final class TransformationImplementationRequestDefinitionRevisionService
         $humanValidation = [];
 
         foreach (
-            self::HUMAN_CONFIRMATIONS
-            as $key
+            self::HUMAN_CONFIRMATIONS as $key
         ) {
             $humanValidation[$key] =
                 false;
         }
 
         return [
-            'state' =>
-                'prepared_for_review',
+            'state' => 'prepared_for_review',
 
-            'definition_ready' =>
-                false,
+            'definition_ready' => false,
 
-            'technical_readiness' =>
-                false,
+            'technical_readiness' => false,
 
-            'ready_for_execution' =>
-                false,
+            'ready_for_execution' => false,
 
-            'execution_started' =>
-                false,
+            'execution_started' => false,
 
-            'human_review_required' =>
-                true,
+            'human_review_required' => true,
 
-            'human_review_completed' =>
-                false,
+            'human_review_completed' => false,
 
-            'human_validation' =>
-                $humanValidation,
+            'human_validation' => $humanValidation,
 
-            'validation_evidence' =>
-                TransformationImplementationDefinitionValidationEvidence::empty(),
+            'validation_evidence' => TransformationImplementationDefinitionValidationEvidence::empty(),
 
-            'blockers' =>
-                [],
+            'blockers' => [],
         ];
     }
 }

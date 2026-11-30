@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TransformationImplementationPlan extends Model
 {
@@ -93,12 +94,11 @@ class TransformationImplementationPlan extends Model
         ];
     }
 
-    public function phases(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function phases(): HasMany
     {
         return $this->hasMany(
             TransformationImplementationPhase::class,
             'transformation_implementation_plan_id'
         )->orderBy('sequence')->orderBy('id');
     }
-
 }

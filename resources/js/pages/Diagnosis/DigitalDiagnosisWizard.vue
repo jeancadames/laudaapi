@@ -361,8 +361,7 @@ async function submitDiagnosis() {
                                         {{ automaticRecommendation.note }}
                                     </p>
                                     <p class="mt-3 text-xs leading-5 text-muted-foreground">
-                                        El resultado es preliminar. LAUDA revisará evidencia,
-                                        riesgos, complejidad e integraciones antes de publicar el diagnóstico oficial.
+                                        Al enviar tus respuestas se calculará y publicará el resultado oficial.
                                     </p>
                                 </div>
                             </div>

@@ -27,8 +27,7 @@ test(
     'canonical domains have unique explicit field contracts',
     function () {
         foreach (
-            DataTransformationBiStandardIntakeSchema::domains()
-            as $domainKey => $domain
+            DataTransformationBiStandardIntakeSchema::domains() as $domainKey => $domain
         ) {
             expect($domain['fields'])
                 ->not
@@ -86,11 +85,10 @@ test(
             DataTransformationBiStandardIntakeSchema::domains();
 
         $fieldNames =
-            static fn (string $domain): array =>
-                array_column(
-                    $domains[$domain]['fields'],
-                    'name'
-                );
+            static fn (string $domain): array => array_column(
+                $domains[$domain]['fields'],
+                'name'
+            );
 
         expect(
             $fieldNames('inventory')

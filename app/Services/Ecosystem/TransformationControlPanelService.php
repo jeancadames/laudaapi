@@ -3,6 +3,9 @@
 namespace App\Services\Ecosystem;
 
 use App\Models\Company;
+use App\Models\DiagnosisAssessment;
+use App\Models\User;
+use App\Services\BusinessIdentity\CentralMembership;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -15,9 +18,10 @@ final class TransformationControlPanelService
      * S11-B separa por completo este panel del motor comercial histórico:
      * aquí no se leen modalidades, precios, hitos, facturas, pagos ni ejecución.
      */
-    public function forCompany(Company $company): array
+    public function forCompany(Company $company, User $viewer): array
     {
-        if (! $this->schemaReady()) {
+        if (! in_array(app(CentralMembership::class)->role($viewer, $company), ['owner', 'admin'], true)
+            || ! $this->schemaReady()) {
             return $this->emptyPayload();
         }
 
@@ -48,16 +52,13 @@ final class TransformationControlPanelService
                 'plan_count' => $payloadPlans->count(),
                 'phase_count' => $phases->count(),
                 'capability_count' => $phases->sum(
-                    fn (array $phase): int =>
-                        count($phase['capabilities'] ?? [])
+                    fn (array $phase): int => count($phase['capabilities'] ?? [])
                 ),
                 'initiative_count' => $phases->sum(
-                    fn (array $phase): int =>
-                        count($phase['initiatives'] ?? [])
+                    fn (array $phase): int => count($phase['initiatives'] ?? [])
                 ),
                 'deliverable_count' => $phases->sum(
-                    fn (array $phase): int =>
-                        count($phase['deliverables'] ?? [])
+                    fn (array $phase): int => count($phase['deliverables'] ?? [])
                 ),
             ],
         ];
@@ -177,52 +178,8 @@ final class TransformationControlPanelService
 
     private function assessmentIdsForCompany(Company $company): Collection
     {
-        $ids = collect();
-
-        $accessQuery = DB::table('diagnosis_access_requests')
-            ->where(function ($query) use ($company): void {
-                $query->whereRaw(
-                    "JSON_VALID(meta) AND JSON_UNQUOTE(JSON_EXTRACT(meta, '$.company_id')) = ?",
-                    [(string) $company->id]
-                );
-
-                if ($company->subscriber_id) {
-                    $query->orWhereRaw(
-                        "JSON_VALID(meta) AND JSON_UNQUOTE(JSON_EXTRACT(meta, '$.subscriber_id')) = ?",
-                        [(string) $company->subscriber_id]
-                    );
-                }
-            })
-            ->whereNotNull('diagnosis_assessment_id');
-
-        $ids = $ids->merge(
-            $accessQuery->pluck('diagnosis_assessment_id')
-        );
-
-        // Compatibilidad histórica: no son requisito para los nuevos flujos.
-        foreach ([
-            'diagnosis_detailed_roadmap_orders',
-            'diagnosis_expanded_report_orders',
-        ] as $table) {
-            if (! Schema::hasTable($table)) {
-                continue;
-            }
-
-            $query = DB::table($table)
-                ->where('company_id', $company->id);
-
-            if ($company->subscriber_id) {
-                $query->where('subscriber_id', $company->subscriber_id);
-            }
-
-            $ids = $ids->merge($query->pluck('diagnosis_assessment_id'));
-        }
-
-        return $ids
-            ->filter()
-            ->map(fn ($id): int => (int) $id)
-            ->unique()
-            ->values();
+        return DiagnosisAssessment::forCompany($company)->toBase()
+            ->pluck('id');
     }
 
     private function decodeJson(mixed $value): array
@@ -243,6 +200,7 @@ final class TransformationControlPanelService
     private function schemaReady(): bool
     {
         foreach ([
+            'diagnosis_assessments',
             'diagnosis_access_requests',
             'transformation_implementation_plans',
             'transformation_implementation_phases',

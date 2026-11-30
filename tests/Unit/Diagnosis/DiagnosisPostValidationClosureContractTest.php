@@ -8,7 +8,7 @@ class DiagnosisPostValidationClosureContractTest extends TestCase
 {
     private function read(string $path): string
     {
-        return file_get_contents(dirname(__DIR__, 3) . '/' . $path);
+        return file_get_contents(dirname(__DIR__, 3).'/'.$path);
     }
 
     public function test_validation_service_closes_validated_versions_and_full_cycle(): void

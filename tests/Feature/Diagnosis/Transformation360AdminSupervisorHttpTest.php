@@ -7,8 +7,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-final class Transformation360AdminSupervisorHttpTest
-    extends TestCase
+final class Transformation360AdminSupervisorHttpTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -34,13 +33,12 @@ final class Transformation360AdminSupervisorHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/Index'
-                        )
-                        ->has('rows')
-                        ->has('stats')
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/Index'
+                    )
+                    ->has('rows')
+                    ->has('stats')
             );
     }
 
@@ -59,17 +57,16 @@ final class Transformation360AdminSupervisorHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/DataBi'
-                        )
-                        ->where(
-                            'capability.key',
-                            'data_transformation_bi'
-                        )
-                        ->has('rows')
-                        ->has('stats')
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/DataBi'
+                    )
+                    ->where(
+                        'capability.key',
+                        'data_transformation_bi'
+                    )
+                    ->has('rows')
+                    ->has('stats')
             );
     }
 }

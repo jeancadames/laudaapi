@@ -15,11 +15,9 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use RuntimeException;
 use Throwable;
 
-final class MaterializeDataTransformationBiImplementationSession
-    implements ShouldQueue
+final class MaterializeDataTransformationBiImplementationSession implements ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
@@ -43,8 +41,7 @@ final class MaterializeDataTransformationBiImplementationSession
         public readonly int $companyId,
         public readonly int $sessionId,
         public readonly int $actorUserId
-    ) {
-    }
+    ) {}
 
     public function handle(
         DataTransformationBiImplementationDatasetOrchestrator $orchestrator
@@ -139,38 +136,33 @@ final class MaterializeDataTransformationBiImplementationSession
                 array_merge(
                     $this->logContext(),
                     [
-                        'selected_mapping_count' =>
-                            (int) (
-                                $result['selected_mapping_count']
-                                ?? 0
-                            ),
+                        'selected_mapping_count' => (int) (
+                            $result['selected_mapping_count']
+                            ?? 0
+                        ),
 
-                        'materialized_dataset_count' =>
-                            (int) (
-                                $result['materialized_dataset_count']
-                                ?? 0
-                            ),
+                        'materialized_dataset_count' => (int) (
+                            $result['materialized_dataset_count']
+                            ?? 0
+                        ),
 
-                        'reused_dataset_count' =>
-                            (int) (
-                                $result['reused_dataset_count']
-                                ?? 0
-                            ),
+                        'reused_dataset_count' => (int) (
+                            $result['reused_dataset_count']
+                            ?? 0
+                        ),
 
-                        'elapsed_seconds' =>
-                            round(
-                                microtime(true)
-                                - $startedAt,
-                                3
-                            ),
+                        'elapsed_seconds' => round(
+                            microtime(true)
+                            - $startedAt,
+                            3
+                        ),
 
-                        'memory_peak_mb' =>
-                            round(
-                                memory_get_peak_usage(true)
-                                / 1024
-                                / 1024,
-                                2
-                            ),
+                        'memory_peak_mb' => round(
+                            memory_get_peak_usage(true)
+                            / 1024
+                            / 1024,
+                            2
+                        ),
                     ]
                 )
             );
@@ -184,18 +176,15 @@ final class MaterializeDataTransformationBiImplementationSession
                 array_merge(
                     $this->logContext(),
                     [
-                        'exception' =>
-                            $exception::class,
+                        'exception' => $exception::class,
 
-                        'message' =>
-                            $exception->getMessage(),
+                        'message' => $exception->getMessage(),
 
-                        'elapsed_seconds' =>
-                            round(
-                                microtime(true)
-                                - $startedAt,
-                                3
-                            ),
+                        'elapsed_seconds' => round(
+                            microtime(true)
+                            - $startedAt,
+                            3
+                        ),
                     ]
                 )
             );
@@ -239,16 +228,13 @@ final class MaterializeDataTransformationBiImplementationSession
             array_merge(
                 $this->logContext(),
                 [
-                    'failure_code' =>
-                        $code,
+                    'failure_code' => $code,
 
-                    'exception' =>
-                        $exception !== null
+                    'exception' => $exception !== null
                             ? $exception::class
                             : null,
 
-                    'message' =>
-                        $exception?->getMessage(),
+                    'message' => $exception?->getMessage(),
                 ]
             )
         );
@@ -259,8 +245,7 @@ final class MaterializeDataTransformationBiImplementationSession
         return DB::transaction(
             function (): bool {
                 $run =
-                    DataTransformationBiImplementationMaterializationRun
-                        ::query()
+                    DataTransformationBiImplementationMaterializationRun::query()
                         ->whereKey(
                             $this->runId
                         )
@@ -278,8 +263,7 @@ final class MaterializeDataTransformationBiImplementationSession
                         !== $this->runUuid
 
                     || (string) $run->status
-                        !== DataTransformationBiImplementationMaterializationRun
-                            ::STATUS_QUEUED
+                        !== DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED
 
                     || (int) $run
                         ->transformation_implementation_request_id
@@ -297,21 +281,15 @@ final class MaterializeDataTransformationBiImplementationSession
                 }
 
                 $run->forceFill([
-                    'status' =>
-                        DataTransformationBiImplementationMaterializationRun
-                            ::STATUS_PROCESSING,
+                    'status' => DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING,
 
-                    'started_at' =>
-                        now(),
+                    'started_at' => now(),
 
-                    'finished_at' =>
-                        null,
+                    'finished_at' => null,
 
-                    'failure_code' =>
-                        null,
+                    'failure_code' => null,
 
-                    'failure_message' =>
-                        null,
+                    'failure_message' => null,
                 ]);
 
                 $run->save();
@@ -322,7 +300,7 @@ final class MaterializeDataTransformationBiImplementationSession
     }
 
     /**
-     * @param array<string,mixed> $result
+     * @param  array<string,mixed>  $result
      */
     private function markCompletedIfCurrent(
         array $result
@@ -332,8 +310,7 @@ final class MaterializeDataTransformationBiImplementationSession
                 $result
             ): void {
                 $run =
-                    DataTransformationBiImplementationMaterializationRun
-                        ::query()
+                    DataTransformationBiImplementationMaterializationRun::query()
                         ->whereKey(
                             $this->runId
                         )
@@ -347,8 +324,7 @@ final class MaterializeDataTransformationBiImplementationSession
                         )
                         ->where(
                             'status',
-                            DataTransformationBiImplementationMaterializationRun
-                                ::STATUS_PROCESSING
+                            DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING
                         )
                         ->lockForUpdate()
                         ->first();
@@ -358,44 +334,35 @@ final class MaterializeDataTransformationBiImplementationSession
                 }
 
                 $run->forceFill([
-                    'status' =>
-                        DataTransformationBiImplementationMaterializationRun
-                            ::STATUS_COMPLETED,
+                    'status' => DataTransformationBiImplementationMaterializationRun::STATUS_COMPLETED,
 
-                    'selected_mapping_count' =>
-                        (int) (
-                            $result['selected_mapping_count']
-                            ?? 0
-                        ),
+                    'selected_mapping_count' => (int) (
+                        $result['selected_mapping_count']
+                        ?? 0
+                    ),
 
-                    'materialized_dataset_count' =>
-                        (int) (
-                            $result['materialized_dataset_count']
-                            ?? 0
-                        ),
+                    'materialized_dataset_count' => (int) (
+                        $result['materialized_dataset_count']
+                        ?? 0
+                    ),
 
-                    'reused_dataset_count' =>
-                        (int) (
-                            $result['reused_dataset_count']
-                            ?? 0
-                        ),
+                    'reused_dataset_count' => (int) (
+                        $result['reused_dataset_count']
+                        ?? 0
+                    ),
 
                     /*
                      * Orchestrator returns dataset identifiers, pins, hashes
                      * and counts only. Canonical row payloads remain solely in
                      * ImplementationRow.
                      */
-                    'result_snapshot' =>
-                        $result,
+                    'result_snapshot' => $result,
 
-                    'failure_code' =>
-                        null,
+                    'failure_code' => null,
 
-                    'failure_message' =>
-                        null,
+                    'failure_message' => null,
 
-                    'finished_at' =>
-                        now(),
+                    'finished_at' => now(),
                 ]);
 
                 $run->save();
@@ -407,8 +374,7 @@ final class MaterializeDataTransformationBiImplementationSession
         string $failureCode
     ): void {
         $run =
-            DataTransformationBiImplementationMaterializationRun
-                ::query()
+            DataTransformationBiImplementationMaterializationRun::query()
                 ->whereKey(
                     $this->runId
                 )
@@ -423,11 +389,9 @@ final class MaterializeDataTransformationBiImplementationSession
                 ->whereIn(
                     'status',
                     [
-                        DataTransformationBiImplementationMaterializationRun
-                            ::STATUS_QUEUED,
+                        DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED,
 
-                        DataTransformationBiImplementationMaterializationRun
-                            ::STATUS_PROCESSING,
+                        DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING,
                     ]
                 )
                 ->first();
@@ -437,21 +401,16 @@ final class MaterializeDataTransformationBiImplementationSession
         }
 
         $run->forceFill([
-            'status' =>
-                DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_FAILED,
+            'status' => DataTransformationBiImplementationMaterializationRun::STATUS_FAILED,
 
-            'failure_code' =>
-                $failureCode,
+            'failure_code' => $failureCode,
 
-            'failure_message' =>
-                $failureCode
+            'failure_message' => $failureCode
                 === 'implementation_materialization_timeout'
                     ? 'La materialización técnica excedió el tiempo disponible del worker.'
                     : 'No se pudo completar la materialización técnica de la sesión.',
 
-            'finished_at' =>
-                now(),
+            'finished_at' => now(),
         ]);
 
         $run->save();
@@ -463,23 +422,17 @@ final class MaterializeDataTransformationBiImplementationSession
     private function logContext(): array
     {
         return [
-            'run_id' =>
-                $this->runId,
+            'run_id' => $this->runId,
 
-            'run_uuid' =>
-                $this->runUuid,
+            'run_uuid' => $this->runUuid,
 
-            'implementation_request_id' =>
-                $this->implementationRequestId,
+            'implementation_request_id' => $this->implementationRequestId,
 
-            'company_id' =>
-                $this->companyId,
+            'company_id' => $this->companyId,
 
-            'session_id' =>
-                $this->sessionId,
+            'session_id' => $this->sessionId,
 
-            'actor_user_id' =>
-                $this->actorUserId,
+            'actor_user_id' => $this->actorUserId,
         ];
     }
 }

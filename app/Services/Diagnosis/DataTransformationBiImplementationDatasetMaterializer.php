@@ -4,11 +4,11 @@ namespace App\Services\Diagnosis;
 
 use App\Models\DataTransformationBiImplementationDataset;
 use App\Models\DataTransformationBiImplementationRow;
+use App\Models\DataTransformationBiIntakeSession;
 use App\Models\DataTransformationBiSourceAsset;
 use App\Models\DataTransformationBiSourceAssetFieldMapping;
 use App\Models\DataTransformationBiSourceAssetFile;
 use App\Models\DataTransformationBiSourceAssetMapping;
-use App\Models\DataTransformationBiIntakeSession;
 use App\Models\TransformationImplementationRequest;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -23,19 +23,14 @@ final class DataTransformationBiImplementationDatasetMaterializer
     private const INSERT_CHUNK_SIZE = 500;
 
     public function __construct(
-        private readonly TransformationImplementationAuthorizationGate
-            $authorizationGate,
+        private readonly TransformationImplementationAuthorizationGate $authorizationGate,
 
-        private readonly DataTransformationBiCanonicalModelService
-            $canonicalModelService,
+        private readonly DataTransformationBiCanonicalModelService $canonicalModelService,
 
-        private readonly DataTransformationBiSourceAssetRowReader
-            $rowReader,
+        private readonly DataTransformationBiSourceAssetRowReader $rowReader,
 
-        private readonly DataTransformationBiMappingProjector
-            $projector
-    ) {
-    }
+        private readonly DataTransformationBiMappingProjector $projector
+    ) {}
 
     public function materialize(
         TransformationImplementationRequest $request,
@@ -116,8 +111,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
 
                 if (
                     (string) $lockedMapping->status
-                    !== DataTransformationBiSourceAssetMapping
-                        ::STATUS_VALIDATED
+                    !== DataTransformationBiSourceAssetMapping::STATUS_VALIDATED
                 ) {
                     throw ValidationException::withMessages([
                         'mapping' => [
@@ -219,8 +213,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
                 foreach ($fieldMappings as $fieldMapping) {
                     if (
                         (string) $fieldMapping->status
-                        !== DataTransformationBiSourceAssetFieldMapping
-                            ::STATUS_VALIDATED
+                        !== DataTransformationBiSourceAssetFieldMapping::STATUS_VALIDATED
                     ) {
                         throw ValidationException::withMessages([
                             'mapping' => [
@@ -231,8 +224,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
 
                     if (
                         (string) $fieldMapping->mapping_type
-                        === DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_TRANSFORM
+                        === DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM
                     ) {
                         throw ValidationException::withMessages([
                             'mapping' => [
@@ -258,8 +250,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
                         )
                         ->where(
                             'status',
-                            DataTransformationBiSourceAssetFile
-                                ::STATUS_UPLOADED
+                            DataTransformationBiSourceAssetFile::STATUS_UPLOADED
                         )
                         ->lockForUpdate()
                         ->first();
@@ -352,74 +343,52 @@ final class DataTransformationBiImplementationDatasetMaterializer
                 $dataset =
                     DataTransformationBiImplementationDataset::query()
                         ->create([
-                            'company_id' =>
-                                (int) $request->company_id,
+                            'company_id' => (int) $request->company_id,
 
-                            'transformation_implementation_request_id' =>
-                                (int) $request->getKey(),
+                            'transformation_implementation_request_id' => (int) $request->getKey(),
 
-                            'data_transformation_bi_intake_session_id' =>
-                                (int) $session->getKey(),
+                            'data_transformation_bi_intake_session_id' => (int) $session->getKey(),
 
-                            'data_transformation_bi_source_asset_id' =>
-                                (int) $lockedAsset->getKey(),
+                            'data_transformation_bi_source_asset_id' => (int) $lockedAsset->getKey(),
 
-                            'data_transformation_bi_source_asset_file_id' =>
-                                (int) $artifact->getKey(),
+                            'data_transformation_bi_source_asset_file_id' => (int) $artifact->getKey(),
 
-                            'data_transformation_bi_source_asset_mapping_id' =>
-                                (int) $lockedMapping->getKey(),
+                            'data_transformation_bi_source_asset_mapping_id' => (int) $lockedMapping->getKey(),
 
-                            'data_transformation_bi_canonical_registry_version_id' =>
-                                (int) $registry->getKey(),
+                            'data_transformation_bi_canonical_registry_version_id' => (int) $registry->getKey(),
 
-                            'canonical_registry_version' =>
-                                (int) $registry->version,
+                            'canonical_registry_version' => (int) $registry->version,
 
-                            'canonical_entity_key' =>
-                                (string) $lockedMapping
-                                    ->canonical_entity_key,
+                            'canonical_entity_key' => (string) $lockedMapping
+                                ->canonical_entity_key,
 
-                            'mapping_version' =>
-                                (int) $lockedMapping->mapping_version,
+                            'mapping_version' => (int) $lockedMapping->mapping_version,
 
-                            'source_profile_version' =>
-                                (int) $lockedMapping
-                                    ->source_profile_version,
+                            'source_profile_version' => (int) $lockedMapping
+                                ->source_profile_version,
 
-                            'source_sheet_index' =>
-                                (int) $lockedMapping
-                                    ->source_sheet_index,
+                            'source_sheet_index' => (int) $lockedMapping
+                                ->source_sheet_index,
 
-                            'source_sheet_name' =>
-                                $lockedMapping->source_sheet_name,
+                            'source_sheet_name' => $lockedMapping->source_sheet_name,
 
-                            'source_sha256' =>
-                                strtolower(
-                                    (string) $artifact->source_sha256
-                                ),
+                            'source_sha256' => strtolower(
+                                (string) $artifact->source_sha256
+                            ),
 
-                            'status' =>
-                                DataTransformationBiImplementationDataset
-                                    ::STATUS_BUILDING,
+                            'status' => DataTransformationBiImplementationDataset::STATUS_BUILDING,
 
-                            'row_count' =>
-                                0,
+                            'row_count' => 0,
 
-                            'dataset_sha256' =>
-                                null,
+                            'dataset_sha256' => null,
 
-                            'materialized_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'materialized_by_user_id' => (int) $actor->getKey(),
 
-                            'materialized_at' =>
-                                null,
+                            'materialized_at' => null,
 
-                            'failure_code' =>
-                                null,
+                            'failure_code' => null,
 
-                            'failure_message' =>
-                                null,
+                            'failure_message' => null,
                         ]);
 
                 $mappingPayload =
@@ -428,22 +397,17 @@ final class DataTransformationBiImplementationDatasetMaterializer
                             static fn (
                                 DataTransformationBiSourceAssetFieldMapping $field
                             ): array => [
-                                'canonical_field_key' =>
-                                    (string) $field
-                                        ->canonical_field_key,
+                                'canonical_field_key' => (string) $field
+                                    ->canonical_field_key,
 
-                                'mapping_type' =>
-                                    (string) $field
-                                        ->mapping_type,
+                                'mapping_type' => (string) $field
+                                    ->mapping_type,
 
-                                'source_column_key' =>
-                                    $field->source_column_key,
+                                'source_column_key' => $field->source_column_key,
 
-                                'default_value' =>
-                                    $field->default_value,
+                                'default_value' => $field->default_value,
 
-                                'transformation_key' =>
-                                    $field->transformation_key,
+                                'transformation_key' => $field->transformation_key,
                             ]
                         )
                         ->values()
@@ -472,8 +436,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
                             ? $artifact->source_structure_snapshot
                             : [],
                         (int) $lockedMapping->source_sheet_index
-                    )
-                    as $sourceRow
+                    ) as $sourceRow
                 ) {
                     $sourceRowNumber =
                         (int) $sourceRow[
@@ -531,40 +494,30 @@ final class DataTransformationBiImplementationDatasetMaterializer
                     );
 
                     $buffer[] = [
-                        'data_transformation_bi_implementation_dataset_id' =>
-                            (int) $dataset->getKey(),
+                        'data_transformation_bi_implementation_dataset_id' => (int) $dataset->getKey(),
 
-                        'company_id' =>
-                            (int) $request->company_id,
+                        'company_id' => (int) $request->company_id,
 
-                        'canonical_entity_key' =>
-                            (string) $lockedMapping
-                                ->canonical_entity_key,
+                        'canonical_entity_key' => (string) $lockedMapping
+                            ->canonical_entity_key,
 
-                        'source_row_number' =>
-                            $sourceRowNumber,
+                        'source_row_number' => $sourceRowNumber,
 
-                        'source_row_sha256' =>
-                            $sourceRowSha,
+                        'source_row_sha256' => $sourceRowSha,
 
-                        'canonical_payload' =>
-                            $canonicalPayloadJson,
+                        'canonical_payload' => $canonicalPayloadJson,
 
-                        'canonical_payload_sha256' =>
-                            $canonicalPayloadSha,
+                        'canonical_payload_sha256' => $canonicalPayloadSha,
 
-                        'projection_meta' =>
-                            $this->canonicalJson(
-                                $projection[
-                                    'projection_meta'
-                                ]
-                            ),
+                        'projection_meta' => $this->canonicalJson(
+                            $projection[
+                                'projection_meta'
+                            ]
+                        ),
 
-                        'created_at' =>
-                            now(),
+                        'created_at' => now(),
 
-                        'updated_at' =>
-                            now(),
+                        'updated_at' => now(),
                     ];
 
                     $rowCount++;
@@ -604,26 +557,19 @@ final class DataTransformationBiImplementationDatasetMaterializer
                 }
 
                 $dataset->forceFill([
-                    'status' =>
-                        DataTransformationBiImplementationDataset
-                            ::STATUS_READY,
+                    'status' => DataTransformationBiImplementationDataset::STATUS_READY,
 
-                    'row_count' =>
-                        $rowCount,
+                    'row_count' => $rowCount,
 
-                    'dataset_sha256' =>
-                        hash_final(
-                            $datasetHash
-                        ),
+                    'dataset_sha256' => hash_final(
+                        $datasetHash
+                    ),
 
-                    'materialized_at' =>
-                        now(),
+                    'materialized_at' => now(),
 
-                    'failure_code' =>
-                        null,
+                    'failure_code' => null,
 
-                    'failure_message' =>
-                        null,
+                    'failure_message' => null,
                 ])->save();
 
                 return $dataset->fresh()
@@ -633,8 +579,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
     }
 
     /**
-     * @param array<string,mixed> $registry
-     *
+     * @param  array<string,mixed>  $registry
      * @return array<int,array{
      *     field_key:string,
      *     data_type:string,
@@ -652,8 +597,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
                 ?? null
             )
                 ? $registry['entities']
-                : []
-            as $entity
+                : [] as $entity
         ) {
             if (
                 ! is_array($entity)
@@ -673,34 +617,29 @@ final class DataTransformationBiImplementationDatasetMaterializer
                     ?? null
                 )
                     ? $entity['fields']
-                    : []
-                as $fieldKey => $field
+                    : [] as $fieldKey => $field
             ) {
                 if (! is_array($field)) {
                     continue;
                 }
 
                 $result[] = [
-                    'field_key' =>
-                        (string) $fieldKey,
+                    'field_key' => (string) $fieldKey,
 
-                    'data_type' =>
-                        (string) (
-                            $field['type']
-                            ?? ''
-                        ),
+                    'data_type' => (string) (
+                        $field['type']
+                        ?? ''
+                    ),
 
-                    'required' =>
-                        (bool) (
-                            $field['required']
-                            ?? false
-                        ),
+                    'required' => (bool) (
+                        $field['required']
+                        ?? false
+                    ),
 
-                    'is_identity' =>
-                        (bool) (
-                            $field['is_identity']
-                            ?? false
-                        ),
+                    'is_identity' => (bool) (
+                        $field['is_identity']
+                        ?? false
+                    ),
                 ];
             }
 
@@ -731,8 +670,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
     ): void {
         if (
             (string) $dataset->status
-            !== DataTransformationBiImplementationDataset
-                ::STATUS_READY
+            !== DataTransformationBiImplementationDataset::STATUS_READY
 
             || (int) $dataset->company_id
             !== (int) $request->company_id
@@ -815,10 +753,9 @@ final class DataTransformationBiImplementationDatasetMaterializer
 
         if (array_is_list($value)) {
             return array_map(
-                fn (mixed $item): mixed =>
-                    $this->canonicalize(
-                        $item
-                    ),
+                fn (mixed $item): mixed => $this->canonicalize(
+                    $item
+                ),
                 $value
             );
         }
@@ -829,8 +766,7 @@ final class DataTransformationBiImplementationDatasetMaterializer
         );
 
         foreach (
-            $value
-            as $key => $item
+            $value as $key => $item
         ) {
             $value[$key] =
                 $this->canonicalize(

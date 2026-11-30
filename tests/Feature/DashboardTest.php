@@ -1,8 +1,9 @@
 <?php
 
 use App\Models\User;
+use Tests\Support\RefreshAccountDatabase;
 
-uses(\Tests\Support\RefreshAccountDatabase::class);
+uses(RefreshAccountDatabase::class);
 
 test('guests are redirected to the login page', function () {
     $response = $this->get(route('dashboard'));

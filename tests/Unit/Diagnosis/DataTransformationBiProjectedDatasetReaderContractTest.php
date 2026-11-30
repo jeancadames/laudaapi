@@ -106,42 +106,31 @@ test(
             $reader->projectPreparedRow(
                 'customers',
                 [
-                    'normalized_row_id' =>
-                        101,
+                    'normalized_row_id' => 101,
 
-                    'identity_hash' =>
-                        str_repeat(
-                            'a',
-                            64
-                        ),
+                    'identity_hash' => str_repeat(
+                        'a',
+                        64
+                    ),
 
                     'payload' => [
-                        'customer_id' =>
-                            'C-001',
+                    'customer_id' => 'C-001',
 
-                        'customer_name' =>
-                            'Cliente Uno',
+                    'customer_name' => 'Cliente Uno',
 
-                        'tax_id' =>
-                            null,
+                    'tax_id' => null,
 
-                        'customer_type' =>
-                            null,
+                    'customer_type' => null,
 
-                        'city' =>
-                            'Santo Domingo',
+                    'city' => 'Santo Domingo',
 
-                        'country' =>
-                            'DO',
+                    'country' => 'DO',
 
-                        'credit_limit' =>
-                            '1250.5',
+                    'credit_limit' => '1250.5',
 
-                        'created_at' =>
-                            '2026-09-15 12:00:00',
+                    'created_at' => '2026-09-15 12:00:00',
 
-                        'active' =>
-                            true,
+                    'active' => true,
                     ],
                 ]
             );
@@ -161,8 +150,7 @@ test(
         expect(
             $result['identity']
         )->toBe([
-            'customer_id' =>
-                'C-001',
+            'customer_id' => 'C-001',
         ]);
 
         expect(
@@ -196,71 +184,58 @@ test(
             );
 
         expect(
-            fn () =>
-                $reader->projectPreparedRow(
-                    'customers',
-                    [
-                        'identity_hash' =>
-                            str_repeat(
-                                'a',
-                                64
-                            ),
+            fn () => $reader->projectPreparedRow(
+                'customers',
+                [
+                    'identity_hash' => str_repeat(
+                        'a',
+                        64
+                    ),
 
-                        'payload' => [
-                            'customer_id' =>
-                                'C-001',
+                    'payload' => [
+                    'customer_id' => 'C-001',
 
-                            'customer_name' =>
-                                'Cliente Uno',
+                    'customer_name' => 'Cliente Uno',
                         ],
-                    ]
-                )
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
 
         expect(
-            fn () =>
-                $reader->projectPreparedRow(
-                    'customers',
-                    [
-                        'normalized_row_id' =>
-                            1,
+            fn () => $reader->projectPreparedRow(
+                'customers',
+                [
+                    'normalized_row_id' => 1,
 
-                        'identity_hash' =>
-                            '',
+                    'identity_hash' => '',
 
-                        'payload' => [
-                            'customer_id' =>
-                                'C-001',
+                    'payload' => [
+                        'customer_id' => 'C-001',
 
-                            'customer_name' =>
-                                'Cliente Uno',
-                        ],
-                    ]
-                )
+                        'customer_name' => 'Cliente Uno',
+                    ],
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
 
         expect(
-            fn () =>
-                $reader->projectPreparedRow(
-                    'customers',
-                    [
-                        'normalized_row_id' =>
-                            1,
+            fn () => $reader->projectPreparedRow(
+                'customers',
+                [
+                    'normalized_row_id' => 1,
 
-                        'identity_hash' =>
-                            str_repeat(
-                                'a',
-                                64
-                            ),
+                    'identity_hash' => str_repeat(
+                        'a',
+                        64
+                    ),
 
-                        'payload' =>
-                            'invalid',
-                    ]
-                )
+                    'payload' => 'invalid',
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );

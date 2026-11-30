@@ -57,14 +57,13 @@ class SubscriberAppStoreController extends Controller
             ->orderBy('id')
             ->get()
             ->map(
-                fn (ServicePlan $plan): array =>
-                    $this->planPayload(
-                        $checkoutService,
-                        $subscriber,
-                        $company,
-                        $service,
-                        $plan
-                    )
+                fn (ServicePlan $plan): array => $this->planPayload(
+                    $checkoutService,
+                    $subscriber,
+                    $company,
+                    $service,
+                    $plan
+                )
             )
             ->values();
 
@@ -100,10 +99,8 @@ class SubscriberAppStoreController extends Controller
                     'service_plan_id' => $activeItem->service_plan_id
                         ? (int) $activeItem->service_plan_id
                         : null,
-                    'service_plan_name' =>
-                        $activeItem->servicePlan?->name,
-                    'billing_cycle' =>
-                        $activeItem->billing_cycle,
+                    'service_plan_name' => $activeItem->servicePlan?->name,
+                    'billing_cycle' => $activeItem->billing_cycle,
                 ]
                 : null,
             'store' => [
@@ -420,8 +417,7 @@ class SubscriberAppStoreController extends Controller
                 'amount_due' => 0,
                 'currency' => (string) $plan->currency,
                 'service_plan_id' => (int) $plan->id,
-                'reason' =>
-                    'La activación gratuita se habilitará con S10-F5.',
+                'reason' => 'La activación gratuita se habilitará con S10-F5.',
             ];
         }
 
@@ -448,14 +444,11 @@ class SubscriberAppStoreController extends Controller
                     $preview['currency']
                     ?? $plan->currency
                 ),
-                'billing_model' =>
-                    $preview['quote']['billing_model']
+                'billing_model' => $preview['quote']['billing_model']
                     ?? $plan->billing_model,
-                'quantity' =>
-                    $preview['quote']['quantity']
+                'quantity' => $preview['quote']['quantity']
                     ?? 1,
-                'unit_price' =>
-                    $preview['quote']['unit_price']
+                'unit_price' => $preview['quote']['unit_price']
                     ?? null,
                 'service_plan_id' => (int) $plan->id,
                 'reason' => null,

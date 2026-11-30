@@ -23,8 +23,7 @@ final class DataTransformationBiCanonicalNormalizer
         array $payload
     ): array {
         $schema =
-            DataTransformationBiStandardIntakeSchema
-                ::domains();
+            DataTransformationBiStandardIntakeSchema::domains();
 
         if (
             ! array_key_exists(
@@ -41,8 +40,7 @@ final class DataTransformationBiCanonicalNormalizer
         $changedFields = [];
 
         foreach (
-            $schema[$domain]['fields']
-            as $field
+            $schema[$domain]['fields'] as $field
         ) {
             $fieldKey =
                 (string) $field['name'];
@@ -79,20 +77,17 @@ final class DataTransformationBiCanonicalNormalizer
         }
 
         return [
-            'payload' =>
-                $normalized,
+            'payload' => $normalized,
 
-            'change_count' =>
-                count(
-                    $changedFields
-                ),
+            'change_count' => count(
+                $changedFields
+            ),
 
             /*
              * Field names only.
              * Raw before/after values are deliberately not retained.
              */
-            'changed_fields' =>
-                $changedFields,
+            'changed_fields' => $changedFields,
         ];
     }
 
@@ -133,10 +128,9 @@ final class DataTransformationBiCanonicalNormalizer
          */
         if (array_is_list($value)) {
             return array_map(
-                fn (mixed $item): mixed =>
-                    $this->canonicalizeForHash(
-                        $item
-                    ),
+                fn (mixed $item): mixed => $this->canonicalizeForHash(
+                    $item
+                ),
                 $value
             );
         }
@@ -147,8 +141,7 @@ final class DataTransformationBiCanonicalNormalizer
         );
 
         foreach (
-            $value
-            as $key => $item
+            $value as $key => $item
         ) {
             $value[$key] =
                 $this->canonicalizeForHash(
@@ -176,45 +169,38 @@ final class DataTransformationBiCanonicalNormalizer
         return match ($type) {
             'text',
             'string',
-            'identifier' =>
-                $this->normalizeText(
-                    $value
-                ),
+            'identifier' => $this->normalizeText(
+                $value
+            ),
 
             'decimal',
             'number',
             'numeric',
-            'money' =>
-                $this->normalizeDecimal(
-                    $value
-                ),
+            'money' => $this->normalizeDecimal(
+                $value
+            ),
 
             'integer',
-            'int' =>
-                $this->normalizeInteger(
-                    $value
-                ),
+            'int' => $this->normalizeInteger(
+                $value
+            ),
 
-            'date' =>
-                $this->normalizeDate(
-                    $value
-                ),
+            'date' => $this->normalizeDate(
+                $value
+            ),
 
-            'datetime' =>
-                $this->normalizeDateTime(
-                    $value
-                ),
+            'datetime' => $this->normalizeDateTime(
+                $value
+            ),
 
             'boolean',
-            'bool' =>
-                $this->normalizeBoolean(
-                    $value
-                ),
+            'bool' => $this->normalizeBoolean(
+                $value
+            ),
 
-            default =>
-                throw new RuntimeException(
-                    "Tipo canónico no soportado: {$type}."
-                ),
+            default => throw new RuntimeException(
+                "Tipo canónico no soportado: {$type}."
+            ),
         };
     }
 
@@ -488,17 +474,14 @@ final class DataTransformationBiCanonicalNormalizer
                 )
             ) {
                 'true',
-                '1' =>
-                    true,
+                '1' => true,
 
                 'false',
-                '0' =>
-                    false,
+                '0' => false,
 
-                default =>
-                    throw new RuntimeException(
-                        'El booleano no cumple true|false.'
-                    ),
+                default => throw new RuntimeException(
+                    'El booleano no cumple true|false.'
+                ),
             };
         }
 

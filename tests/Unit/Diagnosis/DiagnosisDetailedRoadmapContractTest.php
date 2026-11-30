@@ -33,10 +33,10 @@ class DiagnosisDetailedRoadmapContractTest extends TestCase
         $source = implode("\n", array_map(
             fn (string $file): string => file_get_contents($file),
             [
-                $root . '/app/Models/DiagnosisDetailedRoadmap.php',
-                $root . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapGenerator.php',
-                $root . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapService.php',
-                $root . '/database/migrations/2026_08_24_020000_create_diagnosis_detailed_roadmaps_table.php',
+                $root.'/app/Models/DiagnosisDetailedRoadmap.php',
+                $root.'/app/Services/Diagnosis/DiagnosisDetailedRoadmapGenerator.php',
+                $root.'/app/Services/Diagnosis/DiagnosisDetailedRoadmapService.php',
+                $root.'/database/migrations/2026_08_24_020000_create_diagnosis_detailed_roadmaps_table.php',
             ]
         ));
 
@@ -58,7 +58,7 @@ class DiagnosisDetailedRoadmapContractTest extends TestCase
         $root = dirname(__DIR__, 3);
 
         $source = file_get_contents(
-            $root . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapService.php'
+            $root.'/app/Services/Diagnosis/DiagnosisDetailedRoadmapService.php'
         );
 
         $this->assertStringContainsString(
@@ -77,7 +77,7 @@ class DiagnosisDetailedRoadmapContractTest extends TestCase
         $root = dirname(__DIR__, 3);
 
         $source = file_get_contents(
-            $root . '/config/lauda360_commercial.php'
+            $root.'/config/lauda360_commercial.php'
         );
 
         foreach ([

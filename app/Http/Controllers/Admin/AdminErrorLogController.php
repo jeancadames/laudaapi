@@ -21,10 +21,18 @@ class AdminErrorLogController extends Controller
 
         $q = ErrorLog::query()->with('user:id,name,email');
 
-        if ($filters['level']) $q->where('level', $filters['level']);
-        if ($filters['type']) $q->where('type', $filters['type']);
-        if ($filters['user_id']) $q->where('user_id', $filters['user_id']);
-        if ($filters['ip']) $q->where('ip', 'like', '%' . $filters['ip'] . '%');
+        if ($filters['level']) {
+            $q->where('level', $filters['level']);
+        }
+        if ($filters['type']) {
+            $q->where('type', $filters['type']);
+        }
+        if ($filters['user_id']) {
+            $q->where('user_id', $filters['user_id']);
+        }
+        if ($filters['ip']) {
+            $q->where('ip', 'like', '%'.$filters['ip'].'%');
+        }
 
         if ($filters['search']) {
             $s = $filters['search'];

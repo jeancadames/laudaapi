@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetMappingProfileVersionReuseContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetMappingProfileVersionReuseContractTest extends TestCase
 {
     private string $method;
 

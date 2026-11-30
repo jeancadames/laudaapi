@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantImplementationRequestReadModelContractTest
-    extends TestCase
+final class DataTransformationBiTenantImplementationRequestReadModelContractTest extends TestCase
 {
     private function source(): string
     {

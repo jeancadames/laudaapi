@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationRequestDefinitionTenantAgreementContractTest
-    extends TestCase
+final class TransformationImplementationRequestDefinitionTenantAgreementContractTest extends TestCase
 {
     private function service(): string
     {

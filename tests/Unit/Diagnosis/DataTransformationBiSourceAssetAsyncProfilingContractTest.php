@@ -7,8 +7,7 @@ use App\Services\Diagnosis\DataTransformationBiSourceAssetProfilingDispatchServi
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiSourceAssetAsyncProfilingContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetAsyncProfilingContractTest extends TestCase
 {
     private function sourceFor(
         string $class
@@ -92,8 +91,7 @@ final class DataTransformationBiSourceAssetAsyncProfilingContractTest
                 'markProcessingIfCurrent',
                 'markCompletedIfCurrent',
                 'markFailedIfCurrent',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -148,8 +146,7 @@ final class DataTransformationBiSourceAssetAsyncProfilingContractTest
                     'DataTransformationBiStandardIntakeSchema',
                     'DataTransformationBiIntakeDomainDelivery',
                     'DataTransformationBiSourceDomainFile',
-                ]
-                as $forbidden
+                ] as $forbidden
             ) {
                 self::assertStringNotContainsString(
                     $forbidden,
@@ -186,8 +183,7 @@ final class DataTransformationBiSourceAssetAsyncProfilingContractTest
                 "'profiling_queued_at'",
                 "'profiling_started_at'",
                 "'profiling_finished_at'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

@@ -57,8 +57,7 @@ final class BrandingIdentityPlanContextService
                 $candidatePhase
                     ->capabilities
                     ->first(
-                        fn ($item): bool =>
-                            (string) $item->capability_key
+                        fn ($item): bool => (string) $item->capability_key
                             === 'branding_identity'
                     );
 
@@ -71,56 +70,42 @@ final class BrandingIdentityPlanContextService
         }
 
         $planPayload = [
-            'id' =>
-                (int) $plan->id,
+            'id' => (int) $plan->id,
 
-            'version' =>
-                (int) $plan->version,
+            'version' => (int) $plan->version,
 
-            'status' =>
-                (string) $plan->status,
+            'status' => (string) $plan->status,
 
-            'status_label' =>
-                $this->planStatusLabel(
-                    (string) $plan->status
-                ),
+            'status_label' => $this->planStatusLabel(
+                (string) $plan->status
+            ),
 
-            'presented_at' =>
-                $plan->presented_at?->toISOString(),
+            'presented_at' => $plan->presented_at?->toISOString(),
 
-            'url' =>
-                route(
-                    'diagnosis.implementation_plan.show',
-                    $activation->diagnosis_assessment_id,
-                    false
-                ),
+            'url' => route(
+                'diagnosis.implementation_plan.show',
+                $activation->diagnosis_assessment_id,
+                false
+            ),
         ];
 
         if (! $phase || ! $capability) {
             return [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'reason' =>
-                    'El Plan consultivo público vigente no ubica Branding e Identidad Digital dentro de una fase.',
+                'reason' => 'El Plan consultivo público vigente no ubica Branding e Identidad Digital dentro de una fase.',
 
-                'plan' =>
-                    $planPayload,
+                'plan' => $planPayload,
 
-                'phase' =>
-                    null,
+                'phase' => null,
 
-                'related_initiatives' =>
-                    [],
+                'related_initiatives' => [],
 
-                'priorities' =>
-                    [],
+                'priorities' => [],
 
-                'dependencies' =>
-                    [],
+                'dependencies' => [],
 
-                'deliverables' =>
-                    [],
+                'deliverables' => [],
             ];
         }
 
@@ -142,8 +127,7 @@ final class BrandingIdentityPlanContextService
                 ?? []
             )
                 ->map(
-                    fn ($value): string =>
-                        trim((string) $value)
+                    fn ($value): string => trim((string) $value)
                 )
                 ->filter()
                 ->unique()
@@ -155,8 +139,7 @@ final class BrandingIdentityPlanContextService
                 ?? []
             )
                 ->filter(
-                    fn ($initiative): bool =>
-                        is_array($initiative)
+                    fn ($initiative): bool => is_array($initiative)
                         && filled(
                             $initiative['id']
                             ?? null
@@ -178,40 +161,33 @@ final class BrandingIdentityPlanContextService
                         );
 
                         return [
-                            'id' =>
-                                (string) $initiative['id'],
+                            'id' => (string) $initiative['id'],
 
-                            'title' =>
-                                $initiative['title']
+                            'title' => $initiative['title']
                                 ?? null,
 
-                            'objective' =>
-                                $initiative['objective']
+                            'objective' => $initiative['objective']
                                 ?? null,
 
-                            'owner_role' =>
-                                $initiative['owner_role']
+                            'owner_role' => $initiative['owner_role']
                                 ?? null,
 
-                            'priority' =>
-                                $priority !== ''
+                            'priority' => $priority !== ''
                                     ? $priority
                                     : null,
 
-                            'priority_label' =>
-                                $priority !== ''
+                            'priority_label' => $priority !== ''
                                     ? $this->priorityLabel(
                                         $priority
                                     )
                                     : null,
 
-                            'dependencies' =>
-                                $this->stringList(
-                                    $initiative[
-                                        'dependencies'
-                                    ]
-                                    ?? []
-                                ),
+                            'dependencies' => $this->stringList(
+                                $initiative[
+                                    'dependencies'
+                                ]
+                                ?? []
+                            ),
                         ];
                     }
                 )
@@ -220,19 +196,16 @@ final class BrandingIdentityPlanContextService
         $priorities =
             $relatedInitiatives
                 ->filter(
-                    fn (array $initiative): bool =>
-                        filled(
-                            $initiative['priority']
-                            ?? null
-                        )
+                    fn (array $initiative): bool => filled(
+                        $initiative['priority']
+                        ?? null
+                    )
                 )
                 ->map(
                     fn (array $initiative): array => [
-                        'key' =>
-                            $initiative['priority'],
+                        'key' => $initiative['priority'],
 
-                        'label' =>
-                            $initiative[
+                        'label' => $initiative[
                                 'priority_label'
                             ],
                     ]
@@ -244,8 +217,7 @@ final class BrandingIdentityPlanContextService
         $dependencies =
             $relatedInitiatives
                 ->flatMap(
-                    fn (array $initiative): array =>
-                        $initiative[
+                    fn (array $initiative): array => $initiative[
                             'dependencies'
                         ]
                         ?? []
@@ -256,51 +228,39 @@ final class BrandingIdentityPlanContextService
                 ->all();
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                null,
+            'reason' => null,
 
-            'plan' =>
-                $planPayload,
+            'plan' => $planPayload,
 
             'phase' => [
-                'id' =>
-                    (int) $phase->id,
+                'id' => (int) $phase->id,
 
-                'sequence' =>
-                    (int) $phase->sequence,
+                'sequence' => (int) $phase->sequence,
 
-                'name' =>
-                    (string) $phase->name,
+                'name' => (string) $phase->name,
 
-                'objective' =>
-                    $phase->objective,
+                'objective' => $phase->objective,
 
-                'horizon' =>
-                    $phaseSnapshot[
+                'horizon' => $phaseSnapshot[
                         'horizon'
                     ]
                     ?? null,
             ],
 
-            'related_initiatives' =>
-                $relatedInitiatives->all(),
+            'related_initiatives' => $relatedInitiatives->all(),
 
-            'priorities' =>
-                $priorities,
+            'priorities' => $priorities,
 
-            'dependencies' =>
-                $dependencies,
+            'dependencies' => $dependencies,
 
-            'deliverables' =>
-                $this->stringList(
-                    $capabilitySnapshot[
-                        'includes'
-                    ]
-                    ?? []
-                ),
+            'deliverables' => $this->stringList(
+                $capabilitySnapshot[
+                    'includes'
+                ]
+                ?? []
+            ),
         ];
     }
 
@@ -308,29 +268,21 @@ final class BrandingIdentityPlanContextService
         string $reason
     ): array {
         return [
-            'available' =>
-                false,
+            'available' => false,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'plan' =>
-                null,
+            'plan' => null,
 
-            'phase' =>
-                null,
+            'phase' => null,
 
-            'related_initiatives' =>
-                [],
+            'related_initiatives' => [],
 
-            'priorities' =>
-                [],
+            'priorities' => [],
 
-            'dependencies' =>
-                [],
+            'dependencies' => [],
 
-            'deliverables' =>
-                [],
+            'deliverables' => [],
         ];
     }
 
@@ -343,13 +295,11 @@ final class BrandingIdentityPlanContextService
 
         return collect($value)
             ->filter(
-                fn ($item): bool =>
-                    is_string($item)
+                fn ($item): bool => is_string($item)
                     && trim($item) !== ''
             )
             ->map(
-                fn (string $item): string =>
-                    trim($item)
+                fn (string $item): string => trim($item)
             )
             ->unique()
             ->values()
@@ -364,17 +314,13 @@ final class BrandingIdentityPlanContextService
                 trim($priority)
             )
         ) {
-            'high' =>
-                'Alta',
+            'high' => 'Alta',
 
-            'medium' =>
-                'Media',
+            'medium' => 'Media',
 
-            'low' =>
-                'Baja',
+            'low' => 'Baja',
 
-            default =>
-                $priority,
+            default => $priority,
         };
     }
 
@@ -382,20 +328,15 @@ final class BrandingIdentityPlanContextService
         string $status
     ): string {
         return match ($status) {
-            TransformationImplementationPlan::STATUS_PRESENTED =>
-                'Presentado',
+            TransformationImplementationPlan::STATUS_PRESENTED => 'Presentado',
 
-            TransformationImplementationPlan::STATUS_ACCEPTED =>
-                'Aceptado',
+            TransformationImplementationPlan::STATUS_ACCEPTED => 'Aceptado',
 
-            TransformationImplementationPlan::STATUS_ACTIVE =>
-                'Activo',
+            TransformationImplementationPlan::STATUS_ACTIVE => 'Activo',
 
-            TransformationImplementationPlan::STATUS_COMPLETED =>
-                'Completado',
+            TransformationImplementationPlan::STATUS_COMPLETED => 'Completado',
 
-            default =>
-                $status,
+            default => $status,
         };
     }
 }

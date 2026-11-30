@@ -12,7 +12,7 @@ class DiagnosisCommercialEmailContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Mail/DiagnosisCommercialMilestoneMail.php'
+            .'/app/Mail/DiagnosisCommercialMilestoneMail.php'
         );
 
         foreach ([
@@ -38,7 +38,7 @@ class DiagnosisCommercialEmailContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisCommercialNotificationService.php'
+            .'/app/Services/Diagnosis/DiagnosisCommercialNotificationService.php'
         );
 
         foreach ([
@@ -72,10 +72,9 @@ class DiagnosisCommercialEmailContractTest extends TestCase
         $source = implode(
             "\n",
             array_map(
-                fn (string $file): string =>
-                    file_get_contents(
-                        $root . $file
-                    ),
+                fn (string $file): string => file_get_contents(
+                    $root.$file
+                ),
                 $files
             )
         );
@@ -100,7 +99,7 @@ class DiagnosisCommercialEmailContractTest extends TestCase
 
         $view = file_get_contents(
             $root
-            . '/resources/views/emails/diagnosis-commercial-milestone.blade.php'
+            .'/resources/views/emails/diagnosis-commercial-milestone.blade.php'
         );
 
         foreach ([

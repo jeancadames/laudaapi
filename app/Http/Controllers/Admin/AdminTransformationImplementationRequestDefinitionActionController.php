@@ -12,8 +12,8 @@ use App\Services\Diagnosis\TransformationImplementationRequestDefinitionReviewSe
 use App\Services\Diagnosis\TransformationImplementationRequestDefinitionRevisionService;
 use App\Services\Diagnosis\TransformationImplementationRequestDefinitionService;
 use App\Services\Diagnosis\TransformationImplementationRequestDefinitionTenantReviewService;
-use App\Services\Diagnosis\TransformationImplementationRequestReadyForCommercialService;
 use App\Services\Diagnosis\TransformationImplementationRequestFunctionalProposalEngine;
+use App\Services\Diagnosis\TransformationImplementationRequestReadyForCommercialService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,11 +52,13 @@ final class AdminTransformationImplementationRequestDefinitionActionController e
                 && $definition->isEditable()
             ) {
                 $autogenerator->generate($definition, $request->user()->id);
+
                 return back()->with(
                     'success',
                     "Borrador del diagnóstico básico V{$definition->version} generado para revisión de LAUDA."
                 );
             }
+
             return back()->with(
                 'success',
                 "Definición funcional V{$definition->version} creada o recuperada sin sobrescribir su contenido."
@@ -232,6 +234,7 @@ final class AdminTransformationImplementationRequestDefinitionActionController e
                     'definition' => ['Los datos funcionales persistidos tienen una estructura inválida.'],
                 ]);
             }
+
             return $value;
         };
 

@@ -11,7 +11,7 @@ it(
     'rejects an xlsx domain whose highest row exceeds the validation cap',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $path =
             $templates
@@ -35,8 +35,7 @@ it(
             }
 
             $row =
-                DataTransformationBiStandardIntakeFileReader
-                    ::MAX_ROWS_PER_DOMAIN
+                DataTransformationBiStandardIntakeFileReader::MAX_ROWS_PER_DOMAIN
                 + 2;
 
             $sheet->setCellValue(
@@ -53,7 +52,7 @@ it(
                 ->disconnectWorksheets();
 
             $result =
-                (new DataTransformationBiStandardIntakeValidationService())
+                (new DataTransformationBiStandardIntakeValidationService)
                     ->validate(
                         $path,
                         'row-cap.xlsx'
@@ -69,8 +68,7 @@ it(
                 )
                 ->toContain(
                     'supera el máximo de '
-                    .DataTransformationBiStandardIntakeFileReader
-                        ::MAX_ROWS_PER_DOMAIN
+                    .DataTransformationBiStandardIntakeFileReader::MAX_ROWS_PER_DOMAIN
                     .' filas'
                 );
         } finally {
@@ -83,7 +81,7 @@ it(
     'rejects a csv domain after the configured row validation cap',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $path =
             $templates
@@ -91,7 +89,7 @@ it(
 
         try {
             $zip =
-                new \ZipArchive();
+                new ZipArchive;
 
             if (
                 $zip->open($path)
@@ -104,8 +102,7 @@ it(
 
             try {
                 $fields =
-                    DataTransformationBiStandardIntakeSchema
-                        ::domains()['customers']['fields'];
+                    DataTransformationBiStandardIntakeSchema::domains()['customers']['fields'];
 
                 $headers =
                     array_column(
@@ -137,26 +134,21 @@ it(
                     for (
                         $i = 1;
                         $i
-                            <= DataTransformationBiStandardIntakeFileReader
-                                ::MAX_ROWS_PER_DOMAIN + 1;
+                            <= DataTransformationBiStandardIntakeFileReader::MAX_ROWS_PER_DOMAIN + 1;
                         $i++
                     ) {
                         $row = [];
 
                         foreach (
-                            $headers
-                            as $header
+                            $headers as $header
                         ) {
                             $row[] =
                                 match ($header) {
-                                    'customer_id' =>
-                                        "C{$i}",
+                                    'customer_id' => "C{$i}",
 
-                                    'customer_name' =>
-                                        "Cliente {$i}",
+                                    'customer_name' => "Cliente {$i}",
 
-                                    default =>
-                                        '',
+                                    default => '',
                                 };
                         }
 
@@ -198,7 +190,7 @@ it(
             }
 
             $result =
-                (new DataTransformationBiStandardIntakeValidationService())
+                (new DataTransformationBiStandardIntakeValidationService)
                     ->validate(
                         $path,
                         'row-cap.zip'
@@ -214,8 +206,7 @@ it(
                 )
                 ->toContain(
                     'supera el máximo de '
-                    .DataTransformationBiStandardIntakeFileReader
-                        ::MAX_ROWS_PER_DOMAIN
+                    .DataTransformationBiStandardIntakeFileReader::MAX_ROWS_PER_DOMAIN
                     .' filas'
                 );
         } finally {

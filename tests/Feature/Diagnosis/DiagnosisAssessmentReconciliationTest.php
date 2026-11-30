@@ -139,8 +139,7 @@ test('reconcile preserves downstream deliverable records', function () {
 
     $validation = DiagnosisDeliverableValidation::create([
         'diagnosis_assessment_id' => $official->id,
-        'deliverable_type' =>
-            DiagnosisDeliverableValidation::TYPE_EXPANDED_REPORT,
+        'deliverable_type' => DiagnosisDeliverableValidation::TYPE_EXPANDED_REPORT,
         'deliverable_id' => 999999,
         'deliverable_version' => 1,
     ]);

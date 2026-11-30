@@ -4,16 +4,16 @@ namespace App\Http\Controllers\LaudaErp\Crm;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LaudaErp\Crm\CrmLeadRequest;
-use App\Models\User;
 use App\Models\Company;
-use App\Models\CrmLead;
 use App\Models\CrmCustomer;
+use App\Models\CrmLead;
 use App\Models\CrmOpportunity;
+use App\Models\User;
 use App\Services\Subscribers\SubscriberResolver;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,8 +46,8 @@ class CrmLeadController extends Controller
 
         $query = CrmLead::query()
             ->where('company_id', $company->id)
-            ->when($status !== 'all', fn($q) => $q->where('status', $status))
-            ->when($assignedUserId > 0, fn($q) => $q->where('assigned_user_id', $assignedUserId))
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($assignedUserId > 0, fn ($q) => $q->where('assigned_user_id', $assignedUserId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', "%{$search}%")
@@ -65,7 +65,7 @@ class CrmLeadController extends Controller
         $items = $query
             ->paginate(12)
             ->withQueryString()
-            ->through(fn(CrmLead $item) => [
+            ->through(fn (CrmLead $item) => [
                 'id' => $item->id,
                 'type' => $item->type,
                 'name' => $item->name,
@@ -90,7 +90,7 @@ class CrmLeadController extends Controller
         $users = User::query()
             ->orderBy('name')
             ->get(['id', 'name'])
-            ->map(fn(User $item) => [
+            ->map(fn (User $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
             ])
@@ -164,11 +164,11 @@ class CrmLeadController extends Controller
 
         $data = $request->validated();
 
-        if (($data['status'] ?? null) === 'qualified' && !$crmLead->qualified_at) {
+        if (($data['status'] ?? null) === 'qualified' && ! $crmLead->qualified_at) {
             $data['qualified_at'] = now();
         }
 
-        if (($data['status'] ?? null) === 'converted' && !$crmLead->converted_at) {
+        if (($data['status'] ?? null) === 'converted' && ! $crmLead->converted_at) {
             $data['converted_at'] = now();
         }
 
@@ -242,7 +242,7 @@ class CrmLeadController extends Controller
                     'company_id' => $company->id,
                     'crm_customer_id' => $customer?->id,
                     'crm_lead_id' => $crmLead->id,
-                    'title' => $data['opportunity_title'] ?? ('Oportunidad - ' . $crmLead->name),
+                    'title' => $data['opportunity_title'] ?? ('Oportunidad - '.$crmLead->name),
                     'stage' => 'qualified',
                     'status' => 'open',
                     'amount' => $data['opportunity_amount'] ?? $crmLead->estimated_value,

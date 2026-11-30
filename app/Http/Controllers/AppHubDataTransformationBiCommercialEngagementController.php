@@ -12,8 +12,7 @@ use App\Services\Subscribers\TenantAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-final class AppHubDataTransformationBiCommercialEngagementController
-    extends Controller
+final class AppHubDataTransformationBiCommercialEngagementController extends Controller
 {
     public function accept(
         Request $request,
@@ -106,8 +105,7 @@ final class AppHubDataTransformationBiCommercialEngagementController
         abort_unless(
             $implementationRequest
             && $implementationRequest->status
-                === TransformationImplementationRequestContract
-                    ::STATUS_READY_FOR_COMMERCIAL,
+                === TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
             404
         );
 
@@ -132,8 +130,7 @@ final class AppHubDataTransformationBiCommercialEngagementController
                 )
                 ->where(
                     'status',
-                    TransformationImplementationCommercialEngagement
-                        ::STATUS_PRESENTED
+                    TransformationImplementationCommercialEngagement::STATUS_PRESENTED
                 )
                 ->orderByDesc(
                     'version'

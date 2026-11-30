@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DiagnosisAccessRequest;
 use App\Services\Billing\BusinessPackagePurchases;
 use App\Services\BusinessIdentity\CentralMembership;
+use App\Services\Diagnosis\InitialDiagnosisCommercialService;
 use App\Services\Ecosystem\EcosystemHubService;
 use App\Services\Ecosystem\TransformationControlPanelService;
 use App\Services\Subscribers\CompanyContextResolver;
@@ -77,7 +78,7 @@ class AppGatewayController extends Controller
                 if ($company) {
                     if (
                         $request->session()->get('apphub.intent')
-                        === \App\Services\Diagnosis\InitialDiagnosisCommercialService::INTENT
+                        === InitialDiagnosisCommercialService::INTENT
                     ) {
                         return redirect()->route(
                             'app.diagnosis.show'
@@ -91,8 +92,6 @@ class AppGatewayController extends Controller
 
                     $groups = $hubService->groupsFor($user, $company);
 
-                    $transformation360 = $transformationControlPanelService->forCompany($company);
-
                     if (! ($tenantAccess['can_browse_store'] ?? false)) {
                         $groups = collect($groups)
                             ->map(function (array $group): array {
@@ -100,9 +99,8 @@ class AppGatewayController extends Controller
                                     $group['solutions'] ?? []
                                 )
                                     ->filter(
-                                        fn (array $solution): bool =>
-                                            (bool) ($solution['entitled'] ?? false)
-                                            && ! empty($solution['launch_url'])
+                                        fn (array $solution): bool => (bool) ($solution['entitled'] ?? false)
+                                            && (! empty($solution['launch_url']) || ! empty($solution['connect_url']))
                                     )
                                     ->values()
                                     ->all();
@@ -110,8 +108,7 @@ class AppGatewayController extends Controller
                                 return $group;
                             })
                             ->filter(
-                                fn (array $group): bool =>
-                                    count($group['solutions'] ?? []) > 0
+                                fn (array $group): bool => count($group['solutions'] ?? []) > 0
                             )
                             ->values()
                             ->all();
@@ -134,11 +131,11 @@ class AppGatewayController extends Controller
                                 ] : null,
                             ];
                         }
+
                         return Inertia::render('App/Home', [
                             'company' => [
                                 'id' => $company->id,
-                                'name' =>
-                                    $company->name
+                                'name' => $company->name
                                     ?? $company->business_name
                                     ?? 'Mi empresa',
                                 'subscriber_id' => $company->subscriber_id,
@@ -171,33 +168,33 @@ class AppGatewayController extends Controller
                         ],
                         'company' => [
                             'id' => $company->id,
-                            'name' =>
-                                $company->name
+                            'name' => $company->name
                                 ?? $company->business_name
                                 ?? 'Mi empresa',
                             'subscriber_id' => $company->subscriber_id,
                         ],
                         'groups' => $groups,
                         'tenant_access' => $tenantAccess,
-                        'transformation360' => $transformation360,
+                        'transformation360' => $transformationControlPanelService->forCompany($company, $user),
                     ]);
                 }
             }
+
+            abort_if($hasActiveTenantMembership, 409, 'No se pudo identificar una empresa activa para tu cuenta.');
 
             // Si el usuario llegó por T360, conserva ese flujo.
             $access = DiagnosisAccessRequest::query()
                 ->with('assessment')
                 ->where('user_id', $user->id)
                 ->whereNotNull('diagnosis_assessment_id')
-            ->whereHas(
-                'assessment',
-                fn ($query) =>
-                    $query->where('is_active', true)
-            )
+                ->whereHas(
+                    'assessment',
+                    fn ($query) => $query->where('is_active', true)
+                )
                 ->latest('id')
                 ->first();
 
-            if ($access?->assessment) {
+            if ($access?->assessment && $user->can('view', $access->assessment)) {
                 return redirect()->route(
                     'diagnosis.show',
                     $access->assessment
@@ -215,13 +212,12 @@ class AppGatewayController extends Controller
             ->whereNotNull('diagnosis_assessment_id')
             ->whereHas(
                 'assessment',
-                fn ($query) =>
-                    $query->where('is_active', true)
+                fn ($query) => $query->where('is_active', true)
             )
             ->latest('id')
             ->first();
 
-        if ($access?->assessment) {
+        if ($access?->assessment && $user->can('view', $access->assessment)) {
             return redirect()->route(
                 'diagnosis.show',
                 $access->assessment

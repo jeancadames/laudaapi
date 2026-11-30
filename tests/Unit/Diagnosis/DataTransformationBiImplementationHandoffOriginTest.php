@@ -21,9 +21,10 @@ final class DataTransformationBiImplementationHandoffOriginTest extends TestCase
 {
     private function model(string $class, array $data): Model
     {
-        $model = new $class();
+        $model = new $class;
         $model->forceFill($data);
         $model->exists = true;
+
         return $model;
     }
 
@@ -40,13 +41,14 @@ final class DataTransformationBiImplementationHandoffOriginTest extends TestCase
             'id' => 11, 'title' => 'Criterio de negocio', 'details' => 'Alcance técnico',
             'recommended_response' => 'Revisar después', 'priority' => 'medium',
         ]);
-        $challenge->setRelation('findings', new Collection());
+        $challenge->setRelation('findings', new Collection);
+
         return [$request, $session, $evaluation, $challenge];
     }
 
     public function test_snapshot_contains_only_planning_origin_and_no_actor_or_price(): void
     {
-        $origin = new DataTransformationBiImplementationHandoffOrigin();
+        $origin = new DataTransformationBiImplementationHandoffOrigin;
         $snapshot = $origin->snapshot(...$this->context());
         self::assertSame('planning_review_only', $snapshot['intent']);
         self::assertSame(1, $snapshot['schema_version']);
@@ -62,9 +64,9 @@ final class DataTransformationBiImplementationHandoffOriginTest extends TestCase
     public function test_finding_order_does_not_change_hash(): void
     {
         [$req, $session, $eval, $challenge] = $this->context();
-        $a = $this->model(DataTransformationBiEvaluationFinding::class, ['id'=>14,'company_id'=>12,'evidence_version'=>3]);
-        $b = $this->model(DataTransformationBiEvaluationFinding::class, ['id'=>13,'company_id'=>12,'evidence_version'=>3]);
-        $origin = new DataTransformationBiImplementationHandoffOrigin();
+        $a = $this->model(DataTransformationBiEvaluationFinding::class, ['id' => 14, 'company_id' => 12, 'evidence_version' => 3]);
+        $b = $this->model(DataTransformationBiEvaluationFinding::class, ['id' => 13, 'company_id' => 12, 'evidence_version' => 3]);
+        $origin = new DataTransformationBiImplementationHandoffOrigin;
         $challenge->setRelation('findings', new Collection([$a, $b]));
         $first = $origin->snapshot($req, $session, $eval, $challenge);
         $challenge->setRelation('findings', new Collection([$b, $a]));
@@ -81,17 +83,17 @@ final class DataTransformationBiImplementationHandoffOriginTest extends TestCase
         ]);
         $challenge->setRelation('findings', new Collection([$finding]));
         $this->expectException(LogicException::class);
-        (new DataTransformationBiImplementationHandoffOrigin())->snapshot(
+        (new DataTransformationBiImplementationHandoffOrigin)->snapshot(
             $request, $session, $evaluation, $challenge
         );
     }
 
     public function test_existing_candidate_requires_its_snapshot_to_match_stored_hash(): void
     {
-        $origin = new DataTransformationBiImplementationHandoffOrigin();
+        $origin = new DataTransformationBiImplementationHandoffOrigin;
         $snapshot = $origin->snapshot(...$this->context());
         $expectedHash = $origin->hash($snapshot);
-        $candidate = new DataTransformationBiImplementationCandidate();
+        $candidate = new DataTransformationBiImplementationCandidate;
         $candidate->forceFill([
             'origin_snapshot' => $snapshot,
             'origin_sha256' => $expectedHash,
@@ -105,7 +107,7 @@ final class DataTransformationBiImplementationHandoffOriginTest extends TestCase
 
     public function test_json_roundtrip_keeps_hash_stable(): void
     {
-        $origin = new DataTransformationBiImplementationHandoffOrigin();
+        $origin = new DataTransformationBiImplementationHandoffOrigin;
         $snapshot = $origin->snapshot(...$this->context());
         $roundtrip = json_decode(json_encode($snapshot, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
         self::assertSame($origin->hash($snapshot), $origin->hash($roundtrip));
@@ -114,9 +116,9 @@ final class DataTransformationBiImplementationHandoffOriginTest extends TestCase
 
     public function test_key_order_does_not_change_hash(): void
     {
-        $origin = new DataTransformationBiImplementationHandoffOrigin();
-        $a = ['z'=>['b'=>2,'a'=>1], 'a'=>3];
-        $b = ['a'=>3, 'z'=>['a'=>1,'b'=>2]];
+        $origin = new DataTransformationBiImplementationHandoffOrigin;
+        $a = ['z' => ['b' => 2, 'a' => 1], 'a' => 3];
+        $b = ['a' => 3, 'z' => ['a' => 1, 'b' => 2]];
         self::assertSame($origin->hash($a), $origin->hash($b));
     }
 
@@ -125,7 +127,7 @@ final class DataTransformationBiImplementationHandoffOriginTest extends TestCase
         $context = $this->context();
         $context[3]->unsetRelation('findings');
         $this->expectException(LogicException::class);
-        (new DataTransformationBiImplementationHandoffOrigin())->snapshot(...$context);
+        (new DataTransformationBiImplementationHandoffOrigin)->snapshot(...$context);
     }
 
     public function test_migration_is_registered_for_future_laravel_deploy(): void

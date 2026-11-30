@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisFindingContextContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisFindingContextContractTest extends TestCase
 {
     private string $ui;
 
@@ -34,8 +33,7 @@ final class DataTransformationBiDiagnosticAnalysisFindingContextContractTest
                 'Usar como contexto para nuevo hallazgo',
                 'Contexto diagnóstico temporal',
                 'Este contexto no se guarda como parte del',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -88,8 +86,7 @@ final class DataTransformationBiDiagnosticAnalysisFindingContextContractTest
                 '.details =',
                 '.recommendation =',
                 '.priority =',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -134,8 +131,7 @@ final class DataTransformationBiDiagnosticAnalysisFindingContextContractTest
                 'recommendation:',
                 'priority:',
                 'source_ids:',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -149,8 +145,7 @@ final class DataTransformationBiDiagnosticAnalysisFindingContextContractTest
                 'analysis_key',
                 'diagnostic_analysis',
                 'analysis_provenance',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -226,8 +221,7 @@ final class DataTransformationBiDiagnosticAnalysisFindingContextContractTest
                 'diagnostic_analysis_key:',
                 'analysis_provenance:',
                 'finding_analysis_id:',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

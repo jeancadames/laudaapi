@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiEvaluationImplementationChallengeServiceContractTest
-    extends TestCase
+final class DataTransformationBiEvaluationImplementationChallengeServiceContractTest extends TestCase
 {
     private function root(): string
     {
@@ -35,8 +34,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 'lockedDraftEvaluation(',
                 'lockedChallenge(',
                 'normalizeInput(',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -50,8 +48,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 'generateChallenge(',
                 'automaticChallenge(',
                 'automatic_challenge',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -94,8 +91,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 "'evidence_version'",
                 'DataTransformationBiEvaluationFinding',
                 'Todos los hallazgos relacionados deben pertenecer a esta evaluación',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -115,8 +111,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 'reconfirmFinding(',
                 'finding->forceFill(',
                 'finding->update(',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -184,8 +179,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 'data_transformation_bi_implementation_challenge_reconfirmed',
                 'data_transformation_bi_implementation_challenge_deleted',
                 'AuditService::log(',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -217,8 +211,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 "'title' =>",
                 "'details' =>",
                 "'recommended_response' =>",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -245,8 +238,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 'roadmap_id',
                 'implementation_plan_id',
                 'commercial_readiness',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -269,8 +261,7 @@ final class DataTransformationBiEvaluationImplementationChallengeServiceContract
                 'source_object_name',
                 'canonical_mapping',
                 'confirmed_join',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

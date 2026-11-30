@@ -148,191 +148,139 @@ final class TransformationImplementationRequestDefinitionService
                 $definition =
                     TransformationImplementationDefinition::query()
                         ->create([
-                            'transformation_implementation_plan_id' =>
-                                $plan->id,
+                            'transformation_implementation_plan_id' => $plan->id,
 
-                            'diagnosis_assessment_id' =>
-                                $assessment->id,
+                            'diagnosis_assessment_id' => $assessment->id,
 
-                            'company_id' =>
-                                $company->id,
+                            'company_id' => $company->id,
 
-                            'transformation_implementation_request_id' =>
-                                $locked->id,
+                            'transformation_implementation_request_id' => $locked->id,
 
-                            'transformation_implementation_phase_capability_id' =>
-                                $phaseCapability->id,
+                            'transformation_implementation_phase_capability_id' => $phaseCapability->id,
 
-                            'capability_key' =>
-                                (string) $locked->capability_key,
+                            'capability_key' => (string) $locked->capability_key,
 
-                            'version' =>
-                                $version,
+                            'version' => $version,
 
-                            'status' =>
-                                TransformationImplementationDefinition::STATUS_DRAFT,
+                            'status' => TransformationImplementationDefinition::STATUS_DRAFT,
 
-                            'source_snapshot' =>
-                                $this->sourceSnapshot(
-                                    $locked,
-                                    $company,
-                                    $assessment,
-                                    $plan,
-                                    $phase,
-                                    $phaseCapability,
-                                    $catalog
-                                ),
+                            'source_snapshot' => $this->sourceSnapshot(
+                                $locked,
+                                $company,
+                                $assessment,
+                                $plan,
+                                $phase,
+                                $phaseCapability,
+                                $catalog
+                            ),
 
-                            'implementation_scope' =>
-                                $this->initialScope(
-                                    $locked,
-                                    $phase,
-                                    $phaseCapability,
-                                    $catalog
-                                ),
+                            'implementation_scope' => $this->initialScope(
+                                $locked,
+                                $phase,
+                                $phaseCapability,
+                                $catalog
+                            ),
 
                             /*
                              * Estos bloques se completarán por
                              * autogeneración scoped + revisión
                              * humana en los siguientes pasos.
                              */
-                            'deliverables' =>
-                                null,
+                            'deliverables' => null,
 
-                            'dependencies' =>
-                                null,
+                            'dependencies' => null,
 
-                            'responsibility_model' =>
-                                null,
+                            'responsibility_model' => null,
 
                             'readiness' => [
-                                'definition_ready' =>
-                                    false,
+                            'definition_ready' => false,
 
-                                'human_review_required' =>
-                                    true,
+                            'human_review_required' => true,
 
-                                'human_review_completed' =>
-                                    false,
+                            'human_review_completed' => false,
 
-                                'ready_for_execution' =>
-                                    false,
+                            'ready_for_execution' => false,
 
-                                'execution_started' =>
-                                    false,
+                            'execution_started' => false,
 
-                                'commercial_stage_started' =>
-                                    false,
+                            'commercial_stage_started' => false,
                             ],
 
-                            'internal_notes' =>
-                                'Definition request-scoped creada como borrador funcional. Pendiente de autogeneración scoped y revisión humana.',
+                            'internal_notes' => 'Definition request-scoped creada como borrador funcional. Pendiente de autogeneración scoped y revisión humana.',
 
-                            'created_by_user_id' =>
-                                $actor->id,
+                            'created_by_user_id' => $actor->id,
 
-                            'updated_by_user_id' =>
-                                $actor->id,
+                            'updated_by_user_id' => $actor->id,
                         ]);
 
                 TransformationImplementationRequestEvent::query()
                     ->create([
-                        'transformation_implementation_request_id' =>
-                            $locked->id,
+                        'transformation_implementation_request_id' => $locked->id,
 
-                        'event_type' =>
-                            'definition_created',
+                        'event_type' => 'definition_created',
 
-                        'from_status' =>
-                            $locked->status,
+                        'from_status' => $locked->status,
 
-                        'to_status' =>
-                            $locked->status,
+                        'to_status' => $locked->status,
 
-                        'actor_type' =>
-                            'lauda_admin',
+                        'actor_type' => 'lauda_admin',
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'notes' =>
-                            'LAUDA creó el borrador funcional inicial de la Definición para la capacidad solicitada.',
+                        'notes' => 'LAUDA creó el borrador funcional inicial de la Definición para la capacidad solicitada.',
 
                         'metadata' => [
-                            'definition_id' =>
-                                $definition->id,
+                            'definition_id' => $definition->id,
 
-                            'definition_version' =>
-                                $definition->version,
+                            'definition_version' => $definition->version,
 
-                            'scope_mode' =>
-                                TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+                            'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
-                            'capability_key' =>
-                                $locked->capability_key,
+                            'capability_key' => $locked->capability_key,
 
-                            'plan_wide_definition' =>
-                                false,
+                            'plan_wide_definition' => false,
 
-                            'commercial_stage_started' =>
-                                false,
+                            'commercial_stage_started' => false,
 
-                            'execution_started' =>
-                                false,
+                            'execution_started' => false,
                         ],
 
-                        'occurred_at' =>
-                            now(),
+                        'occurred_at' => now(),
                     ]);
 
                 AuditService::log(
                     'transformation_implementation_definition_created_from_request',
                     $definition,
                     [
-                        'request_id' =>
-                            $locked->id,
+                        'request_id' => $locked->id,
 
-                        'company_id' =>
-                            $company->id,
+                        'company_id' => $company->id,
 
-                        'assessment_id' =>
-                            $assessment->id,
+                        'assessment_id' => $assessment->id,
 
-                        'plan_id' =>
-                            $plan->id,
+                        'plan_id' => $plan->id,
 
-                        'phase_capability_id' =>
-                            $phaseCapability->id,
+                        'phase_capability_id' => $phaseCapability->id,
 
-                        'capability_key' =>
-                            $locked->capability_key,
+                        'capability_key' => $locked->capability_key,
 
-                        'definition_version' =>
-                            $definition->version,
+                        'definition_version' => $definition->version,
 
-                        'scope_mode' =>
-                            TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+                        'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
-                        'plan_wide_definition' =>
-                            false,
+                        'plan_wide_definition' => false,
 
-                        'auto_definition' =>
-                            false,
+                        'auto_definition' => false,
 
-                        'activation_started' =>
-                            false,
+                        'activation_started' => false,
 
-                        'commercial_stage_started' =>
-                            false,
+                        'commercial_stage_started' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'subscription_created' =>
-                            false,
+                        'subscription_created' => false,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
                     ]
                 );
 
@@ -529,8 +477,7 @@ final class TransformationImplementationRequestDefinitionService
     ): array {
         return [
             // BI-UAT-05: solo las necesidades declaradas, nunca hallazgos inventados.
-            'diagnostic_business_needs' =>
-                trim((string) $request->capability_key) === 'data_transformation_bi'
+            'diagnostic_business_needs' => trim((string) $request->capability_key) === 'data_transformation_bi'
                     ? (
                         is_array($request->source_snapshot)
                             ? data_get($request->source_snapshot, 'business_needs')
@@ -540,77 +487,56 @@ final class TransformationImplementationRequestDefinitionService
                             )
                     )
                     : null,
-            'source_type' =>
-                TransformationImplementationDefinitionRequestScopeContract::SOURCE_TYPE,
+            'source_type' => TransformationImplementationDefinitionRequestScopeContract::SOURCE_TYPE,
 
-            'scope_mode' =>
-                TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+            'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
             'request' => [
-                'id' =>
-                    $request->id,
+                'id' => $request->id,
 
-                'attempt' =>
-                    $request->attempt,
+                'attempt' => $request->attempt,
 
-                'status' =>
-                    $request->status,
+                'status' => $request->status,
 
-                'source_type' =>
-                    $request->source_type,
+                'source_type' => $request->source_type,
 
-                'requested_at' =>
-                    $request->requested_at?->toISOString(),
+                'requested_at' => $request->requested_at?->toISOString(),
             ],
 
             'company' => [
-                'id' =>
-                    $company->id,
+                'id' => $company->id,
 
-                'name' =>
-                    $company->name,
+                'name' => $company->name,
             ],
 
             'assessment' => [
-                'id' =>
-                    $assessment->id,
+                'id' => $assessment->id,
 
-                'organization_name' =>
-                    $assessment->organization_name,
+                'organization_name' => $assessment->organization_name,
 
-                'status' =>
-                    $assessment->status,
+                'status' => $assessment->status,
             ],
 
             'plan' => [
-                'id' =>
-                    $plan->id,
+                'id' => $plan->id,
 
-                'version' =>
-                    $plan->version,
+                'version' => $plan->version,
 
-                'status' =>
-                    $plan->status,
+                'status' => $plan->status,
 
-                'presented_at' =>
-                    $plan->presented_at?->toISOString(),
+                'presented_at' => $plan->presented_at?->toISOString(),
             ],
 
             'phase' => [
-                'id' =>
-                    $phase->id,
+                'id' => $phase->id,
 
-                'sequence' =>
-                    $phase->sequence,
+                'sequence' => $phase->sequence,
 
-                'name' =>
-                    $phase->name,
+                'name' => $phase->name,
 
-                'objective' =>
-                    $phase->objective,
+                'objective' => $phase->objective,
 
-                'source_snapshot' =>
-                    $phase->source_snapshot,
+                'source_snapshot' => $phase->source_snapshot,
             ],
 
             /*
@@ -618,85 +544,65 @@ final class TransformationImplementationRequestDefinitionService
              * Definition request-scoped.
              */
             'capability' => [
-                'id' =>
-                    $phaseCapability->id,
+                'id' => $phaseCapability->id,
 
-                'capability_key' =>
-                    $phaseCapability->capability_key,
+                'capability_key' => $phaseCapability->capability_key,
 
-                'capability_label' =>
-                    $phaseCapability->capability_label,
+                'capability_label' => $phaseCapability->capability_label,
 
-                'capability_summary' =>
-                    $phaseCapability->capability_summary,
+                'capability_summary' => $phaseCapability->capability_summary,
 
-                'source_snapshot' =>
-                    $phaseCapability->source_snapshot,
+                'source_snapshot' => $phaseCapability->source_snapshot,
 
                 'catalog' => [
-                    'title' =>
-                        $catalog['title']
+                    'title' => $catalog['title']
                         ?? $phaseCapability->capability_label,
 
-                    'kind' =>
-                        $catalog['kind']
+                    'kind' => $catalog['kind']
                         ?? null,
 
-                    'category' =>
-                        $catalog['category']
+                    'category' => $catalog['category']
                         ?? null,
 
-                    'purpose' =>
-                        $catalog['purpose']
+                    'purpose' => $catalog['purpose']
                         ?? null,
 
-                    'includes' =>
-                        array_values(
-                            $catalog['includes']
-                            ?? []
-                        ),
+                    'includes' => array_values(
+                        $catalog['includes']
+                        ?? []
+                    ),
 
-                    'excludes' =>
-                        array_values(
-                            $catalog['excludes']
-                            ?? []
-                        ),
+                    'excludes' => array_values(
+                        $catalog['excludes']
+                        ?? []
+                    ),
 
-                    'activation_policy' =>
-                        $catalog['activation_policy']
+                    'activation_policy' => $catalog['activation_policy']
                         ?? null,
 
-                    'requires_lauda_review' =>
-                        (bool) (
-                            $catalog[
-                                'requires_lauda_review'
-                            ]
-                            ?? false
-                        ),
+                    'requires_lauda_review' => (bool) (
+                        $catalog[
+                            'requires_lauda_review'
+                        ]
+                        ?? false
+                    ),
                 ],
             ],
 
             'boundary' => [
-                'plan_wide_definition' =>
-                    false,
+                'plan_wide_definition' => false,
 
-                'single_capability' =>
-                    true,
+                'single_capability' => true,
 
-                'definition_ready' =>
-                    false,
+                'definition_ready' => false,
 
-                'activation_started' =>
-                    false,
+                'activation_started' => false,
 
-                'commercial_stage_started' =>
-                    false,
+                'commercial_stage_started' => false,
 
-                'execution_started' =>
-                    false,
+                'execution_started' => false,
 
-                'subscription_created' =>
-                    false,
+                'subscription_created' => false,
             ],
         ];
     }
@@ -708,48 +614,36 @@ final class TransformationImplementationRequestDefinitionService
         array $catalog
     ): array {
         return [
-            'scope_mode' =>
-                TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+            'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
-            'request_id' =>
-                $request->id,
+            'request_id' => $request->id,
 
-            'phase_id' =>
-                $phase->id,
+            'phase_id' => $phase->id,
 
-            'phase_sequence' =>
-                $phase->sequence,
+            'phase_sequence' => $phase->sequence,
 
-            'phase_name' =>
-                $phase->name,
+            'phase_name' => $phase->name,
 
-            'phase_capability_id' =>
-                $phaseCapability->id,
+            'phase_capability_id' => $phaseCapability->id,
 
-            'capability_key' =>
-                $phaseCapability->capability_key,
+            'capability_key' => $phaseCapability->capability_key,
 
-            'capability_label' =>
-                $phaseCapability->capability_label,
+            'capability_label' => $phaseCapability->capability_label,
 
-            'purpose' =>
-                $catalog['purpose']
+            'purpose' => $catalog['purpose']
                 ?? $phaseCapability->capability_summary,
 
-            'includes' =>
-                array_values(
-                    $catalog['includes']
-                    ?? []
-                ),
+            'includes' => array_values(
+                $catalog['includes']
+                ?? []
+            ),
 
-            'excludes' =>
-                array_values(
-                    $catalog['excludes']
-                    ?? []
-                ),
+            'excludes' => array_values(
+                $catalog['excludes']
+                ?? []
+            ),
 
-            'definition_scope_locked_to_request' =>
-                true,
+            'definition_scope_locked_to_request' => true,
         ];
     }
 

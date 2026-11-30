@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class BrandingIdentityDetectedNeedsContractTest
-    extends TestCase
+final class BrandingIdentityDetectedNeedsContractTest extends TestCase
 {
     private function root(): string
     {
@@ -68,18 +67,12 @@ final class BrandingIdentityDetectedNeedsContractTest
         );
 
         $definitions = [
-            'positioning_refinement' =>
-                'Refinamiento de posicionamiento',
-            'visual_identity_update' =>
-                'Actualización de identidad visual',
-            'brand_kit' =>
-                'Creación de Brand Kit',
-            'social_normalization' =>
-                'Normalización de redes sociales',
-            'commercial_documents' =>
-                'Adaptación de documentos comerciales',
-            'web_application' =>
-                'Aplicación en presencia web',
+            'positioning_refinement' => 'Refinamiento de posicionamiento',
+            'visual_identity_update' => 'Actualización de identidad visual',
+            'brand_kit' => 'Creación de Brand Kit',
+            'social_normalization' => 'Normalización de redes sociales',
+            'commercial_documents' => 'Adaptación de documentos comerciales',
+            'web_application' => 'Aplicación en presencia web',
         ];
 
         foreach ($definitions as $key => $title) {

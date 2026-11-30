@@ -1,38 +1,32 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Calendar\IcsFeedController;
 /** LaudaERP Controllers */
 
-use App\Http\Controllers\LaudaErp\LaudaErpDashboardController;
-use App\Http\Controllers\LaudaErp\ServiceLaunchController;
-
-use App\Http\Controllers\LaudaErp\DgiiCertificationController;
+use App\Http\Controllers\LaudaErp\ApiFacturacionController;
+use App\Http\Controllers\LaudaErp\Crm\CrmActivityController;
+use App\Http\Controllers\LaudaErp\Crm\CrmContactController;
+use App\Http\Controllers\LaudaErp\Crm\CrmController;
+use App\Http\Controllers\LaudaErp\Crm\CrmCustomerController;
+use App\Http\Controllers\LaudaErp\Crm\CrmLeadController;
+use App\Http\Controllers\LaudaErp\Crm\CrmOpportunityController;
 use App\Http\Controllers\LaudaErp\DgiiCertificateController;
 use App\Http\Controllers\LaudaErp\DgiiCertificateToolsController;
+use App\Http\Controllers\LaudaErp\DgiiCertificationController;
 use App\Http\Controllers\LaudaErp\DgiiEndpointsController;
-use App\Http\Controllers\LaudaErp\DgiiTokenController;
 use App\Http\Controllers\LaudaErp\DgiiTokenAutoController;
+use App\Http\Controllers\LaudaErp\DgiiTokenController;
 use App\Http\Controllers\LaudaErp\DgiiXmlSendController;
 use App\Http\Controllers\LaudaErp\DgiiXmlSignController;
-
+use App\Http\Controllers\LaudaErp\FiscalCalendarController;
+use App\Http\Controllers\LaudaErp\FiscalComplianceController;
+use App\Http\Controllers\LaudaErp\FiscalDocumentController;
+use App\Http\Controllers\LaudaErp\ServiceLaunchController;
 use App\Http\Controllers\LaudaErp\Wrapper\AcecfExcelToXmlController;
 use App\Http\Controllers\LaudaErp\Wrapper\ExcelToXmlController;
 use App\Http\Controllers\LaudaErp\Wrapper\RfceExcelToXmlController;
-
-use App\Http\Controllers\LaudaErp\FiscalDocumentController;
-use App\Http\Controllers\LaudaErp\FiscalCalendarController;
-use App\Http\Controllers\LaudaErp\FiscalComplianceController;
-use App\Http\Controllers\LaudaErp\ApiFacturacionController;
-use App\Http\Controllers\LaudaErp\Crm\CrmController;
-use App\Http\Controllers\LaudaErp\Crm\CrmCustomerController;
-use App\Http\Controllers\LaudaErp\Crm\CrmContactController;
-use App\Http\Controllers\LaudaErp\Crm\CrmLeadController;
-use App\Http\Controllers\LaudaErp\Crm\CrmOpportunityController;
-use App\Http\Controllers\LaudaErp\Crm\CrmActivityController;
-
-use App\Http\Controllers\LaudaErp\Support\ErpSupportController;
-use App\Http\Controllers\Calendar\IcsFeedController;
+use App\Http\Middleware\EnsureFiscalToolAccess;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,19 +43,18 @@ Route::get('/erp/calendar/ics/{company:slug}/{token}.ics', [IcsFeedController::c
     ->where('token', '[A-Za-z0-9]{64}')
     ->name('calendar.ics');
 
+Route::get('/erp', fn () => redirect()->route('app.gateway'))->name('erp.dashboard');
+
 /*
 |--------------------------------------------------------------------------
-| ✅ LaudaERP (Dashboard / App)
+| Herramientas internas y acceso a servicios
 |--------------------------------------------------------------------------
-| IMPORTANTE: NO va bajo /subscriber. Es su app: /erp
 */
 
 Route::middleware(['auth', 'verified', 'role:subscriber', 'erp.access'])
     ->prefix('erp')
     ->name('erp.')
     ->group(function () {
-
-        Route::get('/', LaudaErpDashboardController::class)->name('dashboard');
 
         /*
 |--------------------------------------------------------------------------
@@ -140,7 +133,7 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'erp.access'])
             |--------------------------------------------------------------------------
             */
             Route::prefix('calendario-fiscal')
-                ->middleware('entitled:calendario-fiscal')
+                ->middleware(EnsureFiscalToolAccess::class.':calendario')
                 ->name('calendario-fiscal.')
                 ->group(function () {
                     Route::get('/', [FiscalCalendarController::class, 'index'])->name('index');
@@ -152,7 +145,7 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'erp.access'])
             |--------------------------------------------------------------------------
             */
             Route::prefix('cumplimiento-fiscal')
-                ->middleware('entitled:cumplimiento-fiscal')
+                ->middleware(EnsureFiscalToolAccess::class.':cumplimiento_fiscal')
                 ->name('cumplimiento-fiscal.')
                 ->group(function () {
                     Route::get('/', [FiscalComplianceController::class, 'index'])->name('index');
@@ -167,7 +160,7 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'erp.access'])
             | - y también existe el suite/parent: api-facturacion-electronica
             | => permitimos cualquiera de los 2
             */
-            Route::prefix('api-facturacion')->name('api-facturacion.')->group(function () {
+            Route::prefix('api-facturacion')->middleware(EnsureFiscalToolAccess::class.':facturacion')->name('api-facturacion.')->group(function () {
 
                 // Landing del padre
                 Route::get('/', [ApiFacturacionController::class, 'index'])
@@ -201,7 +194,7 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'erp.access'])
             | también debe pasar.
             */
             Route::prefix('certificacion-emisor')
-                ->middleware('service.entitled:certificacion-emisor-electronico|api-facturacion-electronica')
+                ->middleware(EnsureFiscalToolAccess::class.':certificacion')
                 ->name('certificacion-emisor.')
                 ->group(function () {
 
@@ -265,18 +258,5 @@ Route::middleware(['auth', 'verified', 'role:subscriber', 'erp.access'])
                         });
                     });
                 });
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | ✅ Support
-        |--------------------------------------------------------------------------
-        */
-        Route::prefix('support')->name('support.')->group(function () {
-            Route::get('/', [ErpSupportController::class, 'index'])->name('index');
-            Route::post('/tickets', [ErpSupportController::class, 'storeTicket'])->name('tickets.store');
-            Route::get('/tickets/{ticket}', [ErpSupportController::class, 'showTicket'])->name('tickets.show');
-            Route::post('/tickets/{ticket}/messages', [ErpSupportController::class, 'storeMessage'])->name('tickets.messages.store');
-            Route::post('/faq/{faqItem}/vote', [ErpSupportController::class, 'voteFaq'])->name('faq.vote');
         });
     });

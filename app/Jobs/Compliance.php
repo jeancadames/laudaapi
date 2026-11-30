@@ -22,7 +22,9 @@ class GenerateObligationInstancesForCompany implements ShouldQueue
     public function handle(DueDateEngine $engine): void
     {
         $company = DB::table('companies')->where('id', $this->companyId)->first();
-        if (!$company) return;
+        if (! $company) {
+            return;
+        }
 
         $settings = DB::table('company_compliance_settings')
             ->where('company_id', $this->companyId)
@@ -59,7 +61,7 @@ class GenerateObligationInstancesForCompany implements ShouldQueue
 
             foreach ($tenantObligations as $row) {
                 $template = [
-                    'id' => (int)$row->template_id,
+                    'id' => (int) $row->template_id,
                     'code' => $row->code,
                     'name' => $row->name,
                     'frequency' => $row->frequency,
@@ -67,16 +69,22 @@ class GenerateObligationInstancesForCompany implements ShouldQueue
                 ];
 
                 // MVP: monthly only
-                if (($template['frequency'] ?? null) !== 'monthly') continue;
+                if (($template['frequency'] ?? null) !== 'monthly') {
+                    continue;
+                }
 
                 for ($i = 0; $i < $totalMonths; $i++) {
                     $periodStart = $first->addMonthsNoOverflow($i)->startOfMonth();
-                    $periodEnd   = $periodStart->endOfMonth();
-                    $periodKey   = $periodStart->format('Y-m');
+                    $periodEnd = $periodStart->endOfMonth();
+                    $periodKey = $periodStart->format('Y-m');
 
                     // starts_on / ends_on gates
-                    if ($row->starts_on && $periodStart->lt(CarbonImmutable::parse($row->starts_on))) continue;
-                    if ($row->ends_on && $periodStart->gt(CarbonImmutable::parse($row->ends_on))) continue;
+                    if ($row->starts_on && $periodStart->lt(CarbonImmutable::parse($row->starts_on))) {
+                        continue;
+                    }
+                    if ($row->ends_on && $periodStart->gt(CarbonImmutable::parse($row->ends_on))) {
+                        continue;
+                    }
 
                     $due = $engine->computeDueDate($template, $companyCtx, $periodKey, $periodStart);
 
@@ -84,11 +92,11 @@ class GenerateObligationInstancesForCompany implements ShouldQueue
 
                     DB::table('obligation_instances')->updateOrInsert(
                         [
-                            'tenant_obligation_id' => (int)$row->tenant_obligation_id,
+                            'tenant_obligation_id' => (int) $row->tenant_obligation_id,
                             'period_key' => $periodKey,
                         ],
                         [
-                            'company_id' => (int)$row->company_id,
+                            'company_id' => (int) $row->company_id,
                             'period_start' => $periodStart->toDateString(),
                             'period_end' => $periodEnd->toDateString(),
                             'due_date' => $due->toDateString(),

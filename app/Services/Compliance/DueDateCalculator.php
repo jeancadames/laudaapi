@@ -32,7 +32,7 @@ class DueDateCalculator
         string $periodKey,
         CarbonImmutable $periodStart
     ): CarbonImmutable {
-        $tz = (string)($company['timezone'] ?? 'UTC');
+        $tz = (string) ($company['timezone'] ?? 'UTC');
         $dueLocal = $this->computeDueDate($template, $company, $periodKey, $periodStart)
             ->setTimezone($tz)
             ->startOfDay();

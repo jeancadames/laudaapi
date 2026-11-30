@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Company;
 use App\Models\Subscription;
+use App\Services\Subscribers\CompanyContextResolver;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -12,22 +12,13 @@ class EnsureActiveSubscription
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if (!$user) abort(403);
-
-        // Resolver company (mismo patrón que dashboard)
-        $company = null;
-
-        if (!empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-        if (!$company) {
-            $company = Company::query()->where('owner_user_id', $user->id)->first();
-        }
-        if (!$company && !empty($user->subscriber_id)) {
-            $company = Company::query()->where('subscriber_id', $user->subscriber_id)->first();
+        if (! $user) {
+            abort(403);
         }
 
-        if (!$company || !$company->subscriber_id) {
+        $company = app(CompanyContextResolver::class)->resolve($user);
+
+        if (! $company || ! $company->subscriber_id) {
             abort(403, 'No tienes compañía/suscriptor asignado.');
         }
 
@@ -61,7 +52,7 @@ class EnsureActiveSubscription
             })
             ->exists();
 
-        if (!$allowed) {
+        if (! $allowed) {
             abort(403, 'Requiere una suscripción activa o un trial vigente para seleccionar servicios.');
         }
 

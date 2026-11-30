@@ -13,7 +13,7 @@ class DiagnosisDetailedRoadmapCommercialServiceTest extends TestCase
     public function test_full_price_uses_percentage_tax_rate(): void
     {
         $snapshot = (
-            new DiagnosisDetailedRoadmapCommercialService()
+            new DiagnosisDetailedRoadmapCommercialService
         )->commercialSnapshot(
             null,
             CarbonImmutable::parse(
@@ -70,7 +70,7 @@ class DiagnosisDetailedRoadmapCommercialServiceTest extends TestCase
             );
 
         $snapshot = (
-            new DiagnosisDetailedRoadmapCommercialService()
+            new DiagnosisDetailedRoadmapCommercialService
         )->commercialSnapshot(
             $source,
             $paidAt->addDays(30)
@@ -119,7 +119,7 @@ class DiagnosisDetailedRoadmapCommercialServiceTest extends TestCase
             );
 
         $snapshot = (
-            new DiagnosisDetailedRoadmapCommercialService()
+            new DiagnosisDetailedRoadmapCommercialService
         )->commercialSnapshot(
             $source,
             $paidAt
@@ -155,11 +155,10 @@ class DiagnosisDetailedRoadmapCommercialServiceTest extends TestCase
         );
 
         $source =
-            new DiagnosisExpandedReportOrder();
+            new DiagnosisExpandedReportOrder;
 
         $source->forceFill([
-            'status' =>
-                DiagnosisExpandedReportOrder::STATUS_PAID,
+            'status' => DiagnosisExpandedReportOrder::STATUS_PAID,
             'paid_at' => $paidAt,
         ]);
 
@@ -176,7 +175,7 @@ class DiagnosisDetailedRoadmapCommercialServiceTest extends TestCase
         );
 
         $snapshot = (
-            new DiagnosisDetailedRoadmapCommercialService()
+            new DiagnosisDetailedRoadmapCommercialService
         )->commercialSnapshot(
             $source,
             $paidAt->addDay()
@@ -196,11 +195,10 @@ class DiagnosisDetailedRoadmapCommercialServiceTest extends TestCase
         CarbonImmutable $paidAt
     ): DiagnosisExpandedReportOrder {
         $source =
-            new DiagnosisExpandedReportOrder();
+            new DiagnosisExpandedReportOrder;
 
         $source->forceFill([
-            'status' =>
-                DiagnosisExpandedReportOrder::STATUS_PAID,
+            'status' => DiagnosisExpandedReportOrder::STATUS_PAID,
             'paid_at' => $paidAt,
         ]);
 

@@ -6,13 +6,12 @@ use App\Services\Diagnosis\DataTransformationBiSqlServerExtractionAssistant;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-final class DataTransformationBiSqlServerExtractionAssistantTest
-    extends TestCase
+final class DataTransformationBiSqlServerExtractionAssistantTest extends TestCase
 {
     public function test_it_generates_select_from_create_table(): void
     {
         $service =
-            new DataTransformationBiSqlServerExtractionAssistant();
+            new DataTransformationBiSqlServerExtractionAssistant;
 
         $result =
             $service->preview(
@@ -68,7 +67,7 @@ SQL,
     public function test_it_accepts_simple_field_type_lines(): void
     {
         $service =
-            new DataTransformationBiSqlServerExtractionAssistant();
+            new DataTransformationBiSqlServerExtractionAssistant;
 
         $result =
             $service->preview(
@@ -96,7 +95,7 @@ TEXT
     public function test_it_deduplicates_fields_case_insensitively(): void
     {
         $service =
-            new DataTransformationBiSqlServerExtractionAssistant();
+            new DataTransformationBiSqlServerExtractionAssistant;
 
         $result =
             $service->preview(
@@ -118,7 +117,7 @@ TEXT
     public function test_it_quotes_sql_server_identifiers(): void
     {
         $service =
-            new DataTransformationBiSqlServerExtractionAssistant();
+            new DataTransformationBiSqlServerExtractionAssistant;
 
         $result =
             $service->preview(
@@ -139,7 +138,7 @@ TEXT
     public function test_it_rejects_executable_mutation_sql(): void
     {
         $service =
-            new DataTransformationBiSqlServerExtractionAssistant();
+            new DataTransformationBiSqlServerExtractionAssistant;
 
         $this->expectException(
             ValidationException::class
@@ -158,7 +157,7 @@ SQL
     public function test_it_rejects_empty_structure(): void
     {
         $service =
-            new DataTransformationBiSqlServerExtractionAssistant();
+            new DataTransformationBiSqlServerExtractionAssistant;
 
         $this->expectException(
             ValidationException::class
@@ -174,7 +173,7 @@ SQL
     public function test_it_returns_csv_and_xlsx_export_guidance(): void
     {
         $service =
-            new DataTransformationBiSqlServerExtractionAssistant();
+            new DataTransformationBiSqlServerExtractionAssistant;
 
         $result =
             $service->preview(

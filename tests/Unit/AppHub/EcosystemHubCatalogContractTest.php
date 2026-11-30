@@ -11,7 +11,7 @@ class EcosystemHubCatalogContractTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    public function test_identity_group_contains_presence_social_and_crm(): void
+    public function test_identity_group_contains_presence_social_crm_and_assistant(): void
     {
         $catalog = require $this->root()
             .'/config/ecosystem_hub.php';
@@ -26,7 +26,7 @@ class EcosystemHubCatalogContractTest extends TestCase
         );
 
         $this->assertSame(
-            ['digital_presence', 'social', 'crm'],
+            ['digital_presence', 'social', 'asistente', 'crm'],
             array_keys($group['solutions'])
         );
 

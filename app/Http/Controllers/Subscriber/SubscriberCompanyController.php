@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SyncObligationInstancesForCompany;
 use App\Models\Company;
 use App\Models\CompanyTaxProfile;
-use App\Services\Companies\CentralCompanyProfileService;
 use App\Services\AuditService;
+use App\Services\Companies\CentralCompanyProfileService;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +87,7 @@ class SubscriberCompanyController extends Controller
             });
 
             Cache::forget(
-                "subscriber.dashboard.stats.company."
+                'subscriber.dashboard.stats.company.'
                 ."{$company->id}.user.{$user->id}"
             );
 
@@ -123,15 +124,17 @@ class SubscriberCompanyController extends Controller
         $user = $request->user();
         abort_unless($user, 403);
 
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) return back()->with('error', 'No tienes empresa asignada todavía.');
+        $company = app(CompanyContextResolver::class)->resolve($user);
+        if (! $company) {
+            return back()->with('error', 'No tienes empresa asignada todavía.');
+        }
 
         $hasCompliance =
             Schema::hasTable('compliance_obligation_templates') &&
             Schema::hasTable('tenant_obligations') &&
             Schema::hasTable('company_tax_profiles');
 
-        if (!$hasCompliance) {
+        if (! $hasCompliance) {
             return back()->with('error', 'Compliance no está instalado (faltan tablas).');
         }
 
@@ -144,18 +147,18 @@ class SubscriberCompanyController extends Controller
         ]);
 
         foreach ($payload['items'] as $it) {
-            if (!empty($it['starts_on']) && !empty($it['ends_on']) && $it['starts_on'] > $it['ends_on']) {
+            if (! empty($it['starts_on']) && ! empty($it['ends_on']) && $it['starts_on'] > $it['ends_on']) {
                 return back()->with('error', 'En Cumplimiento: "Desde" no puede ser mayor que "Hasta".');
             }
         }
 
         $profile = CompanyTaxProfile::query()->where('company_id', $company->id)->first();
-        $country = strtoupper((string)($profile?->country_code ?: 'DO'));
+        $country = strtoupper((string) ($profile?->country_code ?: 'DO'));
 
         // De-dupe por template_id (último gana)
         $byTpl = [];
         foreach ($payload['items'] as $it) {
-            $byTpl[(int)$it['template_id']] = $it;
+            $byTpl[(int) $it['template_id']] = $it;
         }
         $templateIds = array_keys($byTpl);
 
@@ -165,7 +168,7 @@ class SubscriberCompanyController extends Controller
             ->where('country_code', $country)
             ->whereIn('id', $templateIds)
             ->pluck('id')
-            ->map(fn($x) => (int)$x)
+            ->map(fn ($x) => (int) $x)
             ->values()
             ->all();
 
@@ -175,24 +178,28 @@ class SubscriberCompanyController extends Controller
         $rows = [];
 
         foreach ($byTpl as $tplId => $it) {
-            if (!isset($validSet[$tplId])) continue;
+            if (! isset($validSet[$tplId])) {
+                continue;
+            }
 
             $rows[] = [
-                'company_id'   => (int)$company->id,
-                'template_id'  => (int)$tplId,
-                'public_id'    => (string) Str::ulid(),
-                'enabled'      => (bool)$it['enabled'] ? 1 : 0,
-                'starts_on'    => $it['starts_on'] ?? null,
-                'ends_on'      => $it['ends_on'] ?? null,
+                'company_id' => (int) $company->id,
+                'template_id' => (int) $tplId,
+                'public_id' => (string) Str::ulid(),
+                'enabled' => (bool) $it['enabled'] ? 1 : 0,
+                'starts_on' => $it['starts_on'] ?? null,
+                'ends_on' => $it['ends_on'] ?? null,
                 'owner_user_id' => null,
-                'updated_at'   => $now,
-                'created_at'   => $now,
+                'updated_at' => $now,
+                'created_at' => $now,
             ];
         }
 
         try {
             DB::transaction(function () use ($rows) {
-                if (count($rows) === 0) return;
+                if (count($rows) === 0) {
+                    return;
+                }
 
                 DB::table('tenant_obligations')->upsert(
                     $rows,
@@ -203,7 +210,7 @@ class SubscriberCompanyController extends Controller
 
             // ✅ Si queue=database, esto queda ENCOLADO (requiere worker corriendo).
             // Si queue=sync, se ejecuta inmediatamente.
-            SyncObligationInstancesForCompany::dispatch((int)$company->id, 18, 3, 7);
+            SyncObligationInstancesForCompany::dispatch((int) $company->id, 18, 3, 7);
 
             AuditService::log('subscriber_company_obligations_upserted', null, [
                 'company_id' => $company->id,
@@ -220,7 +227,8 @@ class SubscriberCompanyController extends Controller
             return back()->with('success', $msg);
         } catch (\Throwable $e) {
             report($e);
-            return back()->with('error', 'No se pudo guardar Cumplimiento: ' . $e->getMessage());
+
+            return back()->with('error', 'No se pudo guardar Cumplimiento: '.$e->getMessage());
         }
     }
 
@@ -232,7 +240,9 @@ class SubscriberCompanyController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if ($profile) return $profile;
+            if ($profile) {
+                return $profile;
+            }
 
             $profile = CompanyTaxProfile::create([
                 'company_id' => $company->id,
@@ -266,9 +276,11 @@ class SubscriberCompanyController extends Controller
             Schema::hasTable('compliance_obligation_templates') &&
             Schema::hasTable('tenant_obligations');
 
-        if (!$hasCompliance) return [$complianceCatalog, $companyObligations];
+        if (! $hasCompliance) {
+            return [$complianceCatalog, $companyObligations];
+        }
 
-        $country = strtoupper((string)($countryCode ?: 'DO'));
+        $country = strtoupper((string) ($countryCode ?: 'DO'));
 
         $complianceCatalog = DB::table('compliance_obligation_templates as tpl')
             ->join('tax_authorities as auth', 'auth.id', '=', 'tpl.authority_id')
@@ -292,21 +304,21 @@ class SubscriberCompanyController extends Controller
                 'auth.code as authority_code',
                 'auth.name as authority_name',
             ])
-            ->map(fn($r) => [
-                'id' => (int)$r->id,
-                'country_code' => (string)$r->country_code,
-                'code' => (string)$r->code,
-                'name' => (string)$r->name,
+            ->map(fn ($r) => [
+                'id' => (int) $r->id,
+                'country_code' => (string) $r->country_code,
+                'code' => (string) $r->code,
+                'name' => (string) $r->name,
                 'description' => $r->description,
-                'frequency' => (string)$r->frequency,
+                'frequency' => (string) $r->frequency,
                 'due_rule' => $r->due_rule,
                 'default_reminders' => $r->default_reminders,
                 'official_ref_url' => $r->official_ref_url,
-                'version' => (int)$r->version,
-                'active' => (bool)$r->active,
-                'authority_id' => (int)$r->authority_id,
-                'authority_code' => (string)$r->authority_code,
-                'authority_name' => (string)$r->authority_name,
+                'version' => (int) $r->version,
+                'active' => (bool) $r->active,
+                'authority_id' => (int) $r->authority_id,
+                'authority_code' => (string) $r->authority_code,
+                'authority_name' => (string) $r->authority_name,
             ])
             ->values()
             ->all();
@@ -314,12 +326,12 @@ class SubscriberCompanyController extends Controller
         $companyObligations = DB::table('tenant_obligations')
             ->where('company_id', $companyId)
             ->get(['template_id', 'enabled', 'starts_on', 'ends_on', 'owner_user_id', 'reminders', 'overrides'])
-            ->map(fn($o) => [
-                'template_id' => (int)$o->template_id,
-                'enabled' => (bool)$o->enabled,
-                'starts_on' => $o->starts_on ? (string)$o->starts_on : null,
-                'ends_on' => $o->ends_on ? (string)$o->ends_on : null,
-                'owner_user_id' => $o->owner_user_id ? (int)$o->owner_user_id : null,
+            ->map(fn ($o) => [
+                'template_id' => (int) $o->template_id,
+                'enabled' => (bool) $o->enabled,
+                'starts_on' => $o->starts_on ? (string) $o->starts_on : null,
+                'ends_on' => $o->ends_on ? (string) $o->ends_on : null,
+                'owner_user_id' => $o->owner_user_id ? (int) $o->owner_user_id : null,
                 'reminders' => $o->reminders,
                 'overrides' => $o->overrides,
             ])
@@ -333,7 +345,7 @@ class SubscriberCompanyController extends Controller
     {
         $country = strtoupper(trim($countryCode ?: 'DO'));
 
-        if (!Schema::hasTable('fiscal_year_end_catalog')) {
+        if (! Schema::hasTable('fiscal_year_end_catalog')) {
             return null;
         }
 
@@ -347,7 +359,9 @@ class SubscriberCompanyController extends Controller
                 ->value('id');
         }
 
-        if ($validId) return (int)$validId;
+        if ($validId) {
+            return (int) $validId;
+        }
 
         // fallback a 31/12 si existe en el país
         $fallback = DB::table('fiscal_year_end_catalog')
@@ -357,31 +371,6 @@ class SubscriberCompanyController extends Controller
             ->where('active', 1)
             ->value('id');
 
-        return $fallback ? (int)$fallback : null;
-    }
-    private function resolveCompanyForUser(int $userId, $userCompanyId, $userSubscriberId): ?Company
-    {
-        if (!empty($userCompanyId)) {
-            $c = Company::query()->find((int)$userCompanyId);
-            if ($c) return $c;
-        }
-
-        $c = Company::query()->where('owner_user_id', $userId)->first();
-        if ($c) return $c;
-
-        $subscriberId = (int) DB::table('subscriber_user')
-            ->where('user_id', $userId)
-            ->where('active', 1)
-            ->value('subscriber_id');
-
-        if ($subscriberId <= 0 && !empty($userSubscriberId)) {
-            $subscriberId = (int)$userSubscriberId;
-        }
-
-        if ($subscriberId > 0) {
-            return Company::query()->where('subscriber_id', $subscriberId)->first();
-        }
-
-        return null;
+        return $fallback ? (int) $fallback : null;
     }
 }

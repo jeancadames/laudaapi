@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetMappingUiContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetMappingUiContractTest extends TestCase
 {
     private string $source;
 
@@ -36,10 +35,9 @@ final class DataTransformationBiSourceAssetMappingUiContractTest
                 'function validateDynamicSourceMapping(',
                 'Marcar listo para validar',
                 'Validar mapeo',
-                "/ready`",
-                "/validate`",
-            ]
-            as $required
+                '/ready`',
+                '/validate`',
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -59,8 +57,7 @@ final class DataTransformationBiSourceAssetMappingUiContractTest
             [
                 "'draft'",
                 "'blocked'",
-            ]
-            as $state
+            ] as $state
         ) {
             self::assertStringContainsString(
                 $state,
@@ -89,8 +86,7 @@ final class DataTransformationBiSourceAssetMappingUiContractTest
                 'payload.workspace',
                 'dynamicSourceMappingWorkspace.value =',
                 'hydrateDynamicSourceMappingDecisions(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -105,10 +101,9 @@ final class DataTransformationBiSourceAssetMappingUiContractTest
             [
                 "mapping.status = 'ready'",
                 "mapping.status = 'validated'",
-                "mapping.status = \"ready\"",
-                "mapping.status = \"validated\"",
-            ]
-            as $forbidden
+                'mapping.status = "ready"',
+                'mapping.status = "validated"',
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -126,8 +121,7 @@ final class DataTransformationBiSourceAssetMappingUiContractTest
                 'execution_started',
                 'DataTransformationBiNormalizedRow',
                 'materialize',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

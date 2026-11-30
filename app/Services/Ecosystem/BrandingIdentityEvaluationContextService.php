@@ -11,8 +11,7 @@ final class BrandingIdentityEvaluationContextService
 
     public function __construct(
         private readonly BrandingIdentityPlanContextService $planContext
-    ) {
-    }
+    ) {}
 
     public function forActivation(
         TransformationCapabilityActivation $activation
@@ -65,120 +64,96 @@ final class BrandingIdentityEvaluationContextService
         }
 
         return [
-            'generation_mode' =>
-                self::GENERATION_MODE,
+            'generation_mode' => self::GENERATION_MODE,
 
             'company' => [
-                'id' =>
-                    (int) $activation->company_id,
+                'id' => (int) $activation->company_id,
 
-                'name' =>
-                    $activation->company?->name,
+                'name' => $activation->company?->name,
 
-                'slug' =>
-                    $activation->company?->slug,
+                'slug' => $activation->company?->slug,
             ],
 
-            'assessment' =>
-                $assessment
+            'assessment' => $assessment
                     ? [
-                        'id' =>
-                            (int) $assessment->id,
+                        'id' => (int) $assessment->id,
 
-                        'organization_name' =>
-                            $assessment->organization_name,
+                        'organization_name' => $assessment->organization_name,
 
-                        'status' =>
-                            $assessment->status,
+                        'status' => $assessment->status,
 
-                        'review_summary' =>
-                            $assessment->review_summary,
+                        'review_summary' => $assessment->review_summary,
 
-                        'review_priorities' =>
-                            is_array(
-                                $assessment
-                                    ->review_priorities
-                            )
+                        'review_priorities' => is_array(
+                            $assessment
+                                ->review_priorities
+                        )
                                 ? $assessment
                                     ->review_priorities
                                 : [],
 
-                        'business_activity_type' =>
-                            $assessment
-                                ->business_activity_type,
+                        'business_activity_type' => $assessment
+                            ->business_activity_type,
 
-                        'business_sector' =>
-                            $assessment
-                                ->business_sector,
+                        'business_sector' => $assessment
+                            ->business_sector,
 
-                        'customer_market' =>
-                            $assessment
-                                ->customer_market,
+                        'customer_market' => $assessment
+                            ->customer_market,
 
-                        'sales_channels' =>
-                            is_array(
-                                $assessment
-                                    ->sales_channels
-                            )
+                        'sales_channels' => is_array(
+                            $assessment
+                                ->sales_channels
+                        )
                                 ? $assessment
                                     ->sales_channels
                                 : [],
 
-                        'business_activity_description' =>
-                            $assessment
-                                ->business_activity_description,
+                        'business_activity_description' => $assessment
+                            ->business_activity_description,
 
-                        'dimension_scores' =>
-                            is_array(
-                                $assessment
-                                    ->dimension_scores
-                            )
+                        'dimension_scores' => is_array(
+                            $assessment
+                                ->dimension_scores
+                        )
                                 ? $assessment
                                     ->dimension_scores
                                 : [],
 
-                        'maturity_score' =>
-                            $assessment
-                                ->maturity_score,
+                        'maturity_score' => $assessment
+                            ->maturity_score,
 
-                        'capacity_score' =>
-                            $assessment
-                                ->capacity_score,
+                        'capacity_score' => $assessment
+                            ->capacity_score,
 
-                        'urgency_score' =>
-                            $assessment
-                                ->urgency_score,
+                        'urgency_score' => $assessment
+                            ->urgency_score,
                     ]
                     : null,
 
-            'roadmap' =>
-                $roadmap !== []
+            'roadmap' => $roadmap !== []
                     ? [
-                        'recommended' =>
-                            (bool) (
-                                $roadmap[
-                                    'recommended'
-                                ]
-                                ?? false
-                            ),
-
-                        'recommendation_basis' =>
+                        'recommended' => (bool) (
                             $roadmap[
-                                'recommendation_basis'
+                                'recommended'
                             ]
-                            ?? null,
+                            ?? false
+                        ),
+
+                        'recommendation_basis' => $roadmap[
+                            'recommendation_basis'
+                        ]
+                        ?? null,
                     ]
                     : null,
 
-            'plan_context' =>
-                $plan,
+            'plan_context' => $plan,
 
-            'sources' =>
-                array_values(
-                    array_unique(
-                        $sources
-                    )
-                ),
+            'sources' => array_values(
+                array_unique(
+                    $sources
+                )
+            ),
         ];
     }
 }

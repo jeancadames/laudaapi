@@ -4,8 +4,7 @@ namespace Tests\Unit\AppHub;
 
 use PHPUnit\Framework\TestCase;
 
-final class SubscriberDashboardTransformation360JourneyContractTest
-    extends TestCase
+final class SubscriberDashboardTransformation360JourneyContractTest extends TestCase
 {
     private function root(): string
     {
@@ -31,8 +30,8 @@ final class SubscriberDashboardTransformation360JourneyContractTest
             'diagnosis_expanded_reports',
             'diagnosis_detailed_roadmaps',
             'transformation_implementation_plans',
-            "'$.company_id'",
-            "'$.subscriber_id'",
+            'DiagnosisAssessment::forCompany($company)',
+            "where('meta->company_id', \$company->id)",
         ] as $token) {
             $this->assertStringContainsString(
                 $token,
@@ -46,10 +45,10 @@ final class SubscriberDashboardTransformation360JourneyContractTest
         $source = $this->service();
 
         foreach ([
-            '$company->owner_user_id',
+            "->where('subscribers.active', true)",
             "'subscriber_user'",
             "['owner', 'admin']",
-            "->where('active', 1)",
+            "->where('subscriber_user.active', 1)",
         ] as $token) {
             $this->assertStringContainsString(
                 $token,
@@ -89,12 +88,11 @@ final class SubscriberDashboardTransformation360JourneyContractTest
         }
     }
 
-    public function test_dashboard_distinguishes_free_deliverables_from_paid_execution(): void
+    public function test_transformation_page_distinguishes_free_deliverables_from_paid_execution(): void
     {
         $page = file_get_contents(
             $this->root()
-            .'/resources/js/pages/Subscriber/'
-            .'Dashboard.vue'
+            .'/resources/js/pages/App/Transformation360.vue'
         );
 
         $normalized = preg_replace(
@@ -106,67 +104,12 @@ final class SubscriberDashboardTransformation360JourneyContractTest
         $this->assertIsString($normalized);
 
         $this->assertStringContainsString(
-            'Informe Ampliado, Roadmap Detallado y Plan de Implementación son entregables gratuitos.',
+            'Informe Ampliado, Roadmap Detallado y Plan de Implementación son entregables gratuitos del recorrido consultivo.',
             $normalized
         );
         $this->assertStringContainsString(
-            'La contratación de apoyo para ejecutar el Plan se gestiona en un proceso separado.',
+            'La contratación de apoyo para ejecutar el Plan se gestiona fuera de estas etapas.',
             $normalized
-        );
-    }
-
-    public function test_dashboard_renders_the_four_consultive_stages(): void
-    {
-        $page = file_get_contents(
-            $this->root()
-            .'/resources/js/pages/Subscriber/'
-            .'Dashboard.vue'
-        );
-
-        foreach ([
-            'Transformación Digital 360',
-            'transformation360.stages',
-            'Borrador privado de LAUDA',
-            'v-for="(stage, index) in transformation360.stages"',
-            'xl:grid-cols-4',
-            '{{ stage.label }}',
-        ] as $token) {
-            $this->assertStringContainsString(
-                $token,
-                $page
-            );
-        }
-    }
-
-    public function test_t360_state_is_loaded_outside_dashboard_cache(): void
-    {
-        $controller = file_get_contents(
-            $this->root()
-            .'/app/Http/Controllers/Subscriber/'
-            .'SubscriberDashboardController.php'
-        );
-
-        $cachePosition = strpos(
-            $controller,
-            'Cache::remember('
-        );
-
-        $t360Position = strpos(
-            $controller,
-            "\$stats['transformation360']"
-        );
-
-        $this->assertNotFalse(
-            $cachePosition
-        );
-
-        $this->assertNotFalse(
-            $t360Position
-        );
-
-        $this->assertGreaterThan(
-            $cachePosition,
-            $t360Position
         );
     }
 

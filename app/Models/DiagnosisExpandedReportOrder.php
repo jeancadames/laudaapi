@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DiagnosisExpandedReportOrder extends Model
 {
     public const STATUS_REQUESTED = 'requested';
+
     public const STATUS_INVOICED = 'invoiced';
+
     public const STATUS_PAID = 'paid';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     public const STATUSES = [

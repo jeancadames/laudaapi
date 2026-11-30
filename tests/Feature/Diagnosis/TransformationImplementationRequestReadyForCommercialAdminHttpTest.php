@@ -5,13 +5,11 @@ namespace Tests\Feature\Diagnosis;
 use App\Models\Company;
 use App\Models\DiagnosisAssessment;
 use App\Models\Subscriber;
+use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationPhaseCapability;
 use App\Models\TransformationImplementationPlan;
-use App\Models\User;
-use App\Services\Diagnosis\TransformationImplementationRequestDefinitionTenantDecisionService;
-use Illuminate\Auth\Access\AuthorizationException;
-use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationRequestEvent;
+use App\Models\User;
 use App\Services\Diagnosis\TransformationImplementationDefinitionAutogenerator;
 use App\Services\Diagnosis\TransformationImplementationRequestContract;
 use App\Services\Diagnosis\TransformationImplementationRequestDefinitionReviewService;
@@ -27,11 +25,10 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesDataTransformationBiSourceReadinessFixture;
 use Tests\TestCase;
 
-final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
-    extends TestCase
+final class TransformationImplementationRequestReadyForCommercialAdminHttpTest extends TestCase
 {
-    use DatabaseTransactions;
     use CreatesDataTransformationBiSourceReadinessFixture;
+    use DatabaseTransactions;
 
     protected function setUp(): void
     {
@@ -78,18 +75,15 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
 
         $admin =
             User::factory()->create([
-                'name' =>
-                    'F6D3C Admin LAUDA',
+                'name' => 'F6D3C Admin LAUDA',
 
-                'email' =>
-                    'f6d3c-admin-'
+                'email' => 'f6d3c-admin-'
                     .Str::lower(
                         Str::random(14)
                     )
                     .'@example.test',
 
-                'role' =>
-                    'admin',
+                'role' => 'admin',
             ]);
 
         /*
@@ -205,8 +199,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                         return array_merge(
                             $assignment,
                             [
-                                'responsible_party' =>
-                                    $parties[
+                                'responsible_party' => $parties[
                                         $index
                                         % count(
                                             $parties
@@ -240,28 +233,21 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                     $v1,
                     [
                         'responsibility_model' => [
-                            'assignments' =>
-                                $v1ReviewAssignments,
+                            'assignments' => $v1ReviewAssignments,
                         ],
 
                         'readiness' => [
-                            'scope_confirmed' =>
-                                true,
+                            'scope_confirmed' => true,
 
-                            'deliverables_confirmed' =>
-                                true,
+                            'deliverables_confirmed' => true,
 
-                            'dependencies_confirmed' =>
-                                true,
+                            'dependencies_confirmed' => true,
 
-                            'inputs_validated' =>
-                                true,
+                            'inputs_validated' => true,
 
-                            'accesses_validated' =>
-                                true,
+                            'accesses_validated' => true,
 
-                            'responsibilities_confirmed' =>
-                                true,
+                            'responsibilities_confirmed' => true,
                         ],
                     ],
                     $admin
@@ -325,8 +311,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             ->post(
                 $changesUrl,
                 [
-                    'reason' =>
-                        $tenantReason,
+                    'reason' => $tenantReason,
                 ]
             )
             ->assertRedirect(
@@ -353,8 +338,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.show',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
                 ]
             );
 
@@ -362,8 +346,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.revision.create',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
                 ]
             );
 
@@ -517,28 +500,22 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $v2->deliverables;
 
         $editedDeliverables[] = [
-            'id' =>
-                'f6d3c-revised-deliverable',
+            'id' => 'f6d3c-revised-deliverable',
 
-            'title' =>
-                'Matriz priorizada de homologación y calidad de datos',
+            'title' => 'Matriz priorizada de homologación y calidad de datos',
 
-            'description' =>
-                'Entregable agregado específicamente en la revisión V2 solicitada por la empresa.',
+            'description' => 'Entregable agregado específicamente en la revisión V2 solicitada por la empresa.',
         ];
 
         $editedDependencies =
             $v2->dependencies;
 
         $editedDependencies[] = [
-            'id' =>
-                'f6d3c-revised-dependency',
+            'id' => 'f6d3c-revised-dependency',
 
-            'title' =>
-                'Inventario confirmado de accesos técnicos del cliente',
+            'title' => 'Inventario confirmado de accesos técnicos del cliente',
 
-            'description' =>
-                'Dependencia precisada durante la revisión V2.',
+            'description' => 'Dependencia precisada durante la revisión V2.',
         ];
 
         $v2Assignments =
@@ -565,8 +542,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                         return array_merge(
                             $assignment,
                             [
-                                'responsible_party' =>
-                                    $index === 0
+                                'responsible_party' => $index === 0
                                         ? 'shared'
                                         : (
                                             $assignment[
@@ -581,38 +557,28 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                 ->all();
 
         $reviewPayload = [
-            'implementation_scope' =>
-                $editedScope,
+            'implementation_scope' => $editedScope,
 
-            'deliverables' =>
-                $editedDeliverables,
+            'deliverables' => $editedDeliverables,
 
-            'dependencies' =>
-                $editedDependencies,
+            'dependencies' => $editedDependencies,
 
             'responsibility_model' => [
-                'assignments' =>
-                    $editedAssignments,
+                'assignments' => $editedAssignments,
             ],
 
             'readiness' => [
-                'scope_confirmed' =>
-                    true,
+                'scope_confirmed' => true,
 
-                'deliverables_confirmed' =>
-                    true,
+                'deliverables_confirmed' => true,
 
-                'dependencies_confirmed' =>
-                    true,
+                'dependencies_confirmed' => true,
 
-                'inputs_validated' =>
-                    true,
+                'inputs_validated' => true,
 
-                'accesses_validated' =>
-                    true,
+                'accesses_validated' => true,
 
-                'responsibilities_confirmed' =>
-                    true,
+                'responsibilities_confirmed' => true,
             ],
         ];
 
@@ -626,11 +592,9 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.review',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
 
-                    'definition' =>
-                        $v2->id,
+                    'definition' => $v2->id,
                 ]
             );
 
@@ -638,11 +602,9 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.review',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
 
-                    'definition' =>
-                        $v1->id,
+                    'definition' => $v1->id,
                 ]
             );
 
@@ -655,63 +617,62 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
-                        )
-                        ->where(
-                            'definition.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'definition.version',
-                            2
-                        )
-                        ->where(
-                            'definition.status',
-                            TransformationImplementationDefinition::STATUS_DRAFT
-                        )
-                        ->where(
-                            'definition_review.implementation_scope',
-                            $v2->implementation_scope
-                        )
-                        ->where(
-                            'definition_review.deliverables',
-                            $v2->deliverables
-                        )
-                        ->where(
-                            'definition_review.dependencies',
-                            $v2->dependencies
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_id',
-                            (int) $v1->id
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_version',
-                            1
-                        )
-                        ->where(
-                            'definition_revision_context.current_definition_version',
-                            2
-                        )
-                        ->where(
-                            'definition_revision_context.tenant_change_reason',
-                            $tenantReason
-                        )
-                        ->where(
-                            'actions.can_review_definition',
-                            true
-                        )
-                        ->where(
-                            'actions.definition_review_endpoint',
-                            $v2ReviewUrl
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    )
+                    ->where(
+                        'definition.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'definition.version',
+                        2
+                    )
+                    ->where(
+                        'definition.status',
+                        TransformationImplementationDefinition::STATUS_DRAFT
+                    )
+                    ->where(
+                        'definition_review.implementation_scope',
+                        $v2->implementation_scope
+                    )
+                    ->where(
+                        'definition_review.deliverables',
+                        $v2->deliverables
+                    )
+                    ->where(
+                        'definition_review.dependencies',
+                        $v2->dependencies
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_id',
+                        (int) $v1->id
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_version',
+                        1
+                    )
+                    ->where(
+                        'definition_revision_context.current_definition_version',
+                        2
+                    )
+                    ->where(
+                        'definition_revision_context.tenant_change_reason',
+                        $tenantReason
+                    )
+                    ->where(
+                        'actions.can_review_definition',
+                        true
+                    )
+                    ->where(
+                        'actions.definition_review_endpoint',
+                        $v2ReviewUrl
+                    )
             );
 
         /*
@@ -837,8 +798,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
         $guards = [];
 
         foreach (
-            $guardTables
-            as $table
+            $guardTables as $table
         ) {
             if (
                 Schema::hasTable(
@@ -1056,8 +1016,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
         );
 
         foreach (
-            $normalizedAssignments
-            as $assignment
+            $normalizedAssignments as $assignment
         ) {
             $this->assertContains(
                 $assignment[
@@ -1280,24 +1239,21 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                                 );
 
                             return [
-                                'model_id' =>
-                                    (int) (
-                                        $audit->model_id
-                                        ?? 0
-                                    ),
+                                'model_id' => (int) (
+                                    $audit->model_id
+                                    ?? 0
+                                ),
 
-                                'data' =>
-                                    is_array(
-                                        $data
-                                    )
+                                'data' => is_array(
+                                    $data
+                                )
                                         ? $data
                                         : [],
                             ];
                         }
                     )
                     ->first(
-                        fn (array $audit): bool =>
-                            $audit[
+                        fn (array $audit): bool => $audit[
                                 'model_id'
                             ] === (int) $v2->id
                     );
@@ -1332,11 +1288,9 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.submit_tenant_review',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
 
-                    'definition' =>
-                        $v2->id,
+                    'definition' => $v2->id,
                 ]
             );
 
@@ -1349,67 +1303,66 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
-                        )
-                        ->where(
-                            'definition.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'definition.version',
-                            2
-                        )
-                        ->where(
-                            'definition.status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'definition_review.implementation_scope.revision_edit_note',
-                            'F6D3-C · Alcance ajustado según comentarios del tenant.'
-                        )
-                        ->where(
-                            'definition_review.deliverables',
-                            $editedDeliverables
-                        )
-                        ->where(
-                            'definition_review.dependencies',
-                            $editedDependencies
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_id',
-                            (int) $v1->id
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_version',
-                            1
-                        )
-                        ->where(
-                            'definition_revision_context.current_definition_version',
-                            2
-                        )
-                        ->where(
-                            'definition_revision_context.tenant_change_reason',
-                            $tenantReason
-                        )
-                        ->where(
-                            'actions.can_review_definition',
-                            true
-                        )
-                        ->where(
-                            'actions.can_submit_definition_for_tenant_review',
-                            true
-                        )
-                        ->where(
-                            'actions.definition_submit_tenant_review_endpoint',
-                            $submitV2Url
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    )
+                    ->where(
+                        'definition.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'definition.version',
+                        2
+                    )
+                    ->where(
+                        'definition.status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'definition_review.implementation_scope.revision_edit_note',
+                        'F6D3-C · Alcance ajustado según comentarios del tenant.'
+                    )
+                    ->where(
+                        'definition_review.deliverables',
+                        $editedDeliverables
+                    )
+                    ->where(
+                        'definition_review.dependencies',
+                        $editedDependencies
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_id',
+                        (int) $v1->id
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_version',
+                        1
+                    )
+                    ->where(
+                        'definition_revision_context.current_definition_version',
+                        2
+                    )
+                    ->where(
+                        'definition_revision_context.tenant_change_reason',
+                        $tenantReason
+                    )
+                    ->where(
+                        'actions.can_review_definition',
+                        true
+                    )
+                    ->where(
+                        'actions.can_submit_definition_for_tenant_review',
+                        true
+                    )
+                    ->where(
+                        'actions.definition_submit_tenant_review_endpoint',
+                        $submitV2Url
+                    )
             );
 
         /*
@@ -1452,8 +1405,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
          */
 
         foreach (
-            $guards
-            as $table => $before
+            $guards as $table => $before
         ) {
             $this->assertSame(
                 $before,
@@ -1463,7 +1415,6 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                 'Side effect no permitido en '.$table
             );
         }
-    
 
         /*
          * ==========================================================
@@ -1557,11 +1508,9 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.submit_tenant_review',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
 
-                    'definition' =>
-                        $v1->id,
+                    'definition' => $v1->id,
                 ]
             );
 
@@ -1575,8 +1524,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             ->post(
                 $submitV1Url,
                 [
-                    'notes' =>
-                        'F6-E3 · Intento stale contra V1.',
+                    'notes' => 'F6-E3 · Intento stale contra V1.',
                 ]
             )
             ->assertRedirect(
@@ -1651,11 +1599,9 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.submit_tenant_review',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
 
-                    'definition' =>
-                        $v2->id,
+                    'definition' => $v2->id,
                 ]
             );
 
@@ -1668,35 +1614,34 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
-                        )
-                        ->where(
-                            'definition.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'definition.version',
-                            2
-                        )
-                        ->where(
-                            'definition.status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'actions.can_submit_definition_for_tenant_review',
-                            true
-                        )
-                        ->where(
-                            'actions.definition_submit_tenant_review_endpoint',
-                            $submitV2Url
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    )
+                    ->where(
+                        'definition.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'definition.version',
+                        2
+                    )
+                    ->where(
+                        'definition.status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'actions.can_submit_definition_for_tenant_review',
+                        true
+                    )
+                    ->where(
+                        'actions.definition_submit_tenant_review_endpoint',
+                        $submitV2Url
+                    )
             );
 
         $resubmitNote =
@@ -1712,8 +1657,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             ->post(
                 $submitV2Url,
                 [
-                    'notes' =>
-                        $resubmitNote,
+                    'notes' => $resubmitNote,
                 ]
             )
             ->assertRedirect(
@@ -1998,27 +1942,26 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'App/DataTransformationBi'
-                        )
-                        ->where(
-                            'implementation_request.definition_review.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'implementation_request.definition_review.version',
-                            2
-                        )
-                        ->where(
-                            'implementation_request.definition_review.status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'implementation_request.definition_review.capability_key',
-                            'data_transformation_bi'
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'App/DataTransformationBi'
+                    )
+                    ->where(
+                        'implementation_request.definition_review.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'implementation_request.definition_review.version',
+                        2
+                    )
+                    ->where(
+                        'implementation_request.definition_review.status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'implementation_request.definition_review.capability_key',
+                        'data_transformation_bi'
+                    )
             );
 
         /*
@@ -2045,35 +1988,34 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'App/DataTransformationBi'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
-                        )
-                        ->where(
-                            'implementation_request.agreement_endpoint',
-                            $agreementUrl
-                        )
-                        ->where(
-                            'implementation_request.definition_review.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'implementation_request.definition_review.version',
-                            2
-                        )
-                        ->where(
-                            'implementation_request.definition_review.status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'implementation_request.definition_review.capability_key',
-                            'data_transformation_bi'
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'App/DataTransformationBi'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
+                    )
+                    ->where(
+                        'implementation_request.agreement_endpoint',
+                        $agreementUrl
+                    )
+                    ->where(
+                        'implementation_request.definition_review.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'implementation_request.definition_review.version',
+                        2
+                    )
+                    ->where(
+                        'implementation_request.definition_review.status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'implementation_request.definition_review.capability_key',
+                        'data_transformation_bi'
+                    )
             );
 
         /*
@@ -2641,35 +2583,34 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'App/DataTransformationBi'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
-                        )
-                        ->where(
-                            'implementation_request.agreement_endpoint',
-                            null
-                        )
-                        ->where(
-                            'implementation_request.changes_request_endpoint',
-                            null
-                        )
-                        ->where(
-                            'implementation_request.definition_review.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'implementation_request.definition_review.version',
-                            2
-                        )
-                        ->where(
-                            'implementation_request.definition_review.status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'App/DataTransformationBi'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+                    )
+                    ->where(
+                        'implementation_request.agreement_endpoint',
+                        null
+                    )
+                    ->where(
+                        'implementation_request.changes_request_endpoint',
+                        null
+                    )
+                    ->where(
+                        'implementation_request.definition_review.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'implementation_request.definition_review.version',
+                        2
+                    )
+                    ->where(
+                        'implementation_request.definition_review.status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
             );
 
         /*
@@ -2682,8 +2623,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.ready_for_commercial',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
                 ]
             );
 
@@ -2730,23 +2670,22 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
-                        )
-                        ->where(
-                            'actions.can_mark_ready_for_commercial',
-                            false
-                        )
-                        ->where(
-                            'actions.ready_for_commercial_endpoint',
-                            null
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+                    )
+                    ->where(
+                        'actions.can_mark_ready_for_commercial',
+                        false
+                    )
+                    ->where(
+                        'actions.ready_for_commercial_endpoint',
+                        null
+                    )
             );
 
         /*
@@ -2813,8 +2752,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.functional_finalize',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
                 ]
             );
 
@@ -2831,47 +2769,46 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
-                        )
-                        ->where(
-                            'functional_closure_context.definition_id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'functional_closure_context.definition_version',
-                            2
-                        )
-                        ->where(
-                            'functional_closure_context.definition_status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'functional_closure_context.definition_ready',
-                            false
-                        )
-                        ->where(
-                            'functional_closure_context.ready_at',
-                            null
-                        )
-                        ->where(
-                            'functional_closure_context.can_finalize',
-                            true
-                        )
-                        ->where(
-                            'actions.can_finalize_definition_functionally',
-                            true
-                        )
-                        ->where(
-                            'actions.definition_functional_finalize_endpoint',
-                            $functionalFinalizeUrl
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+                    )
+                    ->where(
+                        'functional_closure_context.definition_id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'functional_closure_context.definition_version',
+                        2
+                    )
+                    ->where(
+                        'functional_closure_context.definition_status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'functional_closure_context.definition_ready',
+                        false
+                    )
+                    ->where(
+                        'functional_closure_context.ready_at',
+                        null
+                    )
+                    ->where(
+                        'functional_closure_context.can_finalize',
+                        true
+                    )
+                    ->where(
+                        'actions.can_finalize_definition_functionally',
+                        true
+                    )
+                    ->where(
+                        'actions.definition_functional_finalize_endpoint',
+                        $functionalFinalizeUrl
+                    )
             );
 
         /*
@@ -2912,29 +2849,21 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                 ->first();
 
         $v2FunctionalContentBefore = [
-            'implementation_scope' =>
-                $v2->implementation_scope,
+            'implementation_scope' => $v2->implementation_scope,
 
-            'deliverables' =>
-                $v2->deliverables,
+            'deliverables' => $v2->deliverables,
 
-            'dependencies' =>
-                $v2->dependencies,
+            'dependencies' => $v2->dependencies,
 
-            'responsibility_model' =>
-                $v2->responsibility_model,
+            'responsibility_model' => $v2->responsibility_model,
 
-            'source_snapshot' =>
-                $v2->source_snapshot,
+            'source_snapshot' => $v2->source_snapshot,
 
-            'internal_notes' =>
-                $v2->internal_notes,
+            'internal_notes' => $v2->internal_notes,
 
-            'reviewed_by_user_id' =>
-                $v2->reviewed_by_user_id,
+            'reviewed_by_user_id' => $v2->reviewed_by_user_id,
 
-            'reviewed_at' =>
-                $v2->reviewed_at?->toISOString(),
+            'reviewed_at' => $v2->reviewed_at?->toISOString(),
         ];
 
         $requestStatusTransitionCountBeforeClosure =
@@ -3122,29 +3051,21 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
         $this->assertSame(
             $v2FunctionalContentBefore,
             [
-                'implementation_scope' =>
-                    $v2->implementation_scope,
+                'implementation_scope' => $v2->implementation_scope,
 
-                'deliverables' =>
-                    $v2->deliverables,
+                'deliverables' => $v2->deliverables,
 
-                'dependencies' =>
-                    $v2->dependencies,
+                'dependencies' => $v2->dependencies,
 
-                'responsibility_model' =>
-                    $v2->responsibility_model,
+                'responsibility_model' => $v2->responsibility_model,
 
-                'source_snapshot' =>
-                    $v2->source_snapshot,
+                'source_snapshot' => $v2->source_snapshot,
 
-                'internal_notes' =>
-                    $v2->internal_notes,
+                'internal_notes' => $v2->internal_notes,
 
-                'reviewed_by_user_id' =>
-                    $v2->reviewed_by_user_id,
+                'reviewed_by_user_id' => $v2->reviewed_by_user_id,
 
-                'reviewed_at' =>
-                    $v2->reviewed_at?->toISOString(),
+                'reviewed_at' => $v2->reviewed_at?->toISOString(),
             ],
             'El cierre funcional alteró contenido funcional de V2.'
         );
@@ -3500,59 +3421,58 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
-                        )
-                        ->where(
-                            'definition.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'definition.version',
-                            2
-                        )
-                        ->where(
-                            'definition.status',
-                            TransformationImplementationDefinition::STATUS_READY
-                        )
-                        ->where(
-                            'functional_closure_context.definition_id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'functional_closure_context.definition_version',
-                            2
-                        )
-                        ->where(
-                            'functional_closure_context.definition_status',
-                            TransformationImplementationDefinition::STATUS_READY
-                        )
-                        ->where(
-                            'functional_closure_context.definition_ready',
-                            true
-                        )
-                        ->where(
-                            'functional_closure_context.ready_at',
-                            $v2->ready_at?->toISOString()
-                        )
-                        ->where(
-                            'functional_closure_context.can_finalize',
-                            false
-                        )
-                        ->where(
-                            'actions.can_finalize_definition_functionally',
-                            false
-                        )
-                        ->where(
-                            'actions.definition_functional_finalize_endpoint',
-                            null
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+                    )
+                    ->where(
+                        'definition.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'definition.version',
+                        2
+                    )
+                    ->where(
+                        'definition.status',
+                        TransformationImplementationDefinition::STATUS_READY
+                    )
+                    ->where(
+                        'functional_closure_context.definition_id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'functional_closure_context.definition_version',
+                        2
+                    )
+                    ->where(
+                        'functional_closure_context.definition_status',
+                        TransformationImplementationDefinition::STATUS_READY
+                    )
+                    ->where(
+                        'functional_closure_context.definition_ready',
+                        true
+                    )
+                    ->where(
+                        'functional_closure_context.ready_at',
+                        $v2->ready_at?->toISOString()
+                    )
+                    ->where(
+                        'functional_closure_context.can_finalize',
+                        false
+                    )
+                    ->where(
+                        'actions.can_finalize_definition_functionally',
+                        false
+                    )
+                    ->where(
+                        'actions.definition_functional_finalize_endpoint',
+                        null
+                    )
             );
 
         /*
@@ -3568,35 +3488,34 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'App/DataTransformationBi'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
-                        )
-                        ->where(
-                            'implementation_request.definition_review.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'implementation_request.definition_review.version',
-                            2
-                        )
-                        ->where(
-                            'implementation_request.definition_review.status',
-                            TransformationImplementationDefinition::STATUS_READY
-                        )
-                        ->where(
-                            'implementation_request.agreement_endpoint',
-                            null
-                        )
-                        ->where(
-                            'implementation_request.changes_request_endpoint',
-                            null
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'App/DataTransformationBi'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+                    )
+                    ->where(
+                        'implementation_request.definition_review.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'implementation_request.definition_review.version',
+                        2
+                    )
+                    ->where(
+                        'implementation_request.definition_review.status',
+                        TransformationImplementationDefinition::STATUS_READY
+                    )
+                    ->where(
+                        'implementation_request.agreement_endpoint',
+                        null
+                    )
+                    ->where(
+                        'implementation_request.changes_request_endpoint',
+                        null
+                    )
             );
 
         /*
@@ -3757,8 +3676,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
          * No downstream side effects.
          */
         foreach (
-            $guards
-            as $table => $before
+            $guards as $table => $before
         ) {
             $this->assertSame(
                 $before,
@@ -3802,7 +3720,6 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
         $this->assertNull(
             $implementationRequest->ready_for_commercial_at
         );
-
 
         /*
          * ==========================================================
@@ -3868,43 +3785,42 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_version',
-                            2
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_status',
-                            TransformationImplementationDefinition::STATUS_READY
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_ready',
-                            true
-                        )
-                        ->where(
-                            'ready_for_commercial_context.can_mark_ready_for_commercial',
-                            true
-                        )
-                        ->where(
-                            'actions.can_mark_ready_for_commercial',
-                            true
-                        )
-                        ->where(
-                            'actions.ready_for_commercial_endpoint',
-                            $readyForCommercialUrl
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_version',
+                        2
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_status',
+                        TransformationImplementationDefinition::STATUS_READY
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_ready',
+                        true
+                    )
+                    ->where(
+                        'ready_for_commercial_context.can_mark_ready_for_commercial',
+                        true
+                    )
+                    ->where(
+                        'actions.can_mark_ready_for_commercial',
+                        true
+                    )
+                    ->where(
+                        'actions.ready_for_commercial_endpoint',
+                        $readyForCommercialUrl
+                    )
             );
 
         /*
@@ -4428,65 +4344,64 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
-                        )
-                        ->where(
-                            'definition.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'definition.version',
-                            2
-                        )
-                        ->where(
-                            'definition.status',
-                            TransformationImplementationDefinition::STATUS_READY
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_version',
-                            2
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_status',
-                            TransformationImplementationDefinition::STATUS_READY
-                        )
-                        ->where(
-                            'ready_for_commercial_context.definition_ready',
-                            true
-                        )
-                        ->where(
-                            'ready_for_commercial_context.request_status',
-                            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
-                        )
-                        ->where(
-                            'ready_for_commercial_context.ready_for_commercial_at',
-                            $implementationRequest
-                                ->ready_for_commercial_at
-                                ?->toISOString()
-                        )
-                        ->where(
-                            'ready_for_commercial_context.can_mark_ready_for_commercial',
-                            false
-                        )
-                        ->where(
-                            'actions.can_mark_ready_for_commercial',
-                            false
-                        )
-                        ->where(
-                            'actions.ready_for_commercial_endpoint',
-                            null
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
+                    )
+                    ->where(
+                        'definition.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'definition.version',
+                        2
+                    )
+                    ->where(
+                        'definition.status',
+                        TransformationImplementationDefinition::STATUS_READY
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_version',
+                        2
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_status',
+                        TransformationImplementationDefinition::STATUS_READY
+                    )
+                    ->where(
+                        'ready_for_commercial_context.definition_ready',
+                        true
+                    )
+                    ->where(
+                        'ready_for_commercial_context.request_status',
+                        TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
+                    )
+                    ->where(
+                        'ready_for_commercial_context.ready_for_commercial_at',
+                        $implementationRequest
+                            ->ready_for_commercial_at
+                            ?->toISOString()
+                    )
+                    ->where(
+                        'ready_for_commercial_context.can_mark_ready_for_commercial',
+                        false
+                    )
+                    ->where(
+                        'actions.can_mark_ready_for_commercial',
+                        false
+                    )
+                    ->where(
+                        'actions.ready_for_commercial_endpoint',
+                        null
+                    )
             );
 
         /*
@@ -4501,39 +4416,38 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'App/DataTransformationBi'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
-                        )
-                        ->where(
-                            'implementation_request.status_label',
-                            'Definición completada'
-                        )
-                        ->where(
-                            'implementation_request.definition_review.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'implementation_request.definition_review.version',
-                            2
-                        )
-                        ->where(
-                            'implementation_request.definition_review.status',
-                            TransformationImplementationDefinition::STATUS_READY
-                        )
-                        ->where(
-                            'implementation_request.agreement_endpoint',
-                            null
-                        )
-                        ->where(
-                            'implementation_request.changes_request_endpoint',
-                            null
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'App/DataTransformationBi'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL
+                    )
+                    ->where(
+                        'implementation_request.status_label',
+                        'Definición completada'
+                    )
+                    ->where(
+                        'implementation_request.definition_review.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'implementation_request.definition_review.version',
+                        2
+                    )
+                    ->where(
+                        'implementation_request.definition_review.status',
+                        TransformationImplementationDefinition::STATUS_READY
+                    )
+                    ->where(
+                        'implementation_request.agreement_endpoint',
+                        null
+                    )
+                    ->where(
+                        'implementation_request.changes_request_endpoint',
+                        null
+                    )
             );
 
         /*
@@ -4711,8 +4625,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
         );
 
         foreach (
-            $guards
-            as $table => $before
+            $guards as $table => $before
         ) {
             $this->assertSame(
                 $before,
@@ -4758,8 +4671,7 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             )
         );
 
-}
-
+    }
 
     private function createTenantBiFixture(
         string $tenantRole = 'owner'
@@ -4773,16 +4685,13 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
          * Usuario.
          */
         $user = User::factory()->create([
-            'name' =>
-                'F3B Tenant QA',
+            'name' => 'F3B Tenant QA',
 
-            'email' =>
-                'f3b-tenant-'
+            'email' => 'f3b-tenant-'
                 .$suffix
                 .'@example.test',
 
-            'role' =>
-                'subscriber',
+            'role' => 'subscriber',
         ]);
 
         /*
@@ -4792,20 +4701,15 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'subscribers',
                 [
-                    'name' =>
-                        'F3B Subscriber '.$suffix,
+                    'name' => 'F3B Subscriber '.$suffix,
 
-                    'slug' =>
-                        'f3b-subscriber-'.$suffix,
+                    'slug' => 'f3b-subscriber-'.$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -4822,17 +4726,13 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
         $this->insertFixtureRow(
             'subscriber_user',
             [
-                'subscriber_id' =>
-                    $subscriber->id,
+                'subscriber_id' => $subscriber->id,
 
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'role' =>
-                    $tenantRole,
+                'role' => $tenantRole,
 
-                'active' =>
-                    1,
+                'active' => 1,
             ],
             false
         );
@@ -4844,28 +4744,21 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'companies',
                 [
-                    'subscriber_id' =>
-                        $subscriber->id,
+                    'subscriber_id' => $subscriber->id,
 
-                    'owner_user_id' =>
-                        $tenantRole === 'owner'
+                    'owner_user_id' => $tenantRole === 'owner'
                             ? $user->id
                             : null,
 
-                    'name' =>
-                        'F3B Company '.$suffix,
+                    'name' => 'F3B Company '.$suffix,
 
-                    'slug' =>
-                        'f3b-company-'.$suffix,
+                    'slug' => 'f3b-company-'.$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -4922,47 +4815,37 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'diagnosis_assessments',
                 [
-                    'user_id' =>
-                        $user->id,
+                    'user_id' => $user->id,
 
-                    'organization_id' =>
-                        $company->id,
+                    'organization_id' => $company->id,
 
-                    'organization_name' =>
-                        $company->name,
+                    'organization_name' => $company->name,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'status' =>
-                        'reviewed',
+                    'status' => 'reviewed',
 
-                    'is_active' =>
-                        1,
+                    'is_active' => 1,
 
-                    'current_step' =>
-                        8,
+                    'current_step' => 8,
 
-                    'review_required' =>
-                        0,
+                    'review_required' => 0,
 
-                    'dimension_scores' =>
-                        json_encode(
-                            [
-                                'data' => 0,
-                                'people' => 50,
-                                'presence' => 50,
-                                'strategy' => 50,
-                                'commercial' => 50,
-                                'governance' => 50,
-                                'operations' => 50,
-                                'technology' => 50,
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'dimension_scores' => json_encode(
+                        [
+                            'data' => 0,
+                            'people' => 50,
+                            'presence' => 50,
+                            'strategy' => 50,
+                            'commercial' => 50,
+                            'governance' => 50,
+                            'operations' => 50,
+                            'technology' => 50,
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -4982,78 +4865,58 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'contact_requests',
                 [
-                    'name' =>
-                        'F3B Contact '.$suffix,
+                    'name' => 'F3B Contact '.$suffix,
 
-                    'email' =>
-                        'f3b-contact-'
+                    'email' => 'f3b-contact-'
                         .$suffix
                         .'@example.test',
 
-                    'phone' =>
-                        '0000000000',
+                    'phone' => '0000000000',
 
-                    'company' =>
-                        $company->name,
+                    'company' => $company->name,
 
-                    'topic' =>
-                        'Diagnóstico LAUDA 360',
+                    'topic' => 'Diagnóstico LAUDA 360',
 
-                    'message' =>
-                        'Fixture HTTP F3B',
+                    'message' => 'Fixture HTTP F3B',
 
-                    'terms' =>
-                        1,
+                    'terms' => 1,
 
-                    'metadata' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f3b_http_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'metadata' => json_encode(
+                        [
+                            'source' => 'f3b_http_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
         $this->insertFixtureRow(
             'diagnosis_access_requests',
             [
-                'public_id' =>
-                    (string) Str::ulid(),
+                'public_id' => (string) Str::ulid(),
 
-                'contact_request_id' =>
-                    $contactId,
+                'contact_request_id' => $contactId,
 
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'diagnosis_assessment_id' =>
-                    $assessment->id,
+                'diagnosis_assessment_id' => $assessment->id,
 
-                'status' =>
-                    'active',
+                'status' => 'active',
 
-                'approved_at' =>
-                    now(),
+                'approved_at' => now(),
 
-                'meta' =>
-                    json_encode(
-                        [
-                            'source' =>
-                                'f3b_http_fixture',
+                'meta' => json_encode(
+                    [
+                        'source' => 'f3b_http_fixture',
 
-                            'company_id' =>
-                                (int) $company->id,
+                        'company_id' => (int) $company->id,
 
-                            'subscriber_id' =>
-                                (int) $subscriber->id,
+                        'subscriber_id' => (int) $subscriber->id,
 
-                            'apphub_native' =>
-                                true,
-                        ],
-                        JSON_THROW_ON_ERROR
-                    ),
+                        'apphub_native' => true,
+                    ],
+                    JSON_THROW_ON_ERROR
+                ),
             ]
         );
 
@@ -5067,73 +4930,55 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'diagnosis_detailed_roadmaps',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'source_expanded_report_id' =>
-                        null,
+                    'source_expanded_report_id' => null,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        'published',
+                    'status' => 'published',
 
-                    'generated_by_user_id' =>
-                        $user->id,
+                    'generated_by_user_id' => $user->id,
 
-                    'reviewed_by_user_id' =>
-                        $user->id,
+                    'reviewed_by_user_id' => $user->id,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f3b_http_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'source_snapshot' => json_encode(
+                        [
+                            'source' => 'f3b_http_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'roadmap' =>
-                        json_encode(
-                            [
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi' => [
-                                        'title' =>
-                                            'Transformación e Inteligencia de Datos para BI',
+                    'roadmap' => json_encode(
+                        [
+                            'transformation_capabilities' => [
+                                'data_transformation_bi' => [
+                                    'title' => 'Transformación e Inteligencia de Datos para BI',
 
-                                        'type' =>
-                                            'professional_service',
+                                    'type' => 'professional_service',
 
-                                        'recommended' =>
-                                            true,
+                                    'recommended' => true,
 
-                                        'requires_lauda_review' =>
-                                            true,
+                                    'requires_lauda_review' => true,
 
-                                        'activation_policy' =>
-                                            'implementation_only',
+                                    'activation_policy' => 'implementation_only',
 
-                                        'purpose' =>
-                                            'Fixture funcional F3B.',
+                                    'purpose' => 'Fixture funcional F3B.',
 
-                                        'includes' => [
-                                            'Datos fundacionales para BI.',
-                                        ],
+                                    'includes' => [
+                                        'Datos fundacionales para BI.',
                                     ],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'reviewed_at' =>
-                        now(),
+                    'reviewed_at' => now(),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -5144,45 +4989,34 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_plans',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'diagnosis_detailed_roadmap_id' =>
-                        $roadmapId,
+                    'diagnosis_detailed_roadmap_id' => $roadmapId,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        TransformationImplementationPlan::STATUS_PRESENTED,
+                    'status' => TransformationImplementationPlan::STATUS_PRESENTED,
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source_type' =>
-                                    'published_roadmap',
+                    'source_snapshot' => json_encode(
+                        [
+                            'source_type' => 'published_roadmap',
 
-                                'assessment_id' =>
-                                    (int) $assessment->id,
+                            'assessment_id' => (int) $assessment->id,
 
-                                'roadmap_id' =>
-                                    $roadmapId,
+                            'roadmap_id' => $roadmapId,
 
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi',
-                                ],
+                            'transformation_capabilities' => [
+                                'data_transformation_bi',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $user->id,
+                    'created_by_user_id' => $user->id,
 
-                    'updated_by_user_id' =>
-                        $user->id,
+                    'updated_by_user_id' => $user->id,
 
-                    'presented_at' =>
-                        now(),
+                    'presented_at' => now(),
                 ]
             );
 
@@ -5200,39 +5034,30 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_phases',
                 [
-                    'transformation_implementation_plan_id' =>
-                        $plan->id,
+                    'transformation_implementation_plan_id' => $plan->id,
 
-                    'sequence' =>
-                        3,
+                    'sequence' => 3,
 
-                    'name' =>
-                        'Conectar y medir',
+                    'name' => 'Conectar y medir',
 
-                    'objective' =>
-                        'Preparar la capa fundacional de datos.',
+                    'objective' => 'Preparar la capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'horizon' =>
-                                    'Fase 3',
+                    'source_snapshot' => json_encode(
+                        [
+                            'horizon' => 'Fase 3',
 
-                                'dependencies' =>
-                                    [],
+                            'dependencies' => [],
 
-                                'deliverables' => [
-                                    'Capa fundacional de datos',
-                                ],
+                            'deliverables' => [
+                                'Capa fundacional de datos',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $user->id,
+                    'created_by_user_id' => $user->id,
 
-                    'updated_by_user_id' =>
-                        $user->id,
+                    'updated_by_user_id' => $user->id,
                 ]
             );
 
@@ -5243,39 +5068,30 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_phase_capabilities',
                 [
-                    'transformation_implementation_phase_id' =>
-                        $phaseId,
+                    'transformation_implementation_phase_id' => $phaseId,
 
-                    'sequence' =>
-                        1,
+                    'sequence' => 1,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'capability_label' =>
-                        'Transformación e Inteligencia de Datos para BI',
+                    'capability_label' => 'Transformación e Inteligencia de Datos para BI',
 
-                    'capability_summary' =>
-                        'Capa fundacional de datos.',
+                    'capability_summary' => 'Capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'capability_key' =>
-                                    'data_transformation_bi',
+                    'source_snapshot' => json_encode(
+                        [
+                            'capability_key' => 'data_transformation_bi',
 
-                                'activation_policy' =>
-                                    'implementation_only',
+                            'activation_policy' => 'implementation_only',
 
-                                'requires_lauda_review' =>
-                                    true,
+                            'requires_lauda_review' => true,
 
-                                'includes' => [
-                                    'Datos fundacionales para BI',
-                                ],
+                            'includes' => [
+                                'Datos fundacionales para BI',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
@@ -5287,23 +5103,17 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                 );
 
         return [
-            'user' =>
-                $user,
+            'user' => $user,
 
-            'subscriber' =>
-                $subscriber,
+            'subscriber' => $subscriber,
 
-            'company' =>
-                $company,
+            'company' => $company,
 
-            'assessment' =>
-                $assessment,
+            'assessment' => $assessment,
 
-            'plan' =>
-                $plan,
+            'plan' => $plan,
 
-            'phase_capability' =>
-                $phaseCapability,
+            'phase_capability' => $phaseCapability,
         ];
     }
 
@@ -5373,12 +5183,11 @@ final class TransformationImplementationRequestReadyForCommercialAdminHttpTest
                     fn (
                         mixed $value,
                         string $key
-                    ): bool =>
-                        in_array(
-                            $key,
-                            $columnNames,
-                            true
-                        )
+                    ): bool => in_array(
+                        $key,
+                        $columnNames,
+                        true
+                    )
                 )
                 ->all();
 

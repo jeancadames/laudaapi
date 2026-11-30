@@ -29,9 +29,8 @@ final class DataTransformationBiSourceAssetRowReader
      * Headers are display metadata only and therefore cannot make duplicate
      * or blank client headers collide.
      *
-     * @param array<string,mixed> $readerConfiguration
-     * @param array<string,mixed> $structureSnapshot
-     *
+     * @param  array<string,mixed>  $readerConfiguration
+     * @param  array<string,mixed>  $structureSnapshot
      * @return \Generator<int,array{
      *     source_row_number:int,
      *     values:array<string,mixed>
@@ -65,25 +64,22 @@ final class DataTransformationBiSourceAssetRowReader
             );
 
         yield from match ($extension) {
-            'csv' =>
-                $this->iterateCsv(
-                    $path,
-                    $readerConfiguration,
-                    $sourceSheetIndex
-                ),
+            'csv' => $this->iterateCsv(
+                $path,
+                $readerConfiguration,
+                $sourceSheetIndex
+            ),
 
-            'xlsx' =>
-                $this->iterateXlsx(
-                    $path,
-                    $readerConfiguration,
-                    $structureSnapshot,
-                    $sourceSheetIndex
-                ),
+            'xlsx' => $this->iterateXlsx(
+                $path,
+                $readerConfiguration,
+                $structureSnapshot,
+                $sourceSheetIndex
+            ),
 
-            default =>
-                throw new RuntimeException(
-                    'Formato fuente no soportado para lectura de filas.'
-                ),
+            default => throw new RuntimeException(
+                'Formato fuente no soportado para lectura de filas.'
+            ),
         };
     }
 
@@ -185,11 +181,9 @@ final class DataTransformationBiSourceAssetRowReader
                 }
 
                 yield [
-                    'source_row_number' =>
-                        $physicalRow,
+                    'source_row_number' => $physicalRow,
 
-                    'values' =>
-                        $values,
+                    'values' => $values,
                 ];
             }
         } finally {
@@ -303,19 +297,14 @@ final class DataTransformationBiSourceAssetRowReader
                 ]);
 
                 $reader->setReadFilter(
-                    new class(
-                        $sheetName,
-                        $chunkStart,
-                        $chunkEnd,
-                        $columnCount
-                    ) implements IReadFilter {
+                    new class($sheetName, $chunkStart, $chunkEnd, $columnCount) implements IReadFilter
+                    {
                         public function __construct(
                             private readonly string $sheetName,
                             private readonly int $startRow,
                             private readonly int $endRow,
                             private readonly int $maxColumnIndex
-                        ) {
-                        }
+                        ) {}
 
                         public function readCell(
                             string $columnAddress,
@@ -336,10 +325,9 @@ final class DataTransformationBiSourceAssetRowReader
                                 return false;
                             }
 
-                            return Coordinate
-                                ::columnIndexFromString(
-                                    $columnAddress
-                                )
+                            return Coordinate::columnIndexFromString(
+                                $columnAddress
+                            )
                                 <= $this->maxColumnIndex;
                         }
                     }
@@ -401,11 +389,9 @@ final class DataTransformationBiSourceAssetRowReader
                     }
 
                     yield [
-                        'source_row_number' =>
-                            $rowNumber,
+                        'source_row_number' => $rowNumber,
 
-                        'values' =>
-                            $values,
+                        'values' => $values,
                     ];
                 }
             } finally {
@@ -483,7 +469,7 @@ final class DataTransformationBiSourceAssetRowReader
     }
 
     /**
-     * @param array<string,mixed> $values
+     * @param  array<string,mixed>  $values
      */
     private function valuesAreEmpty(
         array $values
@@ -531,5 +517,4 @@ final class DataTransformationBiSourceAssetRowReader
             )
         );
     }
-
 }

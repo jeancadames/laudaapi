@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Billing\BusinessPackageChanges;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -12,6 +13,6 @@ Schedule::command('dgii:tokens:refresh')
     ->everyMinute()
     ->withoutOverlapping(10);
 
-Schedule::call(fn () => \App\Services\Billing\BusinessPackageChanges::finishDue())
+Schedule::call(fn () => BusinessPackageChanges::finishDue())
     ->name('business:finalizar-paquetes')
     ->everyMinute();

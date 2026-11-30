@@ -27,22 +27,19 @@ class DataTransformationBiStandardIntakeFileReader
         }
 
         return match ($format) {
-            'xlsx' =>
-                [
-                    'format' => 'xlsx',
-                    'rows' => $this->readXlsx($path),
-                ],
+            'xlsx' => [
+                'format' => 'xlsx',
+                'rows' => $this->readXlsx($path),
+            ],
 
-            'csv_zip' =>
-                [
-                    'format' => 'csv_zip',
-                    'rows' => $this->readCsvZip($path),
-                ],
+            'csv_zip' => [
+                'format' => 'csv_zip',
+                'rows' => $this->readCsvZip($path),
+            ],
 
-            default =>
-                throw new RuntimeException(
-                    "Formato de intake no soportado: {$format}."
-                ),
+            default => throw new RuntimeException(
+                "Formato de intake no soportado: {$format}."
+            ),
         };
     }
 
@@ -68,9 +65,7 @@ class DataTransformationBiStandardIntakeFileReader
             $totalRows = 0;
 
             foreach (
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys()
-                as $domain
+                DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
             ) {
                 $sheet =
                     $spreadsheet
@@ -131,7 +126,7 @@ class DataTransformationBiStandardIntakeFileReader
             throw new \LengthException(
                 "{$domain}: supera el máximo de "
                 .self::MAX_ROWS_PER_DOMAIN
-                ." filas permitido para validación."
+                .' filas permitido para validación.'
             );
         }
 
@@ -163,8 +158,7 @@ class DataTransformationBiStandardIntakeFileReader
             $values = [];
 
             foreach (
-                $headers
-                as $columnOffset => $header
+                $headers as $columnOffset => $header
             ) {
                 if ($header === '') {
                     $values[] = null;
@@ -200,8 +194,7 @@ class DataTransformationBiStandardIntakeFileReader
         string $domain
     ): array {
         $definition =
-            DataTransformationBiStandardIntakeSchema
-                ::domains()[$domain]
+            DataTransformationBiStandardIntakeSchema::domains()[$domain]
             ?? null;
 
         if (! is_array($definition)) {
@@ -212,8 +205,7 @@ class DataTransformationBiStandardIntakeFileReader
 
         foreach (
             $definition['fields']
-            ?? []
-            as $field
+            ?? [] as $field
         ) {
             $name =
                 trim(
@@ -318,7 +310,7 @@ class DataTransformationBiStandardIntakeFileReader
         string $path
     ): array {
         $zip =
-            new ZipArchive();
+            new ZipArchive;
 
         if (
             $zip->open($path)
@@ -334,9 +326,7 @@ class DataTransformationBiStandardIntakeFileReader
             $totalRows = 0;
 
             foreach (
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys()
-                as $domain
+                DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
             ) {
                 $filename =
                     "{$domain}.csv";
@@ -413,7 +403,7 @@ class DataTransformationBiStandardIntakeFileReader
                             throw new \LengthException(
                                 "{$domain}: supera el máximo de "
                                 .self::MAX_ROWS_PER_DOMAIN
-                                ." filas permitido para validación."
+                                .' filas permitido para validación.'
                             );
                         }
 
@@ -456,10 +446,9 @@ class DataTransformationBiStandardIntakeFileReader
         return array_map(
             static fn (
                 mixed $header
-            ): string =>
-                trim(
-                    (string) $header
-                ),
+            ): string => trim(
+                (string) $header
+            ),
             $headers
         );
     }
@@ -471,8 +460,7 @@ class DataTransformationBiStandardIntakeFileReader
         $row = [];
 
         foreach (
-            $headers
-            as $index => $header
+            $headers as $index => $header
         ) {
             if ($header === '') {
                 continue;

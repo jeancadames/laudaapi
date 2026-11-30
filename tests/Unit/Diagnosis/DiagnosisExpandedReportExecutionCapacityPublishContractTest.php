@@ -6,8 +6,7 @@ use App\Models\DiagnosisAssessment;
 use App\Services\Diagnosis\DiagnosisExpandedReportGenerator;
 use Tests\TestCase;
 
-class DiagnosisExpandedReportExecutionCapacityPublishContractTest
-    extends TestCase
+class DiagnosisExpandedReportExecutionCapacityPublishContractTest extends TestCase
 {
     private function root(): string
     {
@@ -56,23 +55,17 @@ class DiagnosisExpandedReportExecutionCapacityPublishContractTest
     {
         $assessment =
             new DiagnosisAssessment([
-                'organization_name' =>
-                    'S13 Runtime QA',
+                'organization_name' => 'S13 Runtime QA',
 
-                'methodology_version' =>
-                    '1.0',
+                'methodology_version' => '1.0',
 
-                'status' =>
-                    'reviewed',
+                'status' => 'reviewed',
 
-                'maturity_score' =>
-                    56,
+                'maturity_score' => 56,
 
-                'capacity_score' =>
-                    62,
+                'capacity_score' => 62,
 
-                'urgency_score' =>
-                    71,
+                'urgency_score' => 71,
 
                 'dimension_scores' => [
                     'strategy' => 76,
@@ -85,38 +78,30 @@ class DiagnosisExpandedReportExecutionCapacityPublishContractTest
                     'governance' => 73,
                 ],
 
-                'maturity_level' =>
-                    'Intermedio',
+                'maturity_level' => 'Intermedio',
 
-                'urgency_level' =>
-                    'Alta',
+                'urgency_level' => 'Alta',
 
-                'review_summary' =>
-                    'Fixture runtime.',
+                'review_summary' => 'Fixture runtime.',
 
                 'review_priorities' => [
                     'Datos',
                     'Integración',
                 ],
 
-                'business_activity_type' =>
-                    'services',
+                'business_activity_type' => 'services',
 
-                'business_sector' =>
-                    'technology',
+                'business_sector' => 'technology',
 
-                'customer_market' =>
-                    'b2b',
+                'customer_market' => 'b2b',
 
                 'sales_channels' => [
                     'digital',
                 ],
 
-                'logistics_operation_types' =>
-                    [],
+                'logistics_operation_types' => [],
 
-                'business_activity_description' =>
-                    'Empresa B2B.',
+                'business_activity_description' => 'Empresa B2B.',
             ]);
 
         $assessment->published_at = now();
@@ -125,8 +110,7 @@ class DiagnosisExpandedReportExecutionCapacityPublishContractTest
             app(
                 DiagnosisExpandedReportGenerator::class
             )
-                ->generate($assessment)
-                ['sections'];
+                ->generate($assessment)['sections'];
 
         $this->assertArrayHasKey(
             'execution_capacity',

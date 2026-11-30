@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceOwnerUiContractTest
-    extends TestCase
+final class DataTransformationBiSourceOwnerUiContractTest extends TestCase
 {
     private function root(): string
     {

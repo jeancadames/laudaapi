@@ -10,8 +10,7 @@ final class DiagnosisAssessmentCompletenessService
 {
     public function __construct(
         private readonly DiagnosisBusinessProfileService $profiles
-    ) {
-    }
+    ) {}
 
     /**
      * Validate the minimum business context required for a diagnosis
@@ -85,8 +84,7 @@ final class DiagnosisAssessmentCompletenessService
 
         foreach ($dimensions as $dimension) {
             foreach (
-                (array) ($dimension['questions'] ?? [])
-                as $questionId
+                (array) ($dimension['questions'] ?? []) as $questionId
             ) {
                 $questionIds[] = (string) $questionId;
             }
@@ -114,8 +112,7 @@ final class DiagnosisAssessmentCompletenessService
             array_unique(
                 array_filter(
                     $questionIds,
-                    fn (string $questionId): bool =>
-                        trim($questionId) !== ''
+                    fn (string $questionId): bool => trim($questionId) !== ''
                 )
             )
         );
@@ -206,8 +203,7 @@ final class DiagnosisAssessmentCompletenessService
             'missing_answers' => $missingAnswers,
             'profile_complete' => $profileMessages === [],
             'answers_complete' => $missingAnswers === [],
-            'complete' =>
-                $profileMessages === []
+            'complete' => $profileMessages === []
                 && $missingAnswers === [],
         ];
     }

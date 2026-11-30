@@ -45,23 +45,17 @@ test(
             p20r1StableRecord(
                 'customers',
                 [
-                    'canonical_identity_hash' =>
-                        $identity,
+                    'canonical_identity_hash' => $identity,
 
-                    'change_type' =>
-                        'added',
+                    'change_type' => 'added',
 
-                    'base_normalized_row_id' =>
-                        null,
+                    'base_normalized_row_id' => null,
 
-                    'target_normalized_row_id' =>
-                        999,
+                    'target_normalized_row_id' => 999,
 
-                    'base_normalized_sha256' =>
-                        null,
+                    'base_normalized_sha256' => null,
 
-                    'target_normalized_sha256' =>
-                        $targetSha,
+                    'target_normalized_sha256' => $targetSha,
                 ]
             );
 
@@ -77,20 +71,15 @@ test(
 
         expect($record)
             ->toBe([
-                'domain' =>
-                    'customers',
+                'domain' => 'customers',
 
-                'canonical_identity_hash' =>
-                    $identity,
+                'canonical_identity_hash' => $identity,
 
-                'change_type' =>
-                    'added',
+                'change_type' => 'added',
 
-                'base_normalized_sha256' =>
-                    null,
+                'base_normalized_sha256' => null,
 
-                'target_normalized_sha256' =>
-                    $targetSha,
+                'target_normalized_sha256' => $targetSha,
             ])
             ->not
             ->toHaveKey(
@@ -114,26 +103,20 @@ test(
             p20r1StableRecord(
                 'sales',
                 [
-                    'canonical_identity_hash' =>
-                        str_repeat(
-                            'c',
-                            64
-                        ),
+                    'canonical_identity_hash' => str_repeat(
+                        'c',
+                        64
+                    ),
 
-                    'change_type' =>
-                        $type,
+                    'change_type' => $type,
 
-                    'base_normalized_row_id' =>
-                        101,
+                    'base_normalized_row_id' => 101,
 
-                    'target_normalized_row_id' =>
-                        202,
+                    'target_normalized_row_id' => 202,
 
-                    'base_normalized_sha256' =>
-                        $base,
+                    'base_normalized_sha256' => $base,
 
-                    'target_normalized_sha256' =>
-                        $target,
+                    'target_normalized_sha256' => $target,
                 ]
             );
 
@@ -187,26 +170,21 @@ test(
         ?string $target
     ) {
         expect(
-            fn () =>
-                p20r1StableRecord(
-                    'customers',
-                    [
-                        'canonical_identity_hash' =>
-                            str_repeat(
-                                'a',
-                                64
-                            ),
+            fn () => p20r1StableRecord(
+                'customers',
+                [
+                    'canonical_identity_hash' => str_repeat(
+                        'a',
+                        64
+                    ),
 
-                        'change_type' =>
-                            $type,
+                    'change_type' => $type,
 
-                        'base_normalized_sha256' =>
-                            $base,
+                    'base_normalized_sha256' => $base,
 
-                        'target_normalized_sha256' =>
-                            $target,
-                    ]
-                )
+                    'target_normalized_sha256' => $target,
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -241,54 +219,44 @@ test(
     'p20 r1 rejects uppercase or malformed sha256 values',
     function () {
         expect(
-            fn () =>
-                p20r1StableRecord(
-                    'customers',
-                    [
-                        'canonical_identity_hash' =>
-                            str_repeat(
-                                'A',
-                                64
-                            ),
+            fn () => p20r1StableRecord(
+                'customers',
+                [
+                    'canonical_identity_hash' => str_repeat(
+                        'A',
+                        64
+                    ),
 
-                        'change_type' =>
-                            'added',
+                    'change_type' => 'added',
 
-                        'base_normalized_sha256' =>
-                            null,
+                    'base_normalized_sha256' => null,
 
-                        'target_normalized_sha256' =>
-                            str_repeat(
-                                'b',
-                                64
-                            ),
-                    ]
-                )
+                    'target_normalized_sha256' => str_repeat(
+                        'b',
+                        64
+                    ),
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
 
         expect(
-            fn () =>
-                p20r1StableRecord(
-                    'customers',
-                    [
-                        'canonical_identity_hash' =>
-                            str_repeat(
-                                'a',
-                                64
-                            ),
+            fn () => p20r1StableRecord(
+                'customers',
+                [
+                    'canonical_identity_hash' => str_repeat(
+                        'a',
+                        64
+                    ),
 
-                        'change_type' =>
-                            'added',
+                    'change_type' => 'added',
 
-                        'base_normalized_sha256' =>
-                            null,
+                    'base_normalized_sha256' => null,
 
-                        'target_normalized_sha256' =>
-                            'invalid',
-                    ]
-                )
+                    'target_normalized_sha256' => 'invalid',
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );

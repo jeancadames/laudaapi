@@ -14,8 +14,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-final class TransformationImplementationDefinitionAdminFlowTest
-    extends TestCase
+final class TransformationImplementationDefinitionAdminFlowTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -55,178 +54,129 @@ final class TransformationImplementationDefinitionAdminFlowTest
 
         $this->admin =
             User::factory()->create([
-                'role' =>
-                    'admin',
+                'role' => 'admin',
 
-                'email_verified_at' =>
-                    now(),
+                'email_verified_at' => now(),
             ]);
 
         $this->companyId =
             DB::table('companies')
                 ->insertGetId([
-                    'name' =>
-                        'S14 C3C Company',
+                    'name' => 'S14 C3C Company',
 
-                    'slug' =>
-                        's14-c3c-'
+                    'slug' => 's14-c3c-'
                         .Str::lower(
                             Str::random(10)
                         ),
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        true,
+                    'active' => true,
 
-                    'created_at' =>
-                        now(),
+                    'created_at' => now(),
 
-                    'updated_at' =>
-                        now(),
+                    'updated_at' => now(),
                 ]);
 
         $this->contact =
             ContactRequest::create([
-                'name' =>
-                    'S14 C3C Contact',
+                'name' => 'S14 C3C Contact',
 
-                'email' =>
-                    's14-c3c-'
+                'email' => 's14-c3c-'
                     .Str::lower(
                         Str::random(10)
                     )
                     .'@example.test',
 
-                'company' =>
-                    'S14 C3C Company',
+                'company' => 'S14 C3C Company',
 
-                'topic' =>
-                    'diagnosis',
+                'topic' => 'diagnosis',
 
-                'message' =>
-                    'Fixture HTTP S14-C3C.',
+                'message' => 'Fixture HTTP S14-C3C.',
 
-                'terms' =>
-                    true,
+                'terms' => true,
             ]);
 
         $this->assessmentId =
             DB::table(
                 'diagnosis_assessments'
             )->insertGetId([
-                'user_id' =>
-                    $this->admin->id,
+                'user_id' => $this->admin->id,
 
-                'organization_id' =>
-                    $this->companyId,
+                'organization_id' => $this->companyId,
 
-                'organization_name' =>
-                    'S14 C3C Company',
+                'organization_name' => 'S14 C3C Company',
 
-                'methodology_version' =>
-                    '1.0',
+                'methodology_version' => '1.0',
 
-                'status' =>
-                    'reviewed',
+                'status' => 'reviewed',
 
-                'is_active' =>
-                    true,
+                'is_active' => true,
 
-                'current_step' =>
-                    1,
+                'current_step' => 1,
 
-                'review_required' =>
-                    false,
+                'review_required' => false,
 
-                'published_at' =>
-                    now(),
+                'published_at' => now(),
 
-                'created_at' =>
-                    now(),
+                'created_at' => now(),
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
 
         DiagnosisAccessRequest::create([
-            'public_id' =>
-                (string) Str::ulid(),
+            'public_id' => (string) Str::ulid(),
 
-            'contact_request_id' =>
-                $this->contact->id,
+            'contact_request_id' => $this->contact->id,
 
-            'user_id' =>
-                $this->admin->id,
+            'user_id' => $this->admin->id,
 
-            'diagnosis_assessment_id' =>
-                $this->assessmentId,
+            'diagnosis_assessment_id' => $this->assessmentId,
 
-            'reviewed_by_user_id' =>
-                $this->admin->id,
+            'reviewed_by_user_id' => $this->admin->id,
 
-            'status' =>
-                'active',
+            'status' => 'active',
 
-            'approved_at' =>
-                now(),
+            'approved_at' => now(),
         ]);
 
         $planId =
             DB::table(
                 'transformation_implementation_plans'
             )->insertGetId([
-                'diagnosis_assessment_id' =>
-                    $this->assessmentId,
+                'diagnosis_assessment_id' => $this->assessmentId,
 
-                'diagnosis_detailed_roadmap_id' =>
-                    null,
+                'diagnosis_detailed_roadmap_id' => null,
 
-                'version' =>
-                    1,
+                'version' => 1,
 
-                'status' =>
-                    TransformationImplementationPlan::STATUS_PRESENTED,
+                'status' => TransformationImplementationPlan::STATUS_PRESENTED,
 
-                'recommended_modality' =>
-                    null,
+                'recommended_modality' => null,
 
-                'recommended_modality_label' =>
-                    null,
+                'recommended_modality_label' => null,
 
-                'selected_modality' =>
-                    null,
+                'selected_modality' => null,
 
-                'selected_modality_label' =>
-                    null,
+                'selected_modality_label' => null,
 
-                'source_snapshot' =>
-                    json_encode([
-                        'source_type' =>
-                            's14_c3cb4_http_fixture',
-                    ]),
+                'source_snapshot' => json_encode([
+                    'source_type' => 's14_c3cb4_http_fixture',
+                ]),
 
-                'created_by_user_id' =>
-                    $this->admin->id,
+                'created_by_user_id' => $this->admin->id,
 
-                'updated_by_user_id' =>
-                    $this->admin->id,
+                'updated_by_user_id' => $this->admin->id,
 
-                'presented_at' =>
-                    now(),
+                'presented_at' => now(),
 
-                'accepted_at' =>
-                    null,
+                'accepted_at' => null,
 
-                'created_at' =>
-                    now(),
+                'created_at' => now(),
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
 
         /*
@@ -238,121 +188,95 @@ final class TransformationImplementationDefinitionAdminFlowTest
             DB::table(
                 'transformation_implementation_phases'
             )->insertGetId([
-                'transformation_implementation_plan_id' =>
-                    $planId,
+                'transformation_implementation_plan_id' => $planId,
 
-                'sequence' =>
-                    3,
+                'sequence' => 3,
 
-                'name' =>
-                    'Fase 3 · Conectar y medir',
+                'name' => 'Fase 3 · Conectar y medir',
 
-                'objective' =>
-                    'Preparar una base analítica confiable.',
+                'objective' => 'Preparar una base analítica confiable.',
 
-                'source_snapshot' =>
-                    json_encode([
-                        'horizon' =>
-                            '91-180 días',
+                'source_snapshot' => json_encode([
+                    'horizon' => '91-180 días',
 
-                        'initiative_ids' => [
-                            'DAT-01',
-                        ],
+                    'initiative_ids' => [
+                        'DAT-01',
+                    ],
 
-                        'initiatives' => [
-                            [
-                                'id' =>
-                                    'DAT-01',
+                    'initiatives' => [
+                        [
+                            'id' => 'DAT-01',
 
-                                'title' =>
-                                    'Preparar la capa fundacional de datos',
+                            'title' => 'Preparar la capa fundacional de datos',
 
-                                'objective' =>
-                                    'Organizar y relacionar las fuentes requeridas.',
+                            'objective' => 'Organizar y relacionar las fuentes requeridas.',
 
-                                'priority' =>
-                                    'critical',
+                            'priority' => 'critical',
 
-                                'effort' =>
-                                    'high',
+                            'effort' => 'high',
 
-                                'actions' => [
-                                    'Identificar fuentes.',
-                                    'Perfilar calidad.',
-                                    'Definir relaciones.',
-                                ],
+                            'actions' => [
+                                'Identificar fuentes.',
+                                'Perfilar calidad.',
+                                'Definir relaciones.',
+                            ],
 
-                                'dependencies' => [
-                                    'OPS-01',
-                                    'TEC-01',
-                                ],
+                            'dependencies' => [
+                                'OPS-01',
+                                'TEC-01',
+                            ],
 
-                                'owner_role' =>
-                                    'Líder de Datos / Operaciones',
+                            'owner_role' => 'Líder de Datos / Operaciones',
 
-                                'success_metrics' => [
-                                    'Fuentes identificadas.',
-                                    'Modelo analítico definido.',
-                                ],
+                            'success_metrics' => [
+                                'Fuentes identificadas.',
+                                'Modelo analítico definido.',
                             ],
                         ],
+                    ],
 
-                        'dependencies' => [
-                            'OPS-01',
-                            'TEC-01',
-                        ],
+                    'dependencies' => [
+                        'OPS-01',
+                        'TEC-01',
+                    ],
 
-                        'deliverables' => [
-                            'Mapa de fuentes y calidad de datos.',
-                            'Modelo analítico base.',
-                        ],
-                    ]),
+                    'deliverables' => [
+                        'Mapa de fuentes y calidad de datos.',
+                        'Modelo analítico base.',
+                    ],
+                ]),
 
-                'created_by_user_id' =>
-                    $this->admin->id,
+                'created_by_user_id' => $this->admin->id,
 
-                'updated_by_user_id' =>
-                    $this->admin->id,
+                'updated_by_user_id' => $this->admin->id,
 
-                'created_at' =>
-                    now(),
+                'created_at' => now(),
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
 
         DB::table(
             'transformation_implementation_phase_capabilities'
         )->insert([
-            'transformation_implementation_phase_id' =>
-                $phaseId,
+            'transformation_implementation_phase_id' => $phaseId,
 
-            'sequence' =>
-                1,
+            'sequence' => 1,
 
-            'capability_key' =>
-                'data_transformation_bi',
+            'capability_key' => 'data_transformation_bi',
 
-            'capability_label' =>
-                'Transformación e Inteligencia de Datos para BI',
+            'capability_label' => 'Transformación e Inteligencia de Datos para BI',
 
-            'source_snapshot' =>
-                json_encode([
-                    'kind' =>
-                        'professional_service',
+            'source_snapshot' => json_encode([
+                'kind' => 'professional_service',
 
-                    'activation_policy' =>
-                        'implementation_only',
+                'activation_policy' => 'implementation_only',
 
-                    'subscription_candidate' =>
-                        false,
-                ]),
+                'subscription_candidate' => false,
+            ]),
 
-            'created_at' =>
-                now(),
+            'created_at' => now(),
 
-            'updated_at' =>
-                now(),
+            'updated_at' => now(),
         ]);
 
         $this->plan =
@@ -379,31 +303,30 @@ final class TransformationImplementationDefinitionAdminFlowTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/DiagnosisRequests/ImplementationDefinition'
-                        )
-                        ->where(
-                            'contact.id',
-                            $this->contact->id
-                        )
-                        ->where(
-                            'assessment.id',
-                            $this->assessmentId
-                        )
-                        ->where(
-                            'plan.id',
-                            $this->plan->id
-                        )
-                        ->where(
-                            'plan.status',
-                            'presented'
-                        )
-                        ->where(
-                            'definition',
-                            null
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/DiagnosisRequests/ImplementationDefinition'
+                    )
+                    ->where(
+                        'contact.id',
+                        $this->contact->id
+                    )
+                    ->where(
+                        'assessment.id',
+                        $this->assessmentId
+                    )
+                    ->where(
+                        'plan.id',
+                        $this->plan->id
+                    )
+                    ->where(
+                        'plan.status',
+                        'presented'
+                    )
+                    ->where(
+                        'definition',
+                        null
+                    )
             );
 
         /*
@@ -417,11 +340,9 @@ final class TransformationImplementationDefinitionAdminFlowTest
                 route(
                     'admin.diagnosis_requests.implementation_definition.create',
                     [
-                        'contact' =>
-                            $this->contact,
+                        'contact' => $this->contact,
 
-                        'plan' =>
-                            $this->plan,
+                        'plan' => $this->plan,
                     ]
                 )
             )
@@ -497,27 +418,26 @@ final class TransformationImplementationDefinitionAdminFlowTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/DiagnosisRequests/ImplementationDefinition'
-                        )
-                        ->where(
-                            'definition.id',
-                            $definition->id
-                        )
-                        ->where(
-                            'definition.status',
-                            'draft'
-                        )
-                        ->where(
-                            'definition.editable',
-                            true
-                        )
-                        ->where(
-                            'definition.is_ready',
-                            false
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/DiagnosisRequests/ImplementationDefinition'
+                    )
+                    ->where(
+                        'definition.id',
+                        $definition->id
+                    )
+                    ->where(
+                        'definition.status',
+                        'draft'
+                    )
+                    ->where(
+                        'definition.editable',
+                        true
+                    )
+                    ->where(
+                        'definition.is_ready',
+                        false
+                    )
             );
 
         /*
@@ -531,14 +451,11 @@ final class TransformationImplementationDefinitionAdminFlowTest
                 route(
                     'admin.diagnosis_requests.implementation_definition.regenerate',
                     [
-                        'contact' =>
-                            $this->contact,
+                        'contact' => $this->contact,
 
-                        'plan' =>
-                            $this->plan,
+                        'plan' => $this->plan,
 
-                        'definition' =>
-                            $definition,
+                        'definition' => $definition,
                     ]
                 )
             )
@@ -582,14 +499,11 @@ final class TransformationImplementationDefinitionAdminFlowTest
                 route(
                     'admin.diagnosis_requests.implementation_definition.review',
                     [
-                        'contact' =>
-                            $this->contact,
+                        'contact' => $this->contact,
 
-                        'plan' =>
-                            $this->plan,
+                        'plan' => $this->plan,
 
-                        'definition' =>
-                            $definition,
+                        'definition' => $definition,
                     ]
                 ),
                 [
@@ -600,23 +514,17 @@ final class TransformationImplementationDefinitionAdminFlowTest
                     ],
 
                     'readiness' => [
-                        'scope_confirmed' =>
-                            true,
+                        'scope_confirmed' => true,
 
-                        'deliverables_confirmed' =>
-                            true,
+                        'deliverables_confirmed' => true,
 
-                        'dependencies_confirmed' =>
-                            true,
+                        'dependencies_confirmed' => true,
 
-                        'inputs_validated' =>
-                            true,
+                        'inputs_validated' => true,
 
-                        'accesses_validated' =>
-                            true,
+                        'accesses_validated' => true,
 
-                        'responsibilities_confirmed' =>
-                            true,
+                        'responsibilities_confirmed' => true,
                     ],
                 ]
             )
@@ -673,14 +581,11 @@ final class TransformationImplementationDefinitionAdminFlowTest
                 route(
                     'admin.diagnosis_requests.implementation_definition.ready',
                     [
-                        'contact' =>
-                            $this->contact,
+                        'contact' => $this->contact,
 
-                        'plan' =>
-                            $this->plan,
+                        'plan' => $this->plan,
 
-                        'definition' =>
-                            $definition,
+                        'definition' => $definition,
                     ]
                 )
             )
@@ -738,27 +643,26 @@ final class TransformationImplementationDefinitionAdminFlowTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/DiagnosisRequests/ImplementationDefinition'
-                        )
-                        ->where(
-                            'definition.status',
-                            'ready'
-                        )
-                        ->where(
-                            'definition.editable',
-                            false
-                        )
-                        ->where(
-                            'definition.is_ready',
-                            true
-                        )
-                        ->where(
-                            'definition.readiness.ready_for_execution',
-                            false
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/DiagnosisRequests/ImplementationDefinition'
+                    )
+                    ->where(
+                        'definition.status',
+                        'ready'
+                    )
+                    ->where(
+                        'definition.editable',
+                        false
+                    )
+                    ->where(
+                        'definition.is_ready',
+                        true
+                    )
+                    ->where(
+                        'definition.readiness.ready_for_execution',
+                        false
+                    )
             );
 
         /*
@@ -794,27 +698,21 @@ final class TransformationImplementationDefinitionAdminFlowTest
     {
         $otherContact =
             ContactRequest::create([
-                'name' =>
-                    'Otro contacto',
+                'name' => 'Otro contacto',
 
-                'email' =>
-                    'other-contact-'
+                'email' => 'other-contact-'
                     .Str::lower(
                         Str::random(10)
                     )
                     .'@example.test',
 
-                'company' =>
-                    'Otra Empresa',
+                'company' => 'Otra Empresa',
 
-                'topic' =>
-                    'diagnosis',
+                'topic' => 'diagnosis',
 
-                'message' =>
-                    'Cross-context QA.',
+                'message' => 'Cross-context QA.',
 
-                'terms' =>
-                    true,
+                'terms' => true,
             ]);
 
         $this
@@ -825,11 +723,9 @@ final class TransformationImplementationDefinitionAdminFlowTest
                 route(
                     'admin.diagnosis_requests.implementation_definition.show',
                     [
-                        'contact' =>
-                            $otherContact,
+                        'contact' => $otherContact,
 
-                        'plan' =>
-                            $this->plan,
+                        'plan' => $this->plan,
                     ]
                 )
             )
@@ -842,91 +738,64 @@ final class TransformationImplementationDefinitionAdminFlowTest
             DB::table(
                 'diagnosis_assessments'
             )->insertGetId([
-                'user_id' =>
-                    $this->admin->id,
+                'user_id' => $this->admin->id,
 
-                'organization_id' =>
-                    $this->companyId,
+                'organization_id' => $this->companyId,
 
-                'organization_name' =>
-                    'Another Assessment',
+                'organization_name' => 'Another Assessment',
 
-                'methodology_version' =>
-                    '1.0',
+                'methodology_version' => '1.0',
 
-                'status' =>
-                    'reviewed',
+                'status' => 'reviewed',
 
-                'is_active' =>
-                    false,
+                'is_active' => false,
 
-                'current_step' =>
-                    1,
+                'current_step' => 1,
 
-                'review_required' =>
-                    false,
+                'review_required' => false,
 
-                'published_at' =>
-                    now(),
+                'published_at' => now(),
 
-                'created_at' =>
-                    now(),
+                'created_at' => now(),
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
 
         $otherPlanId =
             DB::table(
                 'transformation_implementation_plans'
             )->insertGetId([
-                'diagnosis_assessment_id' =>
-                    $otherAssessmentId,
+                'diagnosis_assessment_id' => $otherAssessmentId,
 
-                'diagnosis_detailed_roadmap_id' =>
-                    null,
+                'diagnosis_detailed_roadmap_id' => null,
 
-                'version' =>
-                    1,
+                'version' => 1,
 
-                'status' =>
-                    'presented',
+                'status' => 'presented',
 
-                'recommended_modality' =>
-                    null,
+                'recommended_modality' => null,
 
-                'recommended_modality_label' =>
-                    null,
+                'recommended_modality_label' => null,
 
-                'selected_modality' =>
-                    null,
+                'selected_modality' => null,
 
-                'selected_modality_label' =>
-                    null,
+                'selected_modality_label' => null,
 
-                'source_snapshot' =>
-                    json_encode([
-                        'source_type' =>
-                            'cross_context',
-                    ]),
+                'source_snapshot' => json_encode([
+                    'source_type' => 'cross_context',
+                ]),
 
-                'created_by_user_id' =>
-                    $this->admin->id,
+                'created_by_user_id' => $this->admin->id,
 
-                'updated_by_user_id' =>
-                    $this->admin->id,
+                'updated_by_user_id' => $this->admin->id,
 
-                'presented_at' =>
-                    now(),
+                'presented_at' => now(),
 
-                'accepted_at' =>
-                    null,
+                'accepted_at' => null,
 
-                'created_at' =>
-                    now(),
+                'created_at' => now(),
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
 
         $this
@@ -937,11 +806,9 @@ final class TransformationImplementationDefinitionAdminFlowTest
                 route(
                     'admin.diagnosis_requests.implementation_definition.show',
                     [
-                        'contact' =>
-                            $this->contact,
+                        'contact' => $this->contact,
 
-                        'plan' =>
-                            $otherPlanId,
+                        'plan' => $otherPlanId,
                     ]
                 )
             )
@@ -952,11 +819,9 @@ final class TransformationImplementationDefinitionAdminFlowTest
     {
         $user =
             User::factory()->create([
-                'role' =>
-                    'user',
+                'role' => 'user',
 
-                'email_verified_at' =>
-                    now(),
+                'email_verified_at' => now(),
             ]);
 
         $this
@@ -974,11 +839,9 @@ final class TransformationImplementationDefinitionAdminFlowTest
         return route(
             'admin.diagnosis_requests.implementation_definition.show',
             [
-                'contact' =>
-                    $this->contact,
+                'contact' => $this->contact,
 
-                'plan' =>
-                    $this->plan,
+                'plan' => $this->plan,
             ]
         );
     }

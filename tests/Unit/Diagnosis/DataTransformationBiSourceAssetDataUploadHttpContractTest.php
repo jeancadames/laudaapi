@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetDataUploadHttpContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetDataUploadHttpContractTest extends TestCase
 {
     private string $controller;
 
@@ -109,7 +108,7 @@ final class DataTransformationBiSourceAssetDataUploadHttpContractTest
     public function test_upload_route_belongs_to_tenant_source_workspace(): void
     {
         foreach ([
-            "/sesiones/{sessionId}/fuentes/{sourceAssetId}/archivo",
+            '/sesiones/{sessionId}/fuentes/{sourceAssetId}/archivo',
             "'uploadSourceAssetData'",
             "->name('data_file.upload')",
             "->whereNumber('sessionId')",

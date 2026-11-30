@@ -28,7 +28,7 @@ function p23PublicMethod(
         );
 
     if ($start === false) {
-        throw new \RuntimeException(
+        throw new RuntimeException(
             "Method {$name} not found."
         );
     }
@@ -62,7 +62,7 @@ function p23PublicMethod(
         }
     }
 
-    throw new \RuntimeException(
+    throw new RuntimeException(
         "Method boundary missing: {$name}."
     );
 }
@@ -74,20 +74,15 @@ function p23Change(
     ?string $targetSha
 ): array {
     return [
-        'domain' =>
-            'customers',
+        'domain' => 'customers',
 
-        'canonical_identity_hash' =>
-            $hash,
+        'canonical_identity_hash' => $hash,
 
-        'change_type' =>
-            $type,
+        'change_type' => $type,
 
-        'base_normalized_sha256' =>
-            $baseSha,
+        'base_normalized_sha256' => $baseSha,
 
-        'target_normalized_sha256' =>
-            $targetSha,
+        'target_normalized_sha256' => $targetSha,
     ];
 }
 
@@ -96,20 +91,16 @@ function p23Row(
     string $name
 ): array {
     return [
-        'domain' =>
-            'customers',
+        'domain' => 'customers',
 
         'identity' => [
-            'customer_id' =>
-                $customerId,
+            'customer_id' => $customerId,
         ],
 
         'fields' => [
-            'customer_id' =>
-                $customerId,
+            'customer_id' => $customerId,
 
-            'customer_name' =>
-                $name,
+            'customer_name' => $name,
         ],
     ];
 }
@@ -224,7 +215,7 @@ test(
             p23Source();
 
         $needle =
-            "private function semanticChangeRecord(";
+            'private function semanticChangeRecord(';
 
         $start =
             strpos(
@@ -300,8 +291,7 @@ test(
                 ->hashForIdentityValues(
                     'customers',
                     [
-                        'customer_id' =>
-                            'C-1',
+                        'customer_id' => 'C-1',
                     ]
                 );
 
@@ -379,8 +369,7 @@ test(
         expect(
             $record['identity']
         )->toBe([
-            'customer_id' =>
-                'C-1',
+            'customer_id' => 'C-1',
         ]);
 
         expect(
@@ -471,8 +460,7 @@ test(
                 ->hashForIdentityValues(
                     'customers',
                     [
-                        'customer_id' =>
-                            'C-1',
+                        'customer_id' => 'C-1',
                     ]
                 );
 
@@ -483,23 +471,22 @@ test(
             );
 
         expect(
-            fn () =>
-                $method->invoke(
-                    $service,
-                    p23Change(
-                        'added',
-                        $hash,
-                        null,
-                        str_repeat('b', 64)
-                    ),
+            fn () => $method->invoke(
+                $service,
+                p23Change(
+                    'added',
+                    $hash,
                     null,
-                    p23Row(
-                        'C-OTHER',
-                        'Incorrecto'
-                    )
+                    str_repeat('b', 64)
+                ),
+                null,
+                p23Row(
+                    'C-OTHER',
+                    'Incorrecto'
                 )
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );
@@ -522,8 +509,7 @@ test(
                 ->hashForIdentityValues(
                     'customers',
                     [
-                        'customer_id' =>
-                            'C-1',
+                        'customer_id' => 'C-1',
                     ]
                 );
 
@@ -534,26 +520,25 @@ test(
             );
 
         expect(
-            fn () =>
-                $method->invoke(
-                    $service,
-                    p23Change(
-                        'modified',
-                        $hash,
-                        str_repeat('b', 64),
-                        str_repeat('c', 64)
-                    ),
-                    p23Row(
-                        'C-1',
-                        'Anterior'
-                    ),
-                    p23Row(
-                        'C-OTHER',
-                        'Actual'
-                    )
+            fn () => $method->invoke(
+                $service,
+                p23Change(
+                    'modified',
+                    $hash,
+                    str_repeat('b', 64),
+                    str_repeat('c', 64)
+                ),
+                p23Row(
+                    'C-1',
+                    'Anterior'
+                ),
+                p23Row(
+                    'C-OTHER',
+                    'Actual'
                 )
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );

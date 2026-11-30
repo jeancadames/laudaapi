@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetHttpContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetHttpContractTest extends TestCase
 {
     private string $controller;
 
@@ -171,7 +170,7 @@ final class DataTransformationBiSourceAssetHttpContractTest
     public function test_archive_is_patch_not_delete(): void
     {
         self::assertStringContainsString(
-            "Route::patch(",
+            'Route::patch(',
             $this->sourceRoutes
         );
 

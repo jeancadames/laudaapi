@@ -2,8 +2,9 @@
 
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\RefreshAccountDatabase;
 
-uses(\Tests\Support\RefreshAccountDatabase::class);
+uses(RefreshAccountDatabase::class);
 
 test('confirm password screen can be rendered', function () {
     $user = User::factory()->create();

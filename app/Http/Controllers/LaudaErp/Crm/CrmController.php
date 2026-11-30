@@ -57,7 +57,7 @@ class CrmController extends Controller
         $users = User::query()
             ->orderBy('name')
             ->get(['id', 'name'])
-            ->map(fn(User $item) => [
+            ->map(fn (User $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
             ])
@@ -163,7 +163,7 @@ class CrmController extends Controller
         )->pluck('total_amount', 'stage');
 
         $pipeline = collect($pipelineStages)
-            ->map(fn($title, $key) => [
+            ->map(fn ($title, $key) => [
                 'key' => $key,
                 'title' => $title,
                 'count' => (int) ($pipelineCounts[$key] ?? 0),
@@ -186,7 +186,7 @@ class CrmController extends Controller
             ->get()
             ->map(function (CrmActivity $item) {
                 $contactName = $item->contact?->full_name
-                    ?: trim(($item->contact?->first_name ?? '') . ' ' . ($item->contact?->last_name ?? ''));
+                    ?: trim(($item->contact?->first_name ?? '').' '.($item->contact?->last_name ?? ''));
 
                 return [
                     'id' => $item->id,
@@ -218,7 +218,7 @@ class CrmController extends Controller
             ->orderByDesc('contacts_count')
             ->limit(8)
             ->get()
-            ->map(fn(CrmCustomer $item) => [
+            ->map(fn (CrmCustomer $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
                 'business_name' => $item->business_name,

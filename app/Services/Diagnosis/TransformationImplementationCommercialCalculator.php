@@ -90,13 +90,11 @@ class TransformationImplementationCommercialCalculator
         );
 
         return [
-            'ready' =>
-                $phases !== []
+            'ready' => $phases !== []
                 && $results !== []
                 && $allMissing === []
                 && collect($results)->every(
-                    fn (array $scenario): bool =>
-                        $scenario['complete'] === true
+                    fn (array $scenario): bool => $scenario['complete'] === true
                 ),
 
             'version' => $version,
@@ -206,16 +204,13 @@ class TransformationImplementationCommercialCalculator
                 'type' => 'initiative',
                 'initiative_id' => $initiativeId,
                 'effort' => $effort,
-                'price_amount' =>
-                    $component['price_amount'],
-                'duration_days' =>
-                    $component['duration_days'],
+                'price_amount' => $component['price_amount'],
+                'duration_days' => $component['duration_days'],
             ];
         }
 
         foreach (
-            $professionalCapabilities
-            as $capability
+            $professionalCapabilities as $capability
         ) {
             $key =
                 trim(
@@ -228,7 +223,7 @@ class TransformationImplementationCommercialCalculator
             if ($key === '') {
                 $missing[] =
                     "phase.{$phaseId}."
-                    ."professional_capability.key";
+                    .'professional_capability.key';
 
                 continue;
             }
@@ -263,17 +258,13 @@ class TransformationImplementationCommercialCalculator
             $durationDays += $component['duration_days'];
 
             $breakdown[] = [
-                'type' =>
-                    'professional_capability',
+                'type' => 'professional_capability',
 
-                'capability_key' =>
-                    $key,
+                'capability_key' => $key,
 
-                'price_amount' =>
-                    $component['price_amount'],
+                'price_amount' => $component['price_amount'],
 
-                'duration_days' =>
-                    $component['duration_days'],
+                'duration_days' => $component['duration_days'],
             ];
         }
 
@@ -283,8 +274,7 @@ class TransformationImplementationCommercialCalculator
 
         return [
             'phase_id' => $phaseId,
-            'phase_sequence' =>
-                $phase['sequence'] ?? null,
+            'phase_sequence' => $phase['sequence'] ?? null,
             'phase_name' => $phaseName,
             'complete' => $missing === [],
             'price_amount' => round($price, 2),
@@ -340,13 +330,11 @@ class TransformationImplementationCommercialCalculator
         return [
             'complete' => $complete,
 
-            'price_amount' =>
-                $complete
+            'price_amount' => $complete
                     ? round((float) $price, 2)
                     : 0.0,
 
-            'duration_days' =>
-                $complete
+            'duration_days' => $complete
                     ? (int) $duration
                     : 0,
         ];

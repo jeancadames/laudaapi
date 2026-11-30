@@ -47,6 +47,7 @@ final class AppHubDiagnosisController extends Controller
         [$subscriber, $company, $role] =
             $profiles->resolveEditableContext($user);
 
+        abort_if($subscriber && ! $company, 409, 'Selecciona la empresa que deseas evaluar.');
         if (! $subscriber || ! $company) {
             $hasActiveMembership = DB::table('subscriber_user')
                 ->where('user_id', $user->id)
@@ -71,7 +72,7 @@ final class AppHubDiagnosisController extends Controller
                 ->latest('id')
                 ->first();
 
-            if ($historical?->assessment) {
+            if ($historical?->assessment && $user->can('view', $historical->assessment)) {
                 return redirect()->route(
                     'diagnosis.show',
                     $historical->assessment
@@ -98,8 +99,7 @@ final class AppHubDiagnosisController extends Controller
                 'subscriber_id' => $subscriber->id,
             ],
             'state' => $commercial->state($user, $company),
-            'auto_start' =>
-                $request->session()->get('apphub.intent')
+            'auto_start' => $request->session()->get('apphub.intent')
                 === InitialDiagnosisCommercialService::INTENT,
             'endpoints' => [
                 'request' => route(
@@ -122,27 +122,14 @@ final class AppHubDiagnosisController extends Controller
         abort_unless($user, 403);
         abort_if(($user->role ?? null) === 'admin', 403);
 
-        $workflow = $commercial->request($user);
-
+        $data = $request->validate([
+            'company_id' => ['required', 'integer', 'min:1'],
+            'previous_assessment_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $workflow = $commercial->request($user, (int) $data['company_id'],
+            isset($data['previous_assessment_id']) ? (int) $data['previous_assessment_id'] : null);
         $request->session()->forget('apphub.intent');
 
-        if (
-            $workflow->assessment
-            && $workflow->status === DiagnosisAccessRequest::STATUS_ACTIVE
-        ) {
-            return redirect()
-                ->route('app.diagnosis.show')
-                ->with(
-                    'success',
-                    'Tu Diagnóstico 360 activo se mantiene disponible.'
-                );
-        }
-
-        return redirect()
-            ->route('app.diagnosis.show')
-            ->with(
-                'success',
-                'Solicitud registrada. La evaluación activa se mantiene disponible hasta que LAUDA confirme el nuevo ciclo.'
-            );
+        return redirect()->route('diagnosis.show', $workflow->assessment);
     }
 }

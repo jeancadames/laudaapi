@@ -13,10 +13,8 @@ final class DataTransformationBiPreparedDatasetReader
     private const MAX_PAGE_SIZE = 5000;
 
     public function __construct(
-        private readonly DataTransformationBiUsableDatasetResolver
-            $usableDatasetResolver
-    ) {
-    }
+        private readonly DataTransformationBiUsableDatasetResolver $usableDatasetResolver
+    ) {}
 
     /**
      * @return array<int,string>
@@ -118,23 +116,18 @@ final class DataTransformationBiPreparedDatasetReader
 
         if (! $this->hasUsableDataset($resolved)) {
             return [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'reason' =>
-                    (string) (
-                        $resolved['reason']
-                        ?? 'no_successful_normalized_dataset'
-                    ),
+                'reason' => (string) (
+                    $resolved['reason']
+                    ?? 'no_successful_normalized_dataset'
+                ),
 
-                'dataset' =>
-                    null,
+                'dataset' => null,
 
-                'total_rows' =>
-                    0,
+                'total_rows' => 0,
 
-                'domains' =>
-                    $counts,
+                'domains' => $counts,
             ];
         }
 
@@ -149,23 +142,18 @@ final class DataTransformationBiPreparedDatasetReader
             );
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                (string) (
-                    $resolved['reason']
-                    ?? 'latest_successful_normalized_run'
-                ),
+            'reason' => (string) (
+                $resolved['reason']
+                ?? 'latest_successful_normalized_run'
+            ),
 
-            'dataset' =>
-                $dataset,
+            'dataset' => $dataset,
 
-            'total_rows' =>
-                (int) $pinned['total_rows'],
+            'total_rows' => (int) $pinned['total_rows'],
 
-            'domains' =>
-                $pinned['domains'],
+            'domains' => $pinned['domains'],
         ];
     }
 
@@ -175,8 +163,7 @@ final class DataTransformationBiPreparedDatasetReader
      * This method never resolves P13. The supplied descriptor fixes the
      * processing run and intake batch used for the complete query.
      *
-     * @param array<string,mixed> $dataset
-     *
+     * @param  array<string,mixed>  $dataset
      * @return array{
      *     total_rows:int,
      *     domains:array<string,int>
@@ -265,11 +252,9 @@ final class DataTransformationBiPreparedDatasetReader
         }
 
         return [
-            'total_rows' =>
-                $totalRows,
+            'total_rows' => $totalRows,
 
-            'domains' =>
-                $counts,
+            'domains' => $counts,
         ];
     }
 
@@ -390,7 +375,7 @@ final class DataTransformationBiPreparedDatasetReader
      * This is intentionally snapshot-based so relationship navigation
      * cannot switch to a newer dataset between source and target lookup.
      *
-     * @param array<string,mixed> $dataset
+     * @param  array<string,mixed>  $dataset
      * @return array{
      *     normalized_row_id:int,
      *     identity_hash:string,
@@ -407,8 +392,8 @@ final class DataTransformationBiPreparedDatasetReader
      * Missing hashes are omitted from the returned map. Consumers that
      * require referential completeness must fail closed themselves.
      *
-     * @param array<string,mixed> $dataset
-     * @param array<int,string> $canonicalIdentityHashes
+     * @param  array<string,mixed>  $dataset
+     * @param  array<int,string>  $canonicalIdentityHashes
      * @return array<string,array{
      *     normalized_row_id:int,
      *     identity_hash:string,
@@ -422,7 +407,7 @@ final class DataTransformationBiPreparedDatasetReader
      * does not resolve P13 again, allowing downstream consumers to keep
      * source rows and related target rows on the exact same run/batch.
      *
-     * @param array<string,mixed> $dataset
+     * @param  array<string,mixed>  $dataset
      * @return \Generator<int,array{
      *     normalized_row_id:int,
      *     identity_hash:string,
@@ -467,8 +452,7 @@ final class DataTransformationBiPreparedDatasetReader
                 );
 
             foreach (
-                $page['rows']
-                as $row
+                $page['rows'] as $row
             ) {
                 yield $row;
             }
@@ -492,7 +476,7 @@ final class DataTransformationBiPreparedDatasetReader
                     && $nextAfterId <= $afterId
                 )
             ) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     'La paginación del dataset preparado fijado '
                     .'no avanzó de forma válida.'
                 );
@@ -519,7 +503,7 @@ final class DataTransformationBiPreparedDatasetReader
                 true
             )
         ) {
-            throw new \InvalidArgumentException(
+            throw new InvalidArgumentException(
                 "Dominio canónico no soportado: {$domain}."
             );
         }
@@ -550,7 +534,7 @@ final class DataTransformationBiPreparedDatasetReader
 
         foreach ($canonicalIdentityHashes as $hash) {
             if (! is_string($hash)) {
-                throw new \InvalidArgumentException(
+                throw new InvalidArgumentException(
                     'Cada identidad canónica debe ser un SHA-256 hexadecimal.'
                 );
             }
@@ -567,7 +551,7 @@ final class DataTransformationBiPreparedDatasetReader
                 )
                 !== 1
             ) {
-                throw new \InvalidArgumentException(
+                throw new InvalidArgumentException(
                     'Cada identidad canónica debe ser un SHA-256 hexadecimal.'
                 );
             }
@@ -591,7 +575,7 @@ final class DataTransformationBiPreparedDatasetReader
          * one row can be returned for each requested hash.
          */
         if (count($hashes) > 500) {
-            throw new \InvalidArgumentException(
+            throw new InvalidArgumentException(
                 'El lookup canónico por lote admite un máximo de 500 '
                 .'identidades por llamada.'
             );
@@ -652,7 +636,7 @@ final class DataTransformationBiPreparedDatasetReader
                     $requested[$canonicalHash]
                 )
             ) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     'El lookup canónico retornó una identidad no solicitada.'
                 );
             }
@@ -663,7 +647,7 @@ final class DataTransformationBiPreparedDatasetReader
                     $found
                 )
             ) {
-                throw new \RuntimeException(
+                throw new RuntimeException(
                     'El lookup canónico retornó una identidad duplicada.'
                 );
             }
@@ -769,7 +753,7 @@ final class DataTransformationBiPreparedDatasetReader
      *
      * This method MUST NOT re-resolve the P13 pointer.
      *
-     * @param array<string,mixed> $dataset
+     * @param  array<string,mixed>  $dataset
      * @return array<string,mixed>
      */
     private function readResolvedDomainPage(
@@ -840,10 +824,9 @@ final class DataTransformationBiPreparedDatasetReader
                 ->map(
                     fn (
                         DataTransformationBiNormalizedRow $row
-                    ): array =>
-                        $this->canonicalRow(
-                            $row
-                        )
+                    ): array => $this->canonicalRow(
+                        $row
+                    )
                 )
                 ->values()
                 ->all();
@@ -857,33 +840,24 @@ final class DataTransformationBiPreparedDatasetReader
                 : null;
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'dataset' =>
-                $dataset,
+            'dataset' => $dataset,
 
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'rows' =>
-                $rows,
+            'rows' => $rows,
 
             'page' => [
-                'limit' =>
-                    $pageSize,
+                'limit' => $pageSize,
 
-                'returned' =>
-                    count($rows),
+                'returned' => count($rows),
 
-                'has_more' =>
-                    $hasMore,
+                'has_more' => $hasMore,
 
-                'next_after_id' =>
-                    $nextAfterId,
+                'next_after_id' => $nextAfterId,
             ],
         ];
     }
@@ -921,34 +895,30 @@ final class DataTransformationBiPreparedDatasetReader
         }
 
         return [
-            'normalized_row_id' =>
-                (int) $row->id,
+            'normalized_row_id' => (int) $row->id,
 
-            'identity_hash' =>
-                $identityHash,
+            'identity_hash' => $identityHash,
 
-            'payload' =>
-                $payload,
+            'payload' => $payload,
         ];
     }
 
     /**
-     * @param array<string,mixed> $resolved
+     * @param  array<string,mixed>  $resolved
      */
     private function hasUsableDataset(
         array $resolved
     ): bool {
-        return (
+        return
             ($resolved['available'] ?? false)
             === true
             && is_array(
                 $resolved['dataset'] ?? null
-            )
-        );
+            );
     }
 
     /**
-     * @param array<string,mixed> $dataset
+     * @param  array<string,mixed>  $dataset
      * @return array{0:int,1:int}
      */
     private function datasetIdentity(
@@ -1023,7 +993,7 @@ final class DataTransformationBiPreparedDatasetReader
     }
 
     /**
-     * @param array<string,mixed> $resolved
+     * @param  array<string,mixed>  $resolved
      * @return array<string,mixed>
      */
     private function emptyResult(
@@ -1032,36 +1002,27 @@ final class DataTransformationBiPreparedDatasetReader
         int $pageSize
     ): array {
         return [
-            'available' =>
-                false,
+            'available' => false,
 
-            'reason' =>
-                (string) (
-                    $resolved['reason']
-                    ?? 'no_successful_normalized_dataset'
-                ),
+            'reason' => (string) (
+                $resolved['reason']
+                ?? 'no_successful_normalized_dataset'
+            ),
 
-            'dataset' =>
-                null,
+            'dataset' => null,
 
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'rows' =>
-                [],
+            'rows' => [],
 
             'page' => [
-                'limit' =>
-                    $pageSize,
+            'limit' => $pageSize,
 
-                'returned' =>
-                    0,
+            'returned' => 0,
 
-                'has_more' =>
-                    false,
+            'has_more' => false,
 
-                'next_after_id' =>
-                    null,
+            'next_after_id' => null,
             ],
         ];
     }

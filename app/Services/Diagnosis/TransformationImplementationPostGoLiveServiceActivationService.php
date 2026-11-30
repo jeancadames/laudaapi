@@ -11,8 +11,7 @@ class TransformationImplementationPostGoLiveServiceActivationService
 {
     public function __construct(
         private readonly TransformationImplementationCapabilitySubscriptionService $capabilitySubscriptionService,
-    ) {
-    }
+    ) {}
 
     public function activateServiceForGoLive(
         TransformationImplementationCapabilityGoLive $goLive,
@@ -30,14 +29,12 @@ class TransformationImplementationPostGoLiveServiceActivationService
             )
         ) {
             throw ValidationException::withMessages([
-                'capability' =>
-                    'Esta capability es un servicio profesional de '
+                'capability' => 'Esta capability es un servicio profesional de '
                     .'Transformación 360. Su ejecución y Go-Live se '
                     .'controlan dentro del Plan, pero no genera '
                     .'Subscription ni SubscriptionItem.',
             ]);
         }
-
 
         if (
             $goLive->status
@@ -45,8 +42,7 @@ class TransformationImplementationPostGoLiveServiceActivationService
             || ! $goLive->went_live_at
         ) {
             throw ValidationException::withMessages([
-                'go_live' =>
-                    'El Service solo puede activarse después de un Go-Live LIVE.',
+                'go_live' => 'El Service solo puede activarse después de un Go-Live LIVE.',
             ]);
         }
 
@@ -64,8 +60,7 @@ class TransformationImplementationPostGoLiveServiceActivationService
 
         if (! $subscriptionActivation) {
             throw ValidationException::withMessages([
-                'subscription_activation' =>
-                    'Primero debe completarse R2-I para vincular este Go-Live a la Subscription general.',
+                'subscription_activation' => 'Primero debe completarse R2-I para vincular este Go-Live a la Subscription general.',
             ]);
         }
 

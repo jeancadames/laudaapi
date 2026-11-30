@@ -54,7 +54,7 @@ return new class extends Migration
             // Para RD (si facturas en DOP): guardar tasa y equivalente
             $table->decimal('exchange_rate', 12, 6)->nullable(); // USD->DOP
             $table->decimal('amount_local', 12, 2)->nullable();  // equivalente DOP
-            $table->string('local_currency', 3)->nullable();  
+            $table->string('local_currency', 3)->nullable();
 
             // Para evitar dobles cobros / reintentos
             $table->string('idempotency_key')->nullable()->unique();

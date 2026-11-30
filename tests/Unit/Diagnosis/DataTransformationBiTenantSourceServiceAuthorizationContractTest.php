@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourceServiceAuthorizationContractTest
-    extends TestCase
+final class DataTransformationBiTenantSourceServiceAuthorizationContractTest extends TestCase
 {
     /**
      * @return array<string,string>
@@ -19,41 +18,36 @@ final class DataTransformationBiTenantSourceServiceAuthorizationContractTest
             );
 
         return [
-            'session' =>
-                file_get_contents(
-                    $root
-                    .'/app/Services/Diagnosis/'
-                    .'DataTransformationBiIntakeV2SessionService.php'
-                ),
+            'session' => file_get_contents(
+                $root
+                .'/app/Services/Diagnosis/'
+                .'DataTransformationBiIntakeV2SessionService.php'
+            ),
 
-            'source' =>
-                file_get_contents(
-                    $root
-                    .'/app/Services/Diagnosis/'
-                    .'DataTransformationBiSourceAssetService.php'
-                ),
+            'source' => file_get_contents(
+                $root
+                .'/app/Services/Diagnosis/'
+                .'DataTransformationBiSourceAssetService.php'
+            ),
 
-            'structure' =>
-                file_get_contents(
-                    $root
-                    .'/app/Services/Diagnosis/'
-                    .'DataTransformationBiSourceAssetStructureService.php'
-                ),
+            'structure' => file_get_contents(
+                $root
+                .'/app/Services/Diagnosis/'
+                .'DataTransformationBiSourceAssetStructureService.php'
+            ),
 
-            'upload' =>
-                file_get_contents(
-                    $root
-                    .'/app/Services/Diagnosis/'
-                    .'DataTransformationBiSourceAssetDataUploadService.php'
-                ),
+            'upload' => file_get_contents(
+                $root
+                .'/app/Services/Diagnosis/'
+                .'DataTransformationBiSourceAssetDataUploadService.php'
+            ),
         ];
     }
 
     public function test_all_target_services_use_shared_actor_authorization(): void
     {
         foreach (
-            $this->services()
-            as $name => $source
+            $this->services() as $name => $source
         ) {
             self::assertIsString(
                 $source,
@@ -102,8 +96,7 @@ final class DataTransformationBiTenantSourceServiceAuthorizationContractTest
                 'source',
                 'structure',
                 'upload',
-            ]
-            as $name
+            ] as $name
         ) {
             self::assertStringContainsString(
                 'assertRequestAndSession',
@@ -141,8 +134,7 @@ final class DataTransformationBiTenantSourceServiceAuthorizationContractTest
                 'source',
                 'structure',
                 'upload',
-            ]
-            as $name
+            ] as $name
         ) {
             self::assertStringContainsString(
                 'assertAssetBelongsToSession',
@@ -156,8 +148,7 @@ final class DataTransformationBiTenantSourceServiceAuthorizationContractTest
                 'source',
                 'structure',
                 'upload',
-            ]
-            as $name
+            ] as $name
         ) {
             self::assertStringContainsString(
                 'STATUS_ARCHIVED',
@@ -181,8 +172,7 @@ final class DataTransformationBiTenantSourceServiceAuthorizationContractTest
                 'STATUS_FINALIZING',
                 'ensureCanonicalSlots(',
                 'latestDefinitionFor(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -194,8 +184,7 @@ final class DataTransformationBiTenantSourceServiceAuthorizationContractTest
     public function test_services_do_not_duplicate_tenant_resolution_logic(): void
     {
         foreach (
-            $this->services()
-            as $name => $source
+            $this->services() as $name => $source
         ) {
             self::assertStringNotContainsString(
                 'SubscriberResolver',

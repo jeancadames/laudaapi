@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiCommercialBoundaryCopyContractTest
-    extends TestCase
+final class DataTransformationBiCommercialBoundaryCopyContractTest extends TestCase
 {
     private function tenantPage(): string
     {

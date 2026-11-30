@@ -3,19 +3,22 @@
 namespace App\Http\Middleware;
 
 use App\Models\Company;
+use App\Models\CompanyTaxProfile;
 use App\Models\DgiiCompanySetting;
 use App\Models\DiagnosisAssessment;
-use App\Models\TransformationCapabilityActivation;
 use App\Models\Service;
+use App\Models\TransformationCapabilityActivation;
 use App\Services\BusinessIdentity\CentralMembership;
 use App\Services\Dgii\DgiiCertificateRequirements;
 use App\Services\Dgii\DgiiTokenManager;
+use App\Services\Ecosystem\FiscalPortalTools;
 use App\Services\Entitlements\SubscriberEntitlements;
 use App\Services\Subscribers\CompanyContextResolver;
+use App\Services\Subscribers\PortalCompanySelection;
+use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\TenantAccessService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -54,7 +57,7 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $isErp = str_starts_with($request->path(), 'erp');
 
-        $resolvedSubscriberId = $user ? $this->resolveSubscriberId($user) : null;
+        $resolvedSubscriberId = $user ? app(SubscriberResolver::class)->resolve($user) : null;
         $tenantAccess = $user
             ? app(TenantAccessService::class)->resolve($user, $resolvedSubscriberId)
             : null;
@@ -69,8 +72,10 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $company = null;
 
-        if ($user?->company_id) {
-            $company = \App\Models\Company::find($user->company_id);
+        if ($user?->role === 'subscriber' && $request->is('app', 'app/*', 'diagnostico/*', 'subscriber/*', 'erp/*')) {
+            $company = app(CompanyContextResolver::class)->resolve($user, $resolvedSubscriberId);
+        } elseif ($user?->company_id) {
+            $company = Company::find($user->company_id);
         }
 
         $currency = $company?->currency ?? 'DOP';
@@ -107,22 +112,22 @@ class HandleInertiaRequests extends Middleware
 
             'quote' => [
                 'message' => trim($message),
-                'author'  => trim($author),
+                'author' => trim($author),
             ],
 
             'flash' => [
-                'success' => fn() => $request->session()->get('success'),
-                'warning' => fn() => $request->session()->get('warning'),
-                'error'   => fn() => $request->session()->get('error'),
-                'info'    => fn() => $request->session()->get('info'),
+                'success' => fn () => $request->session()->get('success'),
+                'warning' => fn () => $request->session()->get('warning'),
+                'error' => fn () => $request->session()->get('error'),
+                'info' => fn () => $request->session()->get('info'),
             ],
 
             'auth' => [
                 'user' => $user ? [
-                    'id'            => $user->id,
-                    'name'          => $user->name,
-                    'email'         => $user->email,
-                    'role'          => $user->role,
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
                     'subscriber_id' => $resolvedSubscriberId,
                     'tenant_access' => $tenantAccess,
                     'must_change_password' => (bool) $request->user()->must_change_password,
@@ -130,28 +135,30 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
 
-                        'activeCompany' => function () use ($request) {
+            'availableCompanies' => fn () => $user?->role === 'subscriber' && $user->hasVerifiedEmail()
+                && $request->is('app', 'app/*', 'diagnostico/*', 'erp/*', 'subscriber/*') ? PortalCompanySelection::options($user) : [],
+            'activeCompany' => function () use ($request) {
                 $user = $request->user();
 
                 if (! $user) {
                     return null;
                 }
 
-                if (! $request->is('subscriber*') && ! $request->is('erp*') && ! $request->is('app*')) {
+                if (! $request->is('subscriber*', 'erp*', 'app*', 'diagnostico/*')) {
                     return null;
                 }
 
-                $subscriberId = (int) ($this->resolveSubscriberId($user) ?? 0);
+                $subscriberId = (int) (app(SubscriberResolver::class)->resolve($user) ?? 0);
                 $preferredCompanyId = (int) $request->attributes->get('resolved_company_id', 0);
 
-                $company = app(\App\Services\Subscribers\CompanyContextResolver::class)
+                $company = app(CompanyContextResolver::class)
                     ->resolve($user, $subscriberId, $preferredCompanyId);
 
-                if (! $company) {
+                if (! $company || ($request->is('diagnostico/*') && ! app(CentralMembership::class)->role($user, $company))) {
                     return null;
                 }
 
-                $taxId = \App\Models\CompanyTaxProfile::query()
+                $taxId = CompanyTaxProfile::query()
                     ->where('company_id', $company->id)
                     ->value('tax_id');
 
@@ -164,7 +171,7 @@ class HandleInertiaRequests extends Middleware
                 ];
             },
 
-            'lauda360' => fn() => $this->lauda360Payload(
+            'lauda360' => fn () => $this->lauda360Payload(
                 $request,
                 $user,
                 $resolvedSubscriberId,
@@ -172,17 +179,17 @@ class HandleInertiaRequests extends Middleware
             ),
 
             'menu' => ($user && $user->role === 'subscriber')
-                ? fn() => $this->subscriberMenu($user)
+                ? fn () => $this->subscriberMenu($user)
                 : null,
 
             // ✅ Pasamos $entitlements para evitar re-instancia
-            'nav' => fn() => $this->navPayload($request, $user, $resolvedSubscriberId, $entitlements),
+            'nav' => fn () => $this->navPayload($request, $user, $resolvedSubscriberId, $entitlements),
 
             // ✅ Pasamos $entitlements para evitar re-instancia + queries duplicadas
-            'dgiiToken' => fn() => $this->dgiiTokenPayload($request, $user, $resolvedSubscriberId, $entitlements),
+            'dgiiToken' => fn () => $this->dgiiTokenPayload($request, $user, $resolvedSubscriberId, $entitlements),
 
             // ✅ NUEVO: requerido para el switch en el layout (badge header)
-            'cert_requirements' => fn() => $this->certRequirementsPayload($request, $user, $resolvedSubscriberId),
+            'cert_requirements' => fn () => $this->certRequirementsPayload($request, $user, $resolvedSubscriberId),
 
             'sidebarOpen' => ! $request->hasCookie('sidebar_state')
                 || $request->cookie('sidebar_state') === 'true',
@@ -212,7 +219,7 @@ class HandleInertiaRequests extends Middleware
             return [];
         }
 
-        $subscriberId = $this->resolveSubscriberId($user);
+        $subscriberId = app(SubscriberResolver::class)->resolve($user);
         $company = $subscriberId
             ? app(CompanyContextResolver::class)->resolve($user, $subscriberId)
             : null;
@@ -227,10 +234,12 @@ class HandleInertiaRequests extends Middleware
 
         return [
             'auth' => ['user' => [...$user->only(['id', 'name', 'email', 'role']), 'tenant_access' => ['mode' => $tenantAccess['mode'] ?? null]]],
+            'availableCompanies' => fn () => PortalCompanySelection::options($user),
             // El menú muestra el nombre a todos y el RNC solo a quien administra la empresa.
             'activeCompany' => [
+                'id' => $company->id,
                 'name' => $company->name,
-                ...($isTenantAdmin ? ['tax_id' => \App\Models\CompanyTaxProfile::query()->where('company_id', $company->id)->value('tax_id')] : []),
+                ...($isTenantAdmin ? ['tax_id' => CompanyTaxProfile::query()->where('company_id', $company->id)->value('tax_id')] : []),
             ],
             // Mismas capacidades que el resto del portal (p. ej. «Branding e identidad»).
             'lauda360' => $this->identityLauda360($request, $user, $subscriberId, $tenantAccess),
@@ -325,19 +334,26 @@ class HandleInertiaRequests extends Middleware
 
     private function navPayload(Request $request, $user, ?int $resolvedSubscriberId, ?SubscriberEntitlements $entitlements = null): array
     {
-        if (!$user) return ['erp' => []];
+        if (! $user) {
+            return ['erp' => []];
+        }
 
-        if (!str_starts_with($request->path(), 'erp')) {
+        if (! str_starts_with($request->path(), 'erp')) {
             return ['erp' => []];
         }
 
         $subscriberId = (int) ($resolvedSubscriberId ?? 0);
-        if ($subscriberId <= 0) return ['erp' => []];
+        if ($subscriberId <= 0) {
+            return ['erp' => []];
+        }
 
         $entitlements ??= app(SubscriberEntitlements::class);
 
+        $company = app(CompanyContextResolver::class)->resolve($user, $subscriberId);
+        $role = $company ? app(CentralMembership::class)->role($user, $company) : null;
+
         return [
-            'erp' => $entitlements->erpSidebarTree($subscriberId),
+            'erp' => $entitlements->erpSidebarTree($subscriberId, FiscalPortalTools::canManageCertification($role)),
         ];
     }
 
@@ -347,17 +363,23 @@ class HandleInertiaRequests extends Middleware
      */
     private function certRequirementsPayload(Request $request, $user, ?int $resolvedSubscriberId): ?array
     {
-        if (!$user) return null;
+        if (! $user) {
+            return null;
+        }
 
-        if (!str_starts_with($request->path(), 'erp')) {
+        if (! str_starts_with($request->path(), 'erp')) {
             return null;
         }
 
         $subscriberId = (int) ($resolvedSubscriberId ?? 0);
-        if ($subscriberId <= 0) return null;
+        if ($subscriberId <= 0) {
+            return null;
+        }
 
-        $company = $this->resolveCompanyForUser($user, $subscriberId);
-        if (!$company) return null;
+        $company = app(CompanyContextResolver::class)->resolve($user, $subscriberId);
+        if (! $company) {
+            return null;
+        }
 
         /** @var DgiiCertificateRequirements $req */
         $req = app(DgiiCertificateRequirements::class);
@@ -370,24 +392,32 @@ class HandleInertiaRequests extends Middleware
      */
     private function dgiiTokenPayload(Request $request, $user, ?int $resolvedSubscriberId, ?SubscriberEntitlements $entitlements = null): ?array
     {
-        if (!$user) return null;
+        if (! $user) {
+            return null;
+        }
 
-        if (!str_starts_with($request->path(), 'erp')) {
+        if (! str_starts_with($request->path(), 'erp')) {
             return null;
         }
 
         $subscriberId = (int) ($resolvedSubscriberId ?? 0);
-        if ($subscriberId <= 0) return null;
+        if ($subscriberId <= 0) {
+            return null;
+        }
 
         $entitlements ??= app(SubscriberEntitlements::class);
 
         $details = $entitlements->dgiiCapabilitiesDetails($subscriberId);
 
-        if (!$details['enabled']) {
+        if (! $details['enabled']) {
             return ['enabled' => false];
         }
 
         // ✅ bloquear el switch si está pending (PAGO)
+        $company = app(CompanyContextResolver::class)->resolve($user, $subscriberId);
+        if (! $company || ! FiscalPortalTools::canManageCertification(app(CentralMembership::class)->role($user, $company))) {
+            return ['enabled' => false];
+        }
         $canToggleAuto = ($details['enabled_by_item_status'] ?? null) !== 'pending';
 
         $base = [
@@ -407,14 +437,13 @@ class HandleInertiaRequests extends Middleware
             'lastRequestedAt' => null,
         ];
 
-        $company = $this->resolveCompanyForUser($user, $subscriberId);
-        if (!$company) return $base;
-
         $setting = DgiiCompanySetting::query()
             ->where('company_id', $company->id)
             ->first();
 
-        if (!$setting) return $base;
+        if (! $setting) {
+            return $base;
+        }
 
         /** @var DgiiTokenManager $tm */
         $tm = app(DgiiTokenManager::class);
@@ -436,59 +465,6 @@ class HandleInertiaRequests extends Middleware
         );
     }
 
-    /**
-     * ✅ Resolver company de forma estable y reutilizable:
-     * - si user->company_id existe => esa
-     * - si no => la más reciente del subscriber
-     */
-    private function resolveCompanyForUser($user, int $subscriberId): ?Company
-    {
-        if (app()->bound('currentCompany')) {
-            $current = app('currentCompany');
-
-            if ($current instanceof Company) {
-                return $current;
-            }
-        }
-
-        return Company::query()
-            ->select(['id'])
-            ->when(
-                !empty($user->company_id),
-                fn($q) => $q->where('id', (int) $user->company_id),
-                fn($q) => $q->where('subscriber_id', $subscriberId)->orderByDesc('id')
-            )
-            ->first();
-    }
-
-    private function resolveSubscriberId($user): ?int
-    {
-        $sid = (int) ($user->subscriber_id ?? 0);
-        if ($sid > 0) return $sid;
-
-        $sid = (int) DB::table('subscriber_user')
-            ->where('user_id', $user->id)
-            ->where('active', 1)
-            ->orderByDesc('id')
-            ->value('subscriber_id');
-
-        if ($sid > 0) return $sid;
-
-        if (!empty($user->company_id)) {
-            $sid = (int) Company::query()
-                ->where('id', (int) $user->company_id)
-                ->value('subscriber_id');
-
-            if ($sid > 0) return $sid;
-        }
-
-        $sid = (int) Company::query()
-            ->where('owner_user_id', $user->id)
-            ->value('subscriber_id');
-
-        return $sid > 0 ? $sid : null;
-    }
-
     private function subscriberMenu($user): array
     {
         $main = Service::query()
@@ -499,10 +475,10 @@ class HandleInertiaRequests extends Middleware
             ->get()
             ->map(function ($service) {
                 return [
-                    'title'    => $service->title,
-                    'href'     => $service->href,
-                    'icon'     => $service->icon,
-                    'badge'    => $service->badge,
+                    'title' => $service->title,
+                    'href' => $service->href,
+                    'icon' => $service->icon,
+                    'badge' => $service->badge,
                     'children' => $service->children()
                         ->where('active', true)
                         ->whereJsonContains('roles', 'subscriber')
@@ -514,12 +490,12 @@ class HandleInertiaRequests extends Middleware
             ->values();
 
         return [
-            'main'   => $main,
+            'main' => $main,
             'footer' => [
                 [
                     'title' => 'Mi Suscripción',
-                    'href'  => '/subscriber/subscription',
-                    'icon'  => 'BadgeCheck',
+                    'href' => '/subscriber/subscription',
+                    'icon' => 'BadgeCheck',
                 ],
             ],
         ];

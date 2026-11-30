@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class TransformationImplementationCommercialEngineContractTest
-    extends TestCase
+class TransformationImplementationCommercialEngineContractTest extends TestCase
 {
     private function root(): string
     {
@@ -14,8 +13,7 @@ class TransformationImplementationCommercialEngineContractTest
 
     public function test_real_matrix_starts_without_invented_prices(): void
     {
-        $matrix = require
-            $this->root()
+        $matrix = require $this->root()
             .'/config/lauda360_implementation.php';
 
         $this->assertSame(
@@ -43,19 +41,11 @@ class TransformationImplementationCommercialEngineContractTest
                 ] as $effort
             ) {
                 $this->assertNull(
-                    $matrix['modalities']
-                        [$modality]
-                        ['initiative_effort']
-                        [$effort]
-                        ['price_amount']
+                    $matrix['modalities'][$modality]['initiative_effort'][$effort]['price_amount']
                 );
 
                 $this->assertNull(
-                    $matrix['modalities']
-                        [$modality]
-                        ['initiative_effort']
-                        [$effort]
-                        ['duration_days']
+                    $matrix['modalities'][$modality]['initiative_effort'][$effort]['duration_days']
                 );
             }
 
@@ -66,19 +56,11 @@ class TransformationImplementationCommercialEngineContractTest
                 ] as $capability
             ) {
                 $this->assertNull(
-                    $matrix['modalities']
-                        [$modality]
-                        ['professional_capabilities']
-                        [$capability]
-                        ['price_amount']
+                    $matrix['modalities'][$modality]['professional_capabilities'][$capability]['price_amount']
                 );
 
                 $this->assertNull(
-                    $matrix['modalities']
-                        [$modality]
-                        ['professional_capabilities']
-                        [$capability]
-                        ['duration_days']
+                    $matrix['modalities'][$modality]['professional_capabilities'][$capability]['duration_days']
                 );
             }
         }
@@ -116,7 +98,7 @@ class TransformationImplementationCommercialEngineContractTest
                 'Invoice::',
                 'Payment::',
                 'upsertMilestone(',
-                'selected_modality' . ' =>',
+                'selected_modality'.' =>',
             ] as $forbidden
         ) {
             $this->assertStringNotContainsString(

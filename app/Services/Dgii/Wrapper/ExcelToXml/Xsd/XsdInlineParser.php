@@ -11,7 +11,7 @@ final class XsdInlineParser
 {
     public function parseRootFromString(string $xsdContent): XsdNode
     {
-        $dom = new DOMDocument();
+        $dom = new DOMDocument;
         $dom->preserveWhiteSpace = false;
         $dom->loadXML($xsdContent);
 
@@ -20,7 +20,7 @@ final class XsdInlineParser
 
         /** @var DOMElement|null $rootEl */
         $rootEl = $xp->query('/xs:schema/xs:element')->item(0);
-        if (!$rootEl) {
+        if (! $rootEl) {
             throw new RuntimeException('No root xs:element found in XSD.');
         }
 
@@ -45,10 +45,13 @@ final class XsdInlineParser
         $seq = $xp->query('./xs:complexType/xs:sequence', $el)->item(0);
         if ($seq instanceof DOMElement) {
             foreach ($xp->query('./xs:element|./xs:any', $seq) as $child) {
-                if (!($child instanceof DOMElement)) continue;
+                if (! ($child instanceof DOMElement)) {
+                    continue;
+                }
 
                 if ($child->localName === 'any') {
                     $node->children[] = new XsdNode('__ANY__', 0, 1, [], true);
+
                     continue;
                 }
 

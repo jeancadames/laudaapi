@@ -2,6 +2,8 @@
 
 namespace App\Services\Diagnosis;
 
+use Illuminate\Support\Str;
+
 /** Narrative interpretation only: never changes scores or the official ranges. */
 class DiagnosisInterpretation
 {
@@ -95,7 +97,7 @@ class DiagnosisInterpretation
         $refs = array_map(function (array $item): string {
             $ref = $item['question_id'].($item['answer'] !== null ? '='.$item['answer'].'/5' : '=sin respuesta');
             if ($item['note'] !== '') {
-                $ref .= ' (nota declarada: '.\Illuminate\Support\Str::limit($item['note'], 60).')';
+                $ref .= ' (nota declarada: '.Str::limit($item['note'], 60).')';
             }
 
             return $ref;

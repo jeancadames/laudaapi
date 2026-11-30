@@ -45,8 +45,8 @@ class DgiiCertificationController extends Controller
         $company = $this->companyFromErp($request);
 
         $companySetting = DgiiCompanySetting::query()
-        ->where('company_id', $company->id)
-        ->first();
+            ->where('company_id', $company->id)
+            ->first();
 
         $setting = [
             'environment' => $companySetting?->environment ?? 'precert',
@@ -60,7 +60,7 @@ class DgiiCertificationController extends Controller
             ->orderByDesc('is_default')
             ->orderByDesc('id')
             ->get()
-            ->map(fn($c) => [
+            ->map(fn ($c) => [
                 'id' => $c->id,
                 'label' => $c->label,
                 'type' => $c->type,
@@ -164,7 +164,7 @@ class DgiiCertificationController extends Controller
 
         $limit = max(1, min($limit, 500));
 
-        $logPath = storage_path('app/private/dgii/ws-activity/company_' . $company->id . '.jsonl');
+        $logPath = storage_path('app/private/dgii/ws-activity/company_'.$company->id.'.jsonl');
 
         if (! File::exists($logPath)) {
             return response()->json([
@@ -242,7 +242,7 @@ class DgiiCertificationController extends Controller
                     $item['dgii_resp_path'],
                     $item['encf'],
                     $item['rnc'],
-                ], fn($v) => $v !== null && $v !== '')));
+                ], fn ($v) => $v !== null && $v !== '')));
 
                 if (! str_contains($haystack, strtolower($search))) {
                     continue;
@@ -279,7 +279,7 @@ class DgiiCertificationController extends Controller
     private function listUnifiedWrapperXmlFilesForCompany(int $companyId): array
     {
         $disk = Storage::disk('private');
-        $baseDir = 'dgii/cert-ecf/company_' . $companyId;
+        $baseDir = 'dgii/cert-ecf/company_'.$companyId;
 
         $buckets = [
             'wrapper' => $this->emptyBucket('wrapper', $baseDir),
@@ -299,18 +299,18 @@ class DgiiCertificationController extends Controller
                 continue;
             }
 
-        $name = basename($relPath);
-        $dirName = trim(str_replace($baseDir, '', dirname($relPath)), '/');
-        $compositeKey = ($dirName !== '' ? "{$dirName}/" : '') . $name;
+            $name = basename($relPath);
+            $dirName = trim(str_replace($baseDir, '', dirname($relPath)), '/');
+            $compositeKey = ($dirName !== '' ? "{$dirName}/" : '').$name;
 
-        $meta = $manifest[$compositeKey] ?? [];
+            $meta = $manifest[$compositeKey] ?? [];
 
             $kind = in_array(($meta['kind'] ?? null), ['ecf', 'rfce'], true)
                 ? $meta['kind']
                 : ($dirName === 'rfce' ? 'rfce' : 'ecf');
 
             $respSuffix = $kind === 'rfce' ? '_resp_fc.xml' : '_arecf.xml';
-            $respName = preg_replace('/\.xml$/i', $respSuffix, $name) ?? ($name . $respSuffix);
+            $respName = preg_replace('/\.xml$/i', $respSuffix, $name) ?? ($name.$respSuffix);
 
             $subdir = trim((string) ($meta['subdir'] ?? $dirName), '/');
             $respRel = $subdir !== ''
@@ -318,7 +318,7 @@ class DgiiCertificationController extends Controller
                 : "{$baseDir}/{$respName}";
 
             $tipo = $meta['tipo_ecf'] ?? null;
-            $tipo = $tipo !== null && $tipo !== '' ? 'E' . $tipo : $this->extractTipoFromFilename($name);
+            $tipo = $tipo !== null && $tipo !== '' ? 'E'.$tipo : $this->extractTipoFromFilename($name);
 
             $item = [
                 'name' => $name,
@@ -366,6 +366,7 @@ class DgiiCertificationController extends Controller
 
             $buckets[$bucketKey]['items'] = array_map(function ($item) {
                 unset($item['order_index']);
+
                 return $item;
             }, $buckets[$bucketKey]['items']);
 
@@ -439,8 +440,8 @@ class DgiiCertificationController extends Controller
                 continue;
             }
 
-            $respName = preg_replace('/\.xml$/i', $respSuffix, $name) ?? ($name . $respSuffix);
-            $respRel = $baseDir . '/' . $respName;
+            $respName = preg_replace('/\.xml$/i', $respSuffix, $name) ?? ($name.$respSuffix);
+            $respRel = $baseDir.'/'.$respName;
 
             $isSigned = $this->isXmlSigned($disk, $relPath);
             $isSent = $disk->exists($respRel);
@@ -470,6 +471,7 @@ class DgiiCertificationController extends Controller
 
         $items = array_map(function ($item) {
             unset($item['order_index']);
+
             return $item;
         }, $items);
 
@@ -591,7 +593,7 @@ class DgiiCertificationController extends Controller
                 continue;
             }
 
-            $compositeKey = ($subdir !== '' ? "{$subdir}/" : '') . $name;
+            $compositeKey = ($subdir !== '' ? "{$subdir}/" : '').$name;
 
             $map[$compositeKey] = [
                 'order' => (int) ($item['order'] ?? ($index + 1)),

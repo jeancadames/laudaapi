@@ -175,8 +175,7 @@ final class TransformationImplementationRequestExpectedSourcesPlan
         $statuses = [];
 
         foreach (
-            data_get($scope, 'business_needs_assessment.items', [])
-            as $item
+            data_get($scope, 'business_needs_assessment.items', []) as $item
         ) {
             if (is_array($item) && is_string($item['key'] ?? null)) {
                 $statuses[$item['key']] = $item['status'] ?? null;

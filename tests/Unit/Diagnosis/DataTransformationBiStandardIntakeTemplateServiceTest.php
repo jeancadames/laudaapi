@@ -9,7 +9,7 @@ test(
     'xlsx template contains readme and all canonical domain sheets',
     function () {
         $service =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $path =
             $service
@@ -86,14 +86,14 @@ test(
     'csv package contains readme and one header-only csv per domain',
     function () {
         $service =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $path =
             $service
                 ->createCsvZipTemporaryFile();
 
         $zip =
-            new ZipArchive();
+            new ZipArchive;
 
         try {
             expect(
@@ -112,8 +112,7 @@ test(
                 [
                     'README.csv',
                     ...array_map(
-                        static fn (string $domain): string =>
-                            "{$domain}.csv",
+                        static fn (string $domain): string => "{$domain}.csv",
                         DataTransformationBiStandardIntakeSchema::domainKeys()
                     ),
                 ];
@@ -201,7 +200,7 @@ test(
     'generated filenames are explicitly versioned',
     function () {
         $service =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         expect(
             $service->xlsxFilename()

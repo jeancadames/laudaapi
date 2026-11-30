@@ -14,7 +14,7 @@ class FiscalDocumentEvent extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'payload'     => 'array',
+        'payload' => 'array',
         'occurred_at' => 'datetime',
     ];
 

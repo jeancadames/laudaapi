@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiPresentationGuardContractTest
-    extends TestCase
+class DataTransformationBiPresentationGuardContractTest extends TestCase
 {
     private function root(): string
     {

@@ -219,7 +219,7 @@ function customerStatusClass(value: string) {
 
     <Head title="CRM" />
 
-    <CrmLayout title="CRM" description="Gestiona clientes, contactos, leads, oportunidades y seguimiento comercial desde una base conectada al ecosistema LaudaERP.">
+    <CrmLayout title="CRM" description="Gestiona clientes, contactos, leads, oportunidades y seguimiento comercial de tu empresa en un solo lugar.">
         <section class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex flex-wrap items-center gap-2">
                 <div class="min-w-60">

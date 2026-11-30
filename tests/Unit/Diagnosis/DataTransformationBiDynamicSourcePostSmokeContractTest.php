@@ -4,12 +4,14 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourcePostSmokeContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourcePostSmokeContractTest extends TestCase
 {
     private string $state;
+
     private string $controller;
+
     private string $view;
+
     private string $migration;
 
     protected function setUp(): void

@@ -6,16 +6,14 @@ use App\Models\DataTransformationBiEvaluation;
 use App\Services\Diagnosis\DataTransformationBiDiagnosticAnalysisWorkspaceProjection;
 use Tests\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest extends TestCase
 {
     public function test_null_evaluation_exposes_no_analysis(): void
     {
         self::assertNull(
-            DataTransformationBiDiagnosticAnalysisWorkspaceProjection
-                ::fromEvaluation(
-                    null
-                )
+            DataTransformationBiDiagnosticAnalysisWorkspaceProjection::fromEvaluation(
+                null
+            )
         );
     }
 
@@ -23,16 +21,14 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
     {
         $evaluation =
             $this->evaluation(
-                DataTransformationBiEvaluation
-                    ::STATUS_DRAFT,
+                DataTransformationBiEvaluation::STATUS_DRAFT,
                 $this->evidenceV2()
             );
 
         $result =
-            DataTransformationBiDiagnosticAnalysisWorkspaceProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticAnalysisWorkspaceProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertIsArray(
             $result
@@ -71,8 +67,7 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
 
         self::assertSame(
             9,
-            $result['snapshot']
-                ['analysis_count']
+            $result['snapshot']['analysis_count']
         );
 
         self::assertSame(
@@ -84,8 +79,7 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
             ],
             array_slice(
                 array_column(
-                    $result['snapshot']
-                        ['analyses'],
+                    $result['snapshot']['analyses'],
                     'key'
                 ),
                 0,
@@ -97,47 +91,39 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
     public function test_ready_for_review_uses_exact_frozen_snapshot_without_recomputing(): void
     {
         $frozen = [
-            'kind' =>
-                'data_bi_diagnostic_analysis',
+            'kind' => 'data_bi_diagnostic_analysis',
 
             /*
              * Deliberately not the current schema version.
              * If the projection recomputes, this marker disappears.
              */
-            'schema_version' =>
-                77,
+            'schema_version' => 77,
 
-            'scope' =>
-                'evaluated_delivery',
+            'scope' => 'evaluated_delivery',
 
-            'available' =>
-                true,
+            'available' => true,
 
-            'analysis_count' =>
-                1,
+            'analysis_count' => 1,
 
             'analyses' => [
                 [
-                    'key' =>
-                        'frozen_marker',
+                    'key' => 'frozen_marker',
                 ],
             ],
         ];
 
         $evaluation =
             $this->evaluation(
-                DataTransformationBiEvaluation
-                    ::STATUS_READY_FOR_REVIEW,
+                DataTransformationBiEvaluation::STATUS_READY_FOR_REVIEW,
                 $this->evidenceV2(),
                 $frozen,
                 77
             );
 
         $result =
-            DataTransformationBiDiagnosticAnalysisWorkspaceProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticAnalysisWorkspaceProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertSame(
             'frozen',
@@ -162,57 +148,47 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
 
         self::assertSame(
             'frozen_marker',
-            $result['snapshot']
-                ['analyses'][0]['key']
+            $result['snapshot']['analyses'][0]['key']
         );
 
         self::assertSame(
             1,
-            $result['snapshot']
-                ['analysis_count']
+            $result['snapshot']['analysis_count']
         );
     }
 
     public function test_published_uses_exact_frozen_snapshot_without_recomputing(): void
     {
         $frozen = [
-            'kind' =>
-                'data_bi_diagnostic_analysis',
+            'kind' => 'data_bi_diagnostic_analysis',
 
-            'schema_version' =>
-                31,
+            'schema_version' => 31,
 
-            'scope' =>
-                'evaluated_delivery',
+            'scope' => 'evaluated_delivery',
 
-            'available' =>
-                true,
+            'available' => true,
 
-            'analysis_count' =>
-                1,
+            'analysis_count' => 1,
 
             'analyses' => [
                 [
-                    'key' =>
-                        'published_frozen_marker',
+                    'key' => 'published_frozen_marker',
                 ],
             ],
         ];
 
         $evaluation =
             $this->evaluation(
-                DataTransformationBiEvaluation
-                    ::STATUS_PUBLISHED,
+                DataTransformationBiEvaluation::STATUS_PUBLISHED,
                 $this->evidenceV2(),
                 $frozen,
                 31
             );
 
         $result =
-            DataTransformationBiDiagnosticAnalysisWorkspaceProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticAnalysisWorkspaceProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertSame(
             'frozen',
@@ -237,8 +213,7 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
 
         self::assertSame(
             'published_frozen_marker',
-            $result['snapshot']
-                ['analyses'][0]['key']
+            $result['snapshot']['analyses'][0]['key']
         );
     }
 
@@ -251,8 +226,7 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
             1;
 
         foreach (
-            $evidence['sources']
-            as &$source
+            $evidence['sources'] as &$source
         ) {
             unset(
                 $source[
@@ -268,18 +242,16 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
 
         $evaluation =
             $this->evaluation(
-                DataTransformationBiEvaluation
-                    ::STATUS_PUBLISHED,
+                DataTransformationBiEvaluation::STATUS_PUBLISHED,
                 $evidence,
                 null,
                 null
             );
 
         $result =
-            DataTransformationBiDiagnosticAnalysisWorkspaceProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticAnalysisWorkspaceProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertSame(
             'historical_unavailable',
@@ -310,18 +282,16 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
     {
         $evaluation =
             $this->evaluation(
-                DataTransformationBiEvaluation
-                    ::STATUS_READY_FOR_REVIEW,
+                DataTransformationBiEvaluation::STATUS_READY_FOR_REVIEW,
                 $this->evidenceV2(),
                 null,
                 null
             );
 
         $result =
-            DataTransformationBiDiagnosticAnalysisWorkspaceProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticAnalysisWorkspaceProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertSame(
             'frozen_unavailable',
@@ -381,8 +351,8 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
     }
 
     /**
-     * @param array<string,mixed> $evidence
-     * @param array<string,mixed>|null $frozen
+     * @param  array<string,mixed>  $evidence
+     * @param  array<string,mixed>|null  $frozen
      */
     private function evaluation(
         string $status,
@@ -391,45 +361,36 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
         ?int $analysisSchemaVersion = null
     ): DataTransformationBiEvaluation {
         $evaluation =
-            new DataTransformationBiEvaluation();
+            new DataTransformationBiEvaluation;
 
         $evaluation->forceFill([
-            'status' =>
-                $status,
+            'status' => $status,
 
-            'evidence_version' =>
-                5,
+            'evidence_version' => 5,
 
-            'evidence_sha256' =>
-                str_repeat(
-                    'a',
-                    64
-                ),
+            'evidence_sha256' => str_repeat(
+                'a',
+                64
+            ),
 
-            'evidence_snapshot' =>
-                $evidence,
+            'evidence_snapshot' => $evidence,
 
-            'diagnostic_analysis_schema_version' =>
-                $analysisSchemaVersion,
+            'diagnostic_analysis_schema_version' => $analysisSchemaVersion,
 
-            'diagnostic_analysis_evidence_version' =>
-                $frozen !== null
+            'diagnostic_analysis_evidence_version' => $frozen !== null
                     ? 5
                     : null,
 
-            'diagnostic_analysis_sha256' =>
-                $frozen !== null
+            'diagnostic_analysis_sha256' => $frozen !== null
                     ? str_repeat(
                         'b',
                         64
                     )
                     : null,
 
-            'diagnostic_analysis_snapshot' =>
-                $frozen,
+            'diagnostic_analysis_snapshot' => $frozen,
 
-            'diagnostic_analysis_generated_at' =>
-                $frozen !== null
+            'diagnostic_analysis_generated_at' => $frozen !== null
                     ? '2026-09-28 22:45:00'
                     : null,
         ]);
@@ -443,112 +404,85 @@ final class DataTransformationBiDiagnosticAnalysisWorkspaceProjectionTest
     private function evidenceV2(): array
     {
         return [
-            'kind' =>
-                'data_bi_diagnostic_evaluation_evidence',
+            'kind' => 'data_bi_diagnostic_evaluation_evidence',
 
-            'schema_version' =>
-                2,
+            'schema_version' => 2,
 
-            'session_id' =>
-                10,
+            'session_id' => 10,
 
-            'company_id' =>
-                20,
+            'company_id' => 20,
 
-            'transformation_implementation_request_id' =>
-                30,
+            'transformation_implementation_request_id' => 30,
 
-            'submission_manifest_sha256' =>
-                str_repeat(
-                    'f',
-                    64
-                ),
+            'submission_manifest_sha256' => str_repeat(
+                'f',
+                64
+            ),
 
-            'source_count' =>
-                1,
+            'source_count' => 1,
 
             'sources' => [
-                [
-                    'source_asset_id' =>
-                        100,
+            [
+                'source_asset_id' => 100,
 
-                    'display_name' =>
-                        'Clientes',
+                'display_name' => 'Clientes',
 
-                    'source_object_name' =>
-                        'dbo.Clientes',
+                'source_object_name' => 'dbo.Clientes',
 
-                    'diagnostic_summary' => [
-                        'available' =>
-                            true,
+                'diagnostic_summary' => [
+                    'available' => true,
+                ],
+
+                'business_domains' => [
+                    [
+                        'domain' => 'Clientes',
+
+                        'group' => 'gestion',
                     ],
+                ],
 
-                    'business_domains' => [
+                'structural_semantic_signals' => [
+                    'kind' => 'data_bi_structural_semantic_signals',
+
+                    'schema_version' => 1,
+
+                    'available' => true,
+
+                    'signals' => [
                         [
-                            'domain' =>
-                                'Clientes',
+                            'key' => 'identifier',
 
-                            'group' =>
-                                'gestion',
-                        ],
-                    ],
+                            'label' => 'Identificación',
 
-                    'structural_semantic_signals' => [
-                        'kind' =>
-                            'data_bi_structural_semantic_signals',
+                            'column_count' => 1,
 
-                        'schema_version' =>
-                            1,
+                            'columns' => [
+                                [
+                                    'sheet_index' => 0,
 
-                        'available' =>
-                            true,
+                                    'sheet_name' => 'Datos',
 
-                        'signals' => [
-                            [
-                                'key' =>
-                                    'identifier',
+                                    'column_key' => 'cliente_id',
 
-                                'label' =>
-                                    'Identificación',
+                                    'column_index' => 0,
 
-                                'column_count' =>
-                                    1,
+                                    'header' => 'ClienteId',
 
-                                'columns' => [
-                                    [
-                                        'sheet_index' =>
-                                            0,
+                                    'matched_term' => 'id',
 
-                                        'sheet_name' =>
-                                            'Datos',
+                                    'coverage_status' => 'complete',
 
-                                        'column_key' =>
-                                            'cliente_id',
+                                    'non_empty_percent' => 100.0,
 
-                                        'column_index' =>
-                                            0,
-
-                                        'header' =>
-                                            'ClienteId',
-
-                                        'matched_term' =>
-                                            'id',
-
-                                        'coverage_status' =>
-                                            'complete',
-
-                                        'non_empty_percent' =>
-                                            100.0,
-
-                                        'observed_type_families' => [
-                                            'text',
-                                        ],
+                                    'observed_type_families' => [
+                                        'text',
                                     ],
                                 ],
                             ],
                         ],
                     ],
                 ],
+            ],
             ],
         ];
     }

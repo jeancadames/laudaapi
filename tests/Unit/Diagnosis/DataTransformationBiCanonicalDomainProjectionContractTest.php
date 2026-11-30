@@ -10,33 +10,26 @@ function p21aCanonicalValue(
     return match ($type) {
         'text',
         'string',
-        'identifier' =>
-            strtoupper($field).'-VALUE',
+        'identifier' => strtoupper($field).'-VALUE',
 
         'decimal',
         'number',
         'numeric',
-        'money' =>
-            '12.5',
+        'money' => '12.5',
 
         'integer',
-        'int' =>
-            2,
+        'int' => 2,
 
-        'date' =>
-            '2026-09-15',
+        'date' => '2026-09-15',
 
-        'datetime' =>
-            '2026-09-15 12:34:56',
+        'datetime' => '2026-09-15 12:34:56',
 
         'boolean',
-        'bool' =>
-            true,
+        'bool' => true,
 
-        default =>
-            throw new \RuntimeException(
-                "Unsupported test type: {$type}"
-            ),
+        default => throw new RuntimeException(
+            "Unsupported test type: {$type}"
+        ),
     };
 }
 
@@ -44,14 +37,12 @@ function p21aRequiredPayload(
     string $domain
 ): array {
     $definition =
-        DataTransformationBiStandardIntakeSchema
-            ::domains()[$domain];
+        DataTransformationBiStandardIntakeSchema::domains()[$domain];
 
     $payload = [];
 
     foreach (
-        $definition['fields']
-        as $field
+        $definition['fields'] as $field
     ) {
         if (
             ($field['required'] ?? false)
@@ -81,12 +72,10 @@ test(
             );
 
         $domains =
-            DataTransformationBiStandardIntakeSchema
-                ::domains();
+            DataTransformationBiStandardIntakeSchema::domains();
 
         $identityKeys =
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys();
+            DataTransformationBiStandardIntakeSchema::identityKeys();
 
         expect(
             array_keys($domains)
@@ -101,8 +90,7 @@ test(
         ]);
 
         foreach (
-            $domains
-            as $domain => $definition
+            $domains as $domain => $definition
         ) {
             $payload =
                 p21aRequiredPayload(
@@ -119,8 +107,7 @@ test(
                 array_map(
                     static fn (
                         array $field
-                    ): string =>
-                        $field['name'],
+                    ): string => $field['name'],
                     $definition['fields']
                 );
 
@@ -145,8 +132,7 @@ test(
             );
 
             foreach (
-                $definition['fields']
-                as $field
+                $definition['fields'] as $field
             ) {
                 if (
                     ($field['required'] ?? false)
@@ -181,40 +167,30 @@ test(
             $projection->project(
                 'customers',
                 [
-                    'customer_id' =>
-                        'C-001',
+                    'customer_id' => 'C-001',
 
-                    'customer_name' =>
-                        'Cliente Uno',
+                    'customer_name' => 'Cliente Uno',
 
-                    'tax_id' =>
-                        '131000001',
+                    'tax_id' => '131000001',
 
-                    'customer_type' =>
-                        'empresa',
+                    'customer_type' => 'empresa',
 
-                    'city' =>
-                        'Santo Domingo',
+                    'city' => 'Santo Domingo',
 
-                    'country' =>
-                        'DO',
+                    'country' => 'DO',
 
-                    'credit_limit' =>
-                        '1234.5',
+                    'credit_limit' => '1234.5',
 
-                    'created_at' =>
-                        '2026-09-15 12:34:56',
+                    'created_at' => '2026-09-15 12:34:56',
 
-                    'active' =>
-                        true,
+                    'active' => true,
                 ]
             );
 
         expect(
             $result['identity']
         )->toBe([
-            'customer_id' =>
-                'C-001',
+            'customer_id' => 'C-001',
         ]);
 
         expect(
@@ -251,26 +227,19 @@ test(
             $projection->project(
                 'sales',
                 [
-                    'document_id' =>
-                        'F-001',
+                    'document_id' => 'F-001',
 
-                    'line_number' =>
-                        2,
+                    'line_number' => 2,
 
-                    'document_date' =>
-                        '2026-09-15',
+                    'document_date' => '2026-09-15',
 
-                    'customer_id' =>
-                        'C-001',
+                    'customer_id' => 'C-001',
 
-                    'product_id' =>
-                        'P-001',
+                    'product_id' => 'P-001',
 
-                    'quantity' =>
-                        '3.5',
+                    'quantity' => '3.5',
 
-                    'unit_price' =>
-                        '250.75',
+                    'unit_price' => '250.75',
                 ]
             );
 
@@ -314,43 +283,32 @@ test(
             $projection->project(
                 'customers',
                 [
-                    'customer_id' =>
-                        'C-001',
+                    'customer_id' => 'C-001',
 
-                    'customer_name' =>
-                        'Cliente Uno',
+                    'customer_name' => 'Cliente Uno',
                 ]
             );
 
         expect(
             $result['fields']
         )->toBe([
-            'customer_id' =>
-                'C-001',
+            'customer_id' => 'C-001',
 
-            'customer_name' =>
-                'Cliente Uno',
+            'customer_name' => 'Cliente Uno',
 
-            'tax_id' =>
-                null,
+            'tax_id' => null,
 
-            'customer_type' =>
-                null,
+            'customer_type' => null,
 
-            'city' =>
-                null,
+            'city' => null,
 
-            'country' =>
-                null,
+            'country' => null,
 
-            'credit_limit' =>
-                null,
+            'credit_limit' => null,
 
-            'created_at' =>
-                null,
+            'created_at' => null,
 
-            'active' =>
-                null,
+            'active' => null,
         ]);
     }
 );
@@ -364,32 +322,27 @@ test(
             );
 
         expect(
-            fn () =>
-                $projection->project(
-                    'customers',
-                    [
-                        'customer_id' =>
-                            'C-001',
-                    ]
-                )
+            fn () => $projection->project(
+                'customers',
+                [
+                    'customer_id' => 'C-001',
+                ]
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
 
         expect(
-            fn () =>
-                $projection->project(
-                    'customers',
-                    [
-                        'customer_id' =>
-                            'C-001',
+            fn () => $projection->project(
+                'customers',
+                [
+                    'customer_id' => 'C-001',
 
-                        'customer_name' =>
-                            null,
-                    ]
-                )
+                    'customer_name' => null,
+                ]
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );
@@ -403,22 +356,18 @@ test(
             );
 
         expect(
-            fn () =>
-                $projection->project(
-                    'customers',
-                    [
-                        'customer_id' =>
-                            'C-001',
+            fn () => $projection->project(
+                'customers',
+                [
+                    'customer_id' => 'C-001',
 
-                        'customer_name' =>
-                            'Cliente Uno',
+                    'customer_name' => 'Cliente Uno',
 
-                        'private_storage_field' =>
-                            'forbidden',
-                    ]
-                )
+                    'private_storage_field' => 'forbidden',
+                ]
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );
@@ -435,24 +384,21 @@ test(
             );
 
         $payload = [
-            'customer_id' =>
-                'C-001',
+            'customer_id' => 'C-001',
 
-            'customer_name' =>
-                'Cliente Uno',
+            'customer_name' => 'Cliente Uno',
         ];
 
         $payload[$field] =
             $value;
 
         expect(
-            fn () =>
-                $projection->project(
-                    'customers',
-                    $payload
-                )
+            fn () => $projection->project(
+                'customers',
+                $payload
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 )->with([
@@ -481,34 +427,26 @@ test(
             );
 
         expect(
-            fn () =>
-                $projection->project(
-                    'sales',
-                    [
-                        'document_id' =>
-                            'F-001',
+            fn () => $projection->project(
+                'sales',
+                [
+                    'document_id' => 'F-001',
 
-                        'line_number' =>
-                            '2',
+                    'line_number' => '2',
 
-                        'document_date' =>
-                            '2026-09-15',
+                    'document_date' => '2026-09-15',
 
-                        'customer_id' =>
-                            'C-001',
+                    'customer_id' => 'C-001',
 
-                        'product_id' =>
-                            'P-001',
+                    'product_id' => 'P-001',
 
-                        'quantity' =>
-                            '3.5',
+                    'quantity' => '3.5',
 
-                        'unit_price' =>
-                            '250.75',
-                    ]
-                )
+                    'unit_price' => '250.75',
+                ]
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );
@@ -522,13 +460,12 @@ test(
             );
 
         expect(
-            fn () =>
-                $projection->project(
-                    'not_a_domain',
-                    []
-                )
+            fn () => $projection->project(
+                'not_a_domain',
+                []
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );

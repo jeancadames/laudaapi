@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\DB;
 final class TenantAccessService
 {
     public const PLATFORM_ADMIN = 'platform.admin';
+
     public const SUBSCRIBER_ADMIN = 'subscriber.admin';
+
     public const SUBSCRIBER_USER = 'subscriber.user';
 
     public function resolve(User $user, ?int $subscriberId = null): array

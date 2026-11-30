@@ -14,8 +14,7 @@ final class DataTransformationBiCanonicalDatasetConsumption
     public function __construct(
         private readonly DataTransformationBiCanonicalDatasetManifestResolver $manifestResolver,
         private readonly DataTransformationBiProjectedDatasetReader $projectedDatasetReader
-    ) {
-    }
+    ) {}
 
     /**
      * Resolve the current canonical snapshot exactly once through P19.
@@ -90,8 +89,7 @@ final class DataTransformationBiCanonicalDatasetConsumption
      * batch are recovered from the immutable P19 context and remain pinned
      * for all seven canonical domains.
      *
-     * @param array<string,mixed> $resolvedSnapshot
-     *
+     * @param  array<string,mixed>  $resolvedSnapshot
      * @return \Generator<int,array{
      *     domain:string,
      *     identity:array<string,mixed>,
@@ -127,21 +125,17 @@ final class DataTransformationBiCanonicalDatasetConsumption
             $snapshot['context'];
 
         $identity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $context
+            );
 
         $dataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $context
+            );
 
         foreach (
-            DataTransformationBiCanonicalDatasetContext
-                ::domains()
-            as $domain
+            DataTransformationBiCanonicalDatasetContext::domains() as $domain
         ) {
             foreach (
                 $this->projectedDatasetReader
@@ -150,8 +144,7 @@ final class DataTransformationBiCanonicalDatasetConsumption
                         $dataset,
                         $domain,
                         $pageSize
-                    )
-                as $row
+                    ) as $row
             ) {
                 if (! is_array($row)) {
                     throw new RuntimeException(
@@ -204,8 +197,7 @@ final class DataTransformationBiCanonicalDatasetConsumption
      * P19 remains authoritative for context, manifest structure and
      * dataset fingerprint semantics.
      *
-     * @param array<string,mixed> $resolved
-     *
+     * @param  array<string,mixed>  $resolved
      * @return array{
      *     available:bool,
      *     reason:string,
@@ -262,17 +254,13 @@ final class DataTransformationBiCanonicalDatasetConsumption
             }
 
             return [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'reason' =>
-                    $reason,
+                'reason' => $reason,
 
-                'context' =>
-                    null,
+                'context' => null,
 
-                'manifest' =>
-                    null,
+                'manifest' => null,
             ];
         }
 
@@ -300,41 +288,35 @@ final class DataTransformationBiCanonicalDatasetConsumption
         );
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'context' =>
-                $context,
+            'context' => $context,
 
-            'manifest' =>
-                $manifest,
+            'manifest' => $manifest,
         ];
     }
 
     /**
      * Validate cross-consistency by reusing P19 authorities.
      *
-     * @param array<string,mixed> $context
-     * @param array<string,mixed> $manifest
+     * @param  array<string,mixed>  $context
+     * @param  array<string,mixed>  $manifest
      */
     private function validateContextManifest(
         array $context,
         array $manifest
     ): void {
         $identity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $context
+            );
 
         $dataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $context
+            );
 
         $contextDomains =
             $context['domains']
@@ -343,8 +325,7 @@ final class DataTransformationBiCanonicalDatasetConsumption
         if (
             ! is_array($contextDomains)
             || $contextDomains
-            !== DataTransformationBiCanonicalDatasetContext
-                ::domains()
+            !== DataTransformationBiCanonicalDatasetContext::domains()
         ) {
             throw new RuntimeException(
                 'El contexto no conserva el orden '
@@ -383,10 +364,9 @@ final class DataTransformationBiCanonicalDatasetConsumption
         }
 
         $manifestDataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::descriptor(
-                    $manifestDataset
-                );
+            DataTransformationBiCanonicalDatasetContext::descriptor(
+                $manifestDataset
+            );
 
         if ($manifestDataset !== $dataset) {
             throw new RuntimeException(
@@ -445,11 +425,10 @@ final class DataTransformationBiCanonicalDatasetConsumption
         }
 
         $expectedFingerprint =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDataset(
-                    $dataset,
-                    $domains
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
+                $dataset,
+                $domains
+            );
 
         if (
             ! hash_equals(

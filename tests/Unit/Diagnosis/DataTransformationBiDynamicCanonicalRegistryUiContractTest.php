@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicCanonicalRegistryUiContractTest
-    extends TestCase
+final class DataTransformationBiDynamicCanonicalRegistryUiContractTest extends TestCase
 {
     private string $view;
 
@@ -45,8 +44,7 @@ final class DataTransformationBiDynamicCanonicalRegistryUiContractTest
                 'Relaciones canónicas',
                 'Borrador',
                 'Publicado',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -80,8 +78,7 @@ final class DataTransformationBiDynamicCanonicalRegistryUiContractTest
                 '/fields',
                 '/relationships',
                 '/publish',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -192,8 +189,7 @@ final class DataTransformationBiDynamicCanonicalRegistryUiContractTest
                 'one_to_many',
                 'many_to_one',
                 'many_to_many',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -240,8 +236,7 @@ final class DataTransformationBiDynamicCanonicalRegistryUiContractTest
                 'STANDARD_INTAKE_BASE_VERSION',
                 'customers, products',
                 '7 dominios',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -263,8 +258,7 @@ final class DataTransformationBiDynamicCanonicalRegistryUiContractTest
                 'La primera versión comienza vacía',
                 'no se crean dominios predefinidos',
                 'Preparar primer modelo',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -282,8 +276,7 @@ final class DataTransformationBiDynamicCanonicalRegistryUiContractTest
                 'function canonicalModelFieldType(',
                 'field.type',
                 'canonicalModelFieldType(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

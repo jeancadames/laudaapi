@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class DataTransformationBiCanonicalAuthorizationGateContractTest
-    extends TestCase
+final class DataTransformationBiCanonicalAuthorizationGateContractTest extends TestCase
 {
     private function source(): string
     {
@@ -67,8 +66,7 @@ PHP_SOURCE;
                 'public function replaceFields(',
                 'public function replaceRelationships(',
                 'public function publish(',
-            ]
-            as $method
+            ] as $method
         ) {
             $this->assertStringContainsString(
                 $method,
@@ -87,8 +85,7 @@ PHP_SOURCE;
                 'public function workspace(',
                 'public function publishedRegistry(',
                 'public function publishedWorkspace(',
-            ]
-            as $method
+            ] as $method
         ) {
             $this->assertStringContainsString(
                 $method,
@@ -191,8 +188,7 @@ PHP_SOURCE;
                 'TransformationImplementationPhaseExecution',
                 "'ready_for_execution' => true",
                 "'execution_started' => true",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

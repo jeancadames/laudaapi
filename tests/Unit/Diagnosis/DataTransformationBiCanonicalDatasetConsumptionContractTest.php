@@ -82,32 +82,23 @@ function p22Method(
 function p22EmptyDataset(): array
 {
     return [
-        'processing_run_id' =>
-            2147482201,
+        'processing_run_id' => 2147482201,
 
-        'intake_batch_id' =>
-            2147482202,
+        'intake_batch_id' => 2147482202,
 
-        'definition_version' =>
-            1,
+        'definition_version' => 1,
 
-        'schema_version' =>
-            '1',
+        'schema_version' => '1',
 
-        'profiling_version' =>
-            '1',
+        'profiling_version' => '1',
 
-        'normalization_version' =>
-            '1',
+        'normalization_version' => '1',
 
-        'normalized_row_count' =>
-            0,
+        'normalized_row_count' => 0,
 
-        'has_rows' =>
-            false,
+        'has_rows' => false,
 
-        'completed_at' =>
-            '2026-09-15 12:00:00',
+        'completed_at' => '2026-09-15 12:00:00',
     ];
 }
 
@@ -117,70 +108,53 @@ function p22EmptyResolvedSnapshot(): array
         p22EmptyDataset();
 
     $context =
-        DataTransformationBiCanonicalDatasetContext
-            ::fromResolved(
-                19,
-                1,
-                $dataset
-            );
+        DataTransformationBiCanonicalDatasetContext::fromResolved(
+            19,
+            1,
+            $dataset
+        );
 
     $domains = [];
 
     foreach (
-        DataTransformationBiCanonicalDatasetContext
-            ::domains()
-        as $domain
+        DataTransformationBiCanonicalDatasetContext::domains() as $domain
     ) {
         $domains[] =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDomain(
-                    $domain,
-                    []
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                $domain,
+                []
+            );
     }
 
     $manifest = [
-        'fingerprint_version' =>
-            1,
+        'fingerprint_version' => 1,
 
-        'fingerprint_algorithm' =>
-            'sha256',
+        'fingerprint_algorithm' => 'sha256',
 
-        'company_id' =>
-            19,
+        'company_id' => 19,
 
-        'implementation_request_id' =>
-            1,
+        'implementation_request_id' => 1,
 
-        'dataset' =>
+        'dataset' => $dataset,
+
+        'total_rows' => 0,
+
+        'domains' => $domains,
+
+        'dataset_fingerprint' => DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
             $dataset,
-
-        'total_rows' =>
-            0,
-
-        'domains' =>
-            $domains,
-
-        'dataset_fingerprint' =>
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDataset(
-                    $dataset,
-                    $domains
-                ),
+            $domains
+        ),
     ];
 
     return [
-        'available' =>
-            true,
+        'available' => true,
 
-        'reason' =>
-            'synthetic_empty_snapshot',
+        'reason' => 'synthetic_empty_snapshot',
 
-        'context' =>
-            $context,
+        'context' => $context,
 
-        'manifest' =>
-            $manifest,
+        'manifest' => $manifest,
     ];
 }
 
@@ -371,33 +345,25 @@ test(
             $method->invoke(
                 $service,
                 [
-                    'available' =>
-                        false,
+                    'available' => false,
 
-                    'reason' =>
-                        'no_successful_normalized_dataset',
+                    'reason' => 'no_successful_normalized_dataset',
 
-                    'context' =>
-                        null,
+                    'context' => null,
 
-                    'manifest' =>
-                        null,
+                    'manifest' => null,
                 ]
             );
 
         expect($snapshot)
             ->toBe([
-                'available' =>
-                    false,
+                'available' => false,
 
-                'reason' =>
-                    'no_successful_normalized_dataset',
+                'reason' => 'no_successful_normalized_dataset',
 
-                'context' =>
-                    null,
+                'context' => null,
 
-                'manifest' =>
-                    null,
+                'manifest' => null,
             ]);
     }
 );
@@ -431,10 +397,9 @@ test(
         )->toBe(0);
 
         $dataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $snapshot['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $snapshot['context']
+            );
 
         expect(
             $dataset['normalized_row_count']
@@ -492,15 +457,14 @@ test(
             999;
 
         expect(
-            fn () =>
-                iterator_to_array(
-                    $service
-                        ->iterateResolvedSnapshot(
-                            $snapshot,
-                            500
-                        ),
-                    false
-                )
+            fn () => iterator_to_array(
+                $service
+                    ->iterateResolvedSnapshot(
+                        $snapshot,
+                        500
+                    ),
+                false
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -516,26 +480,21 @@ test(
             );
 
         expect(
-            fn () =>
-                iterator_to_array(
-                    $service
-                        ->iterateResolvedSnapshot(
-                            [
-                                'available' =>
-                                    false,
+            fn () => iterator_to_array(
+                $service
+                    ->iterateResolvedSnapshot(
+                        [
+                            'available' => false,
 
-                                'reason' =>
-                                    'no_dataset',
+                            'reason' => 'no_dataset',
 
-                                'context' =>
-                                    null,
+                            'context' => null,
 
-                                'manifest' =>
-                                    null,
-                            ]
-                        ),
-                    false
-                )
+                            'manifest' => null,
+                        ]
+                    ),
+                false
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -552,15 +511,14 @@ test(
 
         foreach ([0, 501] as $pageSize) {
             expect(
-                fn () =>
-                    iterator_to_array(
-                        $service
-                            ->iterateResolvedSnapshot(
-                                p22EmptyResolvedSnapshot(),
-                                $pageSize
-                            ),
-                        false
-                    )
+                fn () => iterator_to_array(
+                    $service
+                        ->iterateResolvedSnapshot(
+                            p22EmptyResolvedSnapshot(),
+                            $pageSize
+                        ),
+                    false
+                )
             )->toThrow(
                 InvalidArgumentException::class
             );

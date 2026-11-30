@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class DataTransformationBiImplementationMaterializationRun
-    extends Model
+class DataTransformationBiImplementationMaterializationRun extends Model
 {
     public const STATUS_QUEUED = 'queued';
+
     public const STATUS_PROCESSING = 'processing';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_FAILED = 'failed';
 
     public const STATUSES = [
@@ -28,26 +30,19 @@ class DataTransformationBiImplementationMaterializationRun
     protected function casts(): array
     {
         return [
-            'selected_mapping_count' =>
-                'integer',
+            'selected_mapping_count' => 'integer',
 
-            'materialized_dataset_count' =>
-                'integer',
+            'materialized_dataset_count' => 'integer',
 
-            'reused_dataset_count' =>
-                'integer',
+            'reused_dataset_count' => 'integer',
 
-            'result_snapshot' =>
-                'array',
+            'result_snapshot' => 'array',
 
-            'queued_at' =>
-                'datetime',
+            'queued_at' => 'datetime',
 
-            'started_at' =>
-                'datetime',
+            'started_at' => 'datetime',
 
-            'finished_at' =>
-                'datetime',
+            'finished_at' => 'datetime',
         ];
     }
 

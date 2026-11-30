@@ -76,7 +76,7 @@ class DiagnosisTransformationProgressService
                 'Diagnóstico enviado',
                 $assessment->submitted_at !== null,
                 $assessment->submitted_at,
-                'El diagnóstico fue enviado a LAUDA para revisión.',
+                'Se recibieron las respuestas del diagnóstico.',
                 'Revisar scoring, contexto y conclusión ejecutiva.'
             ),
             $this->step(
@@ -186,6 +186,14 @@ class DiagnosisTransformationProgressService
             ),
         ];
 
+        if (data_get($state['workflow']?->meta, 'initial_diagnosis.confirmation_status') === 'self_service') {
+            $codes = ['diagnosis_started', 'diagnosis_submitted', 'diagnosis_published'];
+            $steps = array_values(array_filter($steps, fn ($step) => in_array($step['code'], $codes, true)
+                || ($state['expanded_report'] && str_starts_with($step['code'], 'expanded_report'))
+                || ($state['roadmap'] && str_starts_with($step['code'], 'roadmap'))
+                || ($state['plan'] && str_starts_with($step['code'], 'implementation_plan'))));
+        }
+
         $blockedCode = $this->blockedCode($state);
         $currentFound = false;
 
@@ -213,18 +221,16 @@ class DiagnosisTransformationProgressService
         $completedCount = count(
             array_filter(
                 $steps,
-                fn (array $step): bool =>
-                    $step['status'] === 'completed'
+                fn (array $step): bool => $step['status'] === 'completed'
             )
         );
 
         $current = collect($steps)->first(
-            fn (array $step): bool =>
-                in_array(
-                    $step['status'],
-                    ['current', 'blocked'],
-                    true
-                )
+            fn (array $step): bool => in_array(
+                $step['status'],
+                ['current', 'blocked'],
+                true
+            )
         );
 
         if ($admin) {
@@ -240,25 +246,18 @@ class DiagnosisTransformationProgressService
         }
 
         return [
-            'current_step' =>
-                $current['code'] ?? null,
-            'current_step_label' =>
-                $current['label'] ?? null,
-            'completed_count' =>
-                $completedCount,
-            'total' =>
-                count($steps),
-            'percentage' =>
-                (int) round(
-                    ($completedCount / count($steps))
-                    * 100
-                ),
-            'next_action' =>
-                $admin
+            'current_step' => $current['code'] ?? null,
+            'current_step_label' => $current['label'] ?? null,
+            'completed_count' => $completedCount,
+            'total' => count($steps),
+            'percentage' => (int) round(
+                ($completedCount / count($steps))
+                * 100
+            ),
+            'next_action' => $admin
                     ? ($current['admin_action'] ?? null)
                     : ($current['description'] ?? null),
-            'steps' =>
-                array_values($steps),
+            'steps' => array_values($steps),
         ];
     }
 
@@ -340,43 +339,31 @@ class DiagnosisTransformationProgressService
         }
 
         return [
-            'generation_ready' =>
-                $diagnosisPublished
+            'generation_ready' => $diagnosisPublished
                 && $expandedPublished
                 && $existingRoadmap === null,
 
-            'generation_blockers' =>
-                $generationBlockers,
+            'generation_blockers' => $generationBlockers,
 
-            'publication_ready' =>
-                $publicationReady,
+            'publication_ready' => $publicationReady,
 
-            'publication_blockers' =>
-                $publicationBlockers,
+            'publication_blockers' => $publicationBlockers,
 
             'prerequisites' => [
-                'diagnosis_published' =>
-                    $diagnosisPublished,
-                'expanded_report_published' =>
-                    $expandedPublished,
+                'diagnosis_published' => $diagnosisPublished,
+                'expanded_report_published' => $expandedPublished,
             ],
 
-            'existing_roadmap' =>
-                $existingRoadmap
+            'existing_roadmap' => $existingRoadmap
                     ? [
-                        'id' =>
-                            $existingRoadmap->id,
-                        'version' =>
-                            $existingRoadmap->version,
-                        'status' =>
-                            $existingRoadmap->status,
-                        'status_label' =>
-                            $this->roadmapStatusLabel(
-                                $existingRoadmap->status
-                            ),
-                        'published_at' =>
-                            $existingRoadmap->published_at
-                                ?->toISOString(),
+                        'id' => $existingRoadmap->id,
+                        'version' => $existingRoadmap->version,
+                        'status' => $existingRoadmap->status,
+                        'status_label' => $this->roadmapStatusLabel(
+                            $existingRoadmap->status
+                        ),
+                        'published_at' => $existingRoadmap->published_at
+                            ?->toISOString(),
                     ]
                     : null,
         ];
@@ -440,22 +427,14 @@ class DiagnosisTransformationProgressService
         );
 
         return [
-            'workflow' =>
-                $workflow,
-            'contact' =>
-                $contact,
-            'expanded_report' =>
-                $expandedReport,
-            'roadmap' =>
-                $roadmap,
-            'plan' =>
-                $plan,
-            'expanded_validation' =>
-                $expandedValidation,
-            'roadmap_validation' =>
-                $roadmapValidation,
-            'plan_validation' =>
-                $planValidation,
+            'workflow' => $workflow,
+            'contact' => $contact,
+            'expanded_report' => $expandedReport,
+            'roadmap' => $roadmap,
+            'plan' => $plan,
+            'expanded_validation' => $expandedValidation,
+            'roadmap_validation' => $roadmapValidation,
+            'plan_validation' => $planValidation,
         ];
     }
 
@@ -482,22 +461,14 @@ class DiagnosisTransformationProgressService
         string $adminAction
     ): array {
         return [
-            'code' =>
-                $code,
-            'label' =>
-                $label,
-            'completed' =>
-                $completed,
-            'status' =>
-                'pending',
-            'occurred_at' =>
-                $occurredAt?->toISOString(),
-            'description' =>
-                $description,
-            'admin_action' =>
-                $adminAction,
-            'admin_detail' =>
-                null,
+            'code' => $code,
+            'label' => $label,
+            'completed' => $completed,
+            'status' => 'pending',
+            'occurred_at' => $occurredAt?->toISOString(),
+            'description' => $description,
+            'admin_action' => $adminAction,
+            'admin_detail' => null,
         ];
     }
 
@@ -519,66 +490,55 @@ class DiagnosisTransformationProgressService
         array $state
     ): array {
         $details = [
-            'request_submitted' =>
-                $state['contact']
-                    ? 'Contacto #' . $state['contact']->id
+            'request_submitted' => $state['contact']
+                    ? 'Contacto #'.$state['contact']->id
                     : null,
 
-            'access_approved' =>
-                $state['workflow']
-                    ? 'Workflow: ' . $state['workflow']->status
+            'access_approved' => $state['workflow']
+                    ? 'Workflow: '.$state['workflow']->status
                     : null,
 
-            'expanded_report_preparation' =>
-                $state['expanded_report']
-                    ? 'Informe V' .
-                        $state['expanded_report']->version .
-                        ' · ' .
+            'expanded_report_preparation' => $state['expanded_report']
+                    ? 'Informe V'.
+                        $state['expanded_report']->version.
+                        ' · '.
                         $state['expanded_report']->status
                     : null,
 
-            'roadmap_preparation' =>
-                $state['roadmap']
-                    ? 'Roadmap V' .
-                        $state['roadmap']->version .
-                        ' · ' .
+            'roadmap_preparation' => $state['roadmap']
+                    ? 'Roadmap V'.
+                        $state['roadmap']->version.
+                        ' · '.
                         $this->roadmapStatusLabel(
                             $state['roadmap']->status
                         )
                     : null,
 
-            'expanded_report_reviewed' =>
-                $state['expanded_validation']?->reviewed_at
+            'expanded_report_reviewed' => $state['expanded_validation']?->reviewed_at
                     ? 'Revisado por tenant'
                     : null,
 
-            'expanded_report_validated' =>
-                $state['expanded_validation']?->validated_at
+            'expanded_report_validated' => $state['expanded_validation']?->validated_at
                     ? 'Validado por tenant'
                     : null,
 
-            'roadmap_reviewed' =>
-                $state['roadmap_validation']?->reviewed_at
+            'roadmap_reviewed' => $state['roadmap_validation']?->reviewed_at
                     ? 'Revisado por tenant'
                     : null,
 
-            'roadmap_validated' =>
-                $state['roadmap_validation']?->validated_at
+            'roadmap_validated' => $state['roadmap_validation']?->validated_at
                     ? 'Validado por tenant'
                     : null,
 
-            'implementation_plan' =>
-                $state['plan']?->presented_at
-                    ? 'Plan V' . $state['plan']->version . ' · presentado'
+            'implementation_plan' => $state['plan']?->presented_at
+                    ? 'Plan V'.$state['plan']->version.' · presentado'
                     : null,
 
-            'implementation_plan_reviewed' =>
-                $state['plan_validation']?->reviewed_at
+            'implementation_plan_reviewed' => $state['plan_validation']?->reviewed_at
                     ? 'Revisado por tenant'
                     : null,
 
-            'implementation_plan_validated' =>
-                $state['plan_validation']?->validated_at
+            'implementation_plan_validated' => $state['plan_validation']?->validated_at
                     ? 'Validado por tenant'
                     : null,
         ];
@@ -595,14 +555,10 @@ class DiagnosisTransformationProgressService
         string $status
     ): string {
         return match ($status) {
-            DiagnosisDetailedRoadmap::STATUS_DRAFT =>
-                'Borrador',
-            DiagnosisDetailedRoadmap::STATUS_UNDER_REVIEW =>
-                'En revisión',
-            DiagnosisDetailedRoadmap::STATUS_PUBLISHED =>
-                'Publicado',
-            default =>
-                $status,
+            DiagnosisDetailedRoadmap::STATUS_DRAFT => 'Borrador',
+            DiagnosisDetailedRoadmap::STATUS_UNDER_REVIEW => 'En revisión',
+            DiagnosisDetailedRoadmap::STATUS_PUBLISHED => 'Publicado',
+            default => $status,
         };
     }
 }

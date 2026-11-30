@@ -13,8 +13,8 @@ class DgiiEndpointCatalog extends Model
 
     protected $casts = [
         'is_templated' => 'boolean',
-        'is_default'   => 'boolean',
-        'is_active'    => 'boolean',
-        'meta'         => 'array',   // ✅ clave: ya no decodificas a mano
+        'is_default' => 'boolean',
+        'is_active' => 'boolean',
+        'meta' => 'array',   // ✅ clave: ya no decodificas a mano
     ];
 }

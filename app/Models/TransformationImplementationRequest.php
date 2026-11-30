@@ -105,7 +105,6 @@ final class TransformationImplementationRequest extends Model
         );
     }
 
-
     public function definitions(): HasMany
     {
         return $this->hasMany(
@@ -140,7 +139,6 @@ final class TransformationImplementationRequest extends Model
         )
             ->orderBy('id');
     }
-
 
     public function scopeActive(Builder $query): Builder
     {

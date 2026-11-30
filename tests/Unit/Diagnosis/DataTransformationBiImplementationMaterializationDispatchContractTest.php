@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationMaterializationDispatchContractTest
-    extends TestCase
+class DataTransformationBiImplementationMaterializationDispatchContractTest extends TestCase
 {
     public function test_dispatch_reservation_is_session_locked_and_idempotent(): void
     {
@@ -24,8 +23,7 @@ class DataTransformationBiImplementationMaterializationDispatchContractTest
                 "'status'",
                 "'reused'",
                 'Str::uuid()',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -49,8 +47,7 @@ class DataTransformationBiImplementationMaterializationDispatchContractTest
                 "->onQueue(\n                    'data-bi'",
                 'markDispatchFailure(',
                 'implementation_materialization_dispatch_failed',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -96,8 +93,7 @@ class DataTransformationBiImplementationMaterializationDispatchContractTest
                 'DataTransformationBiIntakeBatch',
                 'DataTransformationBiNormalizedRow',
                 'StagingMaterialization',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

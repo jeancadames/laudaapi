@@ -30,11 +30,11 @@ use Illuminate\Validation\Factory;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use PDO;
-use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\SkippedTest;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\SkippedTest;
+use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Tests\Support\BuildsDataBiTenantDeclarationPayloads;
 use Throwable;
@@ -97,11 +97,11 @@ final class DataBiTenantDeclarationServiceMySqlTest extends TestCase
             'mode' => getenv('D2F_T4C_MYSQL_QA'), 'environment' => getenv('APP_ENV'),
             'database' => getenv('D2F_T4C_QA_DATABASE'), 'host' => getenv('D2F_T4C_QA_HOST'),
         ]);
-        if (!is_string(getenv('D2F_T4C_QA_USER')) || trim(getenv('D2F_T4C_QA_USER')) === '') {
+        if (! is_string(getenv('D2F_T4C_QA_USER')) || trim(getenv('D2F_T4C_QA_USER')) === '') {
             self::markTestSkipped('Falta una cuenta QA explícita; no se utilizan credenciales por defecto.');
         }
         $port = getenv('D2F_T4C_QA_PORT') ?: '3306';
-        if (!ctype_digit($port) || (int) $port < 1 || (int) $port > 65535) {
+        if (! ctype_digit($port) || (int) $port < 1 || (int) $port > 65535) {
             self::markTestSkipped('Puerto MySQL QA inválido.');
         }
         $this->capturePreviousState();
@@ -126,7 +126,7 @@ final class DataBiTenantDeclarationServiceMySqlTest extends TestCase
             $manager = $this->capsule->getDatabaseManager();
             $manager->setDefaultConnection($this->primaryName);
             $manager->extend('mysql', function (array $config, string $name): T4cRollbackOnlyMySqlConnection {
-                if (!in_array($name, [$this->primaryName, $this->probeName], true)
+                if (! in_array($name, [$this->primaryName, $this->probeName], true)
                     || ($config['name'] ?? null) !== $name) {
                     throw new LogicException('Conexión QA no autorizada o con identidad ambigua.');
                 }
@@ -265,7 +265,7 @@ final class DataBiTenantDeclarationServiceMySqlTest extends TestCase
     {
         if (($flags['mode'] ?? null) !== 'rollback-only' || ($flags['environment'] ?? null) !== 'local'
             || ($flags['database'] ?? null) !== 'laudaapi_dev'
-            || !in_array($flags['host'] ?? null, ['127.0.0.1', 'localhost'], true)) {
+            || ! in_array($flags['host'] ?? null, ['127.0.0.1', 'localhost'], true)) {
             self::markTestSkipped('MySQL QA no autorizado: se requiere local, laudaapi_dev y activación explícita.');
         }
     }
@@ -420,7 +420,7 @@ final class DataBiTenantDeclarationServiceMySqlTest extends TestCase
             }
         }
         unset($item);
-        if (!array_is_list($value)) {
+        if (! array_is_list($value)) {
             ksort($value, SORT_STRING);
         }
 
@@ -971,7 +971,7 @@ final class T4cRollbackOnlyMySqlConnection extends MySqlConnection
     public function assertOuterTransaction(): void
     {
         if ($this->outerPdo === null || $this->getRawPdo() !== $this->outerPdo
-            || $this->transactionLevel() < 1 || !$this->outerPdo->inTransaction()) {
+            || $this->transactionLevel() < 1 || ! $this->outerPdo->inTransaction()) {
             throw new LogicException('Se perdió la transacción exterior QA; no se permite continuar.');
         }
     }
@@ -989,15 +989,15 @@ final class T4cRollbackOnlyMySqlConnection extends MySqlConnection
     {
         $this->assertOuterTransaction();
         if (str_contains($sql, ';') || preg_match('/\b(?:outfile|dumpfile|load_file)\b/i', $sql)
-            || !preg_match('/\A\s*(select|show|insert|update|delete)\b/i', $sql, $verb)) {
+            || ! preg_match('/\A\s*(select|show|insert|update|delete)\b/i', $sql, $verb)) {
             throw new LogicException('SQL no autorizado: sin DDL, cambios de sesión, commits ni operaciones externas.');
         }
         if (in_array(strtolower($verb[1]), ['select', 'show'], true)) {
             return;
         }
-        if ($this->readOnly || !$this->fixturesAllowed
-            || !preg_match('/\A\s*(?:insert\s+into|update|delete\s+from)\s+`?([a-z0-9_]+)`?\b/i', $sql, $table)
-            || !in_array($table[1], self::FIXTURE_TABLES, true)) {
+        if ($this->readOnly || ! $this->fixturesAllowed
+            || ! preg_match('/\A\s*(?:insert\s+into|update|delete\s+from)\s+`?([a-z0-9_]+)`?\b/i', $sql, $table)
+            || ! in_array($table[1], self::FIXTURE_TABLES, true)) {
             throw new LogicException('DML bloqueado fuera del ámbito sintético autorizado.');
         }
     }

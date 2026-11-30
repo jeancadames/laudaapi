@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DiagnosisImplementationPlanDirectContinuationUxContractTest
-    extends TestCase
+final class DiagnosisImplementationPlanDirectContinuationUxContractTest extends TestCase
 {
     private function root(): string
     {

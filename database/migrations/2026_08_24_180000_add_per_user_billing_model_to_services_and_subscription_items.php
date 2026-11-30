@@ -1,12 +1,20 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            $this->changeSqliteBillingModels(['flat', 'per_user', 'seat_block', 'usage']);
+
+            return;
+        }
+
         DB::statement(
             "ALTER TABLE services
              MODIFY billing_model
@@ -37,6 +45,12 @@ return new class extends Migration
             );
         }
 
+        if (DB::getDriverName() === 'sqlite') {
+            $this->changeSqliteBillingModels(['flat', 'seat_block', 'usage']);
+
+            return;
+        }
+
         DB::statement(
             "ALTER TABLE services
              MODIFY billing_model
@@ -50,5 +64,14 @@ return new class extends Migration
              ENUM('flat','seat_block','usage')
              NOT NULL DEFAULT 'flat'"
         );
+    }
+
+    private function changeSqliteBillingModels(array $models): void
+    {
+        foreach (['services', 'subscription_items'] as $table) {
+            Schema::table($table, function (Blueprint $blueprint) use ($models): void {
+                $blueprint->enum('billing_model', $models)->default('flat')->change();
+            });
+        }
     }
 };

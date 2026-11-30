@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiEvaluationImplementationChallengeWorkspaceControllerContractTest
-    extends TestCase
+final class DataTransformationBiEvaluationImplementationChallengeWorkspaceControllerContractTest extends TestCase
 {
     private function root(): string
     {
@@ -64,8 +63,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 "'finding_ids' =>",
                 "'evidence_current' =>",
                 "'can_manage_implementation_challenges' =>",
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -89,8 +87,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 "'findings' =>",
                 "'can_manage_findings' =>",
                 "'diagnostic_report' =>",
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -116,8 +113,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 'scopedImplementationChallenge(',
                 'implementationChallengeInput(',
                 'DataTransformationBiEvaluationImplementationChallengeService',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -142,8 +138,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 "'priority' =>",
                 "'finding_ids' =>",
                 "'finding_ids.*' =>",
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -170,8 +165,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 '.evaluation.implementation_challenges.update',
                 '.evaluation.implementation_challenges.reconfirm',
                 '.evaluation.implementation_challenges.delete',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -226,7 +220,6 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
         );
     }
 
-
     public function test_existing_finding_routes_remain_present(): void
     {
         $source =
@@ -241,8 +234,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 'updateFinding',
                 'reconfirmFinding',
                 'deleteFinding',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -276,8 +268,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 $tenant,
                 $report,
                 $tenantUi,
-            ]
-            as $source
+            ] as $source
         ) {
             $this->assertStringNotContainsString(
                 'implementation_challenges',
@@ -301,8 +292,7 @@ final class DataTransformationBiEvaluationImplementationChallengeWorkspaceContro
                 'Subscription::',
                 'Invoice::',
                 'Payment::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

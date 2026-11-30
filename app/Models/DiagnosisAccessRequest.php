@@ -9,12 +9,19 @@ use Illuminate\Support\Str;
 class DiagnosisAccessRequest extends Model
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_UNDER_REVIEW = 'under_review';
+
     public const STATUS_MORE_INFO_REQUIRED = 'more_info_required';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_INVITED = 'invited';
+
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_INACTIVE = 'inactive';
+
     public const STATUS_REJECTED = 'rejected';
 
     public const STATUSES = [

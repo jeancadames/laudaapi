@@ -75,13 +75,11 @@ final class AppHubBrandingController extends Controller
             [
                 'company' => [
                     'id' => (int) $company->id,
-                    'name' =>
-                        $company->name
+                    'name' => $company->name
                         ?? $company->business_name
                         ?? 'Mi empresa',
                 ],
-                'branding' =>
-                    $workspace->forActivation($activation),
+                'branding' => $workspace->forActivation($activation),
             ]
         );
     }

@@ -13,7 +13,7 @@ class DataTransformationBiStandardIntakeValidator
         string $originalName
     ): array {
         $resource =
-            (new DataTransformationBiStandardIntakeResourceGuard())
+            (new DataTransformationBiStandardIntakeResourceGuard)
                 ->validate(
                     $path,
                     $originalName
@@ -25,24 +25,18 @@ class DataTransformationBiStandardIntakeValidator
         ) {
             return [
                 'valid' => false,
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
-                'format' =>
-                    $resource['format']
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
+                'format' => $resource['format']
                     ?? 'unknown',
-                'errors' =>
-                    $resource['errors']
+                'errors' => $resource['errors']
                     ?? [],
-                'warnings' =>
-                    $resource['warnings']
+                'warnings' => $resource['warnings']
                     ?? [],
                 'domains' => [],
                 'extra_entries' => [],
                 'resource' => $resource,
             ];
         }
-
 
         if (! is_file($path)) {
             return $this->invalidResult(
@@ -62,21 +56,18 @@ class DataTransformationBiStandardIntakeValidator
             );
 
         return match ($extension) {
-            'xlsx' =>
-                $this->validateXlsx($path),
+            'xlsx' => $this->validateXlsx($path),
 
-            'zip' =>
-                $this->validateCsvZip($path),
+            'zip' => $this->validateCsvZip($path),
 
-            default =>
-                $this->invalidResult(
-                    'unsupported',
-                    [
-                        'Formato no soportado. '
-                        .'Usa la plantilla XLSX de LAUDA '
-                        .'o el paquete ZIP de archivos CSV.',
-                    ]
-                ),
+            default => $this->invalidResult(
+                'unsupported',
+                [
+                    'Formato no soportado. '
+                    .'Usa la plantilla XLSX de LAUDA '
+                    .'o el paquete ZIP de archivos CSV.',
+                ]
+            ),
         };
     }
 
@@ -106,8 +97,7 @@ class DataTransformationBiStandardIntakeValidator
             $domains = [];
 
             $expectedDomains =
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys();
+                DataTransformationBiStandardIntakeSchema::domainKeys();
 
             $sheetNames =
                 $spreadsheet->getSheetNames();
@@ -139,10 +129,9 @@ class DataTransformationBiStandardIntakeValidator
                     $domains[$domain] = [
                         'present' => false,
                         'valid' => false,
-                        'missing_required' =>
-                            $this->requiredFields(
-                                $domain
-                            ),
+                        'missing_required' => $this->requiredFields(
+                            $domain
+                        ),
                         'unknown_columns' => [],
                         'duplicate_columns' => [],
                     ];
@@ -177,15 +166,13 @@ class DataTransformationBiStandardIntakeValidator
                     $inspection;
 
                 foreach (
-                    $inspection['errors']
-                    as $message
+                    $inspection['errors'] as $message
                 ) {
                     $errors[] = $message;
                 }
 
                 foreach (
-                    $inspection['warnings']
-                    as $message
+                    $inspection['warnings'] as $message
                 ) {
                     $warnings[] = $message;
                 }
@@ -216,9 +203,7 @@ class DataTransformationBiStandardIntakeValidator
 
             return [
                 'valid' => $errors === [],
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
                 'format' => 'xlsx',
                 'errors' => $errors,
                 'warnings' => $warnings,
@@ -235,7 +220,7 @@ class DataTransformationBiStandardIntakeValidator
         string $path
     ): array {
         $zip =
-            new ZipArchive();
+            new ZipArchive;
 
         $opened =
             $zip->open($path);
@@ -296,8 +281,7 @@ class DataTransformationBiStandardIntakeValidator
             }
 
             $expectedDomains =
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys();
+                DataTransformationBiStandardIntakeSchema::domainKeys();
 
             foreach (
                 $expectedDomains as $domain
@@ -318,10 +302,9 @@ class DataTransformationBiStandardIntakeValidator
                     $domains[$domain] = [
                         'present' => false,
                         'valid' => false,
-                        'missing_required' =>
-                            $this->requiredFields(
-                                $domain
-                            ),
+                        'missing_required' => $this->requiredFields(
+                            $domain
+                        ),
                         'unknown_columns' => [],
                         'duplicate_columns' => [],
                     ];
@@ -341,10 +324,9 @@ class DataTransformationBiStandardIntakeValidator
                     $domains[$domain] = [
                         'present' => true,
                         'valid' => false,
-                        'missing_required' =>
-                            $this->requiredFields(
-                                $domain
-                            ),
+                        'missing_required' => $this->requiredFields(
+                            $domain
+                        ),
                         'unknown_columns' => [],
                         'duplicate_columns' => [],
                     ];
@@ -399,15 +381,13 @@ class DataTransformationBiStandardIntakeValidator
                     $inspection;
 
                 foreach (
-                    $inspection['errors']
-                    as $message
+                    $inspection['errors'] as $message
                 ) {
                     $errors[] = $message;
                 }
 
                 foreach (
-                    $inspection['warnings']
-                    as $message
+                    $inspection['warnings'] as $message
                 ) {
                     $warnings[] = $message;
                 }
@@ -418,8 +398,7 @@ class DataTransformationBiStandardIntakeValidator
                 ...array_map(
                     static fn (
                         string $domain
-                    ): string =>
-                        "{$domain}.csv",
+                    ): string => "{$domain}.csv",
                     $expectedDomains
                 ),
             ];
@@ -433,11 +412,10 @@ class DataTransformationBiStandardIntakeValidator
                         ),
                         static fn (
                             string $entry
-                        ): bool =>
-                            ! str_ends_with(
-                                $entry,
-                                '/'
-                            )
+                        ): bool => ! str_ends_with(
+                            $entry,
+                            '/'
+                        )
                     )
                 );
 
@@ -453,9 +431,7 @@ class DataTransformationBiStandardIntakeValidator
 
             return [
                 'valid' => $errors === [],
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
                 'format' => 'csv_zip',
                 'errors' => $errors,
                 'warnings' => $warnings,
@@ -475,10 +451,9 @@ class DataTransformationBiStandardIntakeValidator
             array_map(
                 static fn (
                     mixed $header
-                ): string =>
-                    trim(
-                        (string) $header
-                    ),
+                ): string => trim(
+                    (string) $header
+                ),
                 $rawHeaders
             );
 
@@ -488,8 +463,7 @@ class DataTransformationBiStandardIntakeValidator
                     $headers,
                     static fn (
                         string $header
-                    ): bool =>
-                        $header !== ''
+                    ): bool => $header !== ''
                 )
             );
 
@@ -530,8 +504,7 @@ class DataTransformationBiStandardIntakeValidator
                     $counts,
                     static fn (
                         int $count
-                    ): bool =>
-                        $count > 1
+                    ): bool => $count > 1
                 )
             );
 
@@ -576,15 +549,11 @@ class DataTransformationBiStandardIntakeValidator
 
         return [
             'present' => true,
-            'valid' =>
-                $missingRequired === []
+            'valid' => $missingRequired === []
                 && $duplicateColumns === [],
-            'missing_required' =>
-                $missingRequired,
-            'unknown_columns' =>
-                $unknownColumns,
-            'duplicate_columns' =>
-                $duplicateColumns,
+            'missing_required' => $missingRequired,
+            'unknown_columns' => $unknownColumns,
+            'duplicate_columns' => $duplicateColumns,
             'errors' => $errors,
             'warnings' => $warnings,
         ];
@@ -594,8 +563,7 @@ class DataTransformationBiStandardIntakeValidator
         string $domain
     ): array {
         $definition =
-            DataTransformationBiStandardIntakeSchema
-                ::domains()[$domain]
+            DataTransformationBiStandardIntakeSchema::domains()[$domain]
             ?? null;
 
         if (! is_array($definition)) {
@@ -610,14 +578,12 @@ class DataTransformationBiStandardIntakeValidator
             array_map(
                 static fn (
                     array $field
-                ): string =>
-                    (string) $field['name'],
+                ): string => (string) $field['name'],
                 array_filter(
                     $fields,
                     static fn (
                         array $field
-                    ): bool =>
-                        ($field['required'] ?? false)
+                    ): bool => ($field['required'] ?? false)
                         === true
                 )
             )
@@ -628,8 +594,7 @@ class DataTransformationBiStandardIntakeValidator
         string $domain
     ): array {
         $definition =
-            DataTransformationBiStandardIntakeSchema
-                ::domains()[$domain]
+            DataTransformationBiStandardIntakeSchema::domains()[$domain]
             ?? null;
 
         if (! is_array($definition)) {
@@ -640,8 +605,7 @@ class DataTransformationBiStandardIntakeValidator
             array_map(
                 static fn (
                     array $field
-                ): string =>
-                    (string) $field['name'],
+                ): string => (string) $field['name'],
                 $definition['fields']
                 ?? []
             )
@@ -676,9 +640,7 @@ class DataTransformationBiStandardIntakeValidator
     ): array {
         return [
             'valid' => false,
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema
-                    ::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
             'format' => $format,
             'errors' => $errors,
             'warnings' => [],

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Service;
 use App\Models\Subscription;
+use App\Services\Billing\BusinessContractPeriods;
+use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -15,12 +17,11 @@ class SubscriberUsageController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
-        $subscriberId = (int) DB::table('subscriber_user')
-            ->where('user_id', $user->id)
-            ->where('active', 1)
-            ->value('subscriber_id');
+        $subscriberId = (int) app(SubscriberResolver::class)->resolve($user);
 
         if ($subscriberId <= 0) {
             return redirect()->route('subscriber')
@@ -31,7 +32,7 @@ class SubscriberUsageController extends Controller
             ->where('subscriber_id', $subscriberId)
             ->first();
 
-        if (!$company) {
+        if (! $company) {
             return redirect()->route('subscriber')
                 ->with('error', 'No tienes empresa asignada todavía. Completa tu activación primero.');
         }
@@ -41,7 +42,7 @@ class SubscriberUsageController extends Controller
             ->latest('id')
             ->first();
 
-        if (!$subscription) {
+        if (! $subscription) {
             return Inertia::render('Subscriber/Usage/Index', [
                 'company' => [
                     'id' => $company->id,
@@ -72,7 +73,7 @@ class SubscriberUsageController extends Controller
         $to = $request->string('to')->toString();     // YYYY-MM-DD
         $serviceId = $request->integer('service_id');
 
-        if (!$from || !$to) {
+        if (! $from || ! $to) {
             $to = now()->toDateString();
             $from = now()->subDays(29)->toDateString();
         }
@@ -90,9 +91,9 @@ class SubscriberUsageController extends Controller
         $services = empty($serviceIds)
             ? collect()
             : Service::query()
-            ->whereIn('id', $serviceIds)
-            ->get(['id', 'title', 'slug', 'billing_model', 'unit_name'])
-            ->keyBy('id');
+                ->whereIn('id', $serviceIds)
+                ->get(['id', 'title', 'slug', 'billing_model', 'unit_name'])
+                ->keyBy('id');
 
         // -----------------------------
         // Query base: usage_records
@@ -101,7 +102,7 @@ class SubscriberUsageController extends Controller
             ->where('subscription_id', $subscription->id)
             ->whereBetween('occurred_on', [$from, $to]);
 
-        if (!empty($serviceId)) {
+        if (! empty($serviceId)) {
             $q->where('service_id', $serviceId);
         }
 
@@ -167,7 +168,7 @@ class SubscriberUsageController extends Controller
             ];
         })->values();
 
-        $businessPeriod = \App\Services\Billing\BusinessContractPeriods::forSubscription($subscription);
+        $businessPeriod = BusinessContractPeriods::forSubscription($subscription);
 
         return Inertia::render('Subscriber/Usage/Index', [
             'company' => [
@@ -189,7 +190,7 @@ class SubscriberUsageController extends Controller
                 'to' => $to,
                 'service_id' => $serviceId,
             ],
-            'services' => $services->values()->map(fn($s) => [
+            'services' => $services->values()->map(fn ($s) => [
                 'id' => $s->id,
                 'title' => $s->title,
                 'slug' => $s->slug,

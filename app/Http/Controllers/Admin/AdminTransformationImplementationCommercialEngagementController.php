@@ -10,8 +10,7 @@ use App\Services\Diagnosis\TransformationImplementationCommercialEngagementServi
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-final class AdminTransformationImplementationCommercialEngagementController
-    extends Controller
+final class AdminTransformationImplementationCommercialEngagementController extends Controller
 {
     public function store(
         Request $request,
@@ -80,29 +79,24 @@ final class AdminTransformationImplementationCommercialEngagementController
             $implementationRequest,
             $request->user(),
             [
-                'currency' =>
-                    strtoupper(
-                        trim(
-                            (string) $validated['currency']
-                        )
-                    ),
+                'currency' => strtoupper(
+                    trim(
+                        (string) $validated['currency']
+                    )
+                ),
 
-                'price_amount' =>
-                    $validated['price_amount'],
+                'price_amount' => $validated['price_amount'],
 
-                'duration_days' =>
-                    (int) $validated['duration_days'],
+                'duration_days' => (int) $validated['duration_days'],
 
-                'commercial_terms_snapshot' =>
-                    $validated[
+                'commercial_terms_snapshot' => $validated[
                         'commercial_terms_snapshot'
                     ],
 
                 'contract_scope_mode' => $validated['contract_scope_mode'],
                 'contract_deliverable_indices' => $validated['contract_deliverable_indices'],
                 'contract_scope_terms' => $validated['contract_scope_terms'],
-                'internal_notes' =>
-                    $validated['internal_notes']
+                'internal_notes' => $validated['internal_notes']
                     ?? null,
             ]
         );

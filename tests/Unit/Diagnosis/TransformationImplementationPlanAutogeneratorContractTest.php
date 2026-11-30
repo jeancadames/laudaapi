@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class TransformationImplementationPlanAutogeneratorContractTest
-    extends TestCase
+class TransformationImplementationPlanAutogeneratorContractTest extends TestCase
 {
     private function root(): string
     {
@@ -21,8 +20,8 @@ class TransformationImplementationPlanAutogeneratorContractTest
         );
 
         foreach ([
-            "published_roadmap",
-            "internal_assessment",
+            'published_roadmap',
+            'internal_assessment',
             "published_roadmap'",
             "internal_roadmap'",
             'public function preview(',

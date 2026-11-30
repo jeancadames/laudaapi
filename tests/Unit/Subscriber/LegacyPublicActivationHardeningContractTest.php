@@ -11,22 +11,22 @@ class LegacyPublicActivationHardeningContractTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    public function test_marketplace_request_form_posts_diagnosis_contact_contract(): void
+    public function test_home_request_form_posts_diagnosis_contact_contract(): void
     {
         $source = file_get_contents(
             $this->root()
-            .'/resources/js/pages/Marketplace/Partials/RequestForm.vue'
+            .'/resources/js/pages/Welcome.vue'
         );
 
         foreach ([
-            "const DIAGNOSIS_REQUEST_ENDPOINT = '/contact'",
+            "const CONTACT_REQUEST_ENDPOINT = '/contact'",
+            'fetch(CONTACT_REQUEST_ENDPOINT,',
             "'digital_diagnosis_access_request'",
             "'digital_transformation_360'",
-            "'private_invitation'",
+            "diagnosis_access: 'apphub_native'",
             'Solicitud de acceso al Diagnóstico LAUDA 360',
             'company_size',
             'main_challenge',
-            'assistance_level',
         ] as $required) {
             $this->assertStringContainsString(
                 $required,
@@ -50,34 +50,22 @@ class LegacyPublicActivationHardeningContractTest extends TestCase
 
     public function test_marketplace_visible_cta_no_longer_promises_direct_activation(): void
     {
-        $erp = file_get_contents(
+        $catalog = file_get_contents(
             $this->root()
-            .'/resources/js/pages/Marketplace/Partials/DetailErpModular.vue'
+            .'/resources/js/pages/Marketplace/Index.vue'
         );
 
         $this->assertStringNotContainsString(
             'Activar prueba gratis 30 días',
-            $erp
+            $catalog
         );
 
         $this->assertStringContainsString(
-            'Solicitar Diagnóstico LAUDA 360',
-            $erp
+            'Solicitar demo',
+            $catalog
         );
 
-        $apiPath = $this->root()
-            .'/resources/js/pages/Marketplace/Partials/DetailApiMarketplace.vue';
-
-        if (is_file($apiPath)) {
-            $api = file_get_contents(
-                $apiPath
-            );
-
-            $this->assertStringNotContainsString(
-                'Solicitar y activar módulos',
-                $api
-            );
-        }
+        $this->assertStringNotContainsString('Solicitar y activar módulos', $catalog);
     }
 
     public function test_public_activation_compatibility_no_longer_routes_accepted_to_trial(): void

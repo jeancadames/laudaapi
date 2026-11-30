@@ -17,6 +17,7 @@ final class TransformationImplementationRequestFunctionalProposalEngineTest exte
             'gestion_riesgos', 'finanzas_ingresos', 'finanzas_presupuestos',
             'finanzas_cobros', 'finanzas_rentabilidad', 'finanzas_proyecciones',
         ];
+
         return ['business_needs' => ['improvements' => array_map(
             static fn (string $key): array => ['key' => $key, 'label' => $key],
             $keys
@@ -31,6 +32,7 @@ final class TransformationImplementationRequestFunctionalProposalEngineTest exte
             'Productos, categorías, existencia, movimientos, costos, precios, rotación, margen, disponibilidad e inventario valorizado.',
             'Historial de ventas por fecha, cliente, producto, categoría, sucursal y vendedor.',
         ];
+
         return array_map(static fn (string $text): array => [
             'source' => 'professional_capability',
             'phase_id' => 12,
@@ -49,6 +51,7 @@ final class TransformationImplementationRequestFunctionalProposalEngineTest exte
             'status' => $item['key'] === 'operaciones_inventarios' ? 'clarification' : 'pending',
             'rationale' => $item['key'] === 'operaciones_inventarios' ? 'Confirmar gestión y disponibilidad.' : '',
         ], $this->snapshot()['business_needs']['improvements']);
+
         return [
             'business_needs_assessment' => ['schema_version' => 1, 'items' => $items],
             'expected_sources_plan' => [

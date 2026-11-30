@@ -5,49 +5,51 @@ namespace App\Services\Dgii;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\Storage;
+use RobRichards\XMLSecLibs\XMLSecurityDSig;
+use RobRichards\XMLSecLibs\XMLSecurityKey;
 use RuntimeException;
 
 class DgiiXmlSigner
 {
     public function signXmlDgii(string $xml, string $certDisk, string $certPath, ?string $password = null): string
     {
-        if (!class_exists(\RobRichards\XMLSecLibs\XMLSecurityDSig::class)) {
+        if (! class_exists(XMLSecurityDSig::class)) {
             throw new RuntimeException('Falta xmlseclibs: instala robrichards/xmlseclibs:^3.');
         }
 
         $p12 = Storage::disk($certDisk)->get($certPath);
 
         $certs = [];
-        $ok = @openssl_pkcs12_read($p12, $certs, (string)($password ?? ''));
+        $ok = @openssl_pkcs12_read($p12, $certs, (string) ($password ?? ''));
 
-        if (!$ok || empty($certs['pkey']) || empty($certs['cert'])) {
+        if (! $ok || empty($certs['pkey']) || empty($certs['cert'])) {
             throw new RuntimeException('No se pudo abrir P12/PFX o falta llave privada/cert. Verifica password.');
         }
 
-        $dom = new DOMDocument();
+        $dom = new DOMDocument;
         $dom->preserveWhiteSpace = true;
         $dom->formatOutput = false;
 
         // ✅ No usar LIBXML_NOBLANKS (no queremos tocar el XML original)
-        if (!$dom->loadXML($xml)) {
+        if (! $dom->loadXML($xml)) {
             throw new RuntimeException('XML inválido.');
         }
 
-        $dsig = new \RobRichards\XMLSecLibs\XMLSecurityDSig();
+        $dsig = new XMLSecurityDSig;
 
         // SignedInfo canonicalization (como tu ejemplo)
-        $dsig->setCanonicalMethod(\RobRichards\XMLSecLibs\XMLSecurityDSig::C14N);
+        $dsig->setCanonicalMethod(XMLSecurityDSig::C14N);
 
         // ✅ DGII: Reference URI="" y SOLO enveloped-signature
         $dsig->addReference(
             $dom->documentElement,
-            \RobRichards\XMLSecLibs\XMLSecurityDSig::SHA256,
+            XMLSecurityDSig::SHA256,
             ['http://www.w3.org/2000/09/xmldsig#enveloped-signature'],
             ['uri' => '']
         );
 
-        $key = new \RobRichards\XMLSecLibs\XMLSecurityKey(
-            \RobRichards\XMLSecLibs\XMLSecurityKey::RSA_SHA256,
+        $key = new XMLSecurityKey(
+            XMLSecurityKey::RSA_SHA256,
             ['type' => 'private']
         );
 
@@ -75,7 +77,9 @@ class DgiiXmlSigner
         $xpath->registerNamespace('ds', 'http://www.w3.org/2000/09/xmldsig#');
 
         $sig = $xpath->query('//ds:Signature')->item(0);
-        if (!$sig) return;
+        if (! $sig) {
+            return;
+        }
 
         // Renombrar Signature primero
         $dom->renameNode($sig, 'http://www.w3.org/2000/09/xmldsig#', 'Signature');
@@ -83,7 +87,9 @@ class DgiiXmlSigner
         // Asegurar xmlns default como tu ejemplo
         if ($sig instanceof \DOMElement) {
             $sig->setAttribute('xmlns', 'http://www.w3.org/2000/09/xmldsig#');
-            if ($sig->hasAttribute('xmlns:ds')) $sig->removeAttribute('xmlns:ds');
+            if ($sig->hasAttribute('xmlns:ds')) {
+                $sig->removeAttribute('xmlns:ds');
+            }
         }
 
         // Renombrar todo el subárbol: ds:SignedInfo, ds:Reference, etc -> sin prefijo

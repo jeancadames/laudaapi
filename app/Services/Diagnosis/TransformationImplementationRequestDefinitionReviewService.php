@@ -322,7 +322,6 @@ final class TransformationImplementationRequestDefinitionReviewService
                 );
         }
 
-
         // BI12_T1 · Validación de fuentes esperadas y vínculos.
         // Sin cargas, staging, migraciones ni escrituras adicionales.
         if (

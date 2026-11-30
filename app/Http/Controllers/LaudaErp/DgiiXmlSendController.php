@@ -4,6 +4,7 @@ namespace App\Http\Controllers\LaudaErp;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\DgiiCompanySetting;
 use App\Services\Dgii\HttpDgiiXmlSender;
 use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ final class DgiiXmlSendController extends Controller
     private function resolveEnvironmentForCompany(int $companyId): string
     {
         if (Schema::hasTable('dgii_company_settings')) {
-            $row = \App\Models\DgiiCompanySetting::query()
+            $row = DgiiCompanySetting::query()
                 ->where('company_id', $companyId)
                 ->first();
 
@@ -95,7 +96,7 @@ final class DgiiXmlSendController extends Controller
                 $meta = $this->findManifestItem($companyId, 'ecf', $name);
 
                 if (($meta['workflow'] ?? null) === 'sign_download_only') {
-                    throw new RuntimeException("Este ECF 32 menor a RD$250,000 no se envía a DGII. Solo debe firmarse y descargarse.");
+                    throw new RuntimeException('Este ECF 32 menor a RD$250,000 no se envía a DGII. Solo debe firmarse y descargarse.');
                 }
             }
 
@@ -149,7 +150,7 @@ final class DgiiXmlSendController extends Controller
             throw new RuntimeException("Kind inválido: {$kind}");
         }
 
-        $base = rtrim((string) $cfg['root_dir'], '/') . "/company_{$companyId}";
+        $base = rtrim((string) $cfg['root_dir'], '/')."/company_{$companyId}";
         $subdir = $cfg['subdir'] ?? null;
 
         return $subdir ? "{$base}/{$subdir}" : $base;
@@ -157,7 +158,7 @@ final class DgiiXmlSendController extends Controller
 
     private function xmlRelPathForKind(string $kind, int $companyId, string $name): string
     {
-        return $this->xmlBaseDirForKind($kind, $companyId) . '/' . ltrim($name, '/');
+        return $this->xmlBaseDirForKind($kind, $companyId).'/'.ltrim($name, '/');
     }
 
     private function xmlRelPathForKindWithFallback($disk, string $kind, int $companyId, string $name): string
@@ -183,7 +184,7 @@ final class DgiiXmlSendController extends Controller
         $baseDir = $this->xmlBaseDirForKind($kind, $companyId);
         $suffix = (string) self::KIND_MAP[$kind]['resp_suffix'];
 
-        $respName = preg_replace('/\.xml$/i', $suffix, $xmlName) ?? ($xmlName . $suffix);
+        $respName = preg_replace('/\.xml$/i', $suffix, $xmlName) ?? ($xmlName.$suffix);
 
         return "{$baseDir}/{$respName}";
     }
@@ -213,6 +214,7 @@ final class DgiiXmlSendController extends Controller
         }
 
         $items = $decoded['items'] ?? [];
+
         return is_array($items) ? $items : [];
     }
 

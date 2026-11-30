@@ -64,10 +64,9 @@ final class DataTransformationBiSourceDomainUploadService
             $session
         );
 
-        DataTransformationBiSourceDomainRegistry
-            ::assertSupported(
-                $domain
-            );
+        DataTransformationBiSourceDomainRegistry::assertSupported(
+            $domain
+        );
 
         if (! $file->isValid()) {
             throw ValidationException::withMessages([
@@ -130,11 +129,9 @@ final class DataTransformationBiSourceDomainUploadService
             ! in_array(
                 $format,
                 [
-                    DataTransformationBiSourceDomainFile
-                        ::FORMAT_CSV,
+                    DataTransformationBiSourceDomainFile::FORMAT_CSV,
 
-                    DataTransformationBiSourceDomainFile
-                        ::FORMAT_XLSX,
+                    DataTransformationBiSourceDomainFile::FORMAT_XLSX,
                 ],
                 true
             )
@@ -294,26 +291,20 @@ final class DataTransformationBiSourceDomainUploadService
                             )
                         ) {
                             $existing->forceFill([
-                                'original_filename' =>
-                                    (string) (
-                                        $inspection['original_filename']
-                                        ?? $file->getClientOriginalName()
-                                    ),
+                                'original_filename' => (string) (
+                                    $inspection['original_filename']
+                                    ?? $file->getClientOriginalName()
+                                ),
 
-                                'source_mime_type' =>
-                                    $file->getMimeType(),
+                                'source_mime_type' => $file->getMimeType(),
 
-                                'uploaded_by_user_id' =>
-                                    (int) $actor->getKey(),
+                                'uploaded_by_user_id' => (int) $actor->getKey(),
 
-                                'uploaded_at' =>
-                                    now(),
+                                'uploaded_at' => now(),
 
-                                'failure_code' =>
-                                    null,
+                                'failure_code' => null,
 
-                                'failure_message' =>
-                                    null,
+                                'failure_message' => null,
                             ])->save();
 
                             return $existing->fresh();
@@ -336,7 +327,7 @@ final class DataTransformationBiSourceDomainUploadService
 
                         $sourceFile =
                             $existing
-                            ?? new DataTransformationBiSourceDomainFile();
+                            ?? new DataTransformationBiSourceDomainFile;
 
                         if (
                             $existing !== null
@@ -349,81 +340,58 @@ final class DataTransformationBiSourceDomainUploadService
                         }
 
                         $sourceFile->forceFill([
-                            'data_transformation_bi_intake_domain_delivery_id' =>
-                                (int) $delivery->getKey(),
+                            'data_transformation_bi_intake_domain_delivery_id' => (int) $delivery->getKey(),
 
-                            'company_id' =>
-                                (int) $implementationRequest->company_id,
+                            'company_id' => (int) $implementationRequest->company_id,
 
-                            'domain_key' =>
-                                $domain,
+                            'domain_key' => $domain,
 
-                            'status' =>
-                                DataTransformationBiSourceDomainFile
-                                    ::STATUS_UPLOADED,
+                            'status' => DataTransformationBiSourceDomainFile::STATUS_UPLOADED,
 
-                            'source_disk' =>
-                                self::SOURCE_DISK,
+                            'source_disk' => self::SOURCE_DISK,
 
-                            'source_path' =>
-                                $sourcePath,
+                            'source_path' => $sourcePath,
 
-                            'original_filename' =>
-                                (string) (
-                                    $inspection['original_filename']
-                                    ?? $file->getClientOriginalName()
-                                ),
+                            'original_filename' => (string) (
+                                $inspection['original_filename']
+                                ?? $file->getClientOriginalName()
+                            ),
 
-                            'source_format' =>
-                                $format,
+                            'source_format' => $format,
 
-                            'source_mime_type' =>
-                                $file->getMimeType(),
+                            'source_mime_type' => $file->getMimeType(),
 
-                            'source_size_bytes' =>
-                                $sourceSize,
+                            'source_size_bytes' => $sourceSize,
 
-                            'source_sha256' =>
-                                $sourceSha256,
+                            'source_sha256' => $sourceSha256,
 
-                            'reader_configuration' =>
-                                $inspection['reader_configuration']
+                            'reader_configuration' => $inspection['reader_configuration']
                                 ?? null,
 
                             'source_structure_snapshot' => [
-                                'sheets' =>
-                                    $inspection['sheets']
-                                    ?? [],
+                            'sheets' => $inspection['sheets']
+                                ?? [],
                             ],
 
-                            'profiling_snapshot' =>
-                                null,
+                            'profiling_snapshot' => null,
 
-                            'source_row_count' =>
-                                $this->initialSourceRowCount(
-                                    $inspection
-                                ),
+                            'source_row_count' => $this->initialSourceRowCount(
+                                $inspection
+                            ),
 
-                            'uploaded_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'uploaded_by_user_id' => (int) $actor->getKey(),
 
-                            'uploaded_at' =>
-                                now(),
+                            'uploaded_at' => now(),
 
-                            'profiled_at' =>
-                                null,
+                            'profiled_at' => null,
 
-                            'mapping_ready_at' =>
-                                null,
+                            'mapping_ready_at' => null,
 
-                            'transformed_at' =>
-                                null,
+                            'transformed_at' => null,
 
-                            'failure_code' =>
-                                null,
+                            'failure_code' => null,
 
-                            'failure_message' =>
-                                null,
+                            'failure_message' => null,
                         ]);
 
                         $sourceFile->save();
@@ -465,7 +433,7 @@ final class DataTransformationBiSourceDomainUploadService
     }
 
     /**
-     * @param array<string,mixed> $inspection
+     * @param  array<string,mixed>  $inspection
      */
     private function initialSourceRowCount(
         array $inspection
@@ -537,38 +505,27 @@ final class DataTransformationBiSourceDomainUploadService
         DataTransformationBiSourceDomainFile $sourceFile
     ): array {
         return [
-            'id' =>
-                (int) $sourceFile->getKey(),
+            'id' => (int) $sourceFile->getKey(),
 
-            'domain_key' =>
-                (string) $sourceFile->domain_key,
+            'domain_key' => (string) $sourceFile->domain_key,
 
-            'status' =>
-                (string) $sourceFile->status,
+            'status' => (string) $sourceFile->status,
 
-            'original_filename' =>
-                (string) $sourceFile->original_filename,
+            'original_filename' => (string) $sourceFile->original_filename,
 
-            'source_format' =>
-                (string) $sourceFile->source_format,
+            'source_format' => (string) $sourceFile->source_format,
 
-            'source_size_bytes' =>
-                (int) $sourceFile->source_size_bytes,
+            'source_size_bytes' => (int) $sourceFile->source_size_bytes,
 
-            'source_sha256' =>
-                (string) $sourceFile->source_sha256,
+            'source_sha256' => (string) $sourceFile->source_sha256,
 
-            'reader_configuration' =>
-                $sourceFile->reader_configuration,
+            'reader_configuration' => $sourceFile->reader_configuration,
 
-            'source_structure_snapshot' =>
-                $sourceFile->source_structure_snapshot,
+            'source_structure_snapshot' => $sourceFile->source_structure_snapshot,
 
-            'source_row_count' =>
-                (int) $sourceFile->source_row_count,
+            'source_row_count' => (int) $sourceFile->source_row_count,
 
-            'uploaded_at' =>
-                $sourceFile->uploaded_at?->toISOString(),
+            'uploaded_at' => $sourceFile->uploaded_at?->toISOString(),
         ];
     }
 
@@ -598,11 +555,9 @@ final class DataTransformationBiSourceDomainUploadService
             ! in_array(
                 (string) $session->status,
                 [
-                    DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                    DataTransformationBiIntakeSession
-                        ::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_READY,
                 ],
                 true
             )

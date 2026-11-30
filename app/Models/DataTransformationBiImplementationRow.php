@@ -26,14 +26,11 @@ class DataTransformationBiImplementationRow extends Model
     protected function casts(): array
     {
         return [
-            'source_row_number' =>
-                'integer',
+            'source_row_number' => 'integer',
 
-            'canonical_payload' =>
-                'array',
+            'canonical_payload' => 'array',
 
-            'projection_meta' =>
-                'array',
+            'projection_meta' => 'array',
         ];
     }
 

@@ -78,29 +78,25 @@ class ServiceBundleConfigurationService
 
             if ($serviceId < 1) {
                 throw ValidationException::withMessages([
-                    "bundle.items.$index.service_id" =>
-                        'Debe seleccionar un Service válido.',
+                    "bundle.items.$index.service_id" => 'Debe seleccionar un Service válido.',
                 ]);
             }
 
             if ($serviceId === (int) $bundleService->id) {
                 throw ValidationException::withMessages([
-                    "bundle.items.$index.service_id" =>
-                        'Un bundle no puede incluirse a sí mismo.',
+                    "bundle.items.$index.service_id" => 'Un bundle no puede incluirse a sí mismo.',
                 ]);
             }
 
             if (isset($seen[$serviceId])) {
                 throw ValidationException::withMessages([
-                    "bundle.items.$index.service_id" =>
-                        'El Service está duplicado dentro del bundle.',
+                    "bundle.items.$index.service_id" => 'El Service está duplicado dentro del bundle.',
                 ]);
             }
 
             if (! Service::query()->whereKey($serviceId)->exists()) {
                 throw ValidationException::withMessages([
-                    "bundle.items.$index.service_id" =>
-                        'El Service seleccionado no existe.',
+                    "bundle.items.$index.service_id" => 'El Service seleccionado no existe.',
                 ]);
             }
 
@@ -136,8 +132,7 @@ class ServiceBundleConfigurationService
             if ($id !== null) {
                 if (isset($seenIds[$id])) {
                     throw ValidationException::withMessages([
-                        "bundle.rules.$index.id" =>
-                            'La regla está duplicada.',
+                        "bundle.rules.$index.id" => 'La regla está duplicada.',
                     ]);
                 }
 
@@ -151,8 +146,7 @@ class ServiceBundleConfigurationService
 
                 if (! $belongs) {
                     throw ValidationException::withMessages([
-                        "bundle.rules.$index.id" =>
-                            'La regla no pertenece a este bundle.',
+                        "bundle.rules.$index.id" => 'La regla no pertenece a este bundle.',
                     ]);
                 }
 
@@ -163,15 +157,13 @@ class ServiceBundleConfigurationService
 
             if ($code === '') {
                 throw ValidationException::withMessages([
-                    "bundle.rules.$index.code" =>
-                        'El código de la regla es obligatorio.',
+                    "bundle.rules.$index.code" => 'El código de la regla es obligatorio.',
                 ]);
             }
 
             if (isset($seenCodes[$code])) {
                 throw ValidationException::withMessages([
-                    "bundle.rules.$index.code" =>
-                        'El código está duplicado en el payload.',
+                    "bundle.rules.$index.code" => 'El código está duplicado en el payload.',
                 ]);
             }
 
@@ -185,8 +177,7 @@ class ServiceBundleConfigurationService
 
             if ($codeExists) {
                 throw ValidationException::withMessages([
-                    "bundle.rules.$index.code" =>
-                        'El código de la regla ya existe.',
+                    "bundle.rules.$index.code" => 'El código de la regla ya existe.',
                 ]);
             }
 
@@ -196,8 +187,7 @@ class ServiceBundleConfigurationService
 
             if ($name === '') {
                 throw ValidationException::withMessages([
-                    "bundle.rules.$index.name" =>
-                        'El nombre de la regla es obligatorio.',
+                    "bundle.rules.$index.name" => 'El nombre de la regla es obligatorio.',
                 ]);
             }
 
@@ -212,15 +202,13 @@ class ServiceBundleConfigurationService
                 true
             )) {
                 throw ValidationException::withMessages([
-                    "bundle.rules.$index.discount_type" =>
-                        'Tipo de descuento no compatible.',
+                    "bundle.rules.$index.discount_type" => 'Tipo de descuento no compatible.',
                 ]);
             }
 
             if (! is_numeric($rule['discount_value'] ?? null)) {
                 throw ValidationException::withMessages([
-                    "bundle.rules.$index.discount_value" =>
-                        'El valor del descuento debe ser numérico.',
+                    "bundle.rules.$index.discount_value" => 'El valor del descuento debe ser numérico.',
                 ]);
             }
 
@@ -228,8 +216,7 @@ class ServiceBundleConfigurationService
 
             if ($value < 0) {
                 throw ValidationException::withMessages([
-                    "bundle.rules.$index.discount_value" =>
-                        'El descuento no puede ser negativo.',
+                    "bundle.rules.$index.discount_value" => 'El descuento no puede ser negativo.',
                 ]);
             }
 
@@ -241,8 +228,7 @@ class ServiceBundleConfigurationService
             ) {
                 if ($value > 100) {
                     throw ValidationException::withMessages([
-                        "bundle.rules.$index.discount_value" =>
-                            'El porcentaje no puede superar 100.',
+                        "bundle.rules.$index.discount_value" => 'El porcentaje no puede superar 100.',
                     ]);
                 }
 
@@ -250,8 +236,7 @@ class ServiceBundleConfigurationService
             } else {
                 if (! preg_match('/^[A-Z]{3}$/', $currency)) {
                     throw ValidationException::withMessages([
-                        "bundle.rules.$index.currency" =>
-                            'fixed_amount requiere moneda ISO de tres letras.',
+                        "bundle.rules.$index.currency" => 'fixed_amount requiere moneda ISO de tres letras.',
                     ]);
                 }
 
@@ -261,8 +246,7 @@ class ServiceBundleConfigurationService
 
                 if ($currency !== $bundleCurrency) {
                     throw ValidationException::withMessages([
-                        "bundle.rules.$index.currency" =>
-                            'La moneda fixed_amount debe coincidir con la moneda del Service bundle.',
+                        "bundle.rules.$index.currency" => 'La moneda fixed_amount debe coincidir con la moneda del Service bundle.',
                     ]);
                 }
             }
@@ -297,8 +281,7 @@ class ServiceBundleConfigurationService
 
         if (! $bundleService->active) {
             throw ValidationException::withMessages([
-                'bundle.rules' =>
-                    'No puede activar reglas de un Service bundle inactivo.',
+                'bundle.rules' => 'No puede activar reglas de un Service bundle inactivo.',
             ]);
         }
 
@@ -310,8 +293,7 @@ class ServiceBundleConfigurationService
 
         if (count($requiredIds) < 2) {
             throw ValidationException::withMessages([
-                'bundle.items' =>
-                    'Una regla activa requiere al menos dos componentes required.',
+                'bundle.items' => 'Una regla activa requiere al menos dos componentes required.',
             ]);
         }
 
@@ -321,8 +303,7 @@ class ServiceBundleConfigurationService
 
         if ($requiredServices->count() !== count($requiredIds)) {
             throw ValidationException::withMessages([
-                'bundle.items' =>
-                    'Uno o más componentes required ya no existen.',
+                'bundle.items' => 'Uno o más componentes required ya no existen.',
             ]);
         }
 
@@ -330,8 +311,7 @@ class ServiceBundleConfigurationService
             fn (Service $service): bool => ! $service->active
         )) {
             throw ValidationException::withMessages([
-                'bundle.items' =>
-                    'Todos los componentes required deben estar activos.',
+                'bundle.items' => 'Todos los componentes required deben estar activos.',
             ]);
         }
 
@@ -340,15 +320,13 @@ class ServiceBundleConfigurationService
         );
 
         $wrongCurrency = $requiredServices->first(
-            fn (Service $service): bool =>
-                strtoupper(trim((string) $service->currency))
+            fn (Service $service): bool => strtoupper(trim((string) $service->currency))
                 !== $bundleCurrency
         );
 
         if ($wrongCurrency) {
             throw ValidationException::withMessages([
-                'bundle.items' =>
-                    'Los componentes required deben compartir moneda con el Service bundle.',
+                'bundle.items' => 'Los componentes required deben compartir moneda con el Service bundle.',
             ]);
         }
     }
@@ -375,6 +353,7 @@ class ServiceBundleConfigurationService
 
                 $model->update($rule);
                 $incomingIds[] = (int) $model->id;
+
                 continue;
             }
 
@@ -390,8 +369,7 @@ class ServiceBundleConfigurationService
             ->where('bundle_service_id', $bundleService->id)
             ->when(
                 $incomingIds !== [],
-                fn ($query) =>
-                    $query->whereNotIn('id', $incomingIds)
+                fn ($query) => $query->whereNotIn('id', $incomingIds)
             )
             ->where('active', true)
             ->update(['active' => false]);

@@ -118,6 +118,8 @@ export interface PackagePeriod {
 }
 
 export interface Purchase {
+    /** Zona contractual IANA. Puede faltar en respuestas anteriores. */
+    timezone?: string | null;
     current_period?: PackagePeriod | null;
     scheduled_change?: { effective_at: string; products: Product[]; manage_url: string } | null;
     manage_url?: string | null;

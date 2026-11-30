@@ -38,12 +38,10 @@ class DiagnosisDeliverableValidationService
             'status' => $status,
             'reviewed_at' => $validation?->reviewed_at?->toISOString(),
             'validated_at' => $validation?->validated_at?->toISOString(),
-            'adjustment_requested_at' =>
-                $validation?->adjustment_requested_at?->toISOString(),
+            'adjustment_requested_at' => $validation?->adjustment_requested_at?->toISOString(),
             'adjustment_note' => $validation?->adjustment_note,
         ];
     }
-
 
     /**
      * Estado administrativo de cierre de la versión activa de cada entregable.
@@ -86,8 +84,7 @@ class DiagnosisDeliverableValidationService
         ];
 
         $allValidated = collect($entries)->every(
-            fn (array $entry): bool =>
-                $entry['deliverable_id'] !== null
+            fn (array $entry): bool => $entry['deliverable_id'] !== null
                 && $entry['validated'] === true
         );
 
@@ -189,10 +186,8 @@ class DiagnosisDeliverableValidationService
             }
 
             $validation->forceFill([
-                'reviewed_by_user_id' =>
-                    $validation->reviewed_by_user_id ?? $user->id,
-                'reviewed_at' =>
-                    $validation->reviewed_at ?? now(),
+                'reviewed_by_user_id' => $validation->reviewed_by_user_id ?? $user->id,
+                'reviewed_at' => $validation->reviewed_at ?? now(),
                 'validated_by_user_id' => $user->id,
                 'validated_at' => now(),
             ])->save();
@@ -247,10 +242,8 @@ class DiagnosisDeliverableValidationService
             }
 
             $validation->forceFill([
-                'reviewed_by_user_id' =>
-                    $validation->reviewed_by_user_id ?? $user->id,
-                'reviewed_at' =>
-                    $validation->reviewed_at ?? now(),
+                'reviewed_by_user_id' => $validation->reviewed_by_user_id ?? $user->id,
+                'reviewed_at' => $validation->reviewed_at ?? now(),
                 'adjustment_requested_by_user_id' => $user->id,
                 'adjustment_requested_at' => now(),
                 'adjustment_note' => $note,
@@ -290,12 +283,10 @@ class DiagnosisDeliverableValidationService
             'version' => $version !== null ? (int) $version : null,
             'reviewed' => $validation?->reviewed_at !== null,
             'validated' => $validation?->validated_at !== null,
-            'adjustment_requested' =>
-                $validation?->adjustment_requested_at !== null,
+            'adjustment_requested' => $validation?->adjustment_requested_at !== null,
             'reviewed_at' => $validation?->reviewed_at?->toISOString(),
             'validated_at' => $validation?->validated_at?->toISOString(),
-            'adjustment_requested_at' =>
-                $validation?->adjustment_requested_at?->toISOString(),
+            'adjustment_requested_at' => $validation?->adjustment_requested_at?->toISOString(),
         ];
     }
 

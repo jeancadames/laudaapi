@@ -5,13 +5,12 @@ namespace Tests\Unit\Diagnosis;
 use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceProjection;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourceOwnerProjectionContractTest
-    extends TestCase
+final class DataTransformationBiTenantSourceOwnerProjectionContractTest extends TestCase
 {
     public function test_source_owner_survives_tenant_safe_projection(): void
     {
         $projection =
-            new DataTransformationBiTenantSourceWorkspaceProjection();
+            new DataTransformationBiTenantSourceWorkspaceProjection;
 
         $source =
             $projection->sourceAsset([
@@ -64,7 +63,7 @@ final class DataTransformationBiTenantSourceOwnerProjectionContractTest
     public function test_owner_survives_workspace_state_projection(): void
     {
         $projection =
-            new DataTransformationBiTenantSourceWorkspaceProjection();
+            new DataTransformationBiTenantSourceWorkspaceProjection;
 
         $state =
             $projection->workspaceState([

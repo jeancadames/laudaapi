@@ -4,11 +4,12 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourceDataFileStateContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourceDataFileStateContractTest extends TestCase
 {
     private string $state;
+
     private string $fileModel;
+
     private string $method;
 
     protected function setUp(): void
@@ -96,8 +97,7 @@ final class DataTransformationBiDynamicSourceDataFileStateContractTest
                 "'source_structure_snapshot'",
                 "'source_row_count'",
                 "'uploaded_at'",
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,
@@ -119,7 +119,7 @@ final class DataTransformationBiDynamicSourceDataFileStateContractTest
     public function test_file_model_hides_private_storage_fields(): void
     {
         self::assertStringContainsString(
-            "protected \$hidden",
+            'protected $hidden',
             $this->fileModel
         );
 
@@ -147,8 +147,7 @@ final class DataTransformationBiDynamicSourceDataFileStateContractTest
                 'connection_string',
                 'access_token',
                 'password',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

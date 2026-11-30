@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Fiscal;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpsertFiscalDraftRequest extends FormRequest
 {

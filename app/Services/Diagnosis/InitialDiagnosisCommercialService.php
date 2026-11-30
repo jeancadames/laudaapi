@@ -3,6 +3,7 @@
 namespace App\Services\Diagnosis;
 
 use App\Models\Company;
+use App\Models\CompanyDiagnosisSetting;
 use App\Models\CompanyTaxProfile;
 use App\Models\ContactRequest;
 use App\Models\DiagnosisAccessRequest;
@@ -10,13 +11,14 @@ use App\Models\DiagnosisAssessment;
 use App\Models\Subscriber;
 use App\Models\User;
 use App\Services\AuditService;
-use Illuminate\Support\Facades\DB;
+use App\Services\Companies\CentralCompanyProfileService;
 use Illuminate\Validation\ValidationException;
 
 /** Historical class/SOURCE retained for existing consumers; this flow only manages free access. */
 final class InitialDiagnosisCommercialService
 {
     public const SOURCE = 'lauda360_initial_diagnosis';
+
     public const INTENT = 'diagnosis_360';
 
     public function offer(): array
@@ -30,148 +32,103 @@ final class InitialDiagnosisCommercialService
             'subscription_required' => false,
             'modality_required' => false,
             'contract_required' => false,
-            'manual_confirmation_required' => true,
+            'manual_confirmation_required' => false,
         ];
     }
 
     /** @return array{0: Subscriber, 1: Company, 2: string} */
     public function tenantContext(User $user): array
     {
-        $subscriber = $user->activeSubscribers()
-            ->wherePivotIn('role', ['owner', 'admin'])
-            ->orderBy('subscribers.id')
-            ->first();
-
-        if (! $subscriber) {
-            throw ValidationException::withMessages([
-                'tenant' => ['Solo owner/admin puede solicitar el Diagnóstico 360.'],
-            ]);
-        }
-
-        $company = Company::query()
-            ->where('subscriber_id', $subscriber->id)
-            ->where('active', true)
-            ->orderBy('id')
-            ->first();
-
-        if (! $company) {
-            throw ValidationException::withMessages([
-                'company' => ['Completa primero el Perfil de Empresa.'],
-            ]);
-        }
-
-        $role = $subscriber->users()
-            ->whereKey($user->id)
-            ->first()
-            ?->pivot
-            ?->role;
-
-        if (! in_array($role, ['owner', 'admin'], true)) {
-            throw ValidationException::withMessages([
-                'tenant' => ['Solo owner/admin puede solicitar el Diagnóstico 360.'],
-            ]);
-        }
+        [$subscriber, $company, $role] = app(CentralCompanyProfileService::class)->resolveEditableContext($user);
+        abort_unless($user->hasVerifiedEmail() && $subscriber && $company && in_array($role, ['owner', 'admin'], true), 403);
 
         return [$subscriber, $company, (string) $role];
     }
 
-    /**
-     * Idempotent initializer used by onboarding. It never starts a second
-     * assessment when the company already has an active one.
-     */
-    public function ensure(User $user): DiagnosisAccessRequest
+    public function ensure(User $user, ?DiagnosisAccessRequest $intake = null): DiagnosisAccessRequest
     {
-        return $this->ensureForUser($user, false);
+        return $this->start($user, null, null, $intake);
     }
 
-    /**
-     * Explicit tenant action. If an assessment is already active, this creates
-     * one pending replacement request. Repeated clicks reuse that request.
-     */
-    public function request(User $user): DiagnosisAccessRequest
+    public function request(User $user, ?int $expectedCompanyId = null, ?int $previousAssessmentId = null): DiagnosisAccessRequest
     {
-        return $this->ensureForUser($user, true);
+        return $this->start($user, $expectedCompanyId, $previousAssessmentId);
     }
 
-    private function ensureForUser(
-        User $user,
-        bool $allowReassessment
-    ): DiagnosisAccessRequest {
+    private function start(User $user, ?int $expectedCompanyId, ?int $previousAssessmentId, ?DiagnosisAccessRequest $intake = null): DiagnosisAccessRequest
+    {
         [$subscriber, $company] = $this->tenantContext($user);
-        $offer = $this->offer();
+        abort_if($expectedCompanyId !== null && $expectedCompanyId !== (int) $company->id, 409, 'La empresa activa cambió.');
 
-        return DB::transaction(function () use (
-            $user,
-            $subscriber,
-            $company,
-            $offer,
-            $allowReassessment
-        ): DiagnosisAccessRequest {
-            $company = Company::query()
-                ->whereKey($company->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        return DiagnosisAssessment::writeTransaction(function () use ($user, $subscriber, $company, $previousAssessmentId, $intake) {
+            $company = Company::query()->whereKey($company->id)->where('subscriber_id', $subscriber->id)
+                ->where('active', true)->lockForUpdate()->firstOrFail();
+            $official = $this->activeNativeWorkflowForCompany($company)
+                ?? $this->activeHistoricalWorkflow($user, $company);
+            $working = $this->workingNativeWorkflowForCompany($company);
+            if ($working) {
+                return $working;
+            }
+            if ($official && (! $previousAssessmentId || ! $official->assessment->published_at)) {
+                return $official;
+            }
+            abort_if($previousAssessmentId && $previousAssessmentId !== (int) $official?->diagnosis_assessment_id,
+                409, 'El ciclo vigente cambió. Actualiza el diagnóstico.');
 
-            $pending = $this->pendingNativeWorkflowForCompany($company);
-
-            if ($pending) {
-                return $this->prepareNativeWorkflow(
-                    $pending,
-                    $user,
-                    $subscriber,
-                    $company,
-                    $offer
-                );
+            $control = CompanyDiagnosisSetting::where('company_id', $company->id)->first();
+            if ($control?->new_requests_blocked) {
+                throw ValidationException::withMessages(['diagnosis' => $control->block_reason ?: 'Las nuevas evaluaciones están bloqueadas.']);
             }
 
-            $activeWorkflow = $this->activeNativeWorkflowForCompany($company);
-            $historical = null;
-
-            if (! $activeWorkflow) {
-                $historical = $this->activeHistoricalWorkflow($user, $company);
+            $workflow = $this->pendingNativeWorkflowForCompany($company);
+            if ($workflow) {
+                // Administrative exceptions can change a pending request independently of the company lock.
+                $workflow = DiagnosisAccessRequest::whereKey($workflow->id)->lockForUpdate()->firstOrFail();
+                abort_if($workflow->diagnosis_assessment_id !== null || (int) data_get($workflow->meta, 'company_id') !== (int) $company->id,
+                    409, 'La solicitud cambió. Actualiza el diagnóstico.');
+            } elseif ($intake) {
+                // Only the verified onboarding of a new company can bind its own Welcome intake.
+                $workflow = DiagnosisAccessRequest::query()->whereKey($intake->id)
+                    ->where('user_id', $user->id)->where('status', DiagnosisAccessRequest::STATUS_PENDING)
+                    ->where('meta->source', self::SOURCE)->where('meta->intake->source', 'welcome')
+                    ->whereNull('meta->company_id')->whereNull('meta->subscriber_id')->whereNull('diagnosis_assessment_id')
+                    ->lockForUpdate()->first();
+            }
+            if ($workflow && isset($workflow->meta['subscriber_id']) && (int) $workflow->meta['subscriber_id'] !== (int) $subscriber->id) {
+                throw ValidationException::withMessages(['diagnosis' => 'La titularidad de esta solicitud requiere revisión.']);
+            }
+            if ($workflow && $workflow->status !== DiagnosisAccessRequest::STATUS_PENDING) {
+                throw ValidationException::withMessages(['diagnosis' => 'Esta solicitud tiene una revisión administrativa abierta.']);
             }
 
-            $activeAssessment =
-                $activeWorkflow?->assessment
-                ?? $historical?->assessment;
+            $workflow ??= $this->createNativeWorkflow($user, $subscriber, $company, $previousAssessmentId);
+            $assessment = DiagnosisAssessment::create([
+                'user_id' => $workflow->user_id ?? $user->id,
+                'organization_id' => $company->id,
+                'organization_name' => $company->name,
+                'methodology_version' => config('lauda360_diagnosis.version'),
+                'status' => 'draft', 'current_step' => 1, 'answers' => [], 'notes' => [], 'is_active' => true,
+            ]);
+            $contact = $workflow->contactRequest;
+            $contact->update(['metadata' => array_merge($contact->metadata ?? [], [
+                'company_id' => $company->id, 'subscriber_id' => $subscriber->id, 'complimentary' => true,
+            ])]);
+            $workflow->update([
+                'user_id' => $assessment->user_id,
+                'status' => DiagnosisAccessRequest::STATUS_ACTIVE,
+                'diagnosis_assessment_id' => $assessment->id,
+                'meta' => array_merge($workflow->meta ?? [], [
+                    'company_id' => $company->id, 'subscriber_id' => $subscriber->id,
+                    'initial_diagnosis' => array_merge(
+                        is_array($workflow->meta['initial_diagnosis'] ?? null) ? $workflow->meta['initial_diagnosis'] : [],
+                        $this->offer(),
+                        ['confirmation_status' => 'self_service', 'confirmed_at' => now()->toIso8601String()]
+                    ),
+                ]),
+            ]);
+            AuditService::log('diagnosis_self_service_started', $assessment, ['company_id' => $company->id, 'workflow_id' => $workflow->id], ['user_id' => $user->id]);
 
-            if ($activeAssessment && ! $allowReassessment) {
-                return $activeWorkflow ?? $historical;
-            }
-
-            $requestControl =
-                \App\Models\CompanyDiagnosisSetting::query()
-                    ->where('company_id', $company->id)
-                    ->first();
-
-            if (
-                (bool) (
-                    $requestControl?->new_requests_blocked
-                    ?? false
-                )
-            ) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'diagnosis' => [
-                        $requestControl?->block_reason
-                            ?: 'LAUDA ha bloqueado temporalmente nuevas solicitudes de Diagnóstico 360 para esta empresa.',
-                    ],
-                ]);
-            }
-
-            $workflow = $this->createNativeWorkflow(
-                $user,
-                $subscriber,
-                $company,
-                $activeAssessment?->id
-            );
-
-            return $this->prepareNativeWorkflow(
-                $workflow,
-                $user,
-                $subscriber,
-                $company,
-                $offer
-            );
+            return $workflow->setRelation('assessment', $assessment);
         });
     }
 
@@ -241,76 +198,6 @@ final class InitialDiagnosisCommercialService
         return $workflow;
     }
 
-    private function prepareNativeWorkflow(
-        DiagnosisAccessRequest $workflow,
-        User $user,
-        Subscriber $subscriber,
-        Company $company,
-        array $offer
-    ): DiagnosisAccessRequest {
-        if ($workflow->contact_request_id) {
-            $contact = ContactRequest::query()
-                ->whereKey($workflow->contact_request_id)
-                ->first();
-
-            if ($contact) {
-                $contactMeta = is_array($contact->metadata)
-                    ? $contact->metadata
-                    : [];
-
-                $contact->forceFill([
-                    'metadata' => array_merge(
-                        $contactMeta,
-                        [
-                            'request_type' =>
-                                'digital_diagnosis_access_request',
-                            'apphub_user_id' => $user->id,
-                            'subscriber_id' => $subscriber->id,
-                            'company_id' => $company->id,
-                            'complimentary' => true,
-                            'reassessment' => (bool) data_get(
-                                $workflow->meta,
-                                'reassessment',
-                                false
-                            ),
-                            'supersedes_assessment_id' => data_get(
-                                $workflow->meta,
-                                'supersedes_assessment_id'
-                            ),
-                        ]
-                    ),
-                ])->save();
-            }
-        }
-
-        $meta = is_array($workflow->meta) ? $workflow->meta : [];
-        // Preserve any historical invoice references in meta without reading or changing fiscal records.
-        $meta['source'] = self::SOURCE;
-        $meta['apphub_native'] = true;
-        $meta['subscriber_id'] = $subscriber->id;
-        $meta['company_id'] = $company->id;
-        $meta['initial_diagnosis'] = array_merge(
-            is_array($meta['initial_diagnosis'] ?? null)
-                ? $meta['initial_diagnosis']
-                : [],
-            [
-                ...$offer,
-                'confirmation_status' => data_get(
-                    $meta,
-                    'initial_diagnosis.confirmation_status',
-                    'pending'
-                ),
-            ]
-        );
-
-        $workflow->forceFill([
-            'user_id' => $user->id,
-            'meta' => $meta,
-        ])->save();
-
-        return $workflow->fresh(['contactRequest', 'assessment']);
-    }
-
     private function pendingNativeWorkflowForCompany(
         Company $company
     ): ?DiagnosisAccessRequest {
@@ -342,14 +229,13 @@ final class InitialDiagnosisCommercialService
             ->whereHas(
                 'assessment',
                 fn ($query) => $query
-                    ->where('is_active', true)
+                    ->forCompany($company)->where('is_active', true)
                     ->whereNotNull('published_at')
             )
             ->with('assessment')
             ->get()
             ->sortByDesc(
-                fn (DiagnosisAccessRequest $workflow) =>
-                    $workflow->assessment?->published_at?->getTimestamp() ?? 0
+                fn (DiagnosisAccessRequest $workflow) => $workflow->assessment?->published_at?->getTimestamp() ?? 0
             )
             ->first();
 
@@ -373,7 +259,7 @@ final class InitialDiagnosisCommercialService
             ->whereNotNull('diagnosis_assessment_id')
             ->whereHas(
                 'assessment',
-                fn ($query) => $query->where('is_active', true)
+                fn ($query) => $query->forCompany($company)->where('is_active', true)
             )
             ->with('assessment')
             ->oldest('id')
@@ -395,17 +281,16 @@ final class InitialDiagnosisCommercialService
             ->whereNotNull('diagnosis_assessment_id')
             ->when(
                 $official?->diagnosis_assessment_id,
-                fn ($query, $assessmentId) =>
-                    $query->where(
-                        'diagnosis_assessment_id',
-                        '!=',
-                        $assessmentId
-                    )
+                fn ($query, $assessmentId) => $query->where(
+                    'diagnosis_assessment_id',
+                    '!=',
+                    $assessmentId
+                )
             )
             ->whereHas(
                 'assessment',
                 fn ($query) => $query
-                    ->where('is_active', true)
+                    ->forCompany($company)->where('is_active', true)
                     ->whereNull('published_at')
             )
             ->with('assessment')
@@ -424,22 +309,9 @@ final class InitialDiagnosisCommercialService
                 $query->whereNull('meta->source')
                     ->orWhere('meta->source', '!=', self::SOURCE);
             })
-            ->where(function ($query) use ($company): void {
-                $query->where('meta->company_id', $company->id)
-                    ->orWhereHas(
-                        'assessment',
-                        fn ($assessmentQuery) => $assessmentQuery
-                            ->where('organization_id', $company->id)
-                    )
-                    ->orWhereHas(
-                        'contactRequest',
-                        fn ($contactQuery) => $contactQuery
-                            ->where('metadata->company_id', $company->id)
-                    );
-            })
             ->whereHas(
                 'assessment',
-                fn ($query) => $query->where('is_active', true)
+                fn ($query) => $query->forCompany($company)->where('is_active', true)
             )
             ->with('assessment')
             ->latest('id')
@@ -473,7 +345,7 @@ final class InitialDiagnosisCommercialService
     public function state(User $user, Company $company): array
     {
         $requestControl =
-            \App\Models\CompanyDiagnosisSetting::query()
+            CompanyDiagnosisSetting::query()
                 ->where('company_id', $company->id)
                 ->first();
 
@@ -509,8 +381,7 @@ final class InitialDiagnosisCommercialService
                 'needs_initialization' => true,
                 'can_request_new' => false,
                 'request_blocked' => $requestBlocked,
-                'request_block_reason' =>
-                    $requestControl?->block_reason,
+                'request_block_reason' => $requestControl?->block_reason,
                 'reassessment_pending' => false,
                 'working_assessment' => null,
                 'workflow' => null,
@@ -527,28 +398,22 @@ final class InitialDiagnosisCommercialService
             'exists' => true,
             'historical' => $historical,
             'needs_initialization' => false,
-            'can_request_new' =>
-                $assessment !== null
+            'can_request_new' => $assessment?->published_at !== null
                 && $pending === null
                 && $workingWorkflow === null
                 && ! $requestBlocked,
             'request_blocked' => $requestBlocked,
-            'request_block_reason' =>
-                $requestControl?->block_reason,
+            'request_block_reason' => $requestControl?->block_reason,
             'reassessment_pending' => $reassessmentPending,
             'working_assessment' => $workingWorkflow?->assessment ? [
                 'id' => $workingWorkflow->assessment->id,
                 'status' => $workingWorkflow->assessment->status,
-                'is_active' =>
-                    (bool) $workingWorkflow->assessment->is_active,
-                'current_step' =>
-                    $workingWorkflow->assessment->current_step,
-                'submitted_at' =>
-                    $workingWorkflow->assessment
-                        ->submitted_at?->toIso8601String(),
-                'published_at' =>
-                    $workingWorkflow->assessment
-                        ->published_at?->toIso8601String(),
+                'is_active' => (bool) $workingWorkflow->assessment->is_active,
+                'current_step' => $workingWorkflow->assessment->current_step,
+                'submitted_at' => $workingWorkflow->assessment
+                    ->submitted_at?->toIso8601String(),
+                'published_at' => $workingWorkflow->assessment
+                    ->published_at?->toIso8601String(),
                 'url' => route(
                     'diagnosis.show',
                     $workingWorkflow->assessment,

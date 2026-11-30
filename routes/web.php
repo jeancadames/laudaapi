@@ -4,11 +4,38 @@ require __DIR__.'/business_identity.php';
 require __DIR__.'/business_quotes.php';
 
 use App\Http\Controllers\ActivationController;
-use App\Http\Controllers\AppHubOnboardingController;
 use App\Http\Controllers\ActivationRequestController;
+use App\Http\Controllers\AppGatewayController;
+use App\Http\Controllers\AppHubBrandingActivationController;
+use App\Http\Controllers\AppHubBrandingController;
+use App\Http\Controllers\AppHubBrandingLifecycleController;
+use App\Http\Controllers\AppHubDataBiInformationRequirementsController;
+use App\Http\Controllers\AppHubDataBiTenantDeclarationController;
+use App\Http\Controllers\AppHubDataTransformationBiCommercialEngagementController;
+use App\Http\Controllers\AppHubDataTransformationBiController;
+use App\Http\Controllers\AppHubDataTransformationBiDefinitionReviewController;
+use App\Http\Controllers\AppHubDataTransformationBiRequestController;
+use App\Http\Controllers\AppHubDataTransformationBiSourceWorkspaceController;
+use App\Http\Controllers\AppHubDiagnosisController;
+use App\Http\Controllers\AppHubOnboardingController;
+use App\Http\Controllers\AppHubTransformationController;
 use App\Http\Controllers\ContactRequestController;
-use App\Http\Controllers\Marketing\ServiceCatalogController;
+use App\Http\Controllers\DataBiDeclarativeReviewController;
+use App\Http\Controllers\Diagnosis\BrandingIdentityActivationController;
+use App\Http\Controllers\Diagnosis\BrandingIdentityDecisionController;
+use App\Http\Controllers\Diagnosis\DiagnosisDeliverableValidationController;
+use App\Http\Controllers\Diagnosis\DiagnosisDetailedRoadmapController;
+use App\Http\Controllers\Diagnosis\DiagnosisExpandedReportController;
+use App\Http\Controllers\Diagnosis\DiagnosisInvitationController;
 use App\Http\Controllers\Diagnosis\DigitalDiagnosisController;
+use App\Http\Controllers\Diagnosis\AdoptionController;
+use App\Http\Controllers\Diagnosis\TransformationImplementationPlanController;
+use App\Http\Controllers\Marketing\ServiceCatalogController;
+use App\Http\Controllers\PortalCompanyController;
+use App\Http\Middleware\DataBiDeclarativeReviewAudience;
+use App\Http\Middleware\DataBiDeclarativeReviewJson;
+use App\Http\Middleware\DataBiTenantDeclarationJson;
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -31,6 +58,11 @@ Route::middleware(['auth', 'verified'])
         Route::get('/{assessment}', [DigitalDiagnosisController::class, 'show'])
             ->name('show');
 
+        Route::get('/{assessment}/ruta', [AdoptionController::class, 'show'])->name('adoption');
+        Route::post('/{assessment}/ruta', [AdoptionController::class, 'save'])->name('adoption.save');
+        Route::get('/{assessment}/documentos/{type}/{version}/pdf', [AdoptionController::class, 'download'])
+            ->whereIn('type', ['diagnostico', 'ampliado', 'roadmap', 'plan'])->whereNumber('version')->name('pdf');
+
         Route::patch('/{assessment}', [DigitalDiagnosisController::class, 'update'])
             ->name('update');
 
@@ -38,9 +70,10 @@ Route::middleware(['auth', 'verified'])
             ->name('submit');
     });
 
-
-// Catálogo anterior de servicios, conservado en una ruta aparte
+// Catálogo público de soluciones
 Route::get('/servicios', ServiceCatalogController::class)->name('services.index');
+Route::get('/servicios/{clave}', [ServiceCatalogController::class, 'show'])
+    ->where('clave', '[a-z0-9-]+')->name('services.show');
 
 /** Contact request route público */
 Route::post('/contact', [ContactRequestController::class, 'store'])->name('contact.store');
@@ -53,9 +86,9 @@ Route::post('/activation', [ActivationRequestController::class, 'store'])->name(
 | Legal pages público
 |--------------------------------------------------------------------------
 */
-Route::get('/legal', fn() => Inertia::render('Legal/Index'))->name('legal.index');
-Route::get('/legal/terminos', fn() => Inertia::render('Legal/Terms'))->name('legal.terms');
-Route::get('/legal/privacidad', fn() => Inertia::render('Legal/Privacy'))->name('legal.privacy');
+Route::get('/legal', fn () => Inertia::render('Legal/Index'))->name('legal.index');
+Route::get('/legal/terminos', fn () => Inertia::render('Legal/Terms'))->name('legal.terms');
+Route::get('/legal/privacidad', fn () => Inertia::render('Legal/Privacy'))->name('legal.privacy');
 
 /*
 |--------------------------------------------------------------------------
@@ -77,85 +110,81 @@ Route::middleware('auth')->group(function () {
         ->name('activation.show');
 });
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';
 
 // BEGIN LAUDA360 DIAGNOSIS ROUTES
-\Illuminate\Support\Facades\Route::middleware(['auth'])
+Route::middleware(['auth'])
     ->prefix('diagnostico')
     ->name('diagnosis.')
     ->group(function (): void {
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/{assessment}/informe-ampliado',
-            [\App\Http\Controllers\Diagnosis\DiagnosisExpandedReportController::class, 'show']
+            [DiagnosisExpandedReportController::class, 'show']
         )->name('expanded_report.show');
 
-
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/{assessment}/roadmap-detallado',
-            [\App\Http\Controllers\Diagnosis\DiagnosisDetailedRoadmapController::class, 'show']
+            [DiagnosisDetailedRoadmapController::class, 'show']
         )->name('detailed_roadmap.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/{assessment}/capacidades/branding-identidad/activar',
-            [\App\Http\Controllers\Diagnosis\BrandingIdentityActivationController::class, 'store']
+            [BrandingIdentityActivationController::class, 'store']
         )->name('capabilities.branding_identity.activate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/{assessment}/capacidades/branding-identidad/ahora-no',
-            [\App\Http\Controllers\Diagnosis\BrandingIdentityDecisionController::class, 'decline']
+            [BrandingIdentityDecisionController::class, 'decline']
         )->name('capabilities.branding_identity.decline');
 
-
-
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/{assessment}/plan-implementacion',
-            [\App\Http\Controllers\Diagnosis\TransformationImplementationPlanController::class, 'show']
+            [TransformationImplementationPlanController::class, 'show']
         )->name('implementation_plan.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/{assessment}/entregables/{deliverable}/revisar',
-            [\App\Http\Controllers\Diagnosis\DiagnosisDeliverableValidationController::class, 'review']
+            [DiagnosisDeliverableValidationController::class, 'review']
         )->name('deliverable.review');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/{assessment}/entregables/{deliverable}/validar',
-            [\App\Http\Controllers\Diagnosis\DiagnosisDeliverableValidationController::class, 'validateDocument']
+            [DiagnosisDeliverableValidationController::class, 'validateDocument']
         )->name('deliverable.validate');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/{assessment}/entregables/{deliverable}/solicitar-ajuste',
-            [\App\Http\Controllers\Diagnosis\DiagnosisDeliverableValidationController::class, 'requestAdjustment']
+            [DiagnosisDeliverableValidationController::class, 'requestAdjustment']
         )->name('deliverable.adjustment');
 
     });
 // END LAUDA360 DIAGNOSIS ROUTES
 
 // BEGIN LAUDA360 DIAGNOSIS ACCESS ROUTES
-\Illuminate\Support\Facades\Route::get(
+Route::get(
     '/diagnostico-invitacion/{access}',
-    [\App\Http\Controllers\Diagnosis\DiagnosisInvitationController::class, 'accept']
+    [DiagnosisInvitationController::class, 'accept']
 )
     ->name('diagnosis.invitation.accept');
 
-\Illuminate\Support\Facades\Route::middleware(['auth', 'verified'])
+Route::middleware(['auth', 'verified'])
     ->group(function () {
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/diagnostico-acceso/{access}/password',
-            [\App\Http\Controllers\Diagnosis\DiagnosisInvitationController::class, 'password']
+            [DiagnosisInvitationController::class, 'password']
         )->name('diagnosis.access.password.show');
 
-        \Illuminate\Support\Facades\Route::post(
+        Route::post(
             '/diagnostico-acceso/{access}/password',
-            [\App\Http\Controllers\Diagnosis\DiagnosisInvitationController::class, 'storePassword']
+            [DiagnosisInvitationController::class, 'storePassword']
         )->name('diagnosis.access.password.store');
 
-        \Illuminate\Support\Facades\Route::get(
+        Route::get(
             '/mi-diagnostico',
-            [\App\Http\Controllers\Diagnosis\DiagnosisInvitationController::class, 'resume']
+            [DiagnosisInvitationController::class, 'resume']
         )->name('diagnosis.resume');
     });
 // END LAUDA360 DIAGNOSIS ACCESS ROUTES
-
 
 // BEGIN APP HUB S10-F4.6 V6
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -166,58 +195,61 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 // END APP HUB S10-F4.6 V6
 
+Route::post('/app/empresa', PortalCompanyController::class)
+    ->middleware(['auth', 'verified', 'role:subscriber'])->name('app.company.select');
+
 /* LAUDA 360 · gateway post-Go-Live */
 Route::middleware(['auth', 'verified'])
-    ->get('/app', \App\Http\Controllers\AppGatewayController::class)
+    ->get('/app', AppGatewayController::class)
     ->name('app.gateway');
 
 Route::middleware(['auth', 'verified'])
-    ->get('/app/control', \App\Http\Controllers\AppGatewayController::class)
+    ->get('/app/control', AppGatewayController::class)
     ->name('app.control');
 
 Route::middleware(['auth', 'verified'])
     ->get(
         '/app/transformacion-360',
-        \App\Http\Controllers\AppHubTransformationController::class
+        AppHubTransformationController::class
     )
     ->name('app.transformation.show');
 
 Route::middleware(['auth', 'verified'])
     ->get(
         '/app/transformacion-360/datos-bi',
-        \App\Http\Controllers\AppHubDataTransformationBiController::class
+        AppHubDataTransformationBiController::class
     )
     ->name('app.transformation.data_bi.show');
 
 /* D2F-T3D2 · Cuestionario declarativo de solo lectura */
-\Illuminate\Support\Facades\Route::middleware(['auth', 'verified'])
+Route::middleware(['auth', 'verified'])
     ->get(
         '/app/transformacion-360/datos-bi/requerimientos/{implementationRequest}',
-        \App\Http\Controllers\AppHubDataBiInformationRequirementsController::class
+        AppHubDataBiInformationRequirementsController::class
     )
     ->whereNumber('implementationRequest')
     ->name('app.transformation.data_bi.information_requirements.show');
 
 /* D2F-T4F-B3 · Consulta/respuesta de aclaraciones del Tenant. */
-Route::middleware([\App\Http\Middleware\DataBiDeclarativeReviewJson::class, 'auth', 'verified',
-    \App\Http\Middleware\DataBiDeclarativeReviewAudience::class.':tenant'])
-    ->withoutMiddleware(\App\Http\Middleware\HandleInertiaRequests::class)
+Route::middleware([DataBiDeclarativeReviewJson::class, 'auth', 'verified',
+    DataBiDeclarativeReviewAudience::class.':tenant'])
+    ->withoutMiddleware(HandleInertiaRequests::class)
     ->prefix('/app/transformacion-360/datos-bi/requerimientos/{implementationRequest}/aclaraciones')
     ->whereNumber(['implementationRequest', 'clarification'])
     ->name('app.transformation.data_bi.information_requirements.clarifications.')
-    ->controller(\App\Http\Controllers\DataBiDeclarativeReviewController::class)
+    ->controller(DataBiDeclarativeReviewController::class)
     ->group(function (): void {
         Route::get('/', 'tenantShow')->name('show');
         Route::post('/{clarification}/responder', 'answerClarification')->name('answer');
     });
 
 /* D2F-T4D · Declaraciones del Admin Tenant; sin integración de formulario T4E. */
-Route::middleware([\App\Http\Middleware\DataBiTenantDeclarationJson::class, 'auth', 'verified'])
-    ->withoutMiddleware(\App\Http\Middleware\HandleInertiaRequests::class)
+Route::middleware([DataBiTenantDeclarationJson::class, 'auth', 'verified'])
+    ->withoutMiddleware(HandleInertiaRequests::class)
     ->prefix('/app/transformacion-360/datos-bi/requerimientos/{implementationRequest}/declaracion')
     ->whereNumber('implementationRequest')
     ->name('app.transformation.data_bi.information_requirements.declaration.')
-    ->controller(\App\Http\Controllers\AppHubDataBiTenantDeclarationController::class)
+    ->controller(AppHubDataBiTenantDeclarationController::class)
     ->group(function (): void {
         Route::get('/', 'show')->name('show');
         Route::post('/borrador', 'saveDraft')->name('save_draft');
@@ -227,10 +259,9 @@ Route::middleware([\App\Http\Middleware\DataBiTenantDeclarationJson::class, 'aut
 Route::middleware(['auth', 'verified'])
     ->post(
         '/app/transformacion-360/datos-bi/solicitar-implementacion',
-        \App\Http\Controllers\AppHubDataTransformationBiRequestController::class
+        AppHubDataTransformationBiRequestController::class
     )
     ->name('app.transformation.data_bi.request');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -246,7 +277,7 @@ Route::middleware(['auth', 'verified'])
     ->prefix('/app/transformacion-360/datos-bi/fuentes')
     ->name('app.transformation.data_bi.sources.')
     ->controller(
-        \App\Http\Controllers\AppHubDataTransformationBiSourceWorkspaceController::class
+        AppHubDataTransformationBiSourceWorkspaceController::class
     )
     ->group(function (): void {
         Route::post(
@@ -330,7 +361,7 @@ Route::middleware(['auth', 'verified'])
     ->post(
         '/app/transformacion-360/datos-bi/definition/solicitar-cambios',
         [
-            \App\Http\Controllers\AppHubDataTransformationBiDefinitionReviewController::class,
+            AppHubDataTransformationBiDefinitionReviewController::class,
             'requestChanges',
         ]
     )
@@ -343,7 +374,7 @@ Route::middleware(['auth', 'verified'])
         Route::post(
             '/app/transformacion-360/datos-bi/definition/acordar',
             [
-                \App\Http\Controllers\AppHubDataTransformationBiDefinitionReviewController::class,
+                AppHubDataTransformationBiDefinitionReviewController::class,
                 'agree',
             ]
         )
@@ -351,7 +382,6 @@ Route::middleware(['auth', 'verified'])
                 'app.transformation.data_bi.definition.agree'
             );
     });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -366,7 +396,7 @@ Route::middleware(['auth', 'verified'])
     ->post(
         '/app/transformacion-360/datos-bi/propuesta-comercial/aceptar',
         [
-            \App\Http\Controllers\AppHubDataTransformationBiCommercialEngagementController::class,
+            AppHubDataTransformationBiCommercialEngagementController::class,
             'accept',
         ]
     )
@@ -374,25 +404,24 @@ Route::middleware(['auth', 'verified'])
         'app.transformation.data_bi.commercial_engagement.accept'
     );
 
-
 Route::middleware(['auth', 'verified'])
     ->post(
         '/app/transformacion-360/capacidades/branding-identidad/activar',
-        [\App\Http\Controllers\AppHubBrandingActivationController::class, 'store']
+        [AppHubBrandingActivationController::class, 'store']
     )
     ->name('app.transformation.capabilities.branding_identity.activate');
 
 Route::middleware(['auth', 'verified'])
     ->get(
         '/app/branding-identidad',
-        \App\Http\Controllers\AppHubBrandingController::class
+        AppHubBrandingController::class
     )
     ->name('app.branding.show');
 
 Route::middleware(['auth', 'verified'])
     ->post(
         '/app/branding-identidad/iniciar',
-        [\App\Http\Controllers\AppHubBrandingLifecycleController::class, 'start']
+        [AppHubBrandingLifecycleController::class, 'start']
     )
     ->name('app.branding.start');
 
@@ -403,17 +432,17 @@ Route::middleware(['auth', 'verified'])
 */
 Route::get(
     '/app/diagnostico-360/entrada',
-    [\App\Http\Controllers\AppHubDiagnosisController::class, 'entry']
+    [AppHubDiagnosisController::class, 'entry']
 )->name('app.diagnosis.entry');
 
-Route::middleware(['auth'])->group(function (): void {
+Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get(
         '/app/diagnostico-360',
-        [\App\Http\Controllers\AppHubDiagnosisController::class, 'show']
+        [AppHubDiagnosisController::class, 'show']
     )->name('app.diagnosis.show');
 
     Route::post(
         '/app/diagnostico-360/solicitar',
-        [\App\Http\Controllers\AppHubDiagnosisController::class, 'store']
+        [AppHubDiagnosisController::class, 'store']
     )->name('app.diagnosis.request');
 });

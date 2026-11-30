@@ -77,28 +77,24 @@ class AdminDiagnosisDetailedRoadmapController extends Controller
                 'roadmap' => $roadmap
                     ? $this->serializeRoadmap($roadmap, $contact)
                     : null,
-                'tenant_validation' =>
-                    $validations->closureForAssessment(
-                        $assessment
-                    )['detailed_roadmap'],
-                'can_generate' =>
-                    $readiness['generation_ready'],
-                'generation_readiness' =>
-                    $readiness,
-                'transformation_progress' =>
-                    $progressService->forAssessment(
-                        $assessment,
-                        true
-                    ),
+                'tenant_validation' => $validations->closureForAssessment(
+                    $assessment
+                )['detailed_roadmap'],
+                'can_generate' => $readiness['generation_ready'],
+                'generation_readiness' => $readiness,
+                'transformation_progress' => $progressService->forAssessment(
+                    $assessment,
+                    true
+                ),
                 'endpoints' => [
-                    'back' => route(
-                        'admin.diagnosis_requests.expanded_report.show',
-                        $contact
-                    ),
-                    'generate' => route(
-                        'admin.diagnosis_requests.detailed_roadmap.generate',
-                        $contact
-                    ),
+                'back' => route(
+                    'admin.diagnosis_requests.expanded_report.show',
+                    $contact
+                ),
+                'generate' => route(
+                    'admin.diagnosis_requests.detailed_roadmap.generate',
+                    $contact
+                ),
                 ],
             ]
         );

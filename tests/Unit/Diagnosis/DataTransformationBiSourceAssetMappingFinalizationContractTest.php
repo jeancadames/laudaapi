@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetMappingFinalizationContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetMappingFinalizationContractTest extends TestCase
 {
     private string $source;
 
@@ -38,8 +37,7 @@ final class DataTransformationBiSourceAssetMappingFinalizationContractTest
                 '::STATUS_VALIDATED',
                 "'validated_by_user_id'",
                 "'validated_at'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -54,8 +52,7 @@ final class DataTransformationBiSourceAssetMappingFinalizationContractTest
             [
                 'public function markReady(',
                 'public function validate(',
-            ]
-            as $method
+            ] as $method
         ) {
             $start =
                 strpos(
@@ -119,8 +116,7 @@ final class DataTransformationBiSourceAssetMappingFinalizationContractTest
                 'count($canonicalFields)',
                 'Debes registrar una decisión explícita para cada',
                 'campo que ya no pertenece',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -256,8 +252,7 @@ final class DataTransformationBiSourceAssetMappingFinalizationContractTest
                 'DataTransformationBiProcessingRun',
                 "'ready_for_execution' => true",
                 "'execution_started' => true",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

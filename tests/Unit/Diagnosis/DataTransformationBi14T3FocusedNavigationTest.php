@@ -35,7 +35,7 @@ final class DataTransformationBi14T3FocusedNavigationTest extends TestCase
         ] as $metric) {
             self::assertSame(1, substr_count(
                 $actions,
-                '<details v-if="dataBiFunctionalCoverageMetrics().' . $metric . '" class="rounded-lg border p-2">'
+                '<details v-if="dataBiFunctionalCoverageMetrics().'.$metric.'" class="rounded-lg border p-2">'
             ));
         }
         self::assertSame(5, substr_count(

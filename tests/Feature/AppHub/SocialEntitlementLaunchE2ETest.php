@@ -10,6 +10,7 @@ use App\Models\SubscriptionItem;
 use App\Models\User;
 use App\Services\Ecosystem\EcosystemHubService;
 use App\Services\LaudaErp\ServiceAccessResolver;
+use Database\Seeders\ServiceSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -22,10 +23,15 @@ class SocialEntitlementLaunchE2ETest extends TestCase
     use DatabaseTransactions;
 
     private User $user;
+
     private Subscriber $subscriber;
+
     private Company $company;
+
     private Service $social;
+
     private Subscription $subscription;
+
     private SubscriptionItem $item;
 
     protected function setUp(): void
@@ -40,7 +46,7 @@ class SocialEntitlementLaunchE2ETest extends TestCase
             }
             BusinessIdentityApplication::registerSqliteFunctions();
             BusinessIdentityApplication::centralSchema();
-            $this->seed(\Database\Seeders\ServiceSeeder::class);
+            $this->seed(ServiceSeeder::class);
             (require database_path('migrations/2026_08_27_133500_stage_social_crm_external_services_for_ecosystem_hub.php'))->up();
         }
 
@@ -66,8 +72,7 @@ class SocialEntitlementLaunchE2ETest extends TestCase
 
         $this->user = User::query()->create([
             'name' => 'Social Entitlement E2E',
-            'email' =>
-                'social-entitlement-'
+            'email' => 'social-entitlement-'
                 .Str::uuid()
                 .'@example.invalid',
             'password' => bcrypt(
@@ -80,12 +85,10 @@ class SocialEntitlementLaunchE2ETest extends TestCase
         $this->subscriber =
             Subscriber::query()->create([
                 'name' => 'Social E2E Subscriber',
-                'slug' =>
-                    'social-e2e-'.Str::uuid(),
+                'slug' => 'social-e2e-'.Str::uuid(),
                 'country_code' => 'DO',
                 'currency' => 'DOP',
-                'timezone' =>
-                    'America/Santo_Domingo',
+                'timezone' => 'America/Santo_Domingo',
                 'active' => true,
                 'provider' => 'internal',
                 'provider_mode' => 'test',
@@ -93,8 +96,7 @@ class SocialEntitlementLaunchE2ETest extends TestCase
 
         $pivot = [
             'user_id' => $this->user->id,
-            'subscriber_id' =>
-                $this->subscriber->id,
+            'subscriber_id' => $this->subscriber->id,
             'active' => true,
         ];
 
@@ -122,25 +124,19 @@ class SocialEntitlementLaunchE2ETest extends TestCase
         $this->company =
             Company::query()->create([
                 'name' => 'Social E2E Company',
-                'slug' =>
-                    'social-e2e-company-'
+                'slug' => 'social-e2e-company-'
                     .Str::uuid(),
                 'currency' => 'DOP',
-                'timezone' =>
-                    'America/Santo_Domingo',
-                'owner_user_id' =>
-                    $this->user->id,
-                'subscriber_id' =>
-                    $this->subscriber->id,
+                'timezone' => 'America/Santo_Domingo',
+                'owner_user_id' => $this->user->id,
+                'subscriber_id' => $this->subscriber->id,
                 'active' => true,
             ]);
 
         $this->subscription =
             Subscription::query()->create([
-                'subscriber_id' =>
-                    $this->subscriber->id,
-                'created_by_user_id' =>
-                    $this->user->id,
+                'subscriber_id' => $this->subscriber->id,
+                'created_by_user_id' => $this->user->id,
                 'status' => 'active',
                 'billing_cycle' => 'monthly',
                 'currency' => 'DOP',
@@ -149,29 +145,23 @@ class SocialEntitlementLaunchE2ETest extends TestCase
                 'tax_amount' => 0,
                 'total_amount' => 0,
                 'trial_ends_at' => null,
-                'current_period_start' =>
-                    now(),
-                'current_period_end' =>
-                    now()->addMonth(),
+                'current_period_start' => now(),
+                'current_period_end' => now()->addMonth(),
                 'starts_at' => now(),
                 'ends_at' => null,
                 'cancelled_at' => null,
                 'provider' => 'internal',
-                'provider_subscription_id' =>
-                    null,
+                'provider_subscription_id' => null,
                 'meta' => [
-                    'fixture' =>
-                        'app_hub_social_s4',
+                    'fixture' => 'app_hub_social_s4',
                     'non_commercial' => true,
                 ],
             ]);
 
         $this->item =
             SubscriptionItem::query()->create([
-                'subscription_id' =>
-                    $this->subscription->id,
-                'service_id' =>
-                    $this->social->id,
+                'subscription_id' => $this->subscription->id,
+                'service_id' => $this->social->id,
                 'status' => 'pending',
                 'billing_model' => 'flat',
                 'quantity' => 1,
@@ -183,8 +173,7 @@ class SocialEntitlementLaunchE2ETest extends TestCase
                 'included_units' => null,
                 'overage_unit_price' => null,
                 'meta' => [
-                    'fixture' =>
-                        'app_hub_social_s4',
+                    'fixture' => 'app_hub_social_s4',
                     'non_commercial' => true,
                 ],
             ]);
@@ -354,8 +343,7 @@ class SocialEntitlementLaunchE2ETest extends TestCase
 
         foreach ($groups as $group) {
             foreach (
-                $group['solutions'] as
-                $solution
+                $group['solutions'] as $solution
             ) {
                 if (
                     $solution['key']

@@ -48,32 +48,23 @@ final class DataTransformationBiEvaluation extends Model
     protected function casts(): array
     {
         return [
-            'evidence_version' =>
-                'integer',
+            'evidence_version' => 'integer',
 
-            'evidence_snapshot' =>
-                'array',
+            'evidence_snapshot' => 'array',
 
-            'evidence_captured_at' =>
-                'datetime',
+            'evidence_captured_at' => 'datetime',
 
-            'diagnostic_analysis_schema_version' =>
-                'integer',
+            'diagnostic_analysis_schema_version' => 'integer',
 
-            'diagnostic_analysis_evidence_version' =>
-                'integer',
+            'diagnostic_analysis_evidence_version' => 'integer',
 
-            'diagnostic_analysis_snapshot' =>
-                'array',
+            'diagnostic_analysis_snapshot' => 'array',
 
-            'diagnostic_analysis_generated_at' =>
-                'datetime',
+            'diagnostic_analysis_generated_at' => 'datetime',
 
-            'ready_for_review_at' =>
-                'datetime',
+            'ready_for_review_at' => 'datetime',
 
-            'published_at' =>
-                'datetime',
+            'published_at' => 'datetime',
         ];
     }
 
@@ -101,7 +92,6 @@ final class DataTransformationBiEvaluation extends Model
             'data_transformation_bi_evaluation_id'
         );
     }
-
 
     public function createdBy(): BelongsTo
     {

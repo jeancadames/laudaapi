@@ -4,9 +4,9 @@ namespace App\Services\Diagnosis;
 
 use App\Models\DiagnosisAssessment;
 use App\Models\DiagnosisDetailedRoadmap;
-use App\Models\TransformationImplementationPlan;
 use App\Models\TransformationImplementationMilestone;
 use App\Models\TransformationImplementationPhaseEstimate;
+use App\Models\TransformationImplementationPlan;
 use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +16,7 @@ class TransformationImplementationPlanService
 {
     public function __construct(
         private readonly DiagnosisDeliverableValidationService $validations
-    ) {
-    }
+    ) {}
 
     public function createDraftFromPublishedRoadmap(
         DiagnosisDetailedRoadmap $roadmap,
@@ -71,64 +70,39 @@ class TransformationImplementationPlanService
             ) + 1;
 
             $plan = TransformationImplementationPlan::create([
-                'diagnosis_assessment_id' =>
-                    $assessment->id,
-                'diagnosis_detailed_roadmap_id' =>
-                    $roadmap->id,
-                'version' =>
-                    $nextVersion,
-                'status' =>
-                    TransformationImplementationPlan::STATUS_DRAFT,
-                'recommended_modality' =>
-                    null,
-                'recommended_modality_label' =>
-                    null,
-                'selected_modality' =>
-                    null,
-                'selected_modality_label' =>
-                    null,
+                'diagnosis_assessment_id' => $assessment->id,
+                'diagnosis_detailed_roadmap_id' => $roadmap->id,
+                'version' => $nextVersion,
+                'status' => TransformationImplementationPlan::STATUS_DRAFT,
+                'recommended_modality' => null,
+                'recommended_modality_label' => null,
+                'selected_modality' => null,
+                'selected_modality_label' => null,
                 'source_snapshot' => [
-                    'source_type' =>
-                          'published_roadmap',
-                      'assessment_id' =>
-                        $assessment->id,
-                    'roadmap_id' =>
-                        $roadmap->id,
-                    'roadmap_version' =>
-                        $roadmap->version,
-                    'roadmap_published_at' =>
-                        $roadmap->published_at?->toISOString(),
-                    'roadmap_methodology_version' =>
-                        $roadmap->methodology_version,
-                    'published_roadmap_source' =>
-                        $roadmap->source_snapshot ?? [],
-                    'published_roadmap' =>
-                        $roadmap->roadmap ?? [],
+                    'source_type' => 'published_roadmap',
+                    'assessment_id' => $assessment->id,
+                    'roadmap_id' => $roadmap->id,
+                    'roadmap_version' => $roadmap->version,
+                    'roadmap_published_at' => $roadmap->published_at?->toISOString(),
+                    'roadmap_methodology_version' => $roadmap->methodology_version,
+                    'published_roadmap_source' => $roadmap->source_snapshot ?? [],
+                    'published_roadmap' => $roadmap->roadmap ?? [],
                 ],
-                'created_by_user_id' =>
-                    $actor->id,
-                'updated_by_user_id' =>
-                    $actor->id,
+                'created_by_user_id' => $actor->id,
+                'updated_by_user_id' => $actor->id,
             ]);
 
             AuditService::log(
                 'transformation_implementation_plan_created',
                 $plan,
                 [
-                    'assessment_id' =>
-                        $assessment->id,
-                    'roadmap_id' =>
-                        $roadmap->id,
-                    'roadmap_version' =>
-                        $roadmap->version,
-                    'plan_version' =>
-                        $plan->version,
-                    'commercial_context_attached' =>
-                        false,
-                    'actor_user_id' =>
-                        $actor->id,
-                    'subscription_created' =>
-                        false,
+                    'assessment_id' => $assessment->id,
+                    'roadmap_id' => $roadmap->id,
+                    'roadmap_version' => $roadmap->version,
+                    'plan_version' => $plan->version,
+                    'commercial_context_attached' => false,
+                    'actor_user_id' => $actor->id,
+                    'subscription_created' => false,
                 ]
             );
 
@@ -136,125 +110,102 @@ class TransformationImplementationPlanService
         });
     }
 
-          public function createDraftFromAssessment(
-          DiagnosisAssessment $assessment,
-          User $actor
-      ): TransformationImplementationPlan {
-          if (
-              $assessment->status !== 'reviewed'
-              || $assessment->published_at === null
-          ) {
-              throw ValidationException::withMessages([
-                  'assessment' => [
-                      'El Plan de Implementación requiere un resultado oficial del Diagnóstico publicado.',
-                  ],
-              ]);
-          }
+    public function createDraftFromAssessment(
+        DiagnosisAssessment $assessment,
+        User $actor
+    ): TransformationImplementationPlan {
+        if (
+            $assessment->status !== 'reviewed'
+            || $assessment->published_at === null
+        ) {
+            throw ValidationException::withMessages([
+                'assessment' => [
+                    'El Plan de Implementación requiere un resultado oficial del Diagnóstico publicado.',
+                ],
+            ]);
+        }
 
-          return DB::transaction(function () use ($assessment, $actor) {
-              $locked = DiagnosisAssessment::query()
-                  ->whereKey($assessment->id)
-                  ->lockForUpdate()
-                  ->firstOrFail();
+        return DB::transaction(function () use ($assessment, $actor) {
+            $locked = DiagnosisAssessment::query()
+                ->whereKey($assessment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-              if (
-                  $locked->status !== 'reviewed'
-                  || $locked->published_at === null
-              ) {
-                  throw ValidationException::withMessages([
-                      'assessment' => [
-                          'El Plan de Implementación requiere un resultado oficial del Diagnóstico publicado.',
-                      ],
-                  ]);
-              }
+            if (
+                $locked->status !== 'reviewed'
+                || $locked->published_at === null
+            ) {
+                throw ValidationException::withMessages([
+                    'assessment' => [
+                        'El Plan de Implementación requiere un resultado oficial del Diagnóstico publicado.',
+                    ],
+                ]);
+            }
 
-              $existing = TransformationImplementationPlan::query()
-                  ->where('diagnosis_assessment_id', $locked->id)
-                  ->whereNotIn('status', [
-                      TransformationImplementationPlan::STATUS_COMPLETED,
-                      TransformationImplementationPlan::STATUS_CANCELLED,
-                  ])
-                  ->latest('version')
-                  ->first();
+            $existing = TransformationImplementationPlan::query()
+                ->where('diagnosis_assessment_id', $locked->id)
+                ->whereNotIn('status', [
+                    TransformationImplementationPlan::STATUS_COMPLETED,
+                    TransformationImplementationPlan::STATUS_CANCELLED,
+                ])
+                ->latest('version')
+                ->first();
 
-              if ($existing) {
-                  return $existing;
-              }
+            if ($existing) {
+                return $existing;
+            }
 
-              $nextVersion = (
-                  (int) TransformationImplementationPlan::query()
-                      ->where(
-                          'diagnosis_assessment_id',
-                          $locked->id
-                      )
-                      ->max('version')
-              ) + 1;
+            $nextVersion = (
+                (int) TransformationImplementationPlan::query()
+                    ->where(
+                        'diagnosis_assessment_id',
+                        $locked->id
+                    )
+                    ->max('version')
+            ) + 1;
 
-              $generated = app(
-                  DiagnosisDetailedRoadmapGenerator::class
-              )->generateFromAssessment($locked);
+            $generated = app(
+                DiagnosisDetailedRoadmapGenerator::class
+            )->generateFromAssessment($locked);
 
-              $plan = TransformationImplementationPlan::create([
-                  'diagnosis_assessment_id' =>
-                      $locked->id,
-                  'diagnosis_detailed_roadmap_id' =>
-                      null,
-                  'version' =>
-                      $nextVersion,
-                  'status' =>
-                      TransformationImplementationPlan::STATUS_DRAFT,
-                  'recommended_modality' =>
-                      null,
-                  'recommended_modality_label' =>
-                      null,
-                  'selected_modality' =>
-                      null,
-                  'selected_modality_label' =>
-                      null,
-                  'source_snapshot' => [
-                      'source_type' =>
-                          'internal_assessment',
-                      'assessment_id' =>
-                          $locked->id,
-                      'assessment_methodology_version' =>
-                          $locked->methodology_version,
-                      'assessment_published_at' =>
-                          $locked->published_at?->toISOString(),
-                      'internal_roadmap_source' =>
-                          $generated['source_snapshot'] ?? [],
-                      'internal_roadmap' =>
-                          $generated['roadmap'] ?? [],
-                  ],
-                  'created_by_user_id' =>
-                      $actor->id,
-                  'updated_by_user_id' =>
-                      $actor->id,
-              ]);
+            $plan = TransformationImplementationPlan::create([
+                'diagnosis_assessment_id' => $locked->id,
+                'diagnosis_detailed_roadmap_id' => null,
+                'version' => $nextVersion,
+                'status' => TransformationImplementationPlan::STATUS_DRAFT,
+                'recommended_modality' => null,
+                'recommended_modality_label' => null,
+                'selected_modality' => null,
+                'selected_modality_label' => null,
+                'source_snapshot' => [
+                    'source_type' => 'internal_assessment',
+                    'assessment_id' => $locked->id,
+                    'assessment_methodology_version' => $locked->methodology_version,
+                    'assessment_published_at' => $locked->published_at?->toISOString(),
+                    'internal_roadmap_source' => $generated['source_snapshot'] ?? [],
+                    'internal_roadmap' => $generated['roadmap'] ?? [],
+                ],
+                'created_by_user_id' => $actor->id,
+                'updated_by_user_id' => $actor->id,
+            ]);
 
-              AuditService::log(
-                  'transformation_implementation_plan_created',
-                  $plan,
-                  [
-                      'assessment_id' =>
-                          $locked->id,
-                      'source_type' =>
-                          'internal_assessment',
-                      'roadmap_id' =>
-                          null,
-                      'plan_version' =>
-                          $plan->version,
-                      'commercial_context_attached' =>
-                          false,
-                      'actor_user_id' =>
-                          $actor->id,
-                      'subscription_created' =>
-                          false,
-                  ]
-              );
+            AuditService::log(
+                'transformation_implementation_plan_created',
+                $plan,
+                [
+                    'assessment_id' => $locked->id,
+                    'source_type' => 'internal_assessment',
+                    'roadmap_id' => null,
+                    'plan_version' => $plan->version,
+                    'commercial_context_attached' => false,
+                    'actor_user_id' => $actor->id,
+                    'subscription_created' => false,
+                ]
+            );
 
-              return $plan->fresh();
-          });
-      }
+            return $plan->fresh();
+        });
+    }
 
     public function markPresented(
         TransformationImplementationPlan $plan,
@@ -280,16 +231,14 @@ class TransformationImplementationPlanService
                     !== TransformationImplementationPlan::STATUS_DRAFT
             ) {
                 throw ValidationException::withMessages([
-                    'status' =>
-                        'Solo un Plan draft puede marcarse como presented.',
+                    'status' => 'Solo un Plan draft puede marcarse como presented.',
                 ]);
             }
 
             $readiness = $this->consultiveReadiness($locked);
 
             $locked->forceFill([
-                'status' =>
-                    TransformationImplementationPlan::STATUS_PRESENTED,
+                'status' => TransformationImplementationPlan::STATUS_PRESENTED,
                 'presented_at' => now(),
                 'updated_by_user_id' => $actor->id,
             ])->save();
@@ -332,16 +281,14 @@ class TransformationImplementationPlanService
                 || $locked->presented_at === null
             ) {
                 throw ValidationException::withMessages([
-                    'status' =>
-                        'Solo un Plan presented puede aceptarse.',
+                    'status' => 'Solo un Plan presented puede aceptarse.',
                 ]);
             }
 
             $readiness = $this->commercialReadiness($locked);
 
             $locked->forceFill([
-                'status' =>
-                    TransformationImplementationPlan::STATUS_ACCEPTED,
+                'status' => TransformationImplementationPlan::STATUS_ACCEPTED,
                 'accepted_at' => now(),
                 'updated_by_user_id' => $actor->id,
             ])->save();
@@ -351,8 +298,7 @@ class TransformationImplementationPlanService
                 $locked,
                 [
                     'actor_user_id' => $actor->id,
-                    'selected_modality' =>
-                        $locked->selected_modality,
+                    'selected_modality' => $locked->selected_modality,
                     'commercial_readiness' => $readiness,
                     'subscription_created' => false,
                 ]
@@ -369,8 +315,7 @@ class TransformationImplementationPlanService
 
         if ($plan->phases->isEmpty()) {
             throw ValidationException::withMessages([
-                'phases' =>
-                    'El Plan debe contener al menos una fase antes de presentarse.',
+                'phases' => 'El Plan debe contener al menos una fase antes de presentarse.',
             ]);
         }
 
@@ -392,14 +337,13 @@ class TransformationImplementationPlanService
 
         if (
             $selectedModality === ''
-            || !array_key_exists(
+            || ! array_key_exists(
                 $selectedModality,
                 TransformationImplementationPlan::modalities()
             )
         ) {
             throw ValidationException::withMessages([
-                'selected_modality' =>
-                    'Seleccione una modalidad válida antes de presentar o aceptar el Plan.',
+                'selected_modality' => 'Seleccione una modalidad válida antes de presentar o aceptar el Plan.',
             ]);
         }
 
@@ -407,8 +351,7 @@ class TransformationImplementationPlanService
 
         if ($plan->phases->isEmpty()) {
             throw ValidationException::withMessages([
-                'phases' =>
-                    'El Plan debe contener al menos una fase antes de presentarse.',
+                'phases' => 'El Plan debe contener al menos una fase antes de presentarse.',
             ]);
         }
 
@@ -417,8 +360,7 @@ class TransformationImplementationPlanService
         foreach ($plan->phases as $phase) {
             if ($phase->capabilities->isEmpty()) {
                 throw ValidationException::withMessages([
-                    'capabilities' =>
-                        "La fase [{$phase->name}] debe contener al menos una capability.",
+                    'capabilities' => "La fase [{$phase->name}] debe contener al menos una capability.",
                 ]);
             }
 
@@ -430,17 +372,15 @@ class TransformationImplementationPlanService
                 ->where('modality', $selectedModality)
                 ->first();
 
-            if (!$estimate) {
+            if (! $estimate) {
                 throw ValidationException::withMessages([
-                    'estimate' =>
-                        "La fase [{$phase->name}] no tiene estimate para la modalidad seleccionada.",
+                    'estimate' => "La fase [{$phase->name}] no tiene estimate para la modalidad seleccionada.",
                 ]);
             }
 
             if (strtoupper((string) $estimate->currency) !== 'DOP') {
                 throw ValidationException::withMessages([
-                    'currency' =>
-                        "La fase [{$phase->name}] debe cotizarse en DOP.",
+                    'currency' => "La fase [{$phase->name}] debe cotizarse en DOP.",
                 ]);
             }
 
@@ -460,8 +400,7 @@ class TransformationImplementationPlanService
 
             if ($milestones->isEmpty()) {
                 throw ValidationException::withMessages([
-                    'milestones' =>
-                        "La fase [{$phase->name}] debe tener al menos un hito comercial.",
+                    'milestones' => "La fase [{$phase->name}] debe tener al menos un hito comercial.",
                 ]);
             }
 
@@ -471,8 +410,7 @@ class TransformationImplementationPlanService
                     !== strtoupper((string) $estimate->currency)
                 ) {
                     throw ValidationException::withMessages([
-                        'currency' =>
-                            "Los hitos de [{$phase->name}] deben usar la misma moneda del estimate.",
+                        'currency' => "Los hitos de [{$phase->name}] deben usar la misma moneda del estimate.",
                     ]);
                 }
             }
@@ -496,8 +434,7 @@ class TransformationImplementationPlanService
                 >= 0.005
             ) {
                 throw ValidationException::withMessages([
-                    'milestones' =>
-                        "La suma de hitos de [{$phase->name}] debe coincidir exactamente con el precio de la fase.",
+                    'milestones' => "La suma de hitos de [{$phase->name}] debe coincidir exactamente con el precio de la fase.",
                 ]);
             }
 
@@ -505,8 +442,7 @@ class TransformationImplementationPlanService
                 'phase_id' => $phase->id,
                 'phase_sequence' => $phase->sequence,
                 'phase_name' => $phase->name,
-                'capabilities_count' =>
-                    $phase->capabilities->count(),
+                'capabilities_count' => $phase->capabilities->count(),
                 'estimate_id' => $estimate->id,
                 'modality' => $selectedModality,
                 'price_amount' => $estimateAmount,

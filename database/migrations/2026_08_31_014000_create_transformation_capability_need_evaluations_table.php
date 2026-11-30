@@ -150,16 +150,11 @@ return new class extends Migration
                     $rows = collect($needs)
                         ->map(
                             fn ($need): array => [
-                                'transformation_capability_need_id' =>
-                                    $need->id,
-                                'status' =>
-                                    'pending',
-                                'generation_version' =>
-                                    0,
-                                'created_at' =>
-                                    $now,
-                                'updated_at' =>
-                                    $now,
+                                'transformation_capability_need_id' => $need->id,
+                                'status' => 'pending',
+                                'generation_version' => 0,
+                                'created_at' => $now,
+                                'updated_at' => $now,
                             ]
                         )
                         ->all();

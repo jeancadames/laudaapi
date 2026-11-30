@@ -59,7 +59,7 @@ class LaudaOneProvisioner
 
             $existingMeta = [];
 
-            if ($existingCompany && !empty($existingCompany->meta)) {
+            if ($existingCompany && ! empty($existingCompany->meta)) {
                 $decoded = json_decode($existingCompany->meta, true);
                 if (is_array($decoded)) {
                     $existingMeta = $decoded;
@@ -68,11 +68,11 @@ class LaudaOneProvisioner
 
             $channels = $existingMeta['channels'] ?? [];
 
-            if (!is_array($channels)) {
+            if (! is_array($channels)) {
                 $channels = [];
             }
 
-            if (!in_array($channel, $channels, true)) {
+            if (! in_array($channel, $channels, true)) {
                 $channels[] = $channel;
             }
 

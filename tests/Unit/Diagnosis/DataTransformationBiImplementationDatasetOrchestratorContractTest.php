@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationDatasetOrchestratorContractTest
-    extends TestCase
+class DataTransformationBiImplementationDatasetOrchestratorContractTest extends TestCase
 {
     public function test_orchestrator_preserves_modern_boundaries(): void
     {
@@ -36,8 +35,7 @@ class DataTransformationBiImplementationDatasetOrchestratorContractTest
                 'mapping_version',
                 'canonical_entity_key',
                 'source_sheet_index',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -54,8 +52,7 @@ class DataTransformationBiImplementationDatasetOrchestratorContractTest
                 'TransformationImplementationExecutionService',
                 'ready_for_execution',
                 'execution_started',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             /*
              * Boundary terminology may appear in comments documenting

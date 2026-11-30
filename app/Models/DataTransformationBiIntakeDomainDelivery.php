@@ -57,35 +57,25 @@ class DataTransformationBiIntakeDomainDelivery extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_intake_session_id' =>
-                'integer',
+            'data_transformation_bi_intake_session_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'source_size_bytes' =>
-                'integer',
+            'source_size_bytes' => 'integer',
 
-            'source_row_count' =>
-                'integer',
+            'source_row_count' => 'integer',
 
-            'accepted_row_count' =>
-                'integer',
+            'accepted_row_count' => 'integer',
 
-            'carry_forward_processing_run_id' =>
-                'integer',
+            'carry_forward_processing_run_id' => 'integer',
 
-            'carry_forward_intake_batch_id' =>
-                'integer',
+            'carry_forward_intake_batch_id' => 'integer',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'validation_snapshot' =>
-                'array',
+            'validation_snapshot' => 'array',
 
-            'validated_at' =>
-                'datetime',
+            'validated_at' => 'datetime',
         ];
     }
 

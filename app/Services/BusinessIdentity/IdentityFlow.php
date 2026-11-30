@@ -6,7 +6,7 @@ use InvalidArgumentException;
 
 final class IdentityFlow
 {
-    public const LABELS = ['ecf' => 'e-CF', 'pos' => 'POS', 'bys' => 'BYS', 'cumplimiento' => 'Cumplimiento'];
+    public const LABELS = ['ecf' => 'e-CF', 'pos' => 'POS', 'bys' => 'BYS', 'cumplimiento' => 'Cumplimiento', 'social' => 'Social', 'crm' => 'CRM', 'tesoreria' => 'Tesorería', 'rrhh' => 'Recursos humanos', 'asistente' => 'Asistente'];
 
     public static function origin(string $url): string
     {

@@ -59,7 +59,7 @@ final class DataBiTenantDeclarationService
         int $expectedRevision,
         string $mode
     ): DataBiTenantDeclaration {
-        if (!is_int($input['version'] ?? null)) {
+        if (! is_int($input['version'] ?? null)) {
             throw ValidationException::withMessages(['version' => 'Se requiere la versión entera de T4B.']);
         }
 
@@ -113,10 +113,10 @@ final class DataBiTenantDeclarationService
     private function withCurrent(TransformationImplementationRequest $request, int $version, callable $operation): mixed
     {
         $actor = Auth::user();
-        if (!$actor instanceof User || !$actor->exists || (int) $actor->getKey() < 1) {
+        if (! $actor instanceof User || ! $actor->exists || (int) $actor->getKey() < 1) {
             throw new AuthenticationException('Se requiere un usuario autenticado.');
         }
-        if (!$request->exists || (int) $request->getKey() < 1) {
+        if (! $request->exists || (int) $request->getKey() < 1) {
             throw ValidationException::withMessages(['implementation_request' => 'Solicitud no disponible.']);
         }
         $this->requireSchema();
@@ -145,7 +145,7 @@ final class DataBiTenantDeclarationService
                     ->where('user_id', $actorId)->where('active', 1)
                     ->sharedLock()->first(['role']);
                 if ($subscriber === null || $user === null
-                    || !DataBiInformationTenantAccessPolicy::mayRead(
+                    || ! DataBiInformationTenantAccessPolicy::mayRead(
                         $actorId, (int) ($company->owner_user_id ?? 0),
                         $membership?->role, $membership !== null
                     )) {
@@ -185,10 +185,10 @@ final class DataBiTenantDeclarationService
 
     private function requireSchema(): void
     {
-        if (!Schema::hasTable('data_bi_information_requests')
-            || !Schema::hasColumn('data_bi_information_requests', 'sent_by_user_id')
-            || !Schema::hasTable('data_bi_tenant_declarations')
-            || !Schema::hasColumns('data_bi_tenant_declarations', [
+        if (! Schema::hasTable('data_bi_information_requests')
+            || ! Schema::hasColumn('data_bi_information_requests', 'sent_by_user_id')
+            || ! Schema::hasTable('data_bi_tenant_declarations')
+            || ! Schema::hasColumns('data_bi_tenant_declarations', [
                 'id', 'data_bi_information_request_id', 'company_id', 'status', 'revision',
                 'declaration_snapshot', 'content_sha256', 'created_by_user_id', 'updated_by_user_id',
                 'submitted_by_user_id', 'submitted_at', 'created_at', 'updated_at',

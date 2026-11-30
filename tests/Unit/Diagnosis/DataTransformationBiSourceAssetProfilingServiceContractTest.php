@@ -6,8 +6,7 @@ use App\Services\Diagnosis\DataTransformationBiSourceAssetProfilingService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiSourceAssetProfilingServiceContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetProfilingServiceContractTest extends TestCase
 {
     private function source(): string
     {

@@ -4,12 +4,13 @@ use App\Models\TransformationImplementationCommercialEngagement;
 use App\Models\TransformationImplementationDefinition;
 use App\Services\Diagnosis\TransformationImplementationCommercialScopeService;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 function d2iD1DDefinition(): TransformationImplementationDefinition
 {
-    return (new TransformationImplementationDefinition())->forceFill([
+    return (new TransformationImplementationDefinition)->forceFill([
         'id' => 37,
         'version' => 2,
         'implementation_scope' => ['includes' => ['Clientes', 'Ventas']],
@@ -28,7 +29,8 @@ function d2iD1DEngagement(TransformationImplementationDefinition $definition): T
         'contract_deliverable_indices' => [0, 1],
         'contract_scope_terms' => ['acceptance_criteria' => 'Validación de entregables con responsables'],
     ]);
-    return (new TransformationImplementationCommercialEngagement())->forceFill([
+
+    return (new TransformationImplementationCommercialEngagement)->forceFill([
         'transformation_implementation_definition_id' => $definition->getKey(),
         'scope_snapshot' => $definition->implementation_scope,
         'deliverables_snapshot' => $definition->deliverables,

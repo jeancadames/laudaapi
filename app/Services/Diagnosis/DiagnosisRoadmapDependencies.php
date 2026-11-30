@@ -37,8 +37,7 @@ class DiagnosisRoadmapDependencies
 
             // Dependencies prevail. Existing priority and impact scales only
             // break ties between initiatives whose prerequisites are satisfied.
-            uasort($ready, fn (array $a, array $b): int =>
-                ($a['phase'] <=> $b['phase'])
+            uasort($ready, fn (array $a, array $b): int => ($a['phase'] <=> $b['phase'])
                 ?: ($this->priorityWeight($a['priority']) <=> $this->priorityWeight($b['priority']))
                 ?: ($this->impactWeight($a['impact']) <=> $this->impactWeight($b['impact']))
             );

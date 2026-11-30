@@ -26,7 +26,7 @@ final class BrandingIdentityDynamicSidebarContractTest extends TestCase
             "'active_capabilities'",
             'TransformationCapabilityActivation::STATUS_CANCELLED',
             "\$request->is('app*')",
-            "\$routeAssessment instanceof DiagnosisAssessment",
+            '$routeAssessment instanceof DiagnosisAssessment',
         ] as $token) {
             $this->assertStringContainsString($token, $source);
         }
@@ -100,7 +100,7 @@ final class BrandingIdentityDynamicSidebarContractTest extends TestCase
             'TenantAccessService $tenantAccessService',
             'TenantAccessService::SUBSCRIBER_ADMIN',
             "'tenant_admin'",
-            "\$companyResolver->resolve(",
+            '$companyResolver->resolve(',
             "->where('company_id', \$company->id)",
             "->where('capability_key', 'branding_identity')",
             'TransformationCapabilityActivation::STATUS_CANCELLED',

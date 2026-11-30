@@ -9,8 +9,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-final class DataTransformationBiDiagnosticAnalysisV3ContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisV3ContractTest extends TestCase
 {
     public function test_current_diagnostic_schema_is_v3_with_exact_nine_rule_catalog(): void
     {
@@ -57,32 +56,23 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
 
         self::assertSame(
             [
-                'record_identification' =>
-                    'identifier',
+                'record_identification' => 'identifier',
 
-                'geographic_segmentation' =>
-                    'geographic',
+                'geographic_segmentation' => 'geographic',
 
-                'temporal_analysis' =>
-                    'temporal',
+                'temporal_analysis' => 'temporal',
 
-                'monetary_analysis' =>
-                    'monetary',
+                'monetary_analysis' => 'monetary',
 
-                'contact_analysis' =>
-                    'contact',
+                'contact_analysis' => 'contact',
 
-                'quantity_analysis' =>
-                    'quantity',
+                'quantity_analysis' => 'quantity',
 
-                'product_reference_analysis' =>
-                    'product_reference',
+                'product_reference_analysis' => 'product_reference',
 
-                'financial_terms_analysis' =>
-                    'financial_terms',
+                'financial_terms_analysis' => 'financial_terms',
 
-                'classification_analysis' =>
-                    'classification_status',
+                'classification_analysis' => 'classification_status',
             ],
             $actual
         );
@@ -112,11 +102,10 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
             [
                 2,
                 3,
-            ]
-            as $schema
+            ] as $schema
         ) {
             $evaluation =
-                new DataTransformationBiEvaluation();
+                new DataTransformationBiEvaluation;
 
             $evaluation
                 ->diagnostic_analysis_schema_version =
@@ -124,28 +113,21 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
 
             $evaluation
                 ->diagnostic_analysis_snapshot = [
-                    'kind' =>
-                        'data_bi_diagnostic_analysis',
+                    'kind' => 'data_bi_diagnostic_analysis',
 
-                    'schema_version' =>
-                        $schema,
+                    'schema_version' => $schema,
 
-                    'available' =>
-                        true,
+                    'available' => true,
 
                     'analyses' => [
                         [
-                            'key' =>
-                                'FROZEN_SCHEMA_'.$schema,
+                            'key' => 'FROZEN_SCHEMA_'.$schema,
 
-                            'label' =>
-                                'Frozen schema '.$schema,
+                            'label' => 'Frozen schema '.$schema,
 
-                            'status' =>
-                                'supported',
+                            'status' => 'supported',
 
-                            'status_basis' =>
-                                'must_not_escape',
+                            'status_basis' => 'must_not_escape',
 
                             'required_signal_keys' => [
                                 'identifier',
@@ -159,52 +141,39 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
                                 777,
                             ],
 
-                            'supporting_source_count' =>
-                                1,
+                            'supporting_source_count' => 1,
 
-                            'evidence_column_count' =>
-                                1,
+                            'evidence_column_count' => 1,
 
                             'coverage_counts' => [
-                                'complete' =>
-                                    1,
+                                'complete' => 1,
                             ],
 
-                            'declared_domain_context' =>
-                                [],
+                            'declared_domain_context' => [],
 
                             'supporting_evidence' => [
                                 [
-                                    'source_id' =>
-                                        777,
+                                    'source_id' => 777,
 
-                                    'display_name' =>
-                                        'Fuente segura',
+                                    'display_name' => 'Fuente segura',
 
-                                    'source_object_name' =>
-                                        'dbo.SECRET',
+                                    'source_object_name' => 'dbo.SECRET',
 
-                                    'declared_domains' =>
-                                        [],
+                                    'declared_domains' => [],
 
-                                    'matched_column_count' =>
-                                        1,
+                                    'matched_column_count' => 1,
 
                                     'coverage_counts' => [
-                                        'complete' =>
-                                            1,
+                                        'complete' => 1,
                                     ],
 
                                     'columns' => [
                                         [
-                                            'column_key' =>
-                                                'cliente_id',
+                                            'column_key' => 'cliente_id',
 
-                                            'header' =>
-                                                'ClienteId',
+                                            'header' => 'ClienteId',
 
-                                            'coverage_status' =>
-                                                'complete',
+                                            'coverage_status' => 'complete',
 
                                             'observed_type_families' => [
                                                 'integer',
@@ -273,7 +242,7 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
     public function test_unknown_schema_and_schema_mismatch_fail_closed(): void
     {
         $unknown =
-            new DataTransformationBiEvaluation();
+            new DataTransformationBiEvaluation;
 
         $unknown
             ->diagnostic_analysis_schema_version =
@@ -281,36 +250,28 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
 
         $unknown
             ->diagnostic_analysis_snapshot = [
-                'kind' =>
-                    'data_bi_diagnostic_analysis',
+                'kind' => 'data_bi_diagnostic_analysis',
 
-                'schema_version' =>
-                    91,
+                'schema_version' => 91,
 
-                'available' =>
-                    true,
+                'available' => true,
 
                 'analyses' => [
                     [
-                        'key' =>
-                            'DO_NOT_EXPOSE',
+                        'key' => 'DO_NOT_EXPOSE',
 
-                        'label' =>
-                            'Unknown',
+                        'label' => 'Unknown',
 
-                        'status' =>
-                            'supported',
+                        'status' => 'supported',
                     ],
                 ],
             ];
 
         self::assertSame(
             [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'analyses' =>
-                    [],
+                'analyses' => [],
             ],
             $this->tenantDiagnosticAnalysis(
                 $unknown
@@ -318,7 +279,7 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
         );
 
         $mismatch =
-            new DataTransformationBiEvaluation();
+            new DataTransformationBiEvaluation;
 
         $mismatch
             ->diagnostic_analysis_schema_version =
@@ -326,26 +287,20 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
 
         $mismatch
             ->diagnostic_analysis_snapshot = [
-                'kind' =>
-                    'data_bi_diagnostic_analysis',
+                'kind' => 'data_bi_diagnostic_analysis',
 
-                'schema_version' =>
-                    3,
+                'schema_version' => 3,
 
-                'available' =>
-                    true,
+                'available' => true,
 
-                'analyses' =>
-                    [],
+                'analyses' => [],
             ];
 
         self::assertSame(
             [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'analyses' =>
-                    [],
+                'analyses' => [],
             ],
             $this->tenantDiagnosticAnalysis(
                 $mismatch
@@ -367,8 +322,7 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
 
         $keys =
             array_map(
-                static fn (array $rule): string =>
-                    (string) $rule['key'],
+                static fn (array $rule): string => (string) $rule['key'],
                 $rules
             );
 
@@ -383,8 +337,7 @@ final class DataTransformationBiDiagnosticAnalysisV3ContractTest
                 'churn_analysis',
                 'inventory_rotation_analysis',
                 'supplier_reliability_analysis',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertNotContains(
                 $forbidden,

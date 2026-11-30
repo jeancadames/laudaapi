@@ -111,7 +111,7 @@ final class DataBiInformationRequirementDraftGenerator
     ];
 
     /**
-     * @param array<string,mixed> $snapshot
+     * @param  array<string,mixed>  $snapshot
      * @return array<string,mixed>
      */
     public static function preview(array $snapshot): array
@@ -129,7 +129,7 @@ final class DataBiInformationRequirementDraftGenerator
         $catalog = DataBiBusinessNeedsCatalog::improvementMap();
         $unknownKeys = [];
         foreach (array_keys($selected) as $key) {
-            if (!isset($catalog[$key]) || !isset(self::NEED_REQUIREMENTS[$key])) {
+            if (! isset($catalog[$key]) || ! isset(self::NEED_REQUIREMENTS[$key])) {
                 $unknownKeys[] = $key;
             }
         }
@@ -139,7 +139,7 @@ final class DataBiInformationRequirementDraftGenerator
         $selectedNeeds = [];
         // Orden canónico y estable, independientemente del orden de entrada.
         foreach ($catalog as $key => $need) {
-            if (!isset($selected[$key]) || !isset(self::NEED_REQUIREMENTS[$key])) {
+            if (! isset($selected[$key]) || ! isset(self::NEED_REQUIREMENTS[$key])) {
                 continue;
             }
             $selectedNeeds[] = [
@@ -149,10 +149,10 @@ final class DataBiInformationRequirementDraftGenerator
                 'group_label' => $need['group_label'],
             ];
             foreach (self::NEED_REQUIREMENTS[$key] as $categoryKey) {
-                if (!isset(self::INFORMATION_CATEGORIES[$categoryKey])) {
+                if (! isset(self::INFORMATION_CATEGORIES[$categoryKey])) {
                     throw new \LogicException('Categoría de requerimiento no definida: '.$categoryKey);
                 }
-                if (!isset($requirements[$categoryKey])) {
+                if (! isset($requirements[$categoryKey])) {
                     $category = self::INFORMATION_CATEGORIES[$categoryKey];
                     $requirements[$categoryKey] = [
                         'key' => $categoryKey,
@@ -168,7 +168,7 @@ final class DataBiInformationRequirementDraftGenerator
                 }
                 $requirements[$categoryKey]['objective_keys'][] = $key;
                 $requirements[$categoryKey]['objective_labels'][] = $need['label'];
-                if (!in_array($need['group'], $requirements[$categoryKey]['business_groups'], true)) {
+                if (! in_array($need['group'], $requirements[$categoryKey]['business_groups'], true)) {
                     $requirements[$categoryKey]['business_groups'][] = $need['group'];
                 }
             }

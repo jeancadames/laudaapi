@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Subscriber;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -13,10 +14,12 @@ class SubscriberInvoiceController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         $company = $this->resolveCompany($user);
-        if (!$company) {
+        if (! $company) {
             return redirect()->route('subscriber')
                 ->with('error', 'No tienes compañía asignada.');
         }
@@ -95,7 +98,7 @@ class SubscriberInvoiceController extends Controller
         ]);
     }
 
-    public function show(Request $request, \App\Models\Invoice $invoice)
+    public function show(Request $request, Invoice $invoice)
     {
         $user = $request->user();
 
@@ -156,20 +159,18 @@ class SubscriberInvoiceController extends Controller
             ->values()
             ->all();
 
-        return \Inertia\Inertia::render(
+        return Inertia::render(
             'Subscriber/Invoices/Show',
             [
                 'company' => [
                     'id' => $company->id,
                     'name' => $company->name,
                     'legal_name' => $company->legal_name ?? null,
-                    'tax_id' =>
-                        $company->rnc
+                    'tax_id' => $company->rnc
                         ?? $company->tax_id
                         ?? $company->tax_identifier
                         ?? null,
-                    'country' =>
-                        $company->country
+                    'country' => $company->country
                         ?? $company->country_code
                         ?? null,
                     'currency' => $company->currency,
@@ -181,34 +182,26 @@ class SubscriberInvoiceController extends Controller
                     'number' => $invoice->number,
                     'status' => $invoice->status,
 
-                    'issued_on' =>
-                        optional($invoice->issued_on)->format('Y-m-d'),
-                    'due_on' =>
-                        optional($invoice->due_on)->format('Y-m-d'),
+                    'issued_on' => optional($invoice->issued_on)->format('Y-m-d'),
+                    'due_on' => optional($invoice->due_on)->format('Y-m-d'),
 
-                    'period_start' =>
-                        optional($invoice->period_start)->format('Y-m-d'),
-                    'period_end' =>
-                        optional($invoice->period_end)->format('Y-m-d'),
+                    'period_start' => optional($invoice->period_start)->format('Y-m-d'),
+                    'period_end' => optional($invoice->period_end)->format('Y-m-d'),
 
                     'currency' => $invoice->currency,
                     'subtotal' => (string) $invoice->subtotal,
-                    'discount_total' =>
-                        (string) $invoice->discount_total,
+                    'discount_total' => (string) $invoice->discount_total,
                     'tax_total' => (string) $invoice->tax_total,
                     'total' => (string) $invoice->total,
-                    'amount_paid' =>
-                        (string) $invoice->amount_paid,
-                    'balance' =>
-                        number_format($balance, 2, '.', ''),
+                    'amount_paid' => (string) $invoice->amount_paid,
+                    'balance' => number_format($balance, 2, '.', ''),
 
                     'document_class' => $invoice->document_class,
                     'document_type' => $invoice->document_type,
                     'fiscal_number' => $invoice->fiscal_number,
                     'security_code' => $invoice->security_code,
 
-                    'hosted_invoice_url' =>
-                        $invoice->hosted_invoice_url,
+                    'hosted_invoice_url' => $invoice->hosted_invoice_url,
                     'payment_url' => $invoice->payment_url,
 
                     'billing_cycle' => $billingCycle,
@@ -218,21 +211,8 @@ class SubscriberInvoiceController extends Controller
         );
     }
 
-
     private function resolveCompany($user): ?Company
     {
-        $company = null;
-
-        if (!empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-        if (!$company) {
-            $company = Company::query()->where('owner_user_id', $user->id)->first();
-        }
-        if (!$company && !empty($user->subscriber_id)) {
-            $company = Company::query()->where('subscriber_id', $user->subscriber_id)->first();
-        }
-
-        return $company;
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Models\Subscription;
+use App\Services\Subscribers\CompanyContextResolver;
 use App\Services\Subscribers\SubscriberResolver;
+use App\Services\Subscribers\TenantAccessService;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -12,12 +14,14 @@ class EnsureErpAccess
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         // ✅ Resolver subscriber real (pivot/company)
         $subscriberId = app(SubscriberResolver::class)->resolve($user);
 
-        if (!$subscriberId) {
+        if (! $subscriberId) {
             $msg = 'No tienes acceso al ERP. Tu usuario no está asociado a un subscriber.';
 
             // ✅ Inertia/XHR: no redirects
@@ -34,10 +38,12 @@ class EnsureErpAccess
             ->whereIn('status', ['active', 'trialing'])
             ->exists();
 
-        if (!$hasSubscription) {
+        if (! $hasSubscription) {
             $msg = 'Tu suscripción no está activa. Verifica tu plan para acceder al ERP.';
 
-            if ($request->expectsJson()) {
+            $access = app(TenantAccessService::class)->resolve($user, (int) $subscriberId);
+            if ($request->expectsJson() || ! $access['can_manage_billing']) {
+                $request->attributes->set('portal_error_reason', 'subscription_required');
                 abort(403, $msg);
             }
 
@@ -46,7 +52,7 @@ class EnsureErpAccess
 
         $preferredCompanyId = (int) $request->attributes->get('resolved_company_id', 0);
 
-        $company = app(\App\Services\Subscribers\CompanyContextResolver::class)
+        $company = app(CompanyContextResolver::class)
             ->resolve($user, (int) $subscriberId, $preferredCompanyId);
 
         if (! $company) {

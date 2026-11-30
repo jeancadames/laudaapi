@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DiagnosisDetailedRoadmap extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_UNDER_REVIEW = 'under_review';
+
     public const STATUS_PUBLISHED = 'published';
 
     public const STATUSES = [

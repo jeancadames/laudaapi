@@ -4,10 +4,10 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetProfilingHttpContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetProfilingHttpContractTest extends TestCase
 {
     private string $controller;
+
     private string $routes;
 
     protected function setUp(): void
@@ -93,8 +93,7 @@ final class DataTransformationBiSourceAssetProfilingHttpContractTest
                 '$this->scopedSourceAsset(',
                 'DataTransformationBiSourceAssetProfilingDispatchService $service',
                 '$service->dispatch(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -140,8 +139,7 @@ final class DataTransformationBiSourceAssetProfilingHttpContractTest
                 'DataTransformationBiStandardIntakeSchema',
                 'DataTransformationBiIntakeDomainDelivery',
                 'DataTransformationBiSourceDomainFile',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

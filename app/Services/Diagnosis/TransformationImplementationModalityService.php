@@ -9,8 +9,7 @@ class TransformationImplementationModalityService
 {
     public function __construct(
         private readonly TransformationImplementationModalityCatalog $catalog
-    ) {
-    }
+    ) {}
 
     public function options(): array
     {
@@ -24,16 +23,15 @@ class TransformationImplementationModalityService
     ): TransformationImplementationPlan {
         $modality = trim($modality);
 
-        if (!$this->catalog->exists($modality)) {
+        if (! $this->catalog->exists($modality)) {
             throw ValidationException::withMessages([
                 'selected_modality' => 'La modalidad seleccionada no es válida.',
             ]);
         }
 
-        if (!in_array($plan->status, ['draft', 'presented'], true)) {
+        if (! in_array($plan->status, ['draft', 'presented'], true)) {
             throw ValidationException::withMessages([
-                'selected_modality' =>
-                    'La modalidad solo puede cambiarse antes de aceptar el Plan de Implementación.',
+                'selected_modality' => 'La modalidad solo puede cambiarse antes de aceptar el Plan de Implementación.',
             ]);
         }
 
@@ -50,10 +48,9 @@ class TransformationImplementationModalityService
         TransformationImplementationPlan $plan,
         ?int $userId = null
     ): TransformationImplementationPlan {
-        if (!in_array($plan->status, ['draft', 'presented'], true)) {
+        if (! in_array($plan->status, ['draft', 'presented'], true)) {
             throw ValidationException::withMessages([
-                'selected_modality' =>
-                    'La modalidad solo puede cambiarse antes de aceptar el Plan de Implementación.',
+                'selected_modality' => 'La modalidad solo puede cambiarse antes de aceptar el Plan de Implementación.',
             ]);
         }
 
@@ -68,11 +65,11 @@ class TransformationImplementationModalityService
 
     public function recommendationFor(TransformationImplementationPlan $plan): ?array
     {
-        if (!$plan->recommended_modality) {
+        if (! $plan->recommended_modality) {
             return null;
         }
 
-        if (!$this->catalog->exists($plan->recommended_modality)) {
+        if (! $this->catalog->exists($plan->recommended_modality)) {
             return null;
         }
 
@@ -81,11 +78,11 @@ class TransformationImplementationModalityService
 
     public function selectionFor(TransformationImplementationPlan $plan): ?array
     {
-        if (!$plan->selected_modality) {
+        if (! $plan->selected_modality) {
             return null;
         }
 
-        if (!$this->catalog->exists($plan->selected_modality)) {
+        if (! $this->catalog->exists($plan->selected_modality)) {
             return null;
         }
 

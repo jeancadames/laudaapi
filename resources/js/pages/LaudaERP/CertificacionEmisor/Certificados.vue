@@ -88,8 +88,7 @@ const activeCompany = computed(() => (page.props as any)?.activeCompany as Activ
 const companyTaxId = computed(() => activeCompany.value?.tax_id ?? '')
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'LaudaERP', href: '/erp' },
-    { title: 'Servicios', href: '/erp' },
+    { title: 'Inicio', href: '/app' },
     { title: 'Certificación Emisor', href: '/erp/services/certificacion-emisor' },
     { title: 'Certificados', href: '/erp/services/certificacion-emisor/certificados' },
 ]

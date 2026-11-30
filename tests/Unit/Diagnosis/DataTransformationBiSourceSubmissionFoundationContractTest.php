@@ -4,21 +4,32 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceSubmissionFoundationContractTest
-    extends TestCase
+final class DataTransformationBiSourceSubmissionFoundationContractTest extends TestCase
 {
     private string $model;
+
     private string $migration;
+
     private string $service;
+
     private string $sessionService;
+
     private string $state;
+
     private string $projection;
+
     private string $controller;
+
     private string $routes;
+
     private string $profiling;
+
     private string $profilingDispatch;
+
     private string $sourceService;
+
     private string $structureService;
+
     private string $uploadService;
 
     protected function setUp(): void

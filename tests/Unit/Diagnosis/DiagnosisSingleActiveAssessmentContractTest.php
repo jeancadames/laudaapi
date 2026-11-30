@@ -41,12 +41,12 @@ final class DiagnosisSingleActiveAssessmentContractTest extends TestCase
 
         foreach ([
             "boolean('is_active')",
-            "default(true)",
+            'default(true)',
             "timestamp('inactivated_at')",
             "unsignedBigInteger('superseded_by_assessment_id')",
             "'daa_org_active_idx'",
             "'daa_superseded_fk'",
-            "nullOnDelete()",
+            'nullOnDelete()',
         ] as $token) {
             $this->assertStringContainsString($token, $migration);
         }
@@ -72,17 +72,15 @@ final class DiagnosisSingleActiveAssessmentContractTest extends TestCase
         );
 
         foreach ([
-            'public function ensure(User $user): DiagnosisAccessRequest',
-            'return $this->ensureForUser($user, false);',
-            'public function request(User $user): DiagnosisAccessRequest',
-            'return $this->ensureForUser($user, true);',
+            'return $this->start($user, null, null, $intake);',
+            'return $this->start($user, $expectedCompanyId, $previousAssessmentId);',
             'pendingNativeWorkflowForCompany',
             'activeNativeWorkflowForCompany',
             "'reassessment' => \$isReassessment",
             "'supersedes_assessment_id' => \$supersedesAssessmentId",
             "'diagnosis_reassessment_apphub_requested'",
             "->where('meta->company_id', \$company->id)",
-            "fn (\$query) => \$query->where('is_active', true)",
+            "->forCompany(\$company)->where('is_active', true)",
             "'can_request_new' =>",
             "'reassessment_pending' =>",
         ] as $token) {
@@ -151,8 +149,8 @@ final class DiagnosisSingleActiveAssessmentContractTest extends TestCase
             "->whereNotNull('published_at')",
             "->whereNull('published_at')",
             "'working_assessment' =>",
-            "\$pending !== null || \$workingWorkflow !== null",
-            "\$workingWorkflow === null",
+            '$pending !== null || $workingWorkflow !== null',
+            '$workingWorkflow === null',
         ] as $token) {
             $this->assertStringContainsString($token, $service);
         }
@@ -184,7 +182,7 @@ final class DiagnosisSingleActiveAssessmentContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            '$workflow = $commercial->request($user);',
+            '$workflow = $commercial->request($user,',
             $controller
         );
         $this->assertStringContainsString(
@@ -201,8 +199,8 @@ final class DiagnosisSingleActiveAssessmentContractTest extends TestCase
             'reassessment_pending: boolean;',
             'is_active: boolean;',
             'props.state.assessment.is_active',
-            'Solicitar nueva evaluación',
-            'Nueva evaluación pendiente',
+            'Iniciar nueva evaluación',
+            'Nuevo ciclo en curso',
             'Tu evaluación actual continúa activa',
         ] as $token) {
             $this->assertStringContainsString($token, $component);
@@ -225,8 +223,8 @@ final class DiagnosisSingleActiveAssessmentContractTest extends TestCase
         foreach ([
             "->where('is_active', true)",
             "'Esta evaluación ya no está activa.'",
-            "->whereIn('organization_id', \$companyIds)",
-            "->wherePivotIn('role', ['owner', 'admin'])",
+            'DiagnosisAssessment::forCompany($company)',
+            "Gate::allows('view', \$candidate)",
         ] as $token) {
             $this->assertStringContainsString($token, $controller);
         }
@@ -249,56 +247,29 @@ final class DiagnosisSingleActiveAssessmentContractTest extends TestCase
             }
         }
     }
+    public function test_publication_supersedes_only_explicit_native_company_cycles(): void
+    {
+        $source = $this->source('app/Services/Diagnosis/DiagnosisResultPublisher.php');
+        foreach (['DiagnosisAccessRequest::query()', 'InitialDiagnosisCommercialService::SOURCE', "'meta->company_id'",
+            "->whereNotNull('diagnosis_assessment_id')", "->pluck('diagnosis_assessment_id')",
+            'DiagnosisAssessment::forCompany($company)', '$unambiguous ? $tenantAssessmentIds->all() : []'] as $token) {
+            self::assertStringContainsString($token, $source);
+        }
+    }
+
+    public function test_only_active_published_predecessors_can_be_archived(): void
+    {
+        $source = $this->source('app/Services/Diagnosis/DiagnosisResultPublisher.php');
+        foreach (["->where('is_active', true)", "->whereNotNull('published_at')", "'superseded_by_assessment_id' => \$locked->id"] as $token) {
+            self::assertStringContainsString($token, $source);
+        }
+    }
+
+    public function test_newly_published_assessment_remains_active(): void
+    {
+        $source = $this->source('app/Services/Diagnosis/DiagnosisResultPublisher.php');
+        foreach (["'is_active' => true", "'inactivated_at' => null", "'superseded_by_assessment_id' => null"] as $token) {
+            self::assertStringContainsString($token, $source);
+        }
+    }
 }
-
-test('publication supersession is restricted to the tenant lauda360 lifecycle', function () {
-    $source = file_get_contents(
-        dirname(__DIR__, 3)
-        . '/app/Services/Diagnosis/DiagnosisResultPublisher.php'
-    );
-
-    expect($source)
-        ->toContain('use App\Models\DiagnosisAccessRequest;')
-        ->toContain(
-            "\$tenantAssessmentIds = DiagnosisAccessRequest::query()"
-        )
-        ->toContain("'meta->source'")
-        ->toContain('InitialDiagnosisCommercialService::SOURCE')
-        ->toContain("'meta->company_id'")
-        ->toContain('$locked->organization_id')
-        ->toContain(
-            "->whereNotNull('diagnosis_assessment_id')"
-        )
-        ->toContain(
-            "->pluck('diagnosis_assessment_id')"
-        )
-        ->toContain(
-            "->whereIn('id', \$tenantAssessmentIds->all())"
-        );
-});
-
-test('publication supersession still requires prior assessment to be published and active', function () {
-    $source = file_get_contents(
-        dirname(__DIR__, 3)
-        . '/app/Services/Diagnosis/DiagnosisResultPublisher.php'
-    );
-
-    expect($source)
-        ->toContain("->where('is_active', true)")
-        ->toContain("->whereNotNull('published_at')")
-        ->toContain(
-            "'superseded_by_assessment_id' => \$locked->id"
-        );
-});
-
-test('publication keeps the newly published assessment active and unsuperseded', function () {
-    $source = file_get_contents(
-        dirname(__DIR__, 3)
-        . '/app/Services/Diagnosis/DiagnosisResultPublisher.php'
-    );
-
-    expect($source)
-        ->toContain("'is_active' => true")
-        ->toContain("'inactivated_at' => null")
-        ->toContain("'superseded_by_assessment_id' => null");
-});

@@ -60,28 +60,23 @@ class TransformationServiceCommercialPricingService
                 'yearly_price' => $yearly,
             ],
             'changes' => [
-                'currency' =>
-                    strtoupper((string) $service->currency)
+                'currency' => strtoupper((string) $service->currency)
                     !== $normalizedCurrency,
-                'monthly_price' =>
-                    (float) ($service->monthly_price ?? 0)
+                'monthly_price' => (float) ($service->monthly_price ?? 0)
                     !== $monthly
                     || $service->monthly_price === null,
-                'yearly_price' =>
-                    (float) ($service->yearly_price ?? 0)
+                'yearly_price' => (float) ($service->yearly_price ?? 0)
                     !== $yearly
                     || $service->yearly_price === null,
             ],
-            'existing_subscription_items' =>
-                DB::table('subscription_items')
-                    ->where('service_id', $service->id)
-                    ->count(),
-            'mapping_count' =>
-                DB::table(
-                    'transformation_implementation_capability_service_mappings'
-                )
-                    ->where('service_id', $service->id)
-                    ->count(),
+            'existing_subscription_items' => DB::table('subscription_items')
+                ->where('service_id', $service->id)
+                ->count(),
+            'mapping_count' => DB::table(
+                'transformation_implementation_capability_service_mappings'
+            )
+                ->where('service_id', $service->id)
+                ->count(),
         ];
     }
 
@@ -105,12 +100,9 @@ class TransformationServiceCommercialPricingService
                 ->firstOrFail();
 
             $service->forceFill([
-                'currency' =>
-                    $preview['proposed']['currency'],
-                'monthly_price' =>
-                    $preview['proposed']['monthly_price'],
-                'yearly_price' =>
-                    $preview['proposed']['yearly_price'],
+                'currency' => $preview['proposed']['currency'],
+                'monthly_price' => $preview['proposed']['monthly_price'],
+                'yearly_price' => $preview['proposed']['yearly_price'],
             ])->save();
 
             return $service->fresh();
@@ -214,8 +206,7 @@ class TransformationServiceCommercialPricingService
             )
         ) {
             throw ValidationException::withMessages([
-                'service_key' =>
-                    'El Service no pertenece al catálogo de capabilities de Transformación 360.',
+                'service_key' => 'El Service no pertenece al catálogo de capabilities de Transformación 360.',
             ]);
         }
 
@@ -225,8 +216,7 @@ class TransformationServiceCommercialPricingService
 
         if (! $service) {
             throw ValidationException::withMessages([
-                'service_key' =>
-                    'El service_key no existe en el catálogo services.',
+                'service_key' => 'El service_key no existe en el catálogo services.',
             ]);
         }
 
@@ -241,15 +231,13 @@ class TransformationServiceCommercialPricingService
 
         if (! preg_match('/^[A-Z]{3}$/', $currency)) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda debe ser un código ISO de tres letras.',
+                'currency' => 'La moneda debe ser un código ISO de tres letras.',
             ]);
         }
 
         if ($currency !== 'DOP') {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'Los Services comerciales de Transformación 360 se configuran únicamente en DOP.',
+                'currency' => 'Los Services comerciales de Transformación 360 se configuran únicamente en DOP.',
             ]);
         }
 
@@ -265,8 +253,7 @@ class TransformationServiceCommercialPricingService
             || ! is_numeric($price)
         ) {
             throw ValidationException::withMessages([
-                $field =>
-                    'El precio debe ser numérico y explícito.',
+                $field => 'El precio debe ser numérico y explícito.',
             ]);
         }
 
@@ -274,8 +261,7 @@ class TransformationServiceCommercialPricingService
 
         if ($price < 0) {
             throw ValidationException::withMessages([
-                $field =>
-                    'El precio no puede ser negativo.',
+                $field => 'El precio no puede ser negativo.',
             ]);
         }
 
@@ -287,15 +273,13 @@ class TransformationServiceCommercialPricingService
     ): void {
         if (! $service->active) {
             throw ValidationException::withMessages([
-                'service' =>
-                    'No se puede configurar un Service inactivo.',
+                'service' => 'No se puede configurar un Service inactivo.',
             ]);
         }
 
         if (! $service->billable) {
             throw ValidationException::withMessages([
-                'service' =>
-                    'Este configurador está reservado para Services facturables.',
+                'service' => 'Este configurador está reservado para Services facturables.',
             ]);
         }
 
@@ -307,8 +291,7 @@ class TransformationServiceCommercialPricingService
             )
         ) {
             throw ValidationException::withMessages([
-                'billing_model' =>
-                    'El configurador mensual/anual solo admite flat o per_user; seat_block se configura mediante tiers.',
+                'billing_model' => 'El configurador mensual/anual solo admite flat o per_user; seat_block se configura mediante tiers.',
             ]);
         }
     }

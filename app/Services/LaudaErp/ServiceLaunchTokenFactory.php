@@ -59,16 +59,13 @@ class ServiceLaunchTokenFactory
                 'id' => $service->id,
                 'slug' => $service->slug,
                 'service_key' => $serviceKey,
-                'launch_mode' =>
-                    $service->launch_mode,
+                'launch_mode' => $service->launch_mode,
             ],
 
             'company' => [
                 'id' => $company->id,
-                'subscriber_id' =>
-                    $company->subscriber_id,
-                'name' =>
-                    $company->name
+                'subscriber_id' => $company->subscriber_id,
+                'name' => $company->name
                     ?? $company->business_name
                     ?? null,
             ],

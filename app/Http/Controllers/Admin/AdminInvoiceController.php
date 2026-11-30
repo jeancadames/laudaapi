@@ -16,7 +16,7 @@ class AdminInvoiceController extends Controller
         $status = (string) ($request->get('status', 'all') ?: 'all');
 
         $validStatuses = ['all', 'draft', 'issued', 'paid', 'void', 'overdue'];
-        if (!in_array($status, $validStatuses, true)) {
+        if (! in_array($status, $validStatuses, true)) {
             $status = 'all';
         }
 
@@ -31,7 +31,7 @@ class AdminInvoiceController extends Controller
                     $qq->where('number', 'like', "%{$search}%")
                         ->orWhere('fiscal_number', 'like', "%{$search}%")
                         ->orWhere('provider_invoice_id', 'like', "%{$search}%")
-                        ->orWhereHas('company', fn($c) => $c->where('name', 'like', "%{$search}%"));
+                        ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$search}%"));
                 });
             });
 
@@ -47,7 +47,7 @@ class AdminInvoiceController extends Controller
                     $qq->where('number', 'like', "%{$search}%")
                         ->orWhere('fiscal_number', 'like', "%{$search}%")
                         ->orWhere('provider_invoice_id', 'like', "%{$search}%")
-                        ->orWhereHas('company', fn($c) => $c->where('name', 'like', "%{$search}%"));
+                        ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$search}%"));
                 });
             });
 
@@ -173,7 +173,7 @@ class AdminInvoiceController extends Controller
         return Inertia::render('Admin/Invoices/Show', [
             'invoice' => $invoice,
             'back' => [
-                'href' => '/admin/invoices' . ($request->getQueryString() ? ('?' . $request->getQueryString()) : ''),
+                'href' => '/admin/invoices'.($request->getQueryString() ? ('?'.$request->getQueryString()) : ''),
             ],
         ]);
     }

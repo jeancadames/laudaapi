@@ -6,8 +6,8 @@ namespace App\Services\Diagnosis;
 
 use App\Models\DataTransformationBiEvaluation;
 use App\Models\DataTransformationBiEvaluationFinding;
-use App\Models\DataTransformationBiImplementationCandidate;
 use App\Models\DataTransformationBiEvaluationImplementationChallenge;
+use App\Models\DataTransformationBiImplementationCandidate;
 use App\Models\DataTransformationBiIntakeSession;
 use App\Models\TransformationImplementationRequest;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -78,6 +78,7 @@ final class DataTransformationBiImplementationHandoffOrigin
     ): bool {
         $stored = $candidate->origin_snapshot;
         $persistedHash = (string) $candidate->origin_sha256;
+
         return is_array($stored)
             && strlen($persistedHash) === 64
             && hash_equals($persistedHash, $expectedHash)
@@ -99,6 +100,7 @@ final class DataTransformationBiImplementationHandoffOrigin
             }
         }
         unset($child);
+
         return $value;
     }
 }

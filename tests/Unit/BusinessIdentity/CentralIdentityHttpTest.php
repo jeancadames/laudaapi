@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\BusinessIdentityApplication;
@@ -90,7 +91,9 @@ final class CentralIdentityHttpTest extends TestCase
 
     public static function businessServices(): array
     {
-        return array_combine(IdentityToken::SERVICES, array_map(fn ($service) => [$service], IdentityToken::SERVICES));
+        $legacyServices = array_values(array_diff(IdentityToken::SERVICES, ['crm', 'tesoreria', 'rrhh', 'asistente']));
+
+        return array_combine($legacyServices, array_map(fn ($service) => [$service], $legacyServices));
     }
 
     private function configureLegacyLaunch(string $service): void
@@ -118,6 +121,153 @@ final class CentralIdentityHttpTest extends TestCase
         }
     }
 
+    private function configureSocialPilot(): IdentityToken
+    {
+        $this->configureLegacyLaunch('social');
+        $secret = str_repeat('social-synthetic-', 4);
+        config()->set([
+            'business_identity.social_pilot_company_ids' => [1],
+            'business_identity.peers.social' => ['url' => 'https://social.example', 'secret' => $secret],
+        ]);
+
+        return new IdentityToken($secret);
+    }
+
+    public function test_legacy_erp_entry_redirects_to_portal_without_a_subscription(): void
+    {
+        $this->get('/erp')->assertRedirect('/app');
+    }
+
+    public function test_social_pilot_opt_in_distinguishes_connection_from_launch(): void
+    {
+        $this->configureSocialPilot();
+        DB::table('subscribers')->insert(['id' => 2, 'name' => 'Other subscriber', 'slug' => 'social-other-subscriber']);
+        DB::table('subscriber_user')->insert(['subscriber_id' => 2, 'user_id' => 1, 'role' => 'owner', 'active' => true]);
+        DB::table('companies')->insert(['id' => 2, 'subscriber_id' => 2, 'name' => 'Other company', 'slug' => 'social-other-company']);
+        DB::table('subscriptions')->insert(['id' => 2, 'subscriber_id' => 2, 'status' => 'active']);
+        DB::table('subscription_items')->insert(['subscription_id' => 2, 'service_id' => 1, 'status' => 'active']);
+        $hub = app(EcosystemHubService::class);
+        $user = User::findOrFail(1);
+
+        $pilot = $hub->groupsFor($user, Company::findOrFail(1))[0]['solutions'][0];
+        $this->assertSame('company_pending', $pilot['connection_state']);
+        $this->assertSame('connect_company', $pilot['connection_action']);
+        $this->assertSame('/business/identity?company=1', $pilot['connect_url']);
+        $this->assertNull($pilot['launch_url']);
+
+        $other = $hub->groupsFor($user, Company::findOrFail(2))[0]['solutions'][0];
+        $this->assertSame('not_required', $other['connection_state']);
+        $this->assertSame('open', $other['connection_action']);
+        $this->assertSame('/erp/services/open/social', $other['launch_url']);
+        $this->postJson('/business/identity/companies/2/social/requests', ['link_company' => true])->assertForbidden();
+    }
+
+    public static function hubBusinessServices(): array
+    {
+        return array_combine(IdentityToken::SERVICES, array_map(fn ($key) => [$key], IdentityToken::SERVICES));
+    }
+
+    #[DataProvider('hubBusinessServices')]
+    public function test_hub_reports_current_business_connection_and_actions_for_each_role(string $key): void
+    {
+        $this->configureLegacyLaunch($key);
+        config()->set([
+            'business_identity.'.$key.'_pilot_company_ids' => [1],
+            'business_identity.peers.'.$key => ['url' => "https://$key.example", 'secret' => str_repeat('business-test-', 4)],
+        ]);
+
+        DB::table('users')->insert([
+            'id' => 2, 'name' => 'Test member', 'email' => 'member@business.invalid',
+            'password' => 'unused', 'email_verified_at' => now(), 'role' => 'subscriber',
+        ]);
+        DB::table('subscriber_user')->insert(['subscriber_id' => 1, 'user_id' => 2, 'role' => 'member', 'active' => true]);
+
+        $owner = User::findOrFail(1);
+        $member = User::findOrFail(2);
+        $company = Company::findOrFail(1);
+        $hub = app(EcosystemHubService::class);
+        $connect = '/business/identity?company=1';
+        $launch = "/business/identity/companies/1/services/$key/launch";
+        $expect = function (User $user, string $state, ?string $action, ?string $launchUrl, ?string $connectUrl) use ($hub, $company): void {
+            $solution = $hub->groupsFor($user, $company)[0]['solutions'][0];
+            $this->assertSame($state, $solution['connection_state']);
+            $this->assertSame($action, $solution['connection_action']);
+            $this->assertSame($launchUrl, $solution['launch_url']);
+            $this->assertSame($connectUrl, $solution['connect_url']);
+        };
+
+        $expect($owner, 'company_pending', 'connect_company', null, $connect);
+        $expect($member, 'company_pending', 'ask_admin', null, $connect);
+        $this->actingAs($member)->postJson("/business/identity/companies/1/$key/requests", ['link_company' => false])->assertForbidden();
+
+        $link = (string) Str::uuid();
+        DB::table('business_identity_links')->insert([
+            'id' => $link, 'service' => $key, 'central_company_id' => 1,
+            'central_subscriber_id' => 1, 'local_company_id' => 21, 'active' => true,
+        ]);
+
+        $expect($owner, 'member_pending', 'connect_account', null, $connect);
+        $expect($member, 'member_pending', 'connect_account', null, $connect);
+        $this->getJson($launch)->assertForbidden();
+        $this->postJson("/business/identity/companies/1/$key/requests", ['link_company' => false])->assertOk();
+
+        DB::table('business_identity_members')->insert([
+            'link_id' => $link, 'central_user_id' => 2, 'local_user_id' => 32, 'consent' => str_repeat('a', 32),
+            'generation' => 1, 'active' => true, 'updated_at' => now(),
+        ]);
+        $expect($member, 'member_pending', 'connect_account', null, $connect);
+        $this->getJson($launch)->assertConflict();
+
+        DB::table('business_identity_members')->where('link_id', $link)->update(['ready_at' => now()]);
+        $expect($member, 'ready', 'open', $launch, null);
+        $expect($owner, 'member_pending', 'connect_account', null, $connect);
+        $this->getJson($launch)->assertRedirectContains("https://$key.example/business/identity#");
+
+        DB::table('business_identity_members')->insert([
+            'link_id' => $link, 'central_user_id' => 1, 'local_user_id' => 31, 'consent' => str_repeat('b', 32),
+            'generation' => 1, 'active' => true, 'updated_at' => now(), 'ready_at' => now(),
+        ]);
+        $expect($owner, 'ready', 'open', $launch, null);
+        $this->actingAs($owner)->getJson($launch)->assertRedirectContains("https://$key.example/business/identity#");
+
+        DB::table('business_identity_members')->where('link_id', $link)->update(['active' => false]);
+        $expect($member, 'member_pending', 'connect_account', null, $connect);
+        DB::table('business_identity_links')->where('id', $link)->update(['active' => false]);
+        $expect($owner, 'company_pending', 'connect_company', null, $connect);
+        $expect($member, 'company_pending', 'ask_admin', null, $connect);
+
+        DB::table('subscription_items')->update(['status' => 'cancelled']);
+        $expect($owner, 'not_required', null, null, null);
+        $expect($member, 'not_required', null, null, null);
+    }
+
+    public function test_social_access_check_tracks_current_entitlement_and_role(): void
+    {
+        $codec = $this->configureSocialPilot();
+        $start = $this->postJson('/business/identity/companies/1/social/requests', ['link_company' => true])->assertOk()->json();
+        $claims = $codec->decode($start['request_token'], 'https://hub.example', 'social', 'link-request', now()->timestamp);
+        $data = [...$claims['data'], 'local_company_id' => 21, 'local_user_id' => 31, 'consent' => $claims['nonce']];
+        $proof = $codec->encode('social', 'https://hub.example', 'link-proof', $data, now()->timestamp);
+        $this->postJson('/business/identity/social/confirm', ['proof_token' => $proof])->assertOk();
+
+        $check = fn () => $this->postJson('/api/business/identity/social/access', [
+            'token' => $codec->encode('social', 'https://hub.example', 'social-access', $data, now()->timestamp, 30),
+        ]);
+        $check()->assertForbidden();
+
+        $ready = $codec->encode('social', 'https://hub.example', 'link-ready', $data, now()->timestamp);
+        $this->postJson('/business/identity/social/ready', ['ready_token' => $ready])->assertOk();
+        $check()->assertNoContent();
+
+        DB::table('subscription_items')->update(['status' => 'cancelled']);
+        $check()->assertForbidden();
+        DB::table('subscription_items')->update(['status' => 'active']);
+        $check()->assertNoContent();
+
+        DB::table('subscriber_user')->update(['role' => 'billing']);
+        $check()->assertForbidden();
+    }
+
     #[DataProvider('businessServices')]
     public function test_disabled_business_preserves_legacy_launch_without_identity_tables(string $service): void
     {
@@ -138,6 +288,16 @@ final class CentralIdentityHttpTest extends TestCase
         $this->assertSame('https://hub.example', $claims['iss']);
         $this->assertSame(1, $claims['company']['id']);
         $this->assertSame(1, $claims['user']['id']);
+    }
+
+    public function test_treasury_has_no_legacy_launch_outside_the_pilot(): void
+    {
+        $this->configureLegacyLaunch('tesoreria');
+        $this->disableBusinessWithoutIdentityTables();
+
+        $solution = app(EcosystemHubService::class)->groupsFor(User::findOrFail(1), Company::findOrFail(1))[0]['solutions'][0];
+        $this->assertFalse($solution['integration_ready']);
+        $this->get('/erp/services/open/tesoreria')->assertForbidden();
     }
 
     public function test_disabled_identity_page_and_request_do_not_require_identity_tables(): void
@@ -271,7 +431,8 @@ final class CentralIdentityHttpTest extends TestCase
         $this->get('/business/identity')->assertOk()->assertInertia(fn ($page) => $page->component('Business/Identity')
             ->where('auth.user.tenant_access.mode', 'subscriber.admin')->where('auth.user.role', 'subscriber')
             ->where('activeCompany.name', 'Test company')->has('activeCompany.tax_id')->where('businessIdentityEnabled', true)
-            ->missing('activeCompany.id')->missing('activeCompany.slug')->missing('activeCompany.ws_subdomain')
+            ->where('activeCompany.id', 1)->where('availableCompanies.0.id', 1)
+            ->missing('activeCompany.slug')->missing('activeCompany.ws_subdomain')
             ->missing('auth.user.tenant_access.can_manage_billing')
             ->missing('auth.user.password')->missing('identity.request_token'));
     }
@@ -340,5 +501,59 @@ final class CentralIdentityHttpTest extends TestCase
         $code = (new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP');
         $this->post('/two-factor-challenge', ['code' => $code])->assertRedirect(route('business.identity.index'));
         $this->assertAuthenticatedAs(User::findOrFail(1));
+    }
+
+    public function test_rrhh_pilot_requires_commercial_access_and_revokes_the_ready_binding(): void
+    {
+        $register = require database_path('migrations/2026_11_28_000001_register_rrhh_pilot_service.php');
+        $register->up();
+        $service = DB::table('services')->where('service_key', 'rrhh')->first();
+        $this->assertFalse((bool) $service->active);
+        $this->assertFalse((bool) $service->billable);
+
+        $secret = str_repeat('rrhh-synthetic-', 4);
+        config()->set([
+            'business_identity.peers.rrhh' => ['url' => 'https://rrhh.example', 'secret' => $secret],
+            'business_identity.rrhh_pilot_company_ids' => [],
+        ]);
+        $start = '/business/identity/companies/1/rrhh/requests';
+        $this->postJson($start, ['link_company' => true])->assertForbidden();
+        config(['business_identity.rrhh_pilot_company_ids' => [1]]);
+        $this->postJson($start, ['link_company' => true])->assertForbidden();
+
+        DB::table('services')->where('id', $service->id)->update(['active' => true]);
+        DB::table('subscriptions')->insert(['subscriber_id' => 1, 'status' => 'active']);
+        DB::table('subscription_items')->insert([
+            'subscription_id' => DB::table('subscriptions')->value('id'),
+            'service_id' => $service->id,
+            'status' => 'active',
+        ]);
+
+        $codec = new IdentityToken($secret);
+        $request = $this->postJson($start, ['link_company' => true])->assertOk()->json();
+        $clock = now()->timestamp;
+        $claims = $codec->decode($request['request_token'], 'https://hub.example', 'rrhh', 'link-request', $clock);
+        $binding = [...$claims['data'], 'local_company_id' => 21, 'local_user_id' => 31, 'consent' => $claims['nonce']];
+        $proof = $codec->encode('rrhh', 'https://hub.example', 'link-proof', $binding, $clock, 60);
+        $activation = $this->postJson('/business/identity/rrhh/confirm', ['proof_token' => $proof])->assertOk()->json();
+        $this->assertStringStartsWith('https://rrhh.example/business/identity#stage=activation', $activation['continue_url']);
+
+        $access = fn () => $this->postJson('/api/business/identity/rrhh/access', [
+            'token' => $codec->encode('rrhh', 'https://hub.example', 'rrhh-access', $binding, now()->timestamp, 30),
+        ]);
+        $access()->assertForbidden();
+        $this->postJson('/business/identity/rrhh/ready', [
+            'ready_token' => $codec->encode('rrhh', 'https://hub.example', 'link-ready', $binding, $clock, 60),
+        ])->assertOk()->assertJsonPath('ready', true);
+
+        $access()->assertNoContent();
+        $response = $this->get('/business/identity/companies/1/services/rrhh/launch')->assertRedirect();
+        $this->assertStringStartsWith('https://rrhh.example/business/identity#stage=launch&service=rrhh&token=', $response->headers->get('Location'));
+
+        DB::table('subscription_items')->where('service_id', $service->id)->update(['status' => 'cancelled']);
+        $access()->assertForbidden();
+        DB::table('subscription_items')->where('service_id', $service->id)->update(['status' => 'active']);
+        $this->deleteJson('/business/identity/companies/1/rrhh', ['whole_company' => true])->assertOk();
+        $access()->assertConflict();
     }
 }

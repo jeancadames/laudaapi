@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DiagnosisAssessmentCompanyLinkContractTest
-    extends TestCase
+final class DiagnosisAssessmentCompanyLinkContractTest extends TestCase
 {
     private function root(): string
     {
@@ -26,7 +25,7 @@ final class DiagnosisAssessmentCompanyLinkContractTest
             "'company_id'",
             "'subscriber_id'",
             'Company::query()',
-            "->whereKey(\$companyId)",
+            '->whereKey($companyId)',
             "'subscriber_id',",
             '$subscriberId',
             "->where('active', true)",
@@ -77,7 +76,7 @@ final class DiagnosisAssessmentCompanyLinkContractTest
             'billing_snapshot', "'invoice' =>"] as $forbidden) {
             $this->assertStringNotContainsString($forbidden, $source);
         }
-        foreach (["->whereKey(\$companyId)", "'subscriber_id',", '$subscriberId',
+        foreach (['->whereKey($companyId)', "'subscriber_id',", '$subscriberId',
             "->where('active', true)", "'organization_id' =>"] as $required) {
             $this->assertStringContainsString($required, $source);
         }

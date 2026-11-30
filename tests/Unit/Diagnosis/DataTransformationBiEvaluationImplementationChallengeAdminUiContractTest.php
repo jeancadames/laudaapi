@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiEvaluationImplementationChallengeAdminUiContractTest
-    extends TestCase
+final class DataTransformationBiEvaluationImplementationChallengeAdminUiContractTest extends TestCase
 {
     private function root(): string
     {
@@ -35,8 +34,7 @@ final class DataTransformationBiEvaluationImplementationChallengeAdminUiContract
                 'stale_implementation_challenge_count: number;',
                 'implementation_challenges: DataBiEvaluationImplementationChallenge[];',
                 'can_manage_implementation_challenges: boolean;',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -67,8 +65,7 @@ final class DataTransformationBiEvaluationImplementationChallengeAdminUiContract
                 'implementation-challenge:update:',
                 'implementation-challenge:delete:',
                 'implementation-challenge:reconfirm:',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -91,8 +88,7 @@ final class DataTransformationBiEvaluationImplementationChallengeAdminUiContract
                 'Hallazgos relacionados',
                 'Vincular hallazgos es',
                 'opcional',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -115,8 +111,7 @@ final class DataTransformationBiEvaluationImplementationChallengeAdminUiContract
                 'hallazgos diagnósticos',
                 'no crea el reto',
                 'copia automáticamente',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -137,8 +132,7 @@ final class DataTransformationBiEvaluationImplementationChallengeAdminUiContract
                 'Requiere reconfirmación',
                 'reconfirmDataBiEvaluationImplementationChallenge',
                 '/reconfirm',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -196,8 +190,7 @@ final class DataTransformationBiEvaluationImplementationChallengeAdminUiContract
                 $tenantProjection,
                 $report,
                 $tenantUi,
-            ]
-            as $source
+            ] as $source
         ) {
             $this->assertStringNotContainsString(
                 'implementation_challenges',
@@ -218,8 +211,7 @@ final class DataTransformationBiEvaluationImplementationChallengeAdminUiContract
                 'Subscription::',
                 'Invoice::',
                 'Payment::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

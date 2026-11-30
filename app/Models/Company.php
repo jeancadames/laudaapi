@@ -3,10 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\CompanyTaxProfile;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -47,7 +46,7 @@ class Company extends Model
     {
         // ✅ genera el ws_subdomain una sola vez al crear
         static::created(function (Company $company) {
-            if (!empty($company->ws_subdomain)) {
+            if (! empty($company->ws_subdomain)) {
                 return;
             }
 
@@ -56,8 +55,8 @@ class Company extends Model
         });
 
         // lo tuyo
-        static::saved(fn() => Cache::forget('admin.dashboard.stats'));
-        static::deleted(fn() => Cache::forget('admin.dashboard.stats'));
+        static::saved(fn () => Cache::forget('admin.dashboard.stats'));
+        static::deleted(fn () => Cache::forget('admin.dashboard.stats'));
     }
 
     private static function generateWsSubdomain(Company $company): string
@@ -73,14 +72,16 @@ class Company extends Model
         }
 
         // Garantiza unicidad: sufijo con ID
-        $suffix = '-' . $company->id;
+        $suffix = '-'.$company->id;
 
         // DNS label max 63
         $maxBaseLen = 63 - strlen($suffix);
         $base = substr($base, 0, max(1, $maxBaseLen));
         $base = trim($base, '-');
-        if ($base === '') $base = 'c';
+        if ($base === '') {
+            $base = 'c';
+        }
 
-        return $base . $suffix; // ej: "demo-1"
+        return $base.$suffix; // ej: "demo-1"
     }
 }

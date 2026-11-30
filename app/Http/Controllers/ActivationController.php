@@ -20,7 +20,7 @@ class ActivationController extends Controller
 
                 // ✅ Solo permitimos usar el link si está pending o accepted
                 // (accepted = ya confirmó correo y puede entrar al dashboard)
-                if (!in_array($activation->status, [
+                if (! in_array($activation->status, [
                     ActivationRequest::STATUS_PENDING,
                     ActivationRequest::STATUS_ACCEPTED,
                 ], true)) {
@@ -61,7 +61,7 @@ class ActivationController extends Controller
             return redirect('/login')
                 ->with('info', 'Correo confirmado. Inicia sesión para continuar.');
         } catch (\Throwable $e) {
-            Log::error('Error al aceptar activación: ' . $e->getMessage(), [
+            Log::error('Error al aceptar activación: '.$e->getMessage(), [
                 'activation_id' => $activation->id ?? null,
                 'exception' => $e,
             ]);

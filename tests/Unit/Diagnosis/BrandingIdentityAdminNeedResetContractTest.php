@@ -18,9 +18,9 @@ final class BrandingIdentityAdminNeedResetContractTest extends TestCase
         );
 
         foreach ([
-            "Route::delete(",
-            "/branding-evaluations/{activation}/areas/{need}/reset",
-            "branding_evaluations.needs.reset",
+            'Route::delete(',
+            '/branding-evaluations/{activation}/areas/{need}/reset',
+            'branding_evaluations.needs.reset',
             "'resetNeed'",
         ] as $token) {
             $this->assertStringContainsString(

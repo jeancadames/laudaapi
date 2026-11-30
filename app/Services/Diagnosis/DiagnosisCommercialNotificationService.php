@@ -72,10 +72,8 @@ class DiagnosisCommercialNotificationService
             'published',
             [
                 'version' => $version,
-                'scope' =>
-                    $this->scope($deliverable),
-                'exclusions' =>
-                    $this->exclusions($deliverable),
+                'scope' => $this->scope($deliverable),
+                'exclusions' => $this->exclusions($deliverable),
                 'action_url' => $url,
             ]
         );
@@ -88,26 +86,16 @@ class DiagnosisCommercialNotificationService
     ): array {
         $payload = [
             'invoice_id' => $invoice->id,
-            'invoice_number' =>
-                $invoice->number,
-            'invoice_status' =>
-                $invoice->status,
-            'currency' =>
-                $invoice->currency,
-            'subtotal' =>
-                (float) $invoice->subtotal,
-            'discount_total' =>
-                (float) $invoice->discount_total,
-            'tax_total' =>
-                (float) $invoice->tax_total,
-            'total' =>
-                (float) $invoice->total,
-            'amount_paid' =>
-                (float) $invoice->amount_paid,
-            'scope' =>
-                $this->scope($deliverable),
-            'exclusions' =>
-                $this->exclusions($deliverable),
+            'invoice_number' => $invoice->number,
+            'invoice_status' => $invoice->status,
+            'currency' => $invoice->currency,
+            'subtotal' => (float) $invoice->subtotal,
+            'discount_total' => (float) $invoice->discount_total,
+            'tax_total' => (float) $invoice->tax_total,
+            'total' => (float) $invoice->total,
+            'amount_paid' => (float) $invoice->amount_paid,
+            'scope' => $this->scope($deliverable),
+            'exclusions' => $this->exclusions($deliverable),
         ];
 
         if (
@@ -115,42 +103,35 @@ class DiagnosisCommercialNotificationService
             === 'detailed_roadmap'
         ) {
             $payload['credit'] = [
-                'eligible' =>
-                    (bool) $order->getAttribute(
-                        'credit_eligible'
-                    ),
-                'amount' =>
-                    (float) (
-                        $order->getAttribute(
-                            'credit_amount'
-                        ) ?? 0
-                    ),
-                'base_subtotal' =>
-                    (float) (
-                        $order->getAttribute(
-                            'base_subtotal'
-                        ) ?? 0
-                    ),
-                'net_subtotal' =>
-                    (float) (
-                        $order->getAttribute(
-                            'net_subtotal'
-                        ) ?? 0
-                    ),
-                'window_days' =>
-                    (int) (
-                        $order->getAttribute(
-                            'credit_window_days'
-                        ) ?? 0
-                    ),
-                'source_paid_at' =>
+                'eligible' => (bool) $order->getAttribute(
+                    'credit_eligible'
+                ),
+                'amount' => (float) (
                     $order->getAttribute(
-                        'credit_source_paid_at'
-                    ),
-                'expires_at' =>
+                        'credit_amount'
+                    ) ?? 0
+                ),
+                'base_subtotal' => (float) (
                     $order->getAttribute(
-                        'credit_expires_at'
-                    ),
+                        'base_subtotal'
+                    ) ?? 0
+                ),
+                'net_subtotal' => (float) (
+                    $order->getAttribute(
+                        'net_subtotal'
+                    ) ?? 0
+                ),
+                'window_days' => (int) (
+                    $order->getAttribute(
+                        'credit_window_days'
+                    ) ?? 0
+                ),
+                'source_paid_at' => $order->getAttribute(
+                    'credit_source_paid_at'
+                ),
+                'expires_at' => $order->getAttribute(
+                    'credit_expires_at'
+                ),
             ];
         }
 
@@ -179,12 +160,9 @@ class DiagnosisCommercialNotificationService
                     'diagnosis_commercial_email_skipped',
                     $assessment,
                     [
-                        'deliverable' =>
-                            $deliverable,
-                        'milestone' =>
-                            $milestone,
-                        'reason' =>
-                            'recipient_missing',
+                        'deliverable' => $deliverable,
+                        'milestone' => $milestone,
+                        'reason' => 'recipient_missing',
                     ]
                 );
 
@@ -195,14 +173,10 @@ class DiagnosisCommercialNotificationService
                 'diagnosis_commercial_email_attempted',
                 $assessment,
                 [
-                    'deliverable' =>
-                        $deliverable,
-                    'milestone' =>
-                        $milestone,
-                    'recipient' =>
-                        $recipient->email,
-                    'invoice_number' =>
-                        $payload[
+                    'deliverable' => $deliverable,
+                    'milestone' => $milestone,
+                    'recipient' => $recipient->email,
+                    'invoice_number' => $payload[
                             'invoice_number'
                         ] ?? null,
                 ]
@@ -222,14 +196,10 @@ class DiagnosisCommercialNotificationService
                 'diagnosis_commercial_email_queued',
                 $assessment,
                 [
-                    'deliverable' =>
-                        $deliverable,
-                    'milestone' =>
-                        $milestone,
-                    'recipient' =>
-                        $recipient->email,
-                    'invoice_number' =>
-                        $payload[
+                    'deliverable' => $deliverable,
+                    'milestone' => $milestone,
+                    'recipient' => $recipient->email,
+                    'invoice_number' => $payload[
                             'invoice_number'
                         ] ?? null,
                 ]
@@ -239,12 +209,9 @@ class DiagnosisCommercialNotificationService
                 'diagnosis_commercial_email_queue_failed',
                 $assessment,
                 [
-                    'deliverable' =>
-                        $deliverable,
-                    'milestone' =>
-                        $milestone,
-                    'error' =>
-                        $e->getMessage(),
+                    'deliverable' => $deliverable,
+                    'milestone' => $milestone,
+                    'error' => $e->getMessage(),
                 ]
             );
 

@@ -6,7 +6,7 @@ test(
     'tenant source failures never disclose raw technical messages',
     function (): void {
         $projection =
-            new DataTransformationBiTenantSourceWorkspaceProjection();
+            new DataTransformationBiTenantSourceWorkspaceProjection;
 
         $raw =
             'SQLSTATE[HY000] password=secret '

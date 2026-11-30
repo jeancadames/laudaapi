@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationCapabilityActivationFoundationContractTest
-    extends TestCase
+final class TransformationCapabilityActivationFoundationContractTest extends TestCase
 {
     private function root(): string
     {
@@ -21,7 +20,7 @@ final class TransformationCapabilityActivationFoundationContractTest
         );
 
         foreach ([
-            "Schema::create(",
+            'Schema::create(',
             "'transformation_capability_activations'",
             "'company_id'",
             "'diagnosis_assessment_id'",
@@ -151,8 +150,8 @@ final class TransformationCapabilityActivationFoundationContractTest
             "'company_id',",
             "'capability_key',",
             "'tca_company_capability_uq'",
-            "->nullable()",
-            "->nullOnDelete()",
+            '->nullable()',
+            '->nullOnDelete()',
         ] as $token) {
             $this->assertStringContainsString(
                 $token,
@@ -176,12 +175,9 @@ final class TransformationCapabilityActivationFoundationContractTest
     public function test_existing_domain_models_expose_activation_relationships(): void
     {
         $files = [
-            'app/Models/Company.php' =>
-                'transformationCapabilityActivations',
-            'app/Models/DiagnosisAssessment.php' =>
-                'transformationCapabilityActivations',
-            'app/Models/DiagnosisDetailedRoadmap.php' =>
-                'transformationCapabilityActivations',
+            'app/Models/Company.php' => 'transformationCapabilityActivations',
+            'app/Models/DiagnosisAssessment.php' => 'transformationCapabilityActivations',
+            'app/Models/DiagnosisDetailedRoadmap.php' => 'transformationCapabilityActivations',
         ];
 
         foreach ($files as $file => $token) {

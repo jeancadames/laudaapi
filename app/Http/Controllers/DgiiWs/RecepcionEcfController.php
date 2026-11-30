@@ -2,27 +2,27 @@
 
 namespace App\Http\Controllers\DgiiWs;
 
+use App\Services\Dgii\DgiiXmlSigner;
+use App\Services\DgiiWs\DgiiWsActivityLogger;
 use DOMDocument;
 use Illuminate\Http\Request;
-use App\Services\DgiiWs\DgiiWsActivityLogger;
-use App\Http\Controllers\DgiiWs\BaseDgiiWsController;
-use App\Services\Dgii\DgiiXmlSigner;
 
 class RecepcionEcfController extends BaseDgiiWsController
 {
     public function __construct(
         private readonly DgiiXmlSigner $xmlSigner,
     ) {}
+
     public function __invoke(Request $request)
     {
-        $t0  = hrtime(true);
+        $t0 = hrtime(true);
         $cid = DgiiWsActivityLogger::correlationId($request);
 
         try {
             $company = $this->company($request);
 
             // ✅ Auth (Bearer token emitido por ValidacionCertificado)
-            if (!$this->requireWsAuth($request, $company)) {
+            if (! $this->requireWsAuth($request, $company)) {
                 $durationMs = (int) ((hrtime(true) - $t0) / 1_000_000);
 
                 DgiiWsActivityLogger::logInbound($request, [
@@ -46,7 +46,7 @@ class RecepcionEcfController extends BaseDgiiWsController
             $setting = $this->setting($company);
 
             $xmlPayload = $this->readIncomingXml($request);
-            if ($xmlPayload === '' || !str_starts_with(ltrim($xmlPayload), '<')) {
+            if ($xmlPayload === '' || ! str_starts_with(ltrim($xmlPayload), '<')) {
                 $durationMs = (int) ((hrtime(true) - $t0) / 1_000_000);
 
                 DgiiWsActivityLogger::logInbound($request, [
@@ -69,7 +69,7 @@ class RecepcionEcfController extends BaseDgiiWsController
             }
 
             // ✅ auditoría entrada (archivo)
-            $inName = 'ecf_in_' . now()->format('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.xml';
+            $inName = 'ecf_in_'.now()->format('Ymd_His').'_'.bin2hex(random_bytes(3)).'.xml';
             $inPath = $this->wsLogPath($company, 'recepcion', $inName);
             $this->putPrivate($inPath, $xmlPayload);
 
@@ -101,9 +101,9 @@ class RecepcionEcfController extends BaseDgiiWsController
                     ->header('X-Correlation-Id', $cid);
             }
 
-            $rncEmisor    = (string)($ecf->Encabezado->Emisor->RNCEmisor ?? '');
-            $rncComprador = (string)($ecf->Encabezado->Comprador->RNCComprador ?? '');
-            $eNCF         = (string)($ecf->Encabezado->IdDoc->eNCF ?? '');
+            $rncEmisor = (string) ($ecf->Encabezado->Emisor->RNCEmisor ?? '');
+            $rncComprador = (string) ($ecf->Encabezado->Comprador->RNCComprador ?? '');
+            $eNCF = (string) ($ecf->Encabezado->IdDoc->eNCF ?? '');
 
             // 0 OK, 1 error (muy básico). Si quieres más granularidad, lo afinamos.
             $estado = ($rncEmisor !== '' && $rncComprador !== '' && $eNCF !== '') ? '0' : '1';
@@ -139,7 +139,7 @@ class RecepcionEcfController extends BaseDgiiWsController
             $outXml = $this->xmlSigner->signAnyXml($unsignedXml, $p12Bytes, $p12Password, null);
 
             // ✅ auditoría salida (archivo)
-            $outName = 'arecf_out_' . now()->format('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.xml';
+            $outName = 'arecf_out_'.now()->format('Ymd_His').'_'.bin2hex(random_bytes(3)).'.xml';
             $outPath = $this->wsLogPath($company, 'recepcion', $outName);
             $this->putPrivate($outPath, $outXml);
 

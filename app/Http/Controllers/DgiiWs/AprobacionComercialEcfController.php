@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\DgiiWs;
 
 use App\Services\Dgii\DgiiTokenManager;
+use App\Services\Dgii\DgiiXmlSigner;
+use App\Services\DgiiWs\DgiiWsActivityLogger;
 use DOMDocument;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use App\Services\DgiiWs\DgiiWsActivityLogger;
-use App\Http\Controllers\DgiiWs\BaseDgiiWsController;
-use App\Services\Dgii\DgiiXmlSigner;
 
 class AprobacionComercialEcfController extends BaseDgiiWsController
 {
@@ -20,7 +19,7 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
 
     public function __invoke(Request $request)
     {
-        $t0  = hrtime(true);
+        $t0 = hrtime(true);
         $cid = DgiiWsActivityLogger::correlationId($request);
 
         $company = $this->company($request);
@@ -33,7 +32,7 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
             'method' => $request->getMethod(),
             'ip' => $request->ip(),
             'content_type' => $request->header('Content-Type'),
-            'user_agent' => Str::limit((string)$request->userAgent(), 120),
+            'user_agent' => Str::limit((string) $request->userAgent(), 120),
         ]);
 
         /**
@@ -43,7 +42,7 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
          */
         $auth = method_exists($this, 'wsAuthCheck')
             ? $this->wsAuthCheck($request, $company)
-            : ['ok' => (bool)$this->requireWsAuth($request, $company), 'reason' => 'unknown'];
+            : ['ok' => (bool) $this->requireWsAuth($request, $company), 'reason' => 'unknown'];
 
         if (empty($auth['ok'])) {
             DgiiWsActivityLogger::warning($company, 'ws.aprobacion.auth_failed', [
@@ -61,9 +60,9 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
         $setting = $this->setting($company);
 
         $xmlPayload = $this->readIncomingXml($request);
-        $xmlPayload = preg_replace('/^\xEF\xBB\xBF/', '', (string)$xmlPayload); // quita BOM
+        $xmlPayload = preg_replace('/^\xEF\xBB\xBF/', '', (string) $xmlPayload); // quita BOM
 
-        if ($xmlPayload === '' || !str_starts_with(ltrim($xmlPayload), '<')) {
+        if ($xmlPayload === '' || ! str_starts_with(ltrim($xmlPayload), '<')) {
             DgiiWsActivityLogger::warning($company, 'ws.aprobacion.invalid_payload', [
                 'cid' => $cid,
                 'reason' => 'empty_or_not_xml',
@@ -75,7 +74,7 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
         }
 
         // ✅ auditoría entrada (archivo)
-        $inName = 'ecf_in_' . now()->format('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.xml';
+        $inName = 'ecf_in_'.now()->format('Ymd_His').'_'.bin2hex(random_bytes(3)).'.xml';
         $inPath = $this->wsLogPath($company, 'aprobacion', $inName);
         $this->putPrivate($inPath, $xmlPayload);
 
@@ -96,14 +95,14 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
                 ->header('X-Correlation-Id', $cid);
         }
 
-        $rncEmisor    = (string)($ecf->Encabezado->Emisor->RNCEmisor ?? '');
-        $rncComprador = (string)($ecf->Encabezado->Comprador->RNCComprador ?? '');
-        $eNCF         = (string)($ecf->Encabezado->IdDoc->eNCF ?? '');
+        $rncEmisor = (string) ($ecf->Encabezado->Emisor->RNCEmisor ?? '');
+        $rncComprador = (string) ($ecf->Encabezado->Comprador->RNCComprador ?? '');
+        $eNCF = (string) ($ecf->Encabezado->IdDoc->eNCF ?? '');
 
-        $fechaEmision = (string)($ecf->Encabezado->IdDoc->FechaEmision ?? '');
+        $fechaEmision = (string) ($ecf->Encabezado->IdDoc->FechaEmision ?? '');
         $fechaEmision = $this->normalizeDdMmYyyy($fechaEmision);
 
-        $montoTotal = (string)($ecf->Totales->MontoTotal ?? '');
+        $montoTotal = (string) ($ecf->Totales->MontoTotal ?? '');
         $montoTotal = $this->normalizeAmount($montoTotal);
 
         $estado = ($rncEmisor !== '' && $rncComprador !== '' && $eNCF !== '' && $fechaEmision !== '' && $montoTotal !== '')
@@ -144,7 +143,7 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
         $acecfXml = $this->xmlSigner->signAnyXml($unsignedXml, $p12Bytes, $p12Password, null);
 
         // auditoría salida firmada
-        $outName = 'acecf_out_' . now()->format('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.xml';
+        $outName = 'acecf_out_'.now()->format('Ymd_His').'_'.bin2hex(random_bytes(3)).'.xml';
         $outPath = $this->wsLogPath($company, 'aprobacion', $outName);
         $this->putPrivate($outPath, $acecfXml);
 
@@ -183,7 +182,7 @@ class AprobacionComercialEcfController extends BaseDgiiWsController
                     ->attach('xml', $acecfXml, 'acecf.xml')
                     ->post($dgiiUrl);
 
-                $respName = 'dgii_resp_' . now()->format('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.xml';
+                $respName = 'dgii_resp_'.now()->format('Ymd_His').'_'.bin2hex(random_bytes(3)).'.xml';
                 $respPath = $this->wsLogPath($company, 'aprobacion', $respName);
                 $this->putPrivate($respPath, (string) $resp->body());
 

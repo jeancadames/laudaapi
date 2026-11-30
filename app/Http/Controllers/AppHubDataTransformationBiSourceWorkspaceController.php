@@ -14,29 +14,25 @@ use App\Services\Diagnosis\DataTransformationBiSourceAssetService;
 use App\Services\Diagnosis\DataTransformationBiSourceAssetStructureService;
 use App\Services\Diagnosis\DataTransformationBiSourceSubmissionService;
 use App\Services\Diagnosis\DataTransformationBiSqlServerExtractionAssistant;
+use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceGate;
+use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceProjection;
 use App\Services\Diagnosis\TransformationImplementationRequestContract;
 use App\Services\Subscribers\CompanyContextResolver;
 use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\TenantAccessService;
-use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceProjection;
-use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceGate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-final class AppHubDataTransformationBiSourceWorkspaceController
-    extends Controller
+final class AppHubDataTransformationBiSourceWorkspaceController extends Controller
 {
     public function __construct(
         private readonly SubscriberResolver $subscriberResolver,
         private readonly CompanyContextResolver $companyResolver,
         private readonly TenantAccessService $tenantAccessService,
-        private readonly DataTransformationBiIntakeActorAuthorizationService
-            $authorization,
-        private readonly DataTransformationBiIntakeV2StateService
-            $stateService
-    ) {
-    }
+        private readonly DataTransformationBiIntakeActorAuthorizationService $authorization,
+        private readonly DataTransformationBiIntakeV2StateService $stateService
+    ) {}
 
     /**
      * Prepare the tenant-owned source workspace.
@@ -62,18 +58,15 @@ final class AppHubDataTransformationBiSourceWorkspaceController
             );
 
         return $this->tenantJson([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                ($result['reused'] ?? false)
+            'message' => ($result['reused'] ?? false)
                     ? 'El workspace de fuentes existente fue reutilizado.'
                     : 'El workspace de fuentes fue preparado correctamente.',
 
-            'state' =>
-                $this->stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $this->stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
 
@@ -109,29 +102,23 @@ final class AppHubDataTransformationBiSourceWorkspaceController
             );
 
         return $this->tenantJson([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                ($result['reused'] ?? false)
+            'message' => ($result['reused'] ?? false)
                     ? 'La entrega ya había sido enviada a evaluación.'
                     : 'La entrega fue enviada a evaluación correctamente.',
 
             'submission' => [
-                'status' =>
-                    $result['status'],
+                'status' => $result['status'],
 
-                'submitted_at' =>
-                    $result['submitted_at'],
+                'submitted_at' => $result['submitted_at'],
 
-                'source_count' =>
-                    $result['source_count'],
+                'source_count' => $result['source_count'],
             ],
 
-            'state' =>
-                $this->stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $this->stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
 
@@ -356,8 +343,7 @@ final class AppHubDataTransformationBiSourceWorkspaceController
                     'required',
                     'string',
                     'max:'
-                        .DataTransformationBiSourceAssetStructureService
-                            ::MAX_STRUCTURE_LENGTH,
+                        .DataTransformationBiSourceAssetStructureService::MAX_STRUCTURE_LENGTH,
                 ],
             ]);
 
@@ -407,8 +393,7 @@ final class AppHubDataTransformationBiSourceWorkspaceController
                 'required',
                 'file',
                 'max:'
-                    .DataTransformationBiSourceAssetDataUploadService
-                        ::MAX_UPLOAD_KILOBYTES,
+                    .DataTransformationBiSourceAssetDataUploadService::MAX_UPLOAD_KILOBYTES,
             ],
         ]);
 
@@ -539,11 +524,9 @@ final class AppHubDataTransformationBiSourceWorkspaceController
         }
 
         return $this->tenantJson([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'preview' =>
-                $preview,
+            'preview' => $preview,
         ]);
     }
 
@@ -649,26 +632,19 @@ final class AppHubDataTransformationBiSourceWorkspaceController
             in_array(
                 (string) $implementationRequest->status,
                 [
-                    TransformationImplementationRequestContract
-                        ::STATUS_REQUESTED,
+                    TransformationImplementationRequestContract::STATUS_REQUESTED,
 
-                    TransformationImplementationRequestContract
-                        ::STATUS_UNDER_LAUDA_REVIEW,
+                    TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW,
 
-                    TransformationImplementationRequestContract
-                        ::STATUS_DEFINITION_PREPARATION,
+                    TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION,
 
-                    TransformationImplementationRequestContract
-                        ::STATUS_AWAITING_TENANT_REVIEW,
+                    TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
 
-                    TransformationImplementationRequestContract
-                        ::STATUS_CHANGES_REQUESTED,
+                    TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED,
 
-                    TransformationImplementationRequestContract
-                        ::STATUS_DEFINITION_AGREED,
+                    TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                    TransformationImplementationRequestContract
-                        ::STATUS_READY_FOR_COMMERCIAL,
+                    TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
                 ],
                 true
             ),
@@ -693,11 +669,9 @@ final class AppHubDataTransformationBiSourceWorkspaceController
         );
 
         return [
-            'actor' =>
-                $actor,
+            'actor' => $actor,
 
-            'implementation_request' =>
-                $implementationRequest,
+            'implementation_request' => $implementationRequest,
         ];
     }
 
@@ -745,19 +719,15 @@ final class AppHubDataTransformationBiSourceWorkspaceController
         string $message
     ): JsonResponse {
         return $this->tenantJson([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                $message,
+            'message' => $message,
 
-            'state' =>
-                $this->stateService->forRequest(
-                    $implementationRequest
-                ),
+            'state' => $this->stateService->forRequest(
+                $implementationRequest
+            ),
         ]);
     }
-
 
     /**
      * Apply the tenant-safe projection at the final JSON boundary.
@@ -765,7 +735,7 @@ final class AppHubDataTransformationBiSourceWorkspaceController
      * This protects initial state responses and mutation responses,
      * including nested service payloads.
      *
-     * @param array<string,mixed> $payload
+     * @param  array<string,mixed>  $payload
      */
     private function tenantJson(
         array $payload,
@@ -787,8 +757,7 @@ final class AppHubDataTransformationBiSourceWorkspaceController
     }
 
     /**
-     * @param array<string,mixed> $payload
-     *
+     * @param  array<string,mixed>  $payload
      * @return array<string,mixed>
      */
     private function sanitizeTenantPayload(
@@ -800,8 +769,7 @@ final class AppHubDataTransformationBiSourceWorkspaceController
             );
 
         foreach (
-            $payload
-            as $key => $value
+            $payload as $key => $value
         ) {
             if (
                 $key === 'state'
@@ -852,5 +820,4 @@ final class AppHubDataTransformationBiSourceWorkspaceController
 
         return $payload;
     }
-
 }

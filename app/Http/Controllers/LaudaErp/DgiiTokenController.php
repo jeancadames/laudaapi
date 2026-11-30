@@ -24,11 +24,11 @@ class DgiiTokenController extends Controller
         $setting = DgiiCompanySetting::firstOrCreate(
             ['company_id' => $company->id],
             [
-                'environment'   => 'precert',
-                'cf_prefix'     => $this->defaultCfPrefix('precert'),
+                'environment' => 'precert',
+                'cf_prefix' => $this->defaultCfPrefix('precert'),
                 'use_directory' => true,
-                'endpoints'     => null,
-                'meta'          => null,
+                'endpoints' => null,
+                'meta' => null,
             ]
         );
 
@@ -38,7 +38,7 @@ class DgiiTokenController extends Controller
         // 2) GET semilla
         $seedResp = Http::timeout(25)->get($urls['get_seed']);
 
-        if (!$seedResp->ok()) {
+        if (! $seedResp->ok()) {
             return back()->with('error', "DGII GetSeed falló (HTTP {$seedResp->status()}).");
         }
 
@@ -51,7 +51,7 @@ class DgiiTokenController extends Controller
         try {
             [$p12Binary, $p12Password] = $this->getDefaultCertificateP12($company->id);
         } catch (\Throwable $e) {
-            return back()->with('error', 'No se pudo obtener el certificado default: ' . $e->getMessage());
+            return back()->with('error', 'No se pudo obtener el certificado default: '.$e->getMessage());
         }
 
         // 4) Firmar SemillaModel
@@ -64,8 +64,8 @@ class DgiiTokenController extends Controller
             return back()->with('dgii_token_debug', [
                 'get_seed_url' => $urls['get_seed'],
                 'validate_url' => $urls['validate_seed'],
-                'seed_xml'     => $seedXml,
-            ])->with('error', 'Error firmando SemillaModel: ' . $e->getMessage());
+                'seed_xml' => $seedXml,
+            ])->with('error', 'Error firmando SemillaModel: '.$e->getMessage());
         }
 
         // 5) POST validarsemilla (XML)
@@ -82,22 +82,22 @@ class DgiiTokenController extends Controller
             ->asMultipart()
             ->post($urls['validate_seed'], [
                 [
-                    'name'     => 'xml',
+                    'name' => 'xml',
                     'contents' => $signedSeedXml,
                     'filename' => 'semilla_signed.xml',
-                    'headers'  => ['Content-Type' => 'text/xml'],
+                    'headers' => ['Content-Type' => 'text/xml'],
                 ],
             ]);
 
-        if (!$validateResp->ok()) {
+        if (! $validateResp->ok()) {
             return back()->with('dgii_token_debug', [
-                'get_seed_url'      => $urls['get_seed'],
-                'validate_url'      => $urls['validate_seed'],
-                'seed_xml'          => $seedXml,
-                'signed_seed_xml'   => $signedSeedXml,
-                'http_status'       => $validateResp->status(),
-                'response_headers'  => $validateResp->headers(),
-                'response_body'     => (string) $validateResp->body(),
+                'get_seed_url' => $urls['get_seed'],
+                'validate_url' => $urls['validate_seed'],
+                'seed_xml' => $seedXml,
+                'signed_seed_xml' => $signedSeedXml,
+                'http_status' => $validateResp->status(),
+                'response_headers' => $validateResp->headers(),
+                'response_body' => (string) $validateResp->body(),
             ])->with('error', "DGII ValidarSemilla falló (HTTP {$validateResp->status()}).");
         }
 
@@ -112,8 +112,8 @@ class DgiiTokenController extends Controller
         $meta = (array) ($setting->meta ?? []);
         $meta['token'] = [
             'created_at' => now()->toISOString(),
-            'raw'        => $tokenXml,
-            'token'      => $extractedToken, // puede ser null si DGII cambia la forma
+            'raw' => $tokenXml,
+            'token' => $extractedToken, // puede ser null si DGII cambia la forma
         ];
 
         $setting->meta = $meta;
@@ -121,11 +121,11 @@ class DgiiTokenController extends Controller
 
         return back()->with('success', 'Token generado y guardado en setting.meta.token')
             ->with('dgii_token_debug', [
-                'get_seed_url'    => $urls['get_seed'],
-                'validate_url'    => $urls['validate_seed'],
+                'get_seed_url' => $urls['get_seed'],
+                'validate_url' => $urls['validate_seed'],
                 'signed_seed_xml' => $signedSeedXml,
-                'token_raw'       => $tokenXml,
-                'token'           => $extractedToken,
+                'token_raw' => $tokenXml,
+                'token' => $extractedToken,
             ]);
     }
 
@@ -149,9 +149,9 @@ class DgiiTokenController extends Controller
     {
         return match ($env) {
             'precert' => 'testecf',
-            'cert'    => 'certecf',
-            'prod'    => 'ecf',
-            default   => 'testecf',
+            'cert' => 'certecf',
+            'prod' => 'ecf',
+            default => 'testecf',
         };
     }
 
@@ -163,7 +163,7 @@ class DgiiTokenController extends Controller
     private function resolveTokenUrls(DgiiCompanySetting $setting): array
     {
         $env = $setting->environment;
-        $cf  = $setting->cf_prefix ?: $this->defaultCfPrefix($env);
+        $cf = $setting->cf_prefix ?: $this->defaultCfPrefix($env);
 
         $ep = (array) ($setting->endpoints ?? []);
 
@@ -174,14 +174,14 @@ class DgiiTokenController extends Controller
         // Base host preferido
         $baseEcf = $this->resolveBaseEcf($setting, $ep);
 
-        $getSeedPath  = (string) ($ep['UrlGetSeed']  ?? '/{cf}/autenticacion/api/autenticacion/semilla');
-        $validPath    = (string) ($ep['UrlTestSeed'] ?? '/{cf}/autenticacion/api/autenticacion/validarsemilla');
+        $getSeedPath = (string) ($ep['UrlGetSeed'] ?? '/{cf}/autenticacion/api/autenticacion/semilla');
+        $validPath = (string) ($ep['UrlTestSeed'] ?? '/{cf}/autenticacion/api/autenticacion/validarsemilla');
 
         $getSeedPath = str_replace('{cf}', $cf, $getSeedPath);
-        $validPath   = str_replace('{cf}', $cf, $validPath);
+        $validPath = str_replace('{cf}', $cf, $validPath);
 
         return [
-            'get_seed'      => $this->joinUrl($baseEcf, $getSeedPath),
+            'get_seed' => $this->joinUrl($baseEcf, $getSeedPath),
             'validate_seed' => $this->joinUrl($baseEcf, $validPath),
         ];
     }
@@ -191,12 +191,12 @@ class DgiiTokenController extends Controller
         // 1) meta.base_urls.ecf (si ya lo estás guardando desde UI)
         $meta = (array) ($setting->meta ?? []);
         $baseUrls = (array) ($meta['base_urls'] ?? []);
-        if (!empty($baseUrls['ecf'])) {
+        if (! empty($baseUrls['ecf'])) {
             return rtrim((string) $baseUrls['ecf'], '/');
         }
 
         // 2) endpoints.UrlDGII
-        if (!empty($ep['UrlDGII'])) {
+        if (! empty($ep['UrlDGII'])) {
             return rtrim((string) $ep['UrlDGII'], '/');
         }
 
@@ -209,15 +209,21 @@ class DgiiTokenController extends Controller
         $base = rtrim($base, '/');
         $path = trim($path);
 
-        if (preg_match('/^https?:\/\//i', $path)) return $path;
-        if (!str_starts_with($path, '/')) $path = '/' . $path;
+        if (preg_match('/^https?:\/\//i', $path)) {
+            return $path;
+        }
+        if (! str_starts_with($path, '/')) {
+            $path = '/'.$path;
+        }
 
-        return $base . $path;
+        return $base.$path;
     }
 
     private function endpointsFromCatalog(string $env): array
     {
-        if (!Schema::hasTable('dgii_endpoint_catalog')) return [];
+        if (! Schema::hasTable('dgii_endpoint_catalog')) {
+            return [];
+        }
 
         $rows = DB::table('dgii_endpoint_catalog')
             ->where('environment', $env)
@@ -258,7 +264,9 @@ class DgiiTokenController extends Controller
         ) {
             if (preg_match($re, $xml, $m)) {
                 $t = trim((string) ($m[1] ?? ''));
-                if ($t !== '') return $t;
+                if ($t !== '') {
+                    return $t;
+                }
             }
         }
 
@@ -277,22 +285,22 @@ class DgiiTokenController extends Controller
             ->where('is_default', true)
             ->first();
 
-        if (!$cert) {
+        if (! $cert) {
             throw new \RuntimeException('No hay certificado default (P12/PFX) para esta compañía.');
         }
 
-        if (!$cert->has_private_key) {
+        if (! $cert->has_private_key) {
             throw new \RuntimeException('El certificado default no tiene private key.');
         }
 
-        if (!$cert->password_ok) {
+        if (! $cert->password_ok) {
             throw new \RuntimeException('El certificado default tiene password inválido o no configurado (password_ok=false).');
         }
 
         $disk = $cert->file_disk ?: 'private';
         $path = $cert->file_path;
 
-        if (!Storage::disk($disk)->exists($path)) {
+        if (! Storage::disk($disk)->exists($path)) {
             throw new \RuntimeException("No se encontró el archivo del certificado en storage: disk={$disk}, path={$path}");
         }
 
@@ -301,7 +309,7 @@ class DgiiTokenController extends Controller
         $meta = (array) ($cert->meta ?? []);
         $enc = $meta['p12_password_enc'] ?? null;
 
-        if (!$enc) {
+        if (! $enc) {
             throw new \RuntimeException('El certificado default no tiene password guardado en meta.p12_password_enc. Re-súbelo.');
         }
 

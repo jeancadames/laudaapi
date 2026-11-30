@@ -8,10 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TransformationCapabilityDecision extends Model
 {
     public const RECOMMENDATION_RECOMMENDED = 'recommended';
+
     public const RECOMMENDATION_NOT_RECOMMENDED = 'not_recommended';
 
     public const DECISION_PENDING = 'pending';
+
     public const DECISION_ACCEPTED = 'accepted';
+
     public const DECISION_DECLINED = 'declined';
 
     protected $fillable = [

@@ -10,13 +10,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class TransformationCapabilityActivation extends Model
 {
     public const SOURCE_DETAILED_ROADMAP = 'detailed_roadmap';
+
     public const SOURCE_MANUAL = 'manual';
 
     public const STATUS_ACTIVATED = 'activated';
+
     public const STATUS_IN_PROGRESS = 'in_progress';
+
     public const STATUS_READY_FOR_REVIEW = 'ready_for_review';
+
     public const STATUS_VALIDATED = 'validated';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     public const STATUSES = [
@@ -90,7 +96,6 @@ class TransformationCapabilityActivation extends Model
             'transformation_capability_activation_id'
         )->orderBy('sequence')->orderBy('id');
     }
-
 
     public function evaluationSummary(): HasOne
     {

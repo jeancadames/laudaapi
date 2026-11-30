@@ -11,8 +11,7 @@ class TransformationImplementationPlanAutogenerator
 {
     public function __construct(
         private readonly TransformationImplementationPhaseService $phases
-    ) {
-    }
+    ) {}
 
     /**
      * Construye una vista previa determinística sin escribir en DB.
@@ -46,13 +45,11 @@ class TransformationImplementationPlanAutogenerator
             $roadmap['initiatives'] ?? []
         )
             ->filter(
-                fn ($item) =>
-                    is_array($item)
+                fn ($item) => is_array($item)
                     && filled($item['id'] ?? null)
             )
             ->keyBy(
-                fn (array $item): string =>
-                    (string) $item['id']
+                fn (array $item): string => (string) $item['id']
             );
 
         if ($roadmapPhases->isEmpty()) {
@@ -70,15 +67,13 @@ class TransformationImplementationPlanAutogenerator
 
         $excluded = $capabilities
             ->filter(
-                fn (array $item): bool =>
-                    (bool) ($item['excluded'] ?? false)
+                fn (array $item): bool => (bool) ($item['excluded'] ?? false)
             )
             ->values();
 
         $included = $capabilities
             ->reject(
-                fn (array $item): bool =>
-                    (bool) ($item['excluded'] ?? false)
+                fn (array $item): bool => (bool) ($item['excluded'] ?? false)
             )
             ->values();
 
@@ -94,20 +89,17 @@ class TransformationImplementationPlanAutogenerator
                 ?? []
             )
                 ->map(
-                    fn ($value): string =>
-                        (string) $value
+                    fn ($value): string => (string) $value
                 )
                 ->filter()
                 ->values();
 
             $phaseInitiatives = $initiativeIds
                 ->map(
-                    fn (string $id) =>
-                        $initiatives->get($id)
+                    fn (string $id) => $initiatives->get($id)
                 )
                 ->filter(
-                    fn ($item) =>
-                        is_array($item)
+                    fn ($item) => is_array($item)
                 )
                 ->values();
 
@@ -138,22 +130,20 @@ class TransformationImplementationPlanAutogenerator
              */
             $alreadyAssigned = collect($generated)
                 ->flatMap(
-                    fn (array $item) =>
-                        collect(
-                            $item['capabilities']
-                            ?? []
-                        )->pluck('capability_key')
+                    fn (array $item) => collect(
+                        $item['capabilities']
+                        ?? []
+                    )->pluck('capability_key')
                 )
                 ->all();
 
             $phaseCapabilities = $phaseCapabilities
                 ->reject(
-                    fn (array $item): bool =>
-                        in_array(
-                            $item['capability_key'],
-                            $alreadyAssigned,
-                            true
-                        )
+                    fn (array $item): bool => in_array(
+                        $item['capability_key'],
+                        $alreadyAssigned,
+                        true
+                    )
                 )
                 ->values();
 
@@ -165,64 +155,53 @@ class TransformationImplementationPlanAutogenerator
                 ->implode(' ');
 
             $generated[] = [
-                'sequence' =>
-                    (int) (
-                        $phaseDefinition['number']
-                        ?? count($generated) + 1
-                    ),
+                'sequence' => (int) (
+                    $phaseDefinition['number']
+                    ?? count($generated) + 1
+                ),
 
-                'name' =>
-                    (string) (
-                        $phaseDefinition['title']
-                        ?? (
-                            'Fase '
-                            .(count($generated) + 1)
-                        )
-                    ),
+                'name' => (string) (
+                    $phaseDefinition['title']
+                    ?? (
+                        'Fase '
+                        .(count($generated) + 1)
+                    )
+                ),
 
-                'objective' =>
-                    $objective !== ''
+                'objective' => $objective !== ''
                         ? $objective
                         : null,
 
-                'horizon' =>
-                    $phaseDefinition['horizon']
+                'horizon' => $phaseDefinition['horizon']
                     ?? null,
 
-                'initiative_ids' =>
-                    $initiativeIds->all(),
+                'initiative_ids' => $initiativeIds->all(),
 
-                'initiatives' =>
-                    $phaseInitiatives->all(),
+                'initiatives' => $phaseInitiatives->all(),
 
-                'dependencies' =>
-                    $phaseInitiatives
-                        ->flatMap(
-                            fn (array $item) =>
-                                $item['dependencies']
-                                ?? []
-                        )
-                        ->filter()
-                        ->unique()
-                        ->values()
-                        ->all(),
+                'dependencies' => $phaseInitiatives
+                    ->flatMap(
+                        fn (array $item) => $item['dependencies']
+                            ?? []
+                    )
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all(),
 
-                'deliverables' =>
-                    $phaseCapabilities
-                        ->flatMap(
-                            fn (array $item) =>
-                                $item['includes']
-                                ?? []
-                        )
-                        ->filter()
-                        ->unique()
-                        ->values()
-                        ->all(),
+                'deliverables' => $phaseCapabilities
+                    ->flatMap(
+                        fn (array $item) => $item['includes']
+                            ?? []
+                    )
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all(),
 
-                'capabilities' =>
-                    $phaseCapabilities
-                        ->values()
-                        ->all(),
+                'capabilities' => $phaseCapabilities
+                    ->values()
+                    ->all(),
             ];
         }
 
@@ -235,17 +214,14 @@ class TransformationImplementationPlanAutogenerator
         }
 
         return [
-            'source_type' =>
-                (string) (
-                    $source['source_type']
-                    ?? 'unknown'
-                ),
+            'source_type' => (string) (
+                $source['source_type']
+                ?? 'unknown'
+            ),
 
-            'phases' =>
-                array_values($generated),
+            'phases' => array_values($generated),
 
-            'excluded_capabilities' =>
-                $excluded->all(),
+            'excluded_capabilities' => $excluded->all(),
         ];
     }
 
@@ -286,8 +262,7 @@ class TransformationImplementationPlanAutogenerator
             $preview = $this->preview($locked);
 
             foreach (
-                $preview['phases']
-                as $phaseData
+                $preview['phases'] as $phaseData
             ) {
                 $capabilities = collect(
                     $phaseData['capabilities']
@@ -300,87 +275,70 @@ class TransformationImplementationPlanAutogenerator
                             int $index
                         ): array {
                             return [
-                                'sequence' =>
-                                    $index + 1,
+                                'sequence' => $index + 1,
 
-                                'capability_key' =>
-                                    $item[
+                                'capability_key' => $item[
                                         'capability_key'
                                     ],
 
-                                'capability_label' =>
-                                    $item['label'],
+                                'capability_label' => $item['label'],
 
-                                'capability_summary' =>
-                                    $item['purpose']
+                                'capability_summary' => $item['purpose']
                                     ?? null,
 
                                 'source_snapshot' => [
-                                    'autogenerated' =>
-                                        true,
+                                    'autogenerated' => true,
 
-                                    'capability_key' =>
-                                        $item[
+                                    'capability_key' => $item[
                                             'capability_key'
                                         ],
 
-                                    'capability_label' =>
-                                        $item['label'],
+                                    'capability_label' => $item['label'],
 
-                                    'kind' =>
-                                        $item['kind']
+                                    'kind' => $item['kind']
                                         ?? null,
 
-                                    'subscription_candidate' =>
-                                        (bool) (
-                                            $item[
-                                                'subscription_candidate'
-                                            ]
-                                            ?? false
-                                        ),
-
-                                    'service_key' =>
+                                    'subscription_candidate' => (bool) (
                                         $item[
+                                            'subscription_candidate'
+                                        ]
+                                        ?? false
+                                    ),
+
+                                    'service_key' => $item[
                                             'service_key'
                                         ]
                                         ?? null,
 
-                                    'purpose' =>
-                                        $item['purpose']
+                                    'purpose' => $item['purpose']
                                         ?? null,
 
-                                    'includes' =>
-                                        $item['includes']
+                                    'includes' => $item['includes']
                                         ?? [],
 
-                                    'linked_initiative_keys' =>
-                                        $item[
+                                    'linked_initiative_keys' => $item[
                                             'linked_initiative_keys'
                                         ]
                                         ?? [],
 
-                                    'requires_lauda_review' =>
-                                        (bool) (
-                                            $item[
-                                                'requires_lauda_review'
-                                            ]
-                                            ?? false
-                                        ),
-
-                                    'commercial_readiness' =>
+                                    'requires_lauda_review' => (bool) (
                                         $item[
+                                            'requires_lauda_review'
+                                        ]
+                                        ?? false
+                                    ),
+
+                                    'commercial_readiness' => $item[
                                             'commercial_readiness'
                                         ]
                                         ?? null,
 
-                                    'activation_policy' =>
-                                        $item[
+                                    'activation_policy' => $item[
                                             'activation_policy'
                                         ]
                                         ?? null,
 
-                                    'recommendation_basis' =>
-                                        $item[
+                                    'recommendation_basis' => $item[
                                             'recommendation_basis'
                                         ]
                                         ?? null,
@@ -394,59 +352,46 @@ class TransformationImplementationPlanAutogenerator
                     ->createPhaseFromRoadmap(
                         $locked,
                         [
-                            'sequence' =>
-                                $phaseData['sequence'],
+                            'sequence' => $phaseData['sequence'],
 
-                            'name' =>
-                                $phaseData['name'],
+                            'name' => $phaseData['name'],
 
-                            'objective' =>
-                                $phaseData['objective'],
+                            'objective' => $phaseData['objective'],
 
-                            'capabilities' =>
-                                $capabilities,
+                            'capabilities' => $capabilities,
 
-                            'allow_empty_capabilities' =>
-                                true,
+                            'allow_empty_capabilities' => true,
                         ],
                         $userId
                     );
 
                 $phase->forceFill([
                     'source_snapshot' => [
-                        'autogenerated' =>
-                            true,
+                        'autogenerated' => true,
 
-                        'generator' =>
-                            't360_plan_autogenerator_v1',
+                        'generator' => 't360_plan_autogenerator_v1',
 
-                        'source_type' =>
-                            $preview['source_type'],
+                        'source_type' => $preview['source_type'],
 
-                        'horizon' =>
-                            $phaseData['horizon']
+                        'horizon' => $phaseData['horizon']
                             ?? null,
 
-                        'initiative_ids' =>
-                            $phaseData[
+                        'initiative_ids' => $phaseData[
                                 'initiative_ids'
                             ]
                             ?? [],
 
-                        'initiatives' =>
-                            $phaseData[
+                        'initiatives' => $phaseData[
                                 'initiatives'
                             ]
                             ?? [],
 
-                        'dependencies' =>
-                            $phaseData[
+                        'dependencies' => $phaseData[
                                 'dependencies'
                             ]
                             ?? [],
 
-                        'deliverables' =>
-                            $phaseData[
+                        'deliverables' => $phaseData[
                                 'deliverables'
                             ]
                             ?? [],
@@ -459,27 +404,21 @@ class TransformationImplementationPlanAutogenerator
             );
 
             $source['autogeneration'] = [
-                'generator' =>
-                    't360_plan_autogenerator_v1',
+                'generator' => 't360_plan_autogenerator_v1',
 
-                'generated_at' =>
-                    now()->toISOString(),
+                'generated_at' => now()->toISOString(),
 
-                'phase_count' =>
-                    count($preview['phases']),
+                'phase_count' => count($preview['phases']),
 
-                'excluded_capabilities' =>
-                    $preview[
+                'excluded_capabilities' => $preview[
                         'excluded_capabilities'
                     ],
             ];
 
             $locked->forceFill([
-                'source_snapshot' =>
-                    $source,
+                'source_snapshot' => $source,
 
-                'updated_by_user_id' =>
-                    $userId,
+                'updated_by_user_id' => $userId,
             ])->save();
 
             return $locked->fresh([
@@ -615,14 +554,11 @@ class TransformationImplementationPlanAutogenerator
             }
 
             $locked->forceFill([
-                'selected_modality' =>
-                    null,
+                'selected_modality' => null,
 
-                'selected_modality_label' =>
-                    null,
+                'selected_modality_label' => null,
 
-                'updated_by_user_id' =>
-                    $userId,
+                'updated_by_user_id' => $userId,
             ])->save();
 
             return $this->generate(
@@ -631,7 +567,6 @@ class TransformationImplementationPlanAutogenerator
             );
         }, 3);
     }
-
 
     private function recommendedCapabilities(
         array $roadmap,
@@ -652,8 +587,7 @@ class TransformationImplementationPlanAutogenerator
             TransformationProfessionalCapabilityCatalog::all();
 
         foreach (
-            $professional
-            as $key => $definition
+            $professional as $key => $definition
         ) {
             $roadmapDefinition =
                 is_array(
@@ -664,29 +598,26 @@ class TransformationImplementationPlanAutogenerator
                     : [];
 
             $recommended = match ($key) {
-                'procedures_guide' =>
-                    (bool) (
-                        $roadmapDefinition[
-                            'recommended'
-                        ]
-                        ?? true
-                    ),
+                'procedures_guide' => (bool) (
+                    $roadmapDefinition[
+                        'recommended'
+                    ]
+                    ?? true
+                ),
 
-                'branding_identity' =>
-                    (bool) (
-                        $roadmapDefinition[
-                            'recommended'
-                        ]
-                        ?? false
-                    ),
+                'branding_identity' => (bool) (
+                    $roadmapDefinition[
+                        'recommended'
+                    ]
+                    ?? false
+                ),
 
-                default =>
-                    (bool) (
-                        $roadmapDefinition[
-                            'recommended'
-                        ]
-                        ?? false
-                    ),
+                default => (bool) (
+                    $roadmapDefinition[
+                        'recommended'
+                    ]
+                    ?? false
+                ),
             };
 
             if (! $recommended) {
@@ -694,55 +625,44 @@ class TransformationImplementationPlanAutogenerator
             }
 
             $result->push([
-                'capability_key' =>
-                    $definition[
+                'capability_key' => $definition[
                         'capability_key'
                     ]
                     ?? $key,
 
-                'label' =>
-                    $definition['title']
+                'label' => $definition['title']
                     ?? $key,
 
-                'kind' =>
-                    'professional_service',
+                'kind' => 'professional_service',
 
-                'service_key' =>
-                    null,
+                'service_key' => null,
 
-                'subscription_candidate' =>
-                    false,
+                'subscription_candidate' => false,
 
-                'purpose' =>
-                    $definition['purpose']
+                'purpose' => $definition['purpose']
                     ?? null,
 
-                'includes' =>
-                    $definition['includes']
+                'includes' => $definition['includes']
                     ?? [],
 
-                'linked_initiative_keys' =>
-                    $definition[
+                'linked_initiative_keys' => $definition[
                         'linked_initiative_keys'
                     ]
                     ?? [],
 
-                'requires_lauda_review' =>
-                    (bool) (
-                        $definition[
-                            'requires_lauda_review'
-                        ]
-                        ?? false
-                    ),
-
-                'commercial_readiness' =>
+                'requires_lauda_review' => (bool) (
                     $definition[
+                        'requires_lauda_review'
+                    ]
+                    ?? false
+                ),
+
+                'commercial_readiness' => $definition[
                         'commercial_readiness'
                     ]
                     ?? null,
 
-                'activation_policy' =>
-                    $definition[
+                'activation_policy' => $definition[
                         'activation_policy'
                     ]
                     ?? null,
@@ -752,14 +672,12 @@ class TransformationImplementationPlanAutogenerator
                  * el Roadmap. No debe degradarse a una etiqueta
                  * genérica al pasar al Plan de Implementación.
                  */
-                'recommendation_basis' =>
-                    $roadmapDefinition[
+                'recommendation_basis' => $roadmapDefinition[
                         'recommendation_basis'
                     ]
                     ?? 'professional_transformation_capability',
 
-                'excluded' =>
-                    false,
+                'excluded' => false,
             ]);
         }
 
@@ -778,58 +696,47 @@ class TransformationImplementationPlanAutogenerator
         );
 
         return [
-            'capability_key' =>
-                $definition[
+            'capability_key' => $definition[
                     'capability_key'
                 ]
                 ?? $key,
 
-            'label' =>
-                $definition['title']
+            'label' => $definition['title']
                 ?? $definition['label']
                 ?? $key,
 
-            'kind' =>
-                $definition['kind']
+            'kind' => $definition['kind']
                 ?? (
                     $subscriptionCandidate
                         ? 'subscription_service'
                         : 'professional_service'
                 ),
 
-            'subscription_candidate' =>
-                $subscriptionCandidate,
+            'subscription_candidate' => $subscriptionCandidate,
 
-            'service_key' =>
-                $definition['service_key']
+            'service_key' => $definition['service_key']
                 ?? null,
 
-            'purpose' =>
-                $definition['purpose']
+            'purpose' => $definition['purpose']
                 ?? null,
 
-            'includes' =>
-                $definition['includes']
+            'includes' => $definition['includes']
                 ?? [],
 
-            'linked_initiative_keys' =>
-                $definition[
+            'linked_initiative_keys' => $definition[
                     'linked_initiative_keys'
                 ] ?? [],
 
-            'requires_lauda_review' =>
-                (bool) (
-                    $definition[
-                        'requires_lauda_review'
-                    ]
-                    ?? false
-                ),
+            'requires_lauda_review' => (bool) (
+                $definition[
+                    'requires_lauda_review'
+                ]
+                ?? false
+            ),
 
-            'recommendation_basis' =>
-                $basis,
+            'recommendation_basis' => $basis,
 
-            'excluded' =>
-                false,
+            'excluded' => false,
         ];
     }
 

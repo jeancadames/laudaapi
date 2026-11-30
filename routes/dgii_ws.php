@@ -4,10 +4,9 @@ use App\Http\Controllers\DgiiWs\AprobacionComercialEcfController;
 use App\Http\Controllers\DgiiWs\RecepcionEcfController;
 use App\Http\Controllers\DgiiWs\SemillaController;
 use App\Http\Controllers\DgiiWs\ValidacionCertificadoController;
+use App\Http\Middleware\ResolveCompanyFromSubdomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Middleware\ResolveCompanyFromSubdomain;
-
 
 $base = config('app.base_domain', 'laudaapi.com');
 

@@ -8,14 +8,13 @@ use App\Services\Diagnosis\DiagnosisDetailedRoadmapGenerator;
 use App\Services\Diagnosis\TransformationImplementationPlanAutogenerator;
 use Tests\TestCase;
 
-class DataTransformationBiImplementationPlanFlowTest
-    extends TestCase
+class DataTransformationBiImplementationPlanFlowTest extends TestCase
 {
     private function assessment(
         float $dataScore
     ): DiagnosisAssessment {
         $assessment =
-            new DiagnosisAssessment();
+            new DiagnosisAssessment;
 
         $assessment->id = 1320;
 
@@ -112,15 +111,13 @@ class DataTransformationBiImplementationPlanFlowTest
             );
 
         $plan =
-            new TransformationImplementationPlan();
+            new TransformationImplementationPlan;
 
         $plan->forceFill([
             'source_snapshot' => [
-                'source_type' =>
-                    'internal_assessment',
+                'source_type' => 'internal_assessment',
 
-                'internal_roadmap' =>
-                    $generated['roadmap'],
+                'internal_roadmap' => $generated['roadmap'],
             ],
         ]);
 
@@ -134,8 +131,7 @@ class DataTransformationBiImplementationPlanFlowTest
         string $initiativeKey
     ): ?array {
         foreach (
-            $preview['phases']
-            as $phase
+            $preview['phases'] as $phase
         ) {
             if (
                 in_array(
@@ -156,8 +152,7 @@ class DataTransformationBiImplementationPlanFlowTest
         string $key
     ): ?array {
         foreach (
-            $phase['capabilities'] ?? []
-            as $capability
+            $phase['capabilities'] ?? [] as $capability
         ) {
             if (
                 ($capability['capability_key'] ?? null)
@@ -177,12 +172,10 @@ class DataTransformationBiImplementationPlanFlowTest
         $count = 0;
 
         foreach (
-            $preview['phases']
-            as $phase
+            $preview['phases'] as $phase
         ) {
             foreach (
-                $phase['capabilities'] ?? []
-                as $capability
+                $phase['capabilities'] ?? [] as $capability
             ) {
                 if (
                     ($capability['capability_key'] ?? null)
@@ -307,9 +300,7 @@ class DataTransformationBiImplementationPlanFlowTest
             $this->generatedRoadmap(90);
 
         $roadmapBi =
-            $generated['roadmap']
-                ['transformation_capabilities']
-                ['data_transformation_bi'];
+            $generated['roadmap']['transformation_capabilities']['data_transformation_bi'];
 
         $this->assertFalse(
             $roadmapBi['recommended']

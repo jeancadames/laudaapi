@@ -7,10 +7,12 @@ use App\Models\ActivationRequest;
 use App\Models\Company;
 use App\Models\Service;
 use App\Models\ServicePlan;
+use App\Models\Subscriber;
 use App\Models\Subscription;
 use App\Models\SubscriptionItem;
-use App\Models\Subscriber;
+use App\Services\Billing\BusinessContractPeriods;
 use App\Services\Billing\StandaloneServiceCheckoutService;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -20,10 +22,12 @@ class SubscriberMyServicesController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         $company = $this->resolveCompany($user);
-        if (!$company || !$company->subscriber_id) {
+        if (! $company || ! $company->subscriber_id) {
             return redirect()->route('subscriber')
                 ->with('error', 'No tienes compañía/suscriptor asignado.');
         }
@@ -85,40 +89,40 @@ class SubscriberMyServicesController extends Controller
         $services = empty($allIds)
             ? collect()
             : Service::query()
-            ->whereIn('id', $allIds)
-            ->get([
-                'id',
-                'parent_id',
-                'title',
-                'slug',
-                'icon',
-                'badge',
-                'short_description',
+                ->whereIn('id', $allIds)
+                ->get([
+                    'id',
+                    'parent_id',
+                    'title',
+                    'slug',
+                    'icon',
+                    'badge',
+                    'short_description',
 
-                // ✅ importante para activar/pagar
-                'billing_model',
-                'billable',
-                'currency',
-                'monthly_price',
-                'yearly_price',
-                'block_size',
-                'included_units',
-                'unit_name',
-                'overage_unit_price',
+                    // ✅ importante para activar/pagar
+                    'billing_model',
+                    'billable',
+                    'currency',
+                    'monthly_price',
+                    'yearly_price',
+                    'block_size',
+                    'included_units',
+                    'unit_name',
+                    'overage_unit_price',
 
-                'required_plan',
-                'active',
-            ])
-            ->keyBy('id');
+                    'required_plan',
+                    'active',
+                ])
+                ->keyBy('id');
 
         // Categorías (padres) para agrupar
         $parentIds = $services->pluck('parent_id')->filter()->unique()->values()->all();
         $parents = empty($parentIds)
             ? collect()
             : Service::query()
-            ->whereIn('id', $parentIds)
-            ->get(['id', 'title', 'slug', 'icon'])
-            ->keyBy('id');
+                ->whereIn('id', $parentIds)
+                ->get(['id', 'title', 'slug', 'icon'])
+                ->keyBy('id');
 
         // Build view models
         $activeMapped = $activeItems->map(function ($it) use ($services, $parents) {
@@ -191,18 +195,13 @@ class SubscriberMyServicesController extends Controller
 
                 ),
 
-
                 'commercial_plans' => $this->commercialPlans(
-
 
                     $subscriber,
 
-
                     $company,
 
-
                     $s
-
 
                 ),
                 'required_plan' => $s?->required_plan ?? null,
@@ -215,7 +214,7 @@ class SubscriberMyServicesController extends Controller
             ];
         });
 
-        $businessPeriod = \App\Services\Billing\BusinessContractPeriods::forSubscription($subscription);
+        $businessPeriod = BusinessContractPeriods::forSubscription($subscription);
 
         $categories = Service::whereNull('parent_id')->where('active', true)
             ->whereIn('slug', ['api-facturacion-electronica', 'marketplace', 'laudaone'])
@@ -303,37 +302,28 @@ class SubscriberMyServicesController extends Controller
                     'id' => (int) $plan->id,
                     'code' => (string) $plan->code,
                     'name' => (string) $plan->name,
-                    'description' =>
-                        $plan->description,
-                    'currency' =>
-                        (string) $plan->currency,
-                    'billing_model' =>
-                        (string) $plan->billing_model,
-                    'features' =>
-                        is_array($plan->features)
+                    'description' => $plan->description,
+                    'currency' => (string) $plan->currency,
+                    'billing_model' => (string) $plan->billing_model,
+                    'features' => is_array($plan->features)
                             ? $plan->features
                             : [],
-                    'limits' =>
-                        is_array($plan->limits)
+                    'limits' => is_array($plan->limits)
                             ? $plan->limits
                             : [],
-                    'is_featured' =>
-                        (bool) (
-                            $snapshot['isFeatured']
-                            ?? false
-                        ),
+                    'is_featured' => (bool) (
+                        $snapshot['isFeatured']
+                        ?? false
+                    ),
                     'is_free' => $isFree,
-                    'activation_available' =>
-                        ! $isFree,
-                    'activation_reason' =>
-                        $isFree
+                    'activation_available' => ! $isFree,
+                    'activation_reason' => $isFree
                             ? (
                                 'La activación gratuita se habilitará '
                                 .'junto al flujo de cambio de plan.'
                             )
                             : null,
-                    'billing_options' =>
-                        $isFree
+                    'billing_options' => $isFree
                             ? $this->freePlanBillingOptions(
                                 $plan
                             )
@@ -343,10 +333,8 @@ class SubscriberMyServicesController extends Controller
                                 $service,
                                 $plan
                             ),
-                    'source_solution' =>
-                        (string) $plan->source_solution,
-                    'source_plan_key' =>
-                        (string) $plan->source_plan_key,
+                    'source_solution' => (string) $plan->source_solution,
+                    'source_plan_key' => (string) $plan->source_plan_key,
                 ];
             })
             ->values()
@@ -366,10 +354,8 @@ class SubscriberMyServicesController extends Controller
                 'label' => 'Mensual',
                 'available' => false,
                 'amount_due' => 0.0,
-                'currency' =>
-                    (string) $plan->currency,
-                'billing_model' =>
-                    (string) $plan->billing_model,
+                'currency' => (string) $plan->currency,
+                'billing_model' => (string) $plan->billing_model,
                 'reason' => $reason,
             ],
             'yearly' => [
@@ -377,10 +363,8 @@ class SubscriberMyServicesController extends Controller
                 'label' => 'Anual',
                 'available' => false,
                 'amount_due' => 0.0,
-                'currency' =>
-                    (string) $plan->currency,
-                'billing_model' =>
-                    (string) $plan->billing_model,
+                'currency' => (string) $plan->currency,
+                'billing_model' => (string) $plan->billing_model,
                 'reason' => $reason,
             ],
         ];
@@ -405,17 +389,14 @@ class SubscriberMyServicesController extends Controller
                 'label' => $label,
                 'available' => false,
                 'amount_due' => null,
-                'currency' =>
-                    (string) $plan->currency,
-                'billing_model' =>
-                    (string) $plan->billing_model,
+                'currency' => (string) $plan->currency,
+                'billing_model' => (string) $plan->billing_model,
                 'quantity' => null,
                 'unit_price' => null,
                 'tier_id' => null,
                 'tier_min_quantity' => null,
                 'tier_max_quantity' => null,
-                'service_plan_id' =>
-                    (int) $plan->id,
+                'service_plan_id' => (int) $plan->id,
                 'subscription_locked' => false,
                 'active_subscription_id' => null,
                 'reason' => null,
@@ -426,6 +407,7 @@ class SubscriberMyServicesController extends Controller
                     'No se pudo resolver el contexto comercial.';
 
                 $options[$cycle] = $option;
+
                 continue;
             }
 
@@ -449,34 +431,23 @@ class SubscriberMyServicesController extends Controller
                     $option,
                     [
                         'available' => true,
-                        'amount_due' =>
-                            (float) $preview['amount_due'],
-                        'currency' =>
-                            (string) $preview['currency'],
-                        'billing_model' =>
-                            $quote['billing_model']
+                        'amount_due' => (float) $preview['amount_due'],
+                        'currency' => (string) $preview['currency'],
+                        'billing_model' => $quote['billing_model']
                             ?? null,
-                        'quantity' =>
-                            $quote['quantity']
+                        'quantity' => $quote['quantity']
                             ?? null,
-                        'unit_price' =>
-                            $quote['unit_price']
+                        'unit_price' => $quote['unit_price']
                             ?? null,
-                        'tier_id' =>
-                            $quote['tier_id']
+                        'tier_id' => $quote['tier_id']
                             ?? null,
-                        'tier_min_quantity' =>
-                            $quote['tier_min_quantity']
+                        'tier_min_quantity' => $quote['tier_min_quantity']
                             ?? null,
-                        'tier_max_quantity' =>
-                            $quote['tier_max_quantity']
+                        'tier_max_quantity' => $quote['tier_max_quantity']
                             ?? null,
-                        'service_plan_id' =>
-                            (int) $plan->id,
-                        'subscription_locked' =>
-                            false,
-                        'active_subscription_id' =>
-                            $preview[
+                        'service_plan_id' => (int) $plan->id,
+                        'subscription_locked' => false,
+                        'active_subscription_id' => $preview[
                                 'active_subscription_id'
                             ]
                             ?? null,
@@ -528,6 +499,7 @@ class SubscriberMyServicesController extends Controller
                     'No se pudo resolver el contexto comercial.';
 
                 $options[$cycle] = $option;
+
                 continue;
             }
 
@@ -550,35 +522,25 @@ class SubscriberMyServicesController extends Controller
                     $option,
                     [
                         'available' => true,
-                        'amount_due' =>
-                            (float) $preview['amount_due'],
-                        'currency' =>
-                            (string) $preview['currency'],
-                        'billing_model' =>
-                            $quote['billing_model']
+                        'amount_due' => (float) $preview['amount_due'],
+                        'currency' => (string) $preview['currency'],
+                        'billing_model' => $quote['billing_model']
                             ?? null,
-                        'quantity' =>
-                            $quote['quantity']
+                        'quantity' => $quote['quantity']
                             ?? null,
-                        'unit_price' =>
-                            $quote['unit_price']
+                        'unit_price' => $quote['unit_price']
                             ?? null,
-                        'tier_id' =>
-                            $quote['tier_id']
+                        'tier_id' => $quote['tier_id']
                             ?? null,
-                        'tier_min_quantity' =>
-                            $quote['tier_min_quantity']
+                        'tier_min_quantity' => $quote['tier_min_quantity']
                             ?? null,
-                        'tier_max_quantity' =>
-                            $quote['tier_max_quantity']
+                        'tier_max_quantity' => $quote['tier_max_quantity']
                             ?? null,
-                        'subscription_locked' =>
-                            (bool) (
-                                $preview['subscription_locked']
-                                ?? false
-                            ),
-                        'active_subscription_id' =>
-                            $preview['active_subscription_id']
+                        'subscription_locked' => (bool) (
+                            $preview['subscription_locked']
+                            ?? false
+                        ),
+                        'active_subscription_id' => $preview['active_subscription_id']
                             ?? null,
                     ]
                 );
@@ -595,18 +557,6 @@ class SubscriberMyServicesController extends Controller
 
     private function resolveCompany($user): ?Company
     {
-        $company = null;
-
-        if (!empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-        if (!$company) {
-            $company = Company::query()->where('owner_user_id', $user->id)->first();
-        }
-        if (!$company && !empty($user->subscriber_id)) {
-            $company = Company::query()->where('subscriber_id', $user->subscriber_id)->first();
-        }
-
-        return $company;
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

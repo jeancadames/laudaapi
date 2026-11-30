@@ -8,14 +8,10 @@ use RuntimeException;
 final class DataTransformationBiCanonicalRelationshipNavigator
 {
     public function __construct(
-        private readonly DataTransformationBiUsableDatasetResolver
-            $usableDatasetResolver,
-        private readonly DataTransformationBiPreparedDatasetReader
-            $preparedDatasetReader,
-        private readonly DataTransformationBiCanonicalIdentity
-            $canonicalIdentity
-    ) {
-    }
+        private readonly DataTransformationBiUsableDatasetResolver $usableDatasetResolver,
+        private readonly DataTransformationBiPreparedDatasetReader $preparedDatasetReader,
+        private readonly DataTransformationBiCanonicalIdentity $canonicalIdentity
+    ) {}
 
     /**
      * @return array<int,array{
@@ -35,13 +31,11 @@ final class DataTransformationBiCanonicalRelationshipNavigator
 
         return array_values(
             array_filter(
-                DataTransformationBiStandardIntakeSchema
-                    ::relationships(),
-                static fn (array $relationship): bool =>
-                    (
-                        $relationship['from_domain']
-                        ?? null
-                    ) === $fromDomain
+                DataTransformationBiStandardIntakeSchema::relationships(),
+                static fn (array $relationship): bool => (
+                    $relationship['from_domain']
+                    ?? null
+                ) === $fromDomain
             )
         );
     }
@@ -52,7 +46,7 @@ final class DataTransformationBiCanonicalRelationshipNavigator
      * The P13 dataset pointer is resolved exactly once and the target
      * lookup remains pinned to that same run and batch.
      *
-     * @param array<string,mixed> $sourcePayload
+     * @param  array<string,mixed>  $sourcePayload
      * @return array<string,mixed>
      */
     public function resolveTarget(
@@ -76,29 +70,22 @@ final class DataTransformationBiCanonicalRelationshipNavigator
 
         if (! $this->hasUsableDataset($resolved)) {
             return [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'reason' =>
-                    (string) (
-                        $resolved['reason']
-                        ?? 'no_successful_normalized_dataset'
-                    ),
+                'reason' => (string) (
+                    $resolved['reason']
+                    ?? 'no_successful_normalized_dataset'
+                ),
 
-                'dataset' =>
-                    null,
+                'dataset' => null,
 
-                'relationship' =>
-                    $relationship,
+                'relationship' => $relationship,
 
-                'relation_value_present' =>
-                    false,
+                'relation_value_present' => false,
 
-                'target_found' =>
-                    false,
+                'target_found' => false,
 
-                'target' =>
-                    null,
+                'target' => null,
             ];
         }
 
@@ -123,7 +110,7 @@ final class DataTransformationBiCanonicalRelationshipNavigator
      *
      * P13 is resolved once for the complete navigation operation.
      *
-     * @param array<string,mixed> $sourcePayload
+     * @param  array<string,mixed>  $sourcePayload
      * @return array{
      *     available:bool,
      *     reason:string,
@@ -156,23 +143,18 @@ final class DataTransformationBiCanonicalRelationshipNavigator
 
         if (! $this->hasUsableDataset($resolved)) {
             return [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'reason' =>
-                    (string) (
-                        $resolved['reason']
-                        ?? 'no_successful_normalized_dataset'
-                    ),
+                'reason' => (string) (
+                    $resolved['reason']
+                    ?? 'no_successful_normalized_dataset'
+                ),
 
-                'dataset' =>
-                    null,
+                'dataset' => null,
 
-                'from_domain' =>
-                    $fromDomain,
+                'from_domain' => $fromDomain,
 
-                'relationships' =>
-                    [],
+                'relationships' => [],
             ];
         }
 
@@ -200,27 +182,22 @@ final class DataTransformationBiCanonicalRelationshipNavigator
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'dataset' =>
-                $dataset,
+            'dataset' => $dataset,
 
-            'from_domain' =>
-                $fromDomain,
+            'from_domain' => $fromDomain,
 
-            'relationships' =>
-                $resolvedRelationships,
+            'relationships' => $resolvedRelationships,
         ];
     }
 
     /**
-     * @param array<string,mixed> $dataset
-     * @param array<string,mixed> $sourcePayload
-     * @param array<string,mixed> $relationship
+     * @param  array<string,mixed>  $dataset
+     * @param  array<string,mixed>  $sourcePayload
+     * @param  array<string,mixed>  $relationship
      * @return array<string,mixed>
      */
     /**
@@ -230,8 +207,8 @@ final class DataTransformationBiCanonicalRelationshipNavigator
      * Exactly one bulk target lookup is performed for all unique nonblank
      * relation values in this call.
      *
-     * @param array<string,mixed> $dataset
-     * @param array<int,array<string,mixed>> $sourceRows
+     * @param  array<string,mixed>  $dataset
+     * @param  array<int,array<string,mixed>>  $sourceRows
      * @return array<int,array{
      *     source_normalized_row_id:int,
      *     relationship:array<string,mixed>,
@@ -362,8 +339,7 @@ final class DataTransformationBiCanonicalRelationshipNavigator
                     ->hashForIdentityValues(
                         $toDomain,
                         [
-                            $toField =>
-                                $relationValue,
+                            $toField => $relationValue,
                         ]
                     );
 
@@ -392,25 +368,19 @@ final class DataTransformationBiCanonicalRelationshipNavigator
         $resolved = [];
 
         foreach (
-            $sourceTargetHashes
-            as $sourceId => $targetHash
+            $sourceTargetHashes as $sourceId => $targetHash
         ) {
             if ($targetHash === null) {
                 $resolved[$sourceId] = [
-                    'source_normalized_row_id' =>
-                        $sourceId,
+                    'source_normalized_row_id' => $sourceId,
 
-                    'relationship' =>
-                        $relationship,
+                    'relationship' => $relationship,
 
-                    'source_relation_value_missing' =>
-                        true,
+                    'source_relation_value_missing' => true,
 
-                    'target_found' =>
-                        false,
+                    'target_found' => false,
 
-                    'target' =>
-                        null,
+                    'target' => null,
                 ];
 
                 continue;
@@ -432,20 +402,15 @@ final class DataTransformationBiCanonicalRelationshipNavigator
             }
 
             $resolved[$sourceId] = [
-                'source_normalized_row_id' =>
-                    $sourceId,
+                'source_normalized_row_id' => $sourceId,
 
-                'relationship' =>
-                    $relationship,
+                'relationship' => $relationship,
 
-                'source_relation_value_missing' =>
-                    false,
+                'source_relation_value_missing' => false,
 
-                'target_found' =>
-                    true,
+                'target_found' => true,
 
-                'target' =>
-                    $target,
+                'target' => $target,
             ];
         }
 
@@ -532,8 +497,7 @@ final class DataTransformationBiCanonicalRelationshipNavigator
                 $dataset,
                 $fromDomain,
                 $chunkSize
-            )
-            as $sourceRow
+            ) as $sourceRow
         ) {
             $chunk[] =
                 $sourceRow;
@@ -568,8 +532,8 @@ final class DataTransformationBiCanonicalRelationshipNavigator
     }
 
     /**
-     * @param array<string,mixed> $dataset
-     * @param array<int,array<string,mixed>> $sourceRows
+     * @param  array<string,mixed>  $dataset
+     * @param  array<int,array<string,mixed>>  $sourceRows
      * @return \Generator<int,array<string,mixed>>
      */
     private function yieldResolvedChunk(
@@ -609,26 +573,21 @@ final class DataTransformationBiCanonicalRelationshipNavigator
             }
 
             yield [
-                'source' =>
-                    $sourceRow,
+                'source' => $sourceRow,
 
-                'relationship' =>
-                    $targetResult[
+                'relationship' => $targetResult[
                         'relationship'
                     ],
 
-                'source_relation_value_missing' =>
-                    (bool) $targetResult[
+                'source_relation_value_missing' => (bool) $targetResult[
                         'source_relation_value_missing'
                     ],
 
-                'target_found' =>
-                    (bool) $targetResult[
+                'target_found' => (bool) $targetResult[
                         'target_found'
                     ],
 
-                'target' =>
-                    $targetResult[
+                'target' => $targetResult[
                         'target'
                     ],
             ];
@@ -665,26 +624,19 @@ final class DataTransformationBiCanonicalRelationshipNavigator
 
         if ($this->blank($sourceValue)) {
             return [
-                'available' =>
-                    true,
+                'available' => true,
 
-                'reason' =>
-                    'source_relation_value_missing',
+                'reason' => 'source_relation_value_missing',
 
-                'dataset' =>
-                    $dataset,
+                'dataset' => $dataset,
 
-                'relationship' =>
-                    $relationship,
+                'relationship' => $relationship,
 
-                'relation_value_present' =>
-                    false,
+                'relation_value_present' => false,
 
-                'target_found' =>
-                    false,
+                'target_found' => false,
 
-                'target' =>
-                    null,
+                'target' => null,
             ];
         }
 
@@ -693,8 +645,7 @@ final class DataTransformationBiCanonicalRelationshipNavigator
                 ->hashForIdentityValues(
                     $toDomain,
                     [
-                        $toField =>
-                            $sourceValue,
+                        $toField => $sourceValue,
                     ]
                 );
 
@@ -716,26 +667,19 @@ final class DataTransformationBiCanonicalRelationshipNavigator
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'dataset' =>
-                $dataset,
+            'dataset' => $dataset,
 
-            'relationship' =>
-                $relationship,
+            'relationship' => $relationship,
 
-            'relation_value_present' =>
-                true,
+            'relation_value_present' => true,
 
-            'target_found' =>
-                true,
+            'target_found' => true,
 
-            'target' =>
-                $target,
+            'target' => $target,
         ];
     }
 
@@ -764,13 +708,11 @@ final class DataTransformationBiCanonicalRelationshipNavigator
         $matches =
             array_values(
                 array_filter(
-                    DataTransformationBiStandardIntakeSchema
-                        ::relationships(),
-                    static fn (array $relationship): bool =>
-                        (
-                            $relationship['from_domain']
-                            ?? null
-                        ) === $fromDomain
+                    DataTransformationBiStandardIntakeSchema::relationships(),
+                    static fn (array $relationship): bool => (
+                        $relationship['from_domain']
+                        ?? null
+                    ) === $fromDomain
                         && (
                             $relationship['to_domain']
                             ?? null
@@ -780,7 +722,7 @@ final class DataTransformationBiCanonicalRelationshipNavigator
 
         if ($matches === []) {
             throw new InvalidArgumentException(
-                "No existe una relación canónica "
+                'No existe una relación canónica '
                 ."{$fromDomain} -> {$toDomain}."
             );
         }
@@ -800,8 +742,7 @@ final class DataTransformationBiCanonicalRelationshipNavigator
         string $toField
     ): void {
         $identity =
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys()[$toDomain]
+            DataTransformationBiStandardIntakeSchema::identityKeys()[$toDomain]
             ?? [];
 
         if (
@@ -848,18 +789,17 @@ final class DataTransformationBiCanonicalRelationshipNavigator
     }
 
     /**
-     * @param array<string,mixed> $resolved
+     * @param  array<string,mixed>  $resolved
      */
     private function hasUsableDataset(
         array $resolved
     ): bool {
-        return (
+        return
             ($resolved['available'] ?? false)
             === true
             && is_array(
                 $resolved['dataset']
                 ?? null
-            )
-        );
+            );
     }
 }

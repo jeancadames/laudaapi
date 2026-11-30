@@ -6,10 +6,10 @@ use Illuminate\Encryption\Encrypter;
 use InvalidArgumentException;
 use Throwable;
 
-/** Versioned contract shared by the hub and the four Business receivers. */
+/** Versioned contract shared by the hub and Business receivers. */
 final class IdentityToken
 {
-    public const SERVICES = ['ecf', 'pos', 'bys', 'cumplimiento'];
+    public const SERVICES = ['ecf', 'pos', 'bys', 'cumplimiento', 'social', 'crm', 'tesoreria', 'rrhh', 'asistente'];
 
     public function __construct(private readonly string $secret)
     {
@@ -70,7 +70,7 @@ final class IdentityToken
 
     private function cipher(string $purpose): Encrypter
     {
-        if (! in_array($purpose, ['link-request', 'link-proof', 'link-activation', 'link-ready', 'launch'], true)) {
+        if (! in_array($purpose, ['link-request', 'link-proof', 'link-activation', 'link-ready', 'launch', 'treasury-company-pair', 'social-access', 'social-lead-dispatch', 'social-lead-intake', 'crm-access', 'rrhh-access', 'asistente-access', 'assist-stock-send', 'assist-stock-read'], true)) {
             throw new InvalidArgumentException('Propósito de identidad inválido.');
         }
 

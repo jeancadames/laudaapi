@@ -36,20 +36,15 @@ class DataTransformationBiIntakeBatchDomain extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_intake_batch_id' =>
-                'integer',
+            'data_transformation_bi_intake_batch_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'source_row_count' =>
-                'integer',
+            'source_row_count' => 'integer',
 
-            'staged_row_count' =>
-                'integer',
+            'staged_row_count' => 'integer',
 
-            'rejected_row_count' =>
-                'integer',
+            'rejected_row_count' => 'integer',
         ];
     }
 

@@ -23,10 +23,10 @@ final class DataBiInformationRequestDraftService
         array $submitted,
         int $expectedVersion
     ): DataBiInformationRequest {
-        if (!$actor->exists || (int) $actor->getKey() <= 0 || (string) $actor->role !== 'admin') {
+        if (! $actor->exists || (int) $actor->getKey() <= 0 || (string) $actor->role !== 'admin') {
             throw ValidationException::withMessages(['actor' => 'Se requiere Admin LAUDA autorizado.']);
         }
-        if (!$request->exists || (int) $request->company_id <= 0
+        if (! $request->exists || (int) $request->company_id <= 0
             || (string) $request->capability_key !== 'data_transformation_bi') {
             throw ValidationException::withMessages(['implementation_request' => 'Solicitud BI inválida.']);
         }
@@ -40,7 +40,7 @@ final class DataBiInformationRequestDraftService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (!in_array((string) $locked->status, ['requested', 'under_lauda_review', 'definition_preparation'], true)) {
+            if (! in_array((string) $locked->status, ['requested', 'under_lauda_review', 'definition_preparation'], true)) {
                 throw ValidationException::withMessages(['implementation_request' => 'Estado incompatible con el borrador declarativo.']);
             }
             // Protección explícita de definiciones V1 legacy, incluida solicitud PROD #5.
@@ -78,6 +78,7 @@ final class DataBiInformationRequestDraftService
             if ($decision['action'] === 'unchanged') {
                 return $latest;
             }
+
             return DataBiInformationRequest::query()->create([
                 'transformation_implementation_request_id' => (int) $locked->getKey(),
                 'company_id' => (int) $locked->company_id,

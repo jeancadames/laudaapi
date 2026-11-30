@@ -31,7 +31,7 @@ class ErrorLogService
     {
         $level = $extra['level'] ?? 'error';
 
-        if (!in_array($level, $this->persistLevels, true)) {
+        if (! in_array($level, $this->persistLevels, true)) {
             return null;
         }
 
@@ -83,7 +83,7 @@ class ErrorLogService
          * - En CLI puede no existir un request HTTP real.
          */
         $req = null;
-        if (!app()->runningInConsole() && app()->bound('request')) {
+        if (! app()->runningInConsole() && app()->bound('request')) {
             $req = app('request');
         }
 
@@ -201,17 +201,20 @@ class ErrorLogService
 
             if (in_array($key, $deny, true)) {
                 $out[$k] = '[filtered]';
+
                 continue;
             }
 
             // Reduce objetos/arrays enormes
             if (is_array($v)) {
                 $out[$k] = array_slice($v, 0, 50, true);
+
                 continue;
             }
 
             if (is_string($v) && strlen($v) > 5000) {
-                $out[$k] = substr($v, 0, 5000) . '…';
+                $out[$k] = substr($v, 0, 5000).'…';
+
                 continue;
             }
 

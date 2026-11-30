@@ -30,22 +30,22 @@ class TenantObligation extends Model
     ];
 
     protected $casts = [
-        'enabled'        => 'boolean',
-        'starts_on'      => 'date',
-        'ends_on'        => 'date',
+        'enabled' => 'boolean',
+        'starts_on' => 'date',
+        'ends_on' => 'date',
         'last_synced_at' => 'datetime',
-        'overrides'      => 'array',
-        'reminders'      => 'array',
-        'meta'           => 'array',
-        'deleted_at'     => 'datetime',
+        'overrides' => 'array',
+        'reminders' => 'array',
+        'meta' => 'array',
+        'deleted_at' => 'datetime',
     ];
 
     // ✅ Defaults (evita nulls raros)
     protected $attributes = [
-        'enabled'   => true,
+        'enabled' => true,
         'overrides' => '[]',
         'reminders' => '[]',
-        'meta'      => '[]',
+        'meta' => '[]',
     ];
 
     protected static function booted(): void

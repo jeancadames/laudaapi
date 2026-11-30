@@ -29,15 +29,13 @@ class TransformationImplementationCapabilitySubscriptionService
 
         if ($capabilityKey === '') {
             throw ValidationException::withMessages([
-                'capability_key' =>
-                    'capability_key es obligatorio.',
+                'capability_key' => 'capability_key es obligatorio.',
             ]);
         }
 
         if (! $service->active) {
             throw ValidationException::withMessages([
-                'service' =>
-                    'No se puede mapear una capacidad '
+                'service' => 'No se puede mapear una capacidad '
                     .'a un Service inactivo.',
             ]);
         }
@@ -53,30 +51,24 @@ class TransformationImplementationCapabilitySubscriptionService
         return TransformationImplementationCapabilityServiceMapping::query()
             ->updateOrCreate(
                 [
-                    'capability_key' =>
-                        $capabilityKey,
+                    'capability_key' => $capabilityKey,
                 ],
                 [
-                    'capability_label' =>
-                        $capabilityLabel !== null
+                    'capability_label' => $capabilityLabel !== null
                             ? trim(
                                 $capabilityLabel
                             )
                             : $existing?->capability_label,
-                    'service_id' =>
-                        $service->id,
+                    'service_id' => $service->id,
                     'active' => true,
-                    'internal_notes' =>
-                        $internalNotes !== null
+                    'internal_notes' => $internalNotes !== null
                             ? trim(
                                 $internalNotes
                             )
                             : $existing?->internal_notes,
-                    'created_by_user_id' =>
-                        $existing?->created_by_user_id
+                    'created_by_user_id' => $existing?->created_by_user_id
                         ?? $userId,
-                    'updated_by_user_id' =>
-                        $userId,
+                    'updated_by_user_id' => $userId,
                 ]
             );
     }
@@ -96,8 +88,7 @@ class TransformationImplementationCapabilitySubscriptionService
             || ! $goLive->went_live_at
         ) {
             throw ValidationException::withMessages([
-                'go_live' =>
-                    'Solo una capacidad con Go-Live LIVE '
+                'go_live' => 'Solo una capacidad con Go-Live LIVE '
                     .'puede activar un SubscriptionItem.',
             ]);
         }
@@ -108,8 +99,7 @@ class TransformationImplementationCapabilitySubscriptionService
             !== (int) $goLive->id
         ) {
             throw ValidationException::withMessages([
-                'subscription_activation' =>
-                    'La activación de suscripción debe '
+                'subscription_activation' => 'La activación de suscripción debe '
                     .'pertenecer al mismo Go-Live.',
             ]);
         }
@@ -133,8 +123,7 @@ class TransformationImplementationCapabilitySubscriptionService
 
         if ($capabilityKey === '') {
             throw ValidationException::withMessages([
-                'capability_key' =>
-                    'La capacidad del Go-Live no tiene '
+                'capability_key' => 'La capacidad del Go-Live no tiene '
                     .'capability_key.',
             ]);
         }
@@ -154,8 +143,7 @@ class TransformationImplementationCapabilitySubscriptionService
 
         if (! $mapping) {
             throw ValidationException::withMessages([
-                'mapping' =>
-                    'No existe un mapping activo '
+                'mapping' => 'No existe un mapping activo '
                     .'capability_key → Service para '
                     .'esta capacidad.',
             ]);
@@ -168,8 +156,7 @@ class TransformationImplementationCapabilitySubscriptionService
             || ! $service->active
         ) {
             throw ValidationException::withMessages([
-                'service' =>
-                    'El Service mapeado no existe '
+                'service' => 'El Service mapeado no existe '
                     .'o está inactivo.',
             ]);
         }
@@ -189,8 +176,7 @@ class TransformationImplementationCapabilitySubscriptionService
             || ! $company
         ) {
             throw ValidationException::withMessages([
-                'identity' =>
-                    'R2-I no tiene Subscriber/Company '
+                'identity' => 'R2-I no tiene Subscriber/Company '
                     .'válidos para esta activación.',
             ]);
         }
@@ -211,8 +197,7 @@ class TransformationImplementationCapabilitySubscriptionService
 
         if (! $subscription) {
             throw ValidationException::withMessages([
-                'subscription' =>
-                    'La Subscription vinculada por R2-I '
+                'subscription' => 'La Subscription vinculada por R2-I '
                     .'debe permanecer active.',
             ]);
         }
@@ -224,8 +209,7 @@ class TransformationImplementationCapabilitySubscriptionService
             )
         ) {
             throw ValidationException::withMessages([
-                'subscription' =>
-                    'La Subscription no puede iniciar '
+                'subscription' => 'La Subscription no puede iniciar '
                     .'después del Go-Live que activa '
                     .'esta capacidad.',
             ]);
@@ -276,8 +260,7 @@ class TransformationImplementationCapabilitySubscriptionService
 
             if (! $subscription) {
                 throw ValidationException::withMessages([
-                    'subscription' =>
-                        'La Subscription vinculada por '
+                    'subscription' => 'La Subscription vinculada por '
                         .'R2-I debe permanecer active '
                         .'durante R2-J.',
                 ]);
@@ -306,17 +289,12 @@ class TransformationImplementationCapabilitySubscriptionService
                 $userId,
                 $goLive->went_live_at,
                 [
-                    'activation_mode' =>
-                        'post_go_live',
-                    'capability_key' =>
-                        $capabilityKey,
-                    'mapping_id' =>
-                        (int) $mapping->id,
-                    'go_live_id' =>
-                        (int) $goLive->id,
-                    'went_live_at' =>
-                        $goLive->went_live_at
-                            ?->toIso8601String(),
+                    'activation_mode' => 'post_go_live',
+                    'capability_key' => $capabilityKey,
+                    'mapping_id' => (int) $mapping->id,
+                    'go_live_id' => (int) $goLive->id,
+                    'went_live_at' => $goLive->went_live_at
+                        ?->toIso8601String(),
                 ]
             );
 
@@ -336,26 +314,16 @@ class TransformationImplementationCapabilitySubscriptionService
 
             return TransformationImplementationSubscriptionItemActivation::query()
                 ->create([
-                    'transformation_implementation_capability_go_live_id' =>
-                        $goLive->id,
-                    'transformation_implementation_subscription_activation_id' =>
-                        $subscriptionActivation->id,
-                    'transformation_implementation_capability_service_mapping_id' =>
-                        $mapping->id,
-                    'service_id' =>
-                        $service->id,
-                    'subscription_item_id' =>
-                        $item->id,
-                    'activation_type' =>
-                        $activationType,
-                    'status' =>
-                        TransformationImplementationSubscriptionItemActivation::STATUS_ACTIVE,
-                    'price_snapshot' =>
-                        $central['pricing'],
-                    'activated_at' =>
-                        now(),
-                    'created_by_user_id' =>
-                        $userId,
+                    'transformation_implementation_capability_go_live_id' => $goLive->id,
+                    'transformation_implementation_subscription_activation_id' => $subscriptionActivation->id,
+                    'transformation_implementation_capability_service_mapping_id' => $mapping->id,
+                    'service_id' => $service->id,
+                    'subscription_item_id' => $item->id,
+                    'activation_type' => $activationType,
+                    'status' => TransformationImplementationSubscriptionItemActivation::STATUS_ACTIVE,
+                    'price_snapshot' => $central['pricing'],
+                    'activated_at' => now(),
+                    'created_by_user_id' => $userId,
                 ]);
         }, 3);
     }

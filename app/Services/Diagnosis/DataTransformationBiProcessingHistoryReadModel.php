@@ -90,21 +90,16 @@ final class DataTransformationBiProcessingHistoryReadModel
         if ($batches->isEmpty()) {
             return [
                 'summary' => [
-                    'total_batches' =>
-                        $totalBatches,
+                    'total_batches' => $totalBatches,
 
-                    'total_runs' =>
-                        0,
+                    'total_runs' => 0,
 
-                    'shown_batches' =>
-                        0,
+                    'shown_batches' => 0,
 
-                    'has_more' =>
-                        false,
+                    'has_more' => false,
                 ],
 
-                'entries' =>
-                    [],
+                'entries' => [],
             ];
         }
 
@@ -112,8 +107,7 @@ final class DataTransformationBiProcessingHistoryReadModel
             $batches
                 ->pluck('id')
                 ->map(
-                    static fn ($id): int =>
-                        (int) $id
+                    static fn ($id): int => (int) $id
                 )
                 ->all();
 
@@ -206,151 +200,118 @@ final class DataTransformationBiProcessingHistoryReadModel
                                             );
 
                                         return [
-                                            'run_id' =>
-                                                (int) $run->id,
+                                            'run_id' => (int) $run->id,
 
-                                            'status' =>
-                                                (string) $run->status,
+                                            'status' => (string) $run->status,
 
-                                            'definition_version' =>
-                                                $run->definition_version !== null
+                                            'definition_version' => $run->definition_version !== null
                                                     ? (int) $run->definition_version
                                                     : null,
 
-                                            'schema_version' =>
-                                                (int) $run->schema_version,
+                                            'schema_version' => (int) $run->schema_version,
 
-                                            'profiling_version' =>
-                                                (int) $run->profiling_version,
+                                            'profiling_version' => (int) $run->profiling_version,
 
-                                            'normalization_version' =>
-                                                (int) $run->normalization_version,
+                                            'normalization_version' => (int) $run->normalization_version,
 
-                                            'source_row_count' =>
-                                                max(
-                                                    0,
-                                                    (int) $run
-                                                        ->source_row_count
-                                                ),
+                                            'source_row_count' => max(
+                                                0,
+                                                (int) $run
+                                                    ->source_row_count
+                                            ),
 
-                                            'profiled_row_count' =>
-                                                max(
-                                                    0,
-                                                    (int) $run
-                                                        ->profiled_row_count
-                                                ),
+                                            'profiled_row_count' => max(
+                                                0,
+                                                (int) $run
+                                                    ->profiled_row_count
+                                            ),
 
-                                            'normalized_row_count' =>
-                                                max(
-                                                    0,
-                                                    (int) $run
-                                                        ->normalized_row_count
-                                                ),
+                                            'normalized_row_count' => max(
+                                                0,
+                                                (int) $run
+                                                    ->normalized_row_count
+                                            ),
 
-                                            'issue_count' =>
-                                                $issueCount,
+                                            'issue_count' => $issueCount,
 
-                                            'blocking_issue_count' =>
-                                                $blockingCount,
+                                            'blocking_issue_count' => $blockingCount,
 
-                                            'warning_issue_count' =>
-                                                $warningCount,
+                                            'warning_issue_count' => $warningCount,
 
-                                            'informational_issue_count' =>
-                                                max(
-                                                    0,
-                                                    $issueCount
-                                                    - $blockingCount
-                                                    - $warningCount
-                                                ),
+                                            'informational_issue_count' => max(
+                                                0,
+                                                $issueCount
+                                                - $blockingCount
+                                                - $warningCount
+                                            ),
 
-                                            'started_at' =>
-                                                $run->started_at
-                                                    ?->toISOString(),
+                                            'started_at' => $run->started_at
+                                                ?->toISOString(),
 
-                                            'completed_at' =>
-                                                $run->completed_at
-                                                    ?->toISOString(),
+                                            'completed_at' => $run->completed_at
+                                                ?->toISOString(),
 
-                                            'failed_at' =>
-                                                $run->failed_at
-                                                    ?->toISOString(),
+                                            'failed_at' => $run->failed_at
+                                                ?->toISOString(),
 
-                                            'created_at' =>
-                                                $run->created_at
-                                                    ?->toISOString(),
+                                            'created_at' => $run->created_at
+                                                ?->toISOString(),
                                         ];
                                     }
                                 )
                                 ->all();
 
                         return [
-                            'batch_id' =>
-                                (int) $batch->id,
+                            'batch_id' => (int) $batch->id,
 
-                            'is_latest' =>
-                                $index === 0,
+                            'is_latest' => $index === 0,
 
-                            'status' =>
-                                (string) $batch->status,
+                            'status' => (string) $batch->status,
 
-                            'definition_version' =>
-                                $batch->definition_version !== null
+                            'definition_version' => $batch->definition_version !== null
                                     ? (int) $batch->definition_version
                                     : null,
 
-                            'schema_version' =>
-                                (int) $batch->schema_version,
+                            'schema_version' => (int) $batch->schema_version,
 
-                            'domain_count' =>
-                                max(
-                                    0,
-                                    (int) $batch->domain_count
-                                ),
+                            'domain_count' => max(
+                                0,
+                                (int) $batch->domain_count
+                            ),
 
-                            'source_row_count' =>
-                                max(
-                                    0,
-                                    (int) $batch->source_row_count
-                                ),
+                            'source_row_count' => max(
+                                0,
+                                (int) $batch->source_row_count
+                            ),
 
-                            'staged_row_count' =>
-                                max(
-                                    0,
-                                    (int) $batch->staged_row_count
-                                ),
+                            'staged_row_count' => max(
+                                0,
+                                (int) $batch->staged_row_count
+                            ),
 
-                            'rejected_row_count' =>
-                                max(
-                                    0,
-                                    (int) $batch->rejected_row_count
-                                ),
+                            'rejected_row_count' => max(
+                                0,
+                                (int) $batch->rejected_row_count
+                            ),
 
-                            'started_at' =>
-                                $batch->started_at
-                                    ?->toISOString(),
+                            'started_at' => $batch->started_at
+                                ?->toISOString(),
 
-                            'completed_at' =>
-                                $batch->completed_at
-                                    ?->toISOString(),
+                            'completed_at' => $batch->completed_at
+                                ?->toISOString(),
 
-                            'failed_at' =>
-                                $batch->failed_at
-                                    ?->toISOString(),
+                            'failed_at' => $batch->failed_at
+                                ?->toISOString(),
 
-                            'purged_at' =>
-                                $batch->purged_at
-                                    ?->toISOString(),
+                            'purged_at' => $batch->purged_at
+                                ?->toISOString(),
 
-                            'created_at' =>
-                                $batch->created_at
-                                    ?->toISOString(),
+                            'created_at' => $batch->created_at
+                                ?->toISOString(),
 
-                            'run_count' =>
-                                count($runs),
+                            'run_count' => count($runs),
 
-                            'runs' =>
-                                $runs,
+                            'runs' => $runs,
                         ];
                     }
                 )
@@ -358,22 +319,17 @@ final class DataTransformationBiProcessingHistoryReadModel
 
         return [
             'summary' => [
-                'total_batches' =>
-                    $totalBatches,
+                'total_batches' => $totalBatches,
 
-                'total_runs' =>
-                    $totalRuns,
+                'total_runs' => $totalRuns,
 
-                'shown_batches' =>
-                    count($entries),
+                'shown_batches' => count($entries),
 
-                'has_more' =>
-                    $totalBatches
+                'has_more' => $totalBatches
                     > count($entries),
             ],
 
-            'entries' =>
-                $entries,
+            'entries' => $entries,
         ];
     }
 
@@ -392,21 +348,16 @@ final class DataTransformationBiProcessingHistoryReadModel
     {
         return [
             'summary' => [
-                'total_batches' =>
-                    0,
+                'total_batches' => 0,
 
-                'total_runs' =>
-                    0,
+                'total_runs' => 0,
 
-                'shown_batches' =>
-                    0,
+                'shown_batches' => 0,
 
-                'has_more' =>
-                    false,
+                'has_more' => false,
             ],
 
-            'entries' =>
-                [],
+            'entries' => [],
         ];
     }
 }

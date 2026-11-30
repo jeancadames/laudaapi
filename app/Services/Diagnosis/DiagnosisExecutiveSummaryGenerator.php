@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 class DiagnosisExecutiveSummaryGenerator
 {
     /**
-     * Genera un borrador editable para revisión humana de LAUDA.
+     * Redacta las conclusiones a partir del cálculo oficial y del perfil declarado.
      *
      * No publica, no modifica scoring y no usa servicios externos.
      *
@@ -48,10 +48,8 @@ class DiagnosisExecutiveSummaryGenerator
         return [
             'summary' => $summary,
             'priorities' => $priorities,
-            'modality' =>
-                $result['recommended_modality'] ?? null,
-            'modality_label' =>
-                $result['recommended_modality_label'] ?? null,
+            'modality' => $result['recommended_modality'] ?? null,
+            'modality_label' => $result['recommended_modality_label'] ?? null,
         ];
     }
 
@@ -80,8 +78,7 @@ class DiagnosisExecutiveSummaryGenerator
 
         usort(
             $dimensions,
-            fn (array $a, array $b): int =>
-                $a['score'] <=> $b['score']
+            fn (array $a, array $b): int => $a['score'] <=> $b['score']
         );
 
         return $dimensions;
@@ -117,13 +114,12 @@ class DiagnosisExecutiveSummaryGenerator
 
         if ($gaps !== []) {
             $gapParts = array_map(
-                fn (array $gap): string =>
-                    sprintf(
-                        '%s (%s/100; %s)',
-                        $gap['label'],
-                        $this->number($gap['score']),
-                        $interpretation->classificationLabel($gap['score'])
-                    ),
+                fn (array $gap): string => sprintf(
+                    '%s (%s/100; %s)',
+                    $gap['label'],
+                    $this->number($gap['score']),
+                    $interpretation->classificationLabel($gap['score'])
+                ),
                 $gaps
             );
 
@@ -135,7 +131,7 @@ class DiagnosisExecutiveSummaryGenerator
 
         return trim(
             sprintf(
-                'El Diagnóstico LAUDA 360 ubica a la empresa en el nivel %s con una madurez digital de %s/100. %s%s La capacidad interna alcanza %s/100 (%s) y la urgencia %s/100 (%s). El Diagnóstico Inicial y el Informe Ampliado son gratuitos. La implementación y sus condiciones comerciales se definen en una fase posterior. La recomendación requiere revisión humana. '.DiagnosisInterpretation::DECLARATION_NOTICE,
+                'El Diagnóstico LAUDA 360 ubica a la empresa en el nivel %s con una madurez digital de %s/100. %s%s La capacidad interna alcanza %s/100 (%s) y la urgencia %s/100 (%s). El Diagnóstico Inicial y el Informe Ampliado son gratuitos. La implementación y sus condiciones comerciales se definen en una fase posterior. Puedes continuar después hacia la Ruta de Transformación. '.DiagnosisInterpretation::DECLARATION_NOTICE,
                 $maturityLevel,
                 $maturityScore,
                 $context,
@@ -162,7 +158,7 @@ class DiagnosisExecutiveSummaryGenerator
                 $gap['key'],
                 $gap['label'],
                 $gap['score']
-            ) . (new DiagnosisInterpretation)->evidenceText($gap['evidence']);
+            ).(new DiagnosisInterpretation)->evidenceText($gap['evidence']);
         }
 
         $businessPriority = $this->businessPriority(
@@ -182,7 +178,7 @@ class DiagnosisExecutiveSummaryGenerator
                 $gap['key'],
                 $gap['label'],
                 $gap['score']
-            ) . (new DiagnosisInterpretation)->evidenceText($gap['evidence']);
+            ).(new DiagnosisInterpretation)->evidenceText($gap['evidence']);
 
             if (! in_array(
                 $candidate,
@@ -217,7 +213,7 @@ class DiagnosisExecutiveSummaryGenerator
         }
 
         $normalized = Str::lower(
-            Str::ascii($key . ' ' . $label)
+            Str::ascii($key.' '.$label)
         );
 
         $prefix = sprintf(
@@ -231,61 +227,52 @@ class DiagnosisExecutiveSummaryGenerator
             Str::contains(
                 $normalized,
                 ['strategy', 'estrateg', 'leadership', 'lider']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'definir objetivos digitales, responsables, indicadores y una agenda de transformación vinculada al negocio.',
 
             Str::contains(
                 $normalized,
                 ['people', 'persona', 'culture', 'cultura']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'asignar responsables, desarrollar capacidades internas y formalizar la adopción de nuevos procesos y herramientas.',
 
             Str::contains(
                 $normalized,
                 ['presence', 'presencia', 'experience', 'experiencia']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'fortalecer los puntos de contacto digitales y asegurar una experiencia coherente para clientes y prospectos.',
 
             Str::contains(
                 $normalized,
                 ['commercial', 'comercial', 'client', 'cliente', 'sale', 'venta']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'estandarizar el ciclo comercial, seguimiento de oportunidades, cotización, conversión, postventa y trazabilidad del cliente.',
 
             Str::contains(
                 $normalized,
                 ['process', 'proceso', 'operation', 'operacion']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'documentar, estandarizar y digitalizar los procesos críticos antes de automatizarlos o integrarlos.',
 
             Str::contains(
                 $normalized,
                 ['technology', 'tecnolog', 'integration', 'integracion']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'evaluar integración y sistemas maestros según las respuestas; revisar si existen silos o reprocesos manuales.',
 
             Str::contains(
                 $normalized,
                 ['data', 'dato', 'intelligence', 'inteligencia']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'definir datos confiables, KPIs de gestión y tableros que permitan decisiones recurrentes basadas en evidencia.',
 
             Str::contains(
                 $normalized,
                 ['governance', 'gobierno', 'security', 'seguridad', 'control']
-            ) =>
-                $prefix .
+            ) => $prefix.
                 'formalizar accesos, respaldos, seguridad, controles, responsables y políticas mínimas de gobierno digital.',
 
-            default =>
-                $prefix .
+            default => $prefix.
                 'establecer un plan de mejora con responsables, entregables, indicadores y seguimiento periódico.',
         };
     }
@@ -320,15 +307,15 @@ class DiagnosisExecutiveSummaryGenerator
         $parts = [];
 
         if ($activity !== null) {
-            $parts[] = 'actividad ' . $activity;
+            $parts[] = 'actividad '.$activity;
         }
 
         if ($sector !== null) {
-            $parts[] = 'sector ' . $sector;
+            $parts[] = 'sector '.$sector;
         }
 
         if ($market !== null) {
-            $parts[] = 'mercado ' . $market;
+            $parts[] = 'mercado '.$market;
         }
 
         $description = trim(
@@ -343,13 +330,13 @@ class DiagnosisExecutiveSummaryGenerator
         }
 
         $sentence =
-            'El contexto comercial declarado corresponde a ' .
-            $this->joinSpanish($parts) .
+            'El contexto comercial declarado corresponde a '.
+            $this->joinSpanish($parts).
             '.';
 
         if ($description !== '') {
-            $sentence .= ' La actividad se describe como: ' .
-                $description . '.';
+            $sentence .= ' La actividad se describe como: '.
+                $description.'.';
         }
 
         return $sentence;
@@ -368,8 +355,7 @@ class DiagnosisExecutiveSummaryGenerator
             $operations = array_values(
                 array_filter(
                     array_map(
-                        fn (mixed $value): ?string =>
-                            is_string($value)
+                        fn (mixed $value): ?string => is_string($value)
                                 ? $this->profileLabel(
                                     'logistics_operation_types',
                                     $value
@@ -381,30 +367,26 @@ class DiagnosisExecutiveSummaryGenerator
             );
 
             $operationText = $operations !== []
-                ? ' con foco inicial en ' .
+                ? ' con foco inicial en '.
                     $this->joinSpanish($operations)
                 : '';
 
             return
-                'Alinear la transformación al flujo logístico de punta a punta: recepción, almacenamiento, inventario, preparación, empaque, despacho, transporte, entrega/POD, devoluciones y facturación/cobranza' .
-                $operationText .
+                'Alinear la transformación al flujo logístico de punta a punta: recepción, almacenamiento, inventario, preparación, empaque, despacho, transporte, entrega/POD, devoluciones y facturación/cobranza'.
+                $operationText.
                 '.';
         }
 
         if ($sector === 'transportation') {
-            return
-                'Digitalizar el ciclo operativo de transporte: planificación, asignación, ejecución, seguimiento, evidencia de entrega, incidencias, liquidación y facturación.';
+            return 'Digitalizar el ciclo operativo de transporte: planificación, asignación, ejecución, seguimiento, evidencia de entrega, incidencias, liquidación y facturación.';
         }
 
         return match ($activity) {
-            'goods' =>
-                'Conectar el ciclo de bienes: catálogo y precios, inventario, pedido, preparación, despacho, facturación, cobranza y análisis de rotación.',
+            'goods' => 'Conectar el ciclo de bienes: catálogo y precios, inventario, pedido, preparación, despacho, facturación, cobranza y análisis de rotación.',
 
-            'services' =>
-                'Conectar el ciclo de servicios: captación, cotización, agenda o proyecto, asignación de recursos, ejecución, facturación, cobranza, seguimiento y renovación.',
+            'services' => 'Conectar el ciclo de servicios: captación, cotización, agenda o proyecto, asignación de recursos, ejecución, facturación, cobranza, seguimiento y renovación.',
 
-            'mixed' =>
-                'Diseñar un flujo integrado para bienes y servicios, evitando que pedidos, inventario, ejecución del servicio, facturación y cobranza operen como procesos separados.',
+            'mixed' => 'Diseñar un flujo integrado para bienes y servicios, evitando que pedidos, inventario, ejecución del servicio, facturación y cobranza operen como procesos separados.',
 
             default => null,
         };
@@ -433,22 +415,14 @@ class DiagnosisExecutiveSummaryGenerator
         string $key
     ): string {
         $explicit = [
-            'strategy_leadership' =>
-                'Estrategia y liderazgo',
-            'people_culture' =>
-                'Personas y cultura',
-            'presence_experience' =>
-                'Presencia y experiencia digital',
-            'commercial_clients' =>
-                'Gestión comercial y clientes',
-            'processes_operations' =>
-                'Procesos y operación',
-            'technology_integration' =>
-                'Tecnología e integración',
-            'data_intelligence' =>
-                'Datos e inteligencia',
-            'governance_security_control' =>
-                'Gobierno, seguridad y control',
+            'strategy_leadership' => 'Estrategia y liderazgo',
+            'people_culture' => 'Personas y cultura',
+            'presence_experience' => 'Presencia y experiencia digital',
+            'commercial_clients' => 'Gestión comercial y clientes',
+            'processes_operations' => 'Procesos y operación',
+            'technology_integration' => 'Tecnología e integración',
+            'data_intelligence' => 'Datos e inteligencia',
+            'governance_security_control' => 'Gobierno, seguridad y control',
         ];
 
         $aliases = ['strategy' => 'strategy_leadership', 'people' => 'people_culture', 'presence' => 'presence_experience', 'commercial' => 'commercial_clients', 'operations' => 'processes_operations', 'technology' => 'technology_integration', 'data' => 'data_intelligence', 'governance' => 'governance_security_control'];
@@ -554,32 +528,29 @@ class DiagnosisExecutiveSummaryGenerator
     }
 
     /**
-     * @param array<int, string> $items
+     * @param  array<int, string>  $items
      */
     private function joinSpanish(array $items): string
     {
         $items = array_values(
             array_filter(
                 array_map(
-                    fn (string $item): string =>
-                        trim($item),
+                    fn (string $item): string => trim($item),
                     $items
                 ),
-                fn (string $item): bool =>
-                    $item !== ''
+                fn (string $item): bool => $item !== ''
             )
         );
 
         return match (count($items)) {
             0 => '',
             1 => $items[0],
-            2 => $items[0] . ' y ' . $items[1],
-            default =>
-                implode(
-                    ', ',
-                    array_slice($items, 0, -1)
-                ) .
-                ' y ' .
+            2 => $items[0].' y '.$items[1],
+            default => implode(
+                ', ',
+                array_slice($items, 0, -1)
+            ).
+                ' y '.
                 $items[array_key_last($items)],
         };
     }

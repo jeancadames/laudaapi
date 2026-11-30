@@ -5,11 +5,12 @@ namespace Tests\Unit\Diagnosis;
 use App\Models\DataTransformationBiEvaluation;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisSnapshotFoundationContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisSnapshotFoundationContractTest extends TestCase
 {
     private string $migration;
+
     private string $model;
+
     private string $evaluationService;
 
     protected function setUp(): void

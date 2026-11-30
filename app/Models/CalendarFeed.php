@@ -14,11 +14,11 @@ class CalendarFeed extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'enabled'          => 'boolean',
-        'expires_at'       => 'datetime',
-        'last_rotated_at'  => 'datetime',
+        'enabled' => 'boolean',
+        'expires_at' => 'datetime',
+        'last_rotated_at' => 'datetime',
         'last_accessed_at' => 'datetime',
-        'meta'             => 'array',
+        'meta' => 'array',
     ];
 
     public function company()

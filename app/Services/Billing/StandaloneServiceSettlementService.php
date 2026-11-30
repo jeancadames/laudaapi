@@ -11,6 +11,8 @@ use App\Models\Service;
 use App\Models\ServicePlan;
 use App\Models\StandaloneServiceSettlement;
 use App\Models\Subscriber;
+use App\Models\Subscription;
+use App\Models\SubscriptionItem;
 use App\Services\AuditService;
 use App\Services\Entitlements\CentralEntitlementActivationService;
 use Carbon\CarbonImmutable;
@@ -90,7 +92,7 @@ class StandaloneServiceSettlementService
             ]);
         }
 
-                if (
+        if (
             $servicePlan
             && (
                 ! $servicePlan->active
@@ -106,7 +108,7 @@ class StandaloneServiceSettlementService
             ]);
         }
 
-return DB::transaction(function () use (
+        return DB::transaction(function () use (
             $requestRow,
             $subscriber,
             $company,
@@ -180,73 +182,42 @@ return DB::transaction(function () use (
 
             return StandaloneServiceSettlement::query()
                 ->create([
-                    'activation_request_service_id' =>
-                        $requestRow->id,
-                    'activation_request_id' =>
-                        $requestRow->activation_request_id,
-                    'subscriber_id' =>
-                        $subscriber->id,
-                    'company_id' =>
-                        $company->id,
-                    'service_id' =>
-                        $service->id,
-                    'service_plan_id' =>
-                        $servicePlan?->id,
-                    'invoice_id' =>
-                        $invoice->id,
-                    'invoice_item_id' =>
-                        $invoiceItem->id,
-                    'subscription_id' =>
-                        null,
-                    'subscription_item_id' =>
-                        null,
-                    'status' =>
-                        StandaloneServiceSettlement::STATUS_PENDING_PAYMENT,
-                    'billing_cycle' =>
-                        $billingCycle,
-                    'currency' =>
-                        $currency,
-                    'amount_due' =>
-                        $amountDue,
-                    'amount_paid' =>
-                        round(
-                            (float) $invoice->amount_paid,
-                            2
-                        ),
-                    'settled_at' =>
-                        null,
-                    'activated_at' =>
-                        null,
-                    'revoked_at' =>
-                        null,
-                    'failure_reason' =>
-                        null,
+                    'activation_request_service_id' => $requestRow->id,
+                    'activation_request_id' => $requestRow->activation_request_id,
+                    'subscriber_id' => $subscriber->id,
+                    'company_id' => $company->id,
+                    'service_id' => $service->id,
+                    'service_plan_id' => $servicePlan?->id,
+                    'invoice_id' => $invoice->id,
+                    'invoice_item_id' => $invoiceItem->id,
+                    'subscription_id' => null,
+                    'subscription_item_id' => null,
+                    'status' => StandaloneServiceSettlement::STATUS_PENDING_PAYMENT,
+                    'billing_cycle' => $billingCycle,
+                    'currency' => $currency,
+                    'amount_due' => $amountDue,
+                    'amount_paid' => round(
+                        (float) $invoice->amount_paid,
+                        2
+                    ),
+                    'settled_at' => null,
+                    'activated_at' => null,
+                    'revoked_at' => null,
+                    'failure_reason' => null,
                     'evidence_snapshot' => [
-                        'source' =>
-                            'standalone_checkout',
-                        'activation_request_service_id' =>
-                            (int) $requestRow->id,
-                        'activation_request_id' =>
-                            (int) $requestRow
-                                ->activation_request_id,
-                        'service_id' =>
-                            (int) $service->id,
-                        'service_plan_id' =>
-                            $servicePlan?->id,
-                        'invoice_id' =>
-                            (int) $invoice->id,
-                        'invoice_item_id' =>
-                            (int) $invoiceItem->id,
-                        'billing_cycle' =>
-                            $billingCycle,
-                        'currency' =>
-                            $currency,
-                        'amount_due' =>
-                            $amountDue,
-                        'price_snapshot' =>
-                            $priceSnapshot,
-                        'registered_at' =>
-                            now()->toISOString(),
+                    'source' => 'standalone_checkout',
+                    'activation_request_service_id' => (int) $requestRow->id,
+                    'activation_request_id' => (int) $requestRow
+                        ->activation_request_id,
+                    'service_id' => (int) $service->id,
+                    'service_plan_id' => $servicePlan?->id,
+                    'invoice_id' => (int) $invoice->id,
+                    'invoice_item_id' => (int) $invoiceItem->id,
+                    'billing_cycle' => $billingCycle,
+                    'currency' => $currency,
+                    'amount_due' => $amountDue,
+                    'price_snapshot' => $priceSnapshot,
+                    'registered_at' => now()->toISOString(),
                     ],
                 ]);
         }, 3);
@@ -509,26 +480,17 @@ return DB::transaction(function () use (
                 $locked->billing_cycle,
                 $paidAt,
                 [
-                    'standalone_settlement_id' =>
-                        (int) $locked->id,
-                    'activation_request_service_id' =>
-                        (int) $requestRow->id,
-                    'activation_request_id' =>
-                        (int) $locked->activation_request_id,
-                    'invoice_id' =>
-                        (int) $invoice->id,
-                    'invoice_item_id' =>
-                        (int) $invoiceItem->id,
-                    'service_plan_id' =>
-                        $locked->service_plan_id !== null
+                    'standalone_settlement_id' => (int) $locked->id,
+                    'activation_request_service_id' => (int) $requestRow->id,
+                    'activation_request_id' => (int) $locked->activation_request_id,
+                    'invoice_id' => (int) $invoice->id,
+                    'invoice_item_id' => (int) $invoiceItem->id,
+                    'service_plan_id' => $locked->service_plan_id !== null
                             ? (int) $locked->service_plan_id
                             : null,
-                    'billing_cycle' =>
-                        (string) $locked->billing_cycle,
-                    'invoice_status' =>
-                        (string) $invoice->status,
-                    'invoice_amount_paid' =>
-                        $invoicePaid,
+                    'billing_cycle' => (string) $locked->billing_cycle,
+                    'invoice_status' => (string) $invoice->status,
+                    'invoice_amount_paid' => $invoicePaid,
                 ]
             );
 
@@ -552,24 +514,15 @@ return DB::transaction(function () use (
             $meta = array_merge(
                 $meta,
                 [
-                    'activation_mode' =>
-                        'billed',
-                    'payment_required' =>
-                        true,
-                    'entitlement_granted' =>
-                        true,
-                    'standalone_settlement_id' =>
-                        (int) $locked->id,
-                    'invoice_id' =>
-                        (int) $invoice->id,
-                    'invoice_item_id' =>
-                        (int) $invoiceItem->id,
-                    'subscription_id' =>
-                        (int) $subscription->id,
-                    'subscription_item_id' =>
-                        (int) $item->id,
-                    'activated_at' =>
-                        now()->toISOString(),
+                    'activation_mode' => 'billed',
+                    'payment_required' => true,
+                    'entitlement_granted' => true,
+                    'standalone_settlement_id' => (int) $locked->id,
+                    'invoice_id' => (int) $invoice->id,
+                    'invoice_item_id' => (int) $invoiceItem->id,
+                    'subscription_id' => (int) $subscription->id,
+                    'subscription_item_id' => (int) $item->id,
+                    'activated_at' => now()->toISOString(),
                 ]
             );
 
@@ -581,15 +534,12 @@ return DB::transaction(function () use (
                     $requestRow->id
                 )
                 ->update([
-                    'status' =>
-                        'active',
-                    'meta' =>
-                        json_encode(
-                            $meta,
-                            JSON_UNESCAPED_SLASHES
-                        ),
-                    'updated_at' =>
-                        now(),
+                    'status' => 'active',
+                    'meta' => json_encode(
+                        $meta,
+                        JSON_UNESCAPED_SLASHES
+                    ),
+                    'updated_at' => now(),
                 ]);
 
             $paymentIds = Payment::query()
@@ -615,77 +565,47 @@ return DB::transaction(function () use (
             }
 
             $evidence['settlement'] = [
-                'invoice_status' =>
-                    (string) $invoice->status,
-                'invoice_total' =>
-                    $invoiceTotal,
-                'invoice_amount_paid' =>
-                    $invoicePaid,
-                'payment_ids' =>
-                    $paymentIds,
-                'fully_paid_at' =>
-                    $paidAt->toIso8601String(),
-                'subscription_id' =>
-                    (int) $subscription->id,
-                'subscription_item_id' =>
-                    (int) $item->id,
-                'item_activation' =>
-                    $activation['item_activation'],
-                'subscription_created' =>
-                    $activation['subscription_created'],
+                'invoice_status' => (string) $invoice->status,
+                'invoice_total' => $invoiceTotal,
+                'invoice_amount_paid' => $invoicePaid,
+                'payment_ids' => $paymentIds,
+                'fully_paid_at' => $paidAt->toIso8601String(),
+                'subscription_id' => (int) $subscription->id,
+                'subscription_item_id' => (int) $item->id,
+                'item_activation' => $activation['item_activation'],
+                'subscription_created' => $activation['subscription_created'],
             ];
 
             $locked->forceFill([
-                'subscription_id' =>
-                    $subscription->id,
-                'subscription_item_id' =>
-                    $item->id,
-                'status' =>
-                    StandaloneServiceSettlement::STATUS_ACTIVATED,
-                'amount_paid' =>
-                    $invoicePaid,
-                'settled_at' =>
-                    $paidAt,
-                'activated_at' =>
-                    now(),
-                'revoked_at' =>
-                    null,
-                'failure_reason' =>
-                    null,
-                'evidence_snapshot' =>
-                    $evidence,
+                'subscription_id' => $subscription->id,
+                'subscription_item_id' => $item->id,
+                'status' => StandaloneServiceSettlement::STATUS_ACTIVATED,
+                'amount_paid' => $invoicePaid,
+                'settled_at' => $paidAt,
+                'activated_at' => now(),
+                'revoked_at' => null,
+                'failure_reason' => null,
+                'evidence_snapshot' => $evidence,
             ])->save();
 
             AuditService::log(
                 'standalone_service_entitlement_activated',
                 $service,
                 [
-                    'standalone_settlement_id' =>
-                        (int) $locked->id,
-                    'activation_request_id' =>
-                        (int) $locked->activation_request_id,
-                    'activation_request_service_id' =>
-                        (int) $requestRow->id,
-                    'subscriber_id' =>
-                        (int) $subscriber->id,
-                    'company_id' =>
-                        (int) $company->id,
-                    'service_id' =>
-                        (int) $service->id,
-                    'invoice_id' =>
-                        (int) $invoice->id,
-                    'invoice_item_id' =>
-                        (int) $invoiceItem->id,
-                    'subscription_id' =>
-                        (int) $subscription->id,
-                    'subscription_item_id' =>
-                        (int) $item->id,
-                    'source' =>
-                        CentralEntitlementActivationService::SOURCE_STANDALONE_SETTLEMENT,
+                    'standalone_settlement_id' => (int) $locked->id,
+                    'activation_request_id' => (int) $locked->activation_request_id,
+                    'activation_request_service_id' => (int) $requestRow->id,
+                    'subscriber_id' => (int) $subscriber->id,
+                    'company_id' => (int) $company->id,
+                    'service_id' => (int) $service->id,
+                    'invoice_id' => (int) $invoice->id,
+                    'invoice_item_id' => (int) $invoiceItem->id,
+                    'subscription_id' => (int) $subscription->id,
+                    'subscription_item_id' => (int) $item->id,
+                    'source' => CentralEntitlementActivationService::SOURCE_STANDALONE_SETTLEMENT,
                 ],
                 [
-                    'user_id' =>
-                        $userId,
+                    'user_id' => $userId,
                 ]
             );
 
@@ -764,12 +684,12 @@ return DB::transaction(function () use (
                 ]);
             }
 
-            $subscription = \App\Models\Subscription::query()
+            $subscription = Subscription::query()
                 ->findOrFail(
                     $locked->subscription_id
                 );
 
-            $item = \App\Models\SubscriptionItem::query()
+            $item = SubscriptionItem::query()
                 ->findOrFail(
                     $locked->subscription_item_id
                 );
@@ -802,25 +722,17 @@ return DB::transaction(function () use (
                 CentralEntitlementActivationService::SOURCE_STANDALONE_SETTLEMENT,
                 $userId,
                 [
-                    'standalone_settlement_id' =>
-                        (int) $locked->id,
-                    'activation_request_service_id' =>
-                        (int) $requestRow->id,
-                    'activation_request_id' =>
-                        (int) $locked->activation_request_id,
-                    'invoice_id' =>
-                        (int) $invoice->id,
-                    'invoice_item_id' =>
-                        (int) $locked->invoice_item_id,
-                    'invoice_status' =>
-                        (string) $invoice->status,
-                    'invoice_amount_paid' =>
-                        round(
-                            (float) $invoice->amount_paid,
-                            2
-                        ),
-                    'reason' =>
-                        $reason,
+                    'standalone_settlement_id' => (int) $locked->id,
+                    'activation_request_service_id' => (int) $requestRow->id,
+                    'activation_request_id' => (int) $locked->activation_request_id,
+                    'invoice_id' => (int) $invoice->id,
+                    'invoice_item_id' => (int) $locked->invoice_item_id,
+                    'invoice_status' => (string) $invoice->status,
+                    'invoice_amount_paid' => round(
+                        (float) $invoice->amount_paid,
+                        2
+                    ),
+                    'reason' => $reason,
                 ]
             );
 
@@ -840,18 +752,12 @@ return DB::transaction(function () use (
             $requestMeta = array_merge(
                 $requestMeta,
                 [
-                    'entitlement_granted' =>
-                        false,
-                    'standalone_settlement_id' =>
-                        (int) $locked->id,
-                    'subscription_id' =>
-                        (int) $subscription->id,
-                    'subscription_item_id' =>
-                        (int) $item->id,
-                    'revocation_reason' =>
-                        $reason,
-                    'revoked_at' =>
-                        now()->toISOString(),
+                    'entitlement_granted' => false,
+                    'standalone_settlement_id' => (int) $locked->id,
+                    'subscription_id' => (int) $subscription->id,
+                    'subscription_item_id' => (int) $item->id,
+                    'revocation_reason' => $reason,
+                    'revoked_at' => now()->toISOString(),
                 ]
             );
 
@@ -863,15 +769,12 @@ return DB::transaction(function () use (
                     $requestRow->id
                 )
                 ->update([
-                    'status' =>
-                        'cancelled',
-                    'meta' =>
-                        json_encode(
-                            $requestMeta,
-                            JSON_UNESCAPED_SLASHES
-                        ),
-                    'updated_at' =>
-                        now(),
+                    'status' => 'cancelled',
+                    'meta' => json_encode(
+                        $requestMeta,
+                        JSON_UNESCAPED_SLASHES
+                    ),
+                    'updated_at' => now(),
                 ]);
 
             $evidence = $locked->evidence_snapshot;
@@ -888,30 +791,21 @@ return DB::transaction(function () use (
             }
 
             $history[] = [
-                'reason' =>
-                    $reason,
-                'invoice_id' =>
-                    (int) $invoice->id,
-                'invoice_status' =>
-                    (string) $invoice->status,
-                'invoice_total' =>
-                    round(
-                        (float) $invoice->total,
-                        2
-                    ),
-                'invoice_amount_paid' =>
-                    round(
-                        (float) $invoice->amount_paid,
-                        2
-                    ),
-                'subscription_id' =>
-                    (int) $subscription->id,
-                'subscription_item_id' =>
-                    (int) $item->id,
-                'item_revocation' =>
-                    $revocation['item_revocation'],
-                'revoked_at' =>
-                    now()->toISOString(),
+                'reason' => $reason,
+                'invoice_id' => (int) $invoice->id,
+                'invoice_status' => (string) $invoice->status,
+                'invoice_total' => round(
+                    (float) $invoice->total,
+                    2
+                ),
+                'invoice_amount_paid' => round(
+                    (float) $invoice->amount_paid,
+                    2
+                ),
+                'subscription_id' => (int) $subscription->id,
+                'subscription_item_id' => (int) $item->id,
+                'item_revocation' => $revocation['item_revocation'],
+                'revoked_at' => now()->toISOString(),
             ];
 
             $evidence['revocations'] = $history;
@@ -919,19 +813,14 @@ return DB::transaction(function () use (
                 end($history);
 
             $locked->forceFill([
-                'status' =>
-                    StandaloneServiceSettlement::STATUS_REVOKED,
-                'amount_paid' =>
-                    round(
-                        (float) $invoice->amount_paid,
-                        2
-                    ),
-                'revoked_at' =>
-                    now(),
-                'failure_reason' =>
-                    null,
-                'evidence_snapshot' =>
-                    $evidence,
+                'status' => StandaloneServiceSettlement::STATUS_REVOKED,
+                'amount_paid' => round(
+                    (float) $invoice->amount_paid,
+                    2
+                ),
+                'revoked_at' => now(),
+                'failure_reason' => null,
+                'evidence_snapshot' => $evidence,
             ])->save();
 
             $service = Service::query()
@@ -943,39 +832,25 @@ return DB::transaction(function () use (
                 'standalone_service_entitlement_revoked',
                 $service,
                 [
-                    'standalone_settlement_id' =>
-                        (int) $locked->id,
-                    'activation_request_id' =>
-                        (int) $locked->activation_request_id,
-                    'activation_request_service_id' =>
-                        (int) $requestRow->id,
-                    'subscriber_id' =>
-                        (int) $locked->subscriber_id,
-                    'company_id' =>
-                        (int) $locked->company_id,
-                    'service_id' =>
-                        (int) $locked->service_id,
-                    'invoice_id' =>
-                        (int) $invoice->id,
-                    'subscription_id' =>
-                        (int) $subscription->id,
-                    'subscription_item_id' =>
-                        (int) $item->id,
-                    'invoice_status' =>
-                        (string) $invoice->status,
-                    'invoice_amount_paid' =>
-                        round(
-                            (float) $invoice->amount_paid,
-                            2
-                        ),
-                    'reason' =>
-                        $reason,
-                    'source' =>
-                        CentralEntitlementActivationService::SOURCE_STANDALONE_SETTLEMENT,
+                    'standalone_settlement_id' => (int) $locked->id,
+                    'activation_request_id' => (int) $locked->activation_request_id,
+                    'activation_request_service_id' => (int) $requestRow->id,
+                    'subscriber_id' => (int) $locked->subscriber_id,
+                    'company_id' => (int) $locked->company_id,
+                    'service_id' => (int) $locked->service_id,
+                    'invoice_id' => (int) $invoice->id,
+                    'subscription_id' => (int) $subscription->id,
+                    'subscription_item_id' => (int) $item->id,
+                    'invoice_status' => (string) $invoice->status,
+                    'invoice_amount_paid' => round(
+                        (float) $invoice->amount_paid,
+                        2
+                    ),
+                    'reason' => $reason,
+                    'source' => CentralEntitlementActivationService::SOURCE_STANDALONE_SETTLEMENT,
                 ],
                 [
-                    'user_id' =>
-                        $userId,
+                    'user_id' => $userId,
                 ]
             );
 
@@ -1013,12 +888,11 @@ return DB::transaction(function () use (
             ->map(
                 fn (
                     StandaloneServiceSettlement $settlement
-                ): StandaloneServiceSettlement =>
-                    $this->revoke(
-                        $settlement,
-                        $userId,
-                        $reason
-                    )
+                ): StandaloneServiceSettlement => $this->revoke(
+                    $settlement,
+                    $userId,
+                    $reason
+                )
             )
             ->all();
     }
@@ -1061,46 +935,32 @@ return DB::transaction(function () use (
                 $evidence[
                     'last_post_reconciliation_revocation_failure'
                 ] = [
-                    'invoice_id' =>
-                        (int) $invoice->id,
-                    'invoice_status' =>
-                        (string) $invoice->status,
-                    'invoice_amount_paid' =>
-                        round(
-                            (float) $invoice->amount_paid,
-                            2
-                        ),
-                    'exception' =>
-                        get_class($exception),
-                    'message' =>
-                        $message,
-                    'failed_at' =>
-                        now()->toISOString(),
-                    'retryable' =>
-                        true,
+                    'invoice_id' => (int) $invoice->id,
+                    'invoice_status' => (string) $invoice->status,
+                    'invoice_amount_paid' => round(
+                        (float) $invoice->amount_paid,
+                        2
+                    ),
+                    'exception' => get_class($exception),
+                    'message' => $message,
+                    'failed_at' => now()->toISOString(),
+                    'retryable' => true,
                 ];
 
                 $settlement->forceFill([
-                    'failure_reason' =>
-                        $message,
-                    'evidence_snapshot' =>
-                        $evidence,
+                    'failure_reason' => $message,
+                    'evidence_snapshot' => $evidence,
                 ])->save();
 
                 AuditService::log(
                     'standalone_service_entitlement_revocation_failed',
                     $settlement,
                     [
-                        'standalone_settlement_id' =>
-                            (int) $settlement->id,
-                        'service_id' =>
-                            (int) $settlement->service_id,
-                        'invoice_id' =>
-                            (int) $invoice->id,
-                        'failure_reason' =>
-                            $message,
-                        'retryable' =>
-                            true,
+                        'standalone_settlement_id' => (int) $settlement->id,
+                        'service_id' => (int) $settlement->service_id,
+                        'invoice_id' => (int) $invoice->id,
+                        'failure_reason' => $message,
+                        'retryable' => true,
                     ]
                 );
             });
@@ -1141,11 +1001,10 @@ return DB::transaction(function () use (
             ->map(
                 fn (
                     StandaloneServiceSettlement $settlement
-                ): StandaloneServiceSettlement =>
-                    $this->settle(
-                        $settlement,
-                        $userId
-                    )
+                ): StandaloneServiceSettlement => $this->settle(
+                    $settlement,
+                    $userId
+                )
             )
             ->all();
     }
@@ -1367,43 +1226,27 @@ return DB::transaction(function () use (
         ?ServicePlan $servicePlan = null
     ): void {
         $expected = [
-            'subscriber_id' =>
-                (int) $subscriber->id,
-            'company_id' =>
-                (int) $company->id,
-            'service_id' =>
-                (int) $service->id,
-            'service_plan_id' =>
-                (int) ($servicePlan?->id ?? 0),
-            'invoice_id' =>
-                (int) $invoice->id,
-            'invoice_item_id' =>
-                (int) $invoiceItem->id,
-            'billing_cycle' =>
-                $billingCycle,
-            'currency' =>
-                $currency,
+            'subscriber_id' => (int) $subscriber->id,
+            'company_id' => (int) $company->id,
+            'service_id' => (int) $service->id,
+            'service_plan_id' => (int) ($servicePlan?->id ?? 0),
+            'invoice_id' => (int) $invoice->id,
+            'invoice_item_id' => (int) $invoiceItem->id,
+            'billing_cycle' => $billingCycle,
+            'currency' => $currency,
         ];
 
         $actual = [
-            'subscriber_id' =>
-                (int) $settlement->subscriber_id,
-            'company_id' =>
-                (int) $settlement->company_id,
-            'service_id' =>
-                (int) $settlement->service_id,
-            'service_plan_id' =>
-                (int) ($settlement->service_plan_id ?? 0),
-            'invoice_id' =>
-                (int) $settlement->invoice_id,
-            'invoice_item_id' =>
-                (int) $settlement->invoice_item_id,
-            'billing_cycle' =>
-                (string) $settlement->billing_cycle,
-            'currency' =>
-                strtoupper(
-                    (string) $settlement->currency
-                ),
+            'subscriber_id' => (int) $settlement->subscriber_id,
+            'company_id' => (int) $settlement->company_id,
+            'service_id' => (int) $settlement->service_id,
+            'service_plan_id' => (int) ($settlement->service_plan_id ?? 0),
+            'invoice_id' => (int) $settlement->invoice_id,
+            'invoice_item_id' => (int) $settlement->invoice_item_id,
+            'billing_cycle' => (string) $settlement->billing_cycle,
+            'currency' => strtoupper(
+                (string) $settlement->currency
+            ),
         ];
 
         if ($actual !== $expected) {

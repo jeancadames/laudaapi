@@ -18,10 +18,8 @@ use Throwable;
 final class DataTransformationBiSourceAssetProfilingDispatchService
 {
     public function __construct(
-        private readonly DataTransformationBiIntakeActorAuthorizationService
-            $authorization
-    ) {
-    }
+        private readonly DataTransformationBiIntakeActorAuthorizationService $authorization
+    ) {}
 
     public function dispatch(
         TransformationImplementationRequest $implementationRequest,
@@ -84,11 +82,9 @@ final class DataTransformationBiSourceAssetProfilingDispatchService
                         in_array(
                             (string) $lockedAsset->profiling_status,
                             [
-                                DataTransformationBiSourceAsset
-                                    ::PROFILING_QUEUED,
+                                DataTransformationBiSourceAsset::PROFILING_QUEUED,
 
-                                DataTransformationBiSourceAsset
-                                    ::PROFILING_PROCESSING,
+                                DataTransformationBiSourceAsset::PROFILING_PROCESSING,
                             ],
                             true
                         )
@@ -112,8 +108,7 @@ final class DataTransformationBiSourceAssetProfilingDispatchService
                             )
                             ->where(
                                 'status',
-                                DataTransformationBiSourceAssetFile
-                                    ::STATUS_UPLOADED
+                                DataTransformationBiSourceAssetFile::STATUS_UPLOADED
                             )
                             ->lockForUpdate()
                             ->first();
@@ -143,47 +138,34 @@ final class DataTransformationBiSourceAssetProfilingDispatchService
                         (string) Str::uuid();
 
                     $lockedAsset->forceFill([
-                        'profiling_status' =>
-                            DataTransformationBiSourceAsset
-                                ::PROFILING_QUEUED,
+                        'profiling_status' => DataTransformationBiSourceAsset::PROFILING_QUEUED,
 
-                        'profiling_job_uuid' =>
-                            $runUuid,
+                        'profiling_job_uuid' => $runUuid,
 
-                        'profiling_queued_at' =>
-                            now(),
+                        'profiling_queued_at' => now(),
 
-                        'profiling_started_at' =>
-                            null,
+                        'profiling_started_at' => null,
 
-                        'profiling_finished_at' =>
-                            null,
+                        'profiling_finished_at' => null,
 
-                        'failure_code' =>
-                            null,
+                        'failure_code' => null,
 
-                        'failure_message' =>
-                            null,
+                        'failure_message' => null,
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
                     ]);
 
                     $lockedAsset->save();
 
                     return [
-                        'asset' =>
-                            $lockedAsset->fresh()
+                        'asset' => $lockedAsset->fresh()
                             ?? $lockedAsset,
 
-                        'source_file_id' =>
-                            (int) $artifact->getKey(),
+                        'source_file_id' => (int) $artifact->getKey(),
 
-                        'source_sha256' =>
-                            $sha256,
+                        'source_sha256' => $sha256,
 
-                        'run_uuid' =>
-                            $runUuid,
+                        'run_uuid' => $runUuid,
                     ];
                 }
             );
@@ -263,8 +245,7 @@ final class DataTransformationBiSourceAssetProfilingDispatchService
                 [
                     DataTransformationBiIntakeSession::STATUS_DRAFT,
                     DataTransformationBiIntakeSession::STATUS_READY,
-                    DataTransformationBiIntakeSession
-                        ::STATUS_SUBMITTED_FOR_EVALUATION,
+                    DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION,
                 ],
                 true
             )
@@ -317,21 +298,15 @@ final class DataTransformationBiSourceAssetProfilingDispatchService
                 $runUuid
             )
             ->update([
-                'profiling_status' =>
-                    DataTransformationBiSourceAsset
-                        ::PROFILING_FAILED,
+                'profiling_status' => DataTransformationBiSourceAsset::PROFILING_FAILED,
 
-                'profiling_finished_at' =>
-                    now(),
+                'profiling_finished_at' => now(),
 
-                'failure_code' =>
-                    'source_profiling_dispatch_failed',
+                'failure_code' => 'source_profiling_dispatch_failed',
 
-                'failure_message' =>
-                    'No se pudo iniciar el profiling técnico de la fuente.',
+                'failure_message' => 'No se pudo iniciar el profiling técnico de la fuente.',
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
     }
 }

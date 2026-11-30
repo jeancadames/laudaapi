@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers\Diagnosis;
 
-use App\Services\Diagnosis\DiagnosisAssessmentCompletenessService;
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Diagnosis\SubmitDiagnosisAssessmentRequest;
 use App\Http\Requests\Diagnosis\UpdateDiagnosisAssessmentRequest;
 use App\Models\DiagnosisAssessment;
+use App\Models\DiagnosisExpandedReport;
 use App\Models\TransformationImplementationPlan;
+use App\Services\Diagnosis\DiagnosisAssessmentCompletenessService;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
 use App\Services\Diagnosis\DiagnosisDraftRevision;
-use App\Services\Diagnosis\DiagnosisInterpretation;
 use App\Services\Diagnosis\DiagnosisExecutiveSummaryGenerator;
+use App\Services\Diagnosis\DiagnosisInterpretation;
+use App\Services\Diagnosis\DiagnosisResultPublisher;
 use App\Services\Diagnosis\DiagnosisTransformationProgressService;
 use App\Services\Diagnosis\Lauda360ScoringService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -51,81 +52,55 @@ class DigitalDiagnosisController extends Controller
                 'id' => $assessment->id,
                 'revision' => $revision->forAssessment($assessment),
                 'can_edit' => Gate::allows('update', $assessment),
+                'can_publish_submitted' => $assessment->status === 'submitted' && Gate::allows('submit', $assessment),
                 'status' => $assessment->status,
                 'current_step' => $assessment->current_step,
                 'answers' => $assessment->answers ?? [],
                 'notes' => $assessment->notes ?? [],
-                'business_activity_type' =>
-                    $assessment->business_activity_type,
-                'business_sector' =>
-                    $assessment->business_sector,
-                'business_sector_other' =>
-                    $assessment->business_sector_other,
-                'customer_market' =>
-                    $assessment->customer_market,
-                'sales_channels' =>
-                    $assessment->sales_channels ?? [],
-                'sales_channel_other' =>
-                    $assessment->sales_channel_other,
-                'logistics_operation_types' =>
-                    $assessment->logistics_operation_types ?? [],
-                'logistics_operation_other' =>
-                    $assessment->logistics_operation_other,
-                'business_activity_description' =>
-                    $assessment->business_activity_description,
-                'business_profile_completed_at' =>
-                    $assessment->business_profile_completed_at
-                        ?->toIso8601String(),
-                'started_at' =>
-                    $assessment->started_at?->toIso8601String(),
-                'submitted_at' =>
-                    $assessment->submitted_at?->toIso8601String(),
-                'reviewed_at' =>
-                    $assessment->reviewed_at?->toIso8601String(),
-                'updated_at' =>
-                    $assessment->updated_at?->toIso8601String(),
+                'business_activity_type' => $assessment->business_activity_type,
+                'business_sector' => $assessment->business_sector,
+                'business_sector_other' => $assessment->business_sector_other,
+                'customer_market' => $assessment->customer_market,
+                'sales_channels' => $assessment->sales_channels ?? [],
+                'sales_channel_other' => $assessment->sales_channel_other,
+                'logistics_operation_types' => $assessment->logistics_operation_types ?? [],
+                'logistics_operation_other' => $assessment->logistics_operation_other,
+                'business_activity_description' => $assessment->business_activity_description,
+                'business_profile_completed_at' => $assessment->business_profile_completed_at
+                    ?->toIso8601String(),
+                'started_at' => $assessment->started_at?->toIso8601String(),
+                'submitted_at' => $assessment->submitted_at?->toIso8601String(),
+                'reviewed_at' => $assessment->reviewed_at?->toIso8601String(),
+                'updated_at' => $assessment->updated_at?->toIso8601String(),
             ],
             'organization' => [
-                'id' =>
-                    $assessment->organization_id ?? $assessment->id,
+                'id' => $assessment->organization_id,
                 'name' => $assessment->organization_name,
             ],
             'interpretationBands' => (new DiagnosisInterpretation)->bands(),
-            'businessProfileOptions' =>
-                $businessProfile->options(),
-            'transformation_progress' =>
-                $progressService->forAssessment(
-                    $assessment,
-                    false
-                ),
+            'businessProfileOptions' => $businessProfile->options(),
+            'transformation_progress' => $progressService->forAssessment(
+                $assessment,
+                false
+            ),
             'result' => $published ? [
-                'maturity_score' =>
-                    $assessment->maturity_score,
-                'maturity_level' =>
-                    $assessment->maturity_level,
-                'capacity_score' =>
-                    $assessment->capacity_score,
-                'capacity_level' => (new DiagnosisInterpretation)->level('capacity', $assessment->capacity_score),
-                'urgency_score' =>
-                    $assessment->urgency_score,
-                'urgency_level' =>
-                    $assessment->urgency_level,
-                'dimension_scores' =>
-                    $assessment->dimension_scores ?? [],
-                'summary' =>
-                    $assessment->review_summary,
-                'priorities' =>
-                    $assessment->review_priorities ?? [],
-                'published_at' =>
-                    $assessment->published_at
-                        ?->toIso8601String(),
+            'maturity_score' => $assessment->maturity_score,
+            'maturity_level' => $assessment->maturity_level,
+            'capacity_score' => $assessment->capacity_score,
+            'capacity_level' => (new DiagnosisInterpretation)->level('capacity', $assessment->capacity_score),
+            'urgency_score' => $assessment->urgency_score,
+            'urgency_level' => $assessment->urgency_level,
+            'dimension_scores' => $assessment->dimension_scores ?? [],
+            'summary' => $assessment->review_summary,
+            'priorities' => $assessment->review_priorities ?? [],
+            'published_at' => $assessment->published_at
+                ?->toIso8601String(),
             ] : null,
-            'expanded_report' =>
-                $published
+            'expanded_report' => $published
                     ? $assessment->expandedReports()
                         ->where(
                             'status',
-                            \App\Models\DiagnosisExpandedReport::STATUS_PUBLISHED
+                            DiagnosisExpandedReport::STATUS_PUBLISHED
                         )
                         ->whereNotNull('published_at')
                         ->orderByDesc('version')
@@ -137,12 +112,12 @@ class DigitalDiagnosisController extends Controller
                         ])
                     : null,
             'endpoints' => [
-                'update' =>
-                    route('diagnosis.update', $assessment),
-                'submit' =>
-                    route('diagnosis.submit', $assessment),
-                'implementation_plan_url' =>
-                    $implementationPlan
+                'adoption' => $published && Gate::allows('adopt', $assessment) ? route('diagnosis.adoption', $assessment, false) : null,
+                'transformation' => $published && $assessment->organization_id && request()->user()?->role === 'subscriber'
+                    ? route('app.transformation.show', [], false) : null,
+                'update' => route('diagnosis.update', $assessment),
+                'submit' => route('diagnosis.submit', $assessment),
+                'implementation_plan_url' => $implementationPlan
                         ? route(
                             'diagnosis.implementation_plan.show',
                             $assessment
@@ -167,7 +142,7 @@ class DigitalDiagnosisController extends Controller
             $validated
         );
 
-        DB::transaction(
+        DiagnosisAssessment::writeTransaction(
             function () use (
                 $assessment,
                 $validated,
@@ -182,15 +157,11 @@ class DigitalDiagnosisController extends Controller
                 $revision->assertCurrent($assessment, $validated['expected_revision']);
 
                 $assessment->fill([
-                    'answers' =>
-                        $validated['answers'] ?? [],
-                    'notes' =>
-                        $validated['notes'] ?? [],
-                    'current_step' =>
-                        (int) $validated['current_step'],
+                    'answers' => $validated['answers'] ?? [],
+                    'notes' => $validated['notes'] ?? [],
+                    'current_step' => (int) $validated['current_step'],
                     ...$profile,
-                    'business_profile_completed_at' =>
-                        $assessment->business_profile_completed_at
+                    'business_profile_completed_at' => $assessment->business_profile_completed_at
                         ?? now(),
                 ]);
 
@@ -216,7 +187,8 @@ class DigitalDiagnosisController extends Controller
         DiagnosisBusinessProfileService $businessProfile,
         DiagnosisExecutiveSummaryGenerator $executiveSummary,
         DiagnosisAssessmentCompletenessService $completeness,
-        DiagnosisDraftRevision $revision
+        DiagnosisDraftRevision $revision,
+        DiagnosisResultPublisher $publisher
     ): RedirectResponse {
         Gate::authorize('submit', $assessment);
 
@@ -227,7 +199,7 @@ class DigitalDiagnosisController extends Controller
             $validated
         );
 
-        DB::transaction(
+        DiagnosisAssessment::writeTransaction(
             function () use (
                 $assessment,
                 $answers,
@@ -237,13 +209,35 @@ class DigitalDiagnosisController extends Controller
                 $scoring,
                 $executiveSummary,
                 $completeness,
-                $revision
+                $revision,
+                $publisher,
+                $businessProfile,
+                $request
             ): void {
                 $assessment = DiagnosisAssessment::query()
                     ->whereKey($assessment->id)
                     ->lockForUpdate()
                     ->firstOrFail();
                 Gate::authorize('submit', $assessment);
+                if ($assessment->published_at !== null || $assessment->status === 'submitted') {
+                    $savedNotes = $assessment->notes ?? [];
+                    ksort($savedNotes);
+                    ksort($notes);
+                    if ($assessment->answers != $answers || $savedNotes !== $notes
+                        || $businessProfile->extract($assessment->only(DiagnosisBusinessProfileService::FIELDS)) !== $profile) {
+                        throw ValidationException::withMessages(['expected_revision' => 'Las respuestas enviadas ya están cerradas.']);
+                    }
+                    if ($assessment->published_at === null) {
+                        $revision->assertCurrent($assessment, $validated['expected_revision']);
+                        if ($assessment->maturity_score === null || $assessment->capacity_score === null
+                            || $assessment->urgency_score === null || blank($assessment->review_summary)) {
+                            throw ValidationException::withMessages(['assessment' => 'El resultado histórico está incompleto y requiere revisión.']);
+                        }
+                        $publisher->publishSubmission($assessment, $request->user());
+                    }
+
+                    return;
+                }
                 $revision->assertCurrent($assessment, $validated['expected_revision']);
 
                 // Validate and score the exact submitted state, against the locked row.
@@ -257,17 +251,14 @@ class DigitalDiagnosisController extends Controller
                     'answers' => $answers,
                     'notes' => $notes,
                     ...$profile,
-                    'business_profile_completed_at' =>
-                        $assessment->business_profile_completed_at
+                    'business_profile_completed_at' => $assessment->business_profile_completed_at
                         ?? now(),
-                    'current_step' =>
-                        (int) config(
-                            'lauda360_diagnosis.steps',
-                            11
-                        ),
+                    'current_step' => (int) config(
+                        'lauda360_diagnosis.steps',
+                        11
+                    ),
                     'status' => 'submitted',
-                    'started_at' =>
-                        $assessment->started_at ?? now(),
+                    'started_at' => $assessment->started_at ?? now(),
                     'submitted_at' => now(),
                     ...$result,
                 ]);
@@ -285,6 +276,7 @@ class DigitalDiagnosisController extends Controller
                 }
 
                 $assessment->save();
+                $publisher->publishSubmission($assessment, $request->user());
             }
         );
 
@@ -292,7 +284,7 @@ class DigitalDiagnosisController extends Controller
             ->route('diagnosis.show', $assessment)
             ->with(
                 'success',
-                'Diagnóstico enviado correctamente.'
+                'Tu diagnóstico está publicado.'
             );
     }
 }

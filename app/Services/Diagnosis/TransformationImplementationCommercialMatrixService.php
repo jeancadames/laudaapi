@@ -107,8 +107,7 @@ class TransformationImplementationCommercialMatrixService
             array_keys(
                 $schema['modalities']
                 ?? []
-            )
-            as $modality
+            ) as $modality
         ) {
             foreach (
                 array_keys(
@@ -117,8 +116,7 @@ class TransformationImplementationCommercialMatrixService
                         "modalities.{$modality}.initiative_effort",
                         []
                     )
-                )
-                as $effort
+                ) as $effort
             ) {
                 $path =
                     "modalities.{$modality}."
@@ -138,8 +136,7 @@ class TransformationImplementationCommercialMatrixService
                         "modalities.{$modality}.professional_capabilities",
                         []
                     )
-                )
-                as $capability
+                ) as $capability
             ) {
                 $path =
                     "modalities.{$modality}."
@@ -159,22 +156,17 @@ class TransformationImplementationCommercialMatrixService
             );
 
         return [
-            'ready' =>
-                $missing === [],
+            'ready' => $missing === [],
 
-            'version' =>
-                $matrix['version']
+            'version' => $matrix['version']
                 ?? null,
 
-            'currency' =>
-                $matrix['currency']
+            'currency' => $matrix['currency']
                 ?? 'DOP',
 
-            'missing' =>
-                $missing,
+            'missing' => $missing,
 
-            'missing_count' =>
-                count($missing),
+            'missing_count' => count($missing),
         ];
     }
 
@@ -187,8 +179,7 @@ class TransformationImplementationCommercialMatrixService
             array_keys(
                 $matrix['modalities']
                 ?? []
-            )
-            as $modality
+            ) as $modality
         ) {
             foreach (
                 array_keys(
@@ -197,12 +188,11 @@ class TransformationImplementationCommercialMatrixService
                         "modalities.{$modality}.initiative_effort",
                         []
                     )
-                )
-                as $effort
+                ) as $effort
             ) {
                 $sourcePath =
                     "{$modality}."
-                    ."initiative_effort."
+                    .'initiative_effort.'
                     ."{$effort}";
 
                 $targetPath =
@@ -240,12 +230,11 @@ class TransformationImplementationCommercialMatrixService
                         "modalities.{$modality}.professional_capabilities",
                         []
                     )
-                )
-                as $capability
+                ) as $capability
             ) {
                 $sourcePath =
                     "{$modality}."
-                    ."professional_capabilities."
+                    .'professional_capabilities.'
                     ."{$capability}";
 
                 $targetPath =
@@ -290,8 +279,7 @@ class TransformationImplementationCommercialMatrixService
             )
         ) {
             throw ValidationException::withMessages([
-                'commercial_matrix' =>
-                    'La tabla de configuración comercial aún no está instalada.',
+                'commercial_matrix' => 'La tabla de configuración comercial aún no está instalada.',
             ]);
         }
 
@@ -326,12 +314,10 @@ class TransformationImplementationCommercialMatrixService
                 $userId
             ): void {
                 foreach (
-                    $matrix['modalities']
-                    as $modality => $definition
+                    $matrix['modalities'] as $modality => $definition
                 ) {
                     foreach (
-                        $definition['initiative_effort']
-                        as $effort => $row
+                        $definition['initiative_effort'] as $effort => $row
                     ) {
                         $this->persistSlot(
                             $version,
@@ -345,8 +331,7 @@ class TransformationImplementationCommercialMatrixService
                     }
 
                     foreach (
-                        $definition['professional_capabilities']
-                        as $capability => $row
+                        $definition['professional_capabilities'] as $capability => $row
                     ) {
                         $this->persistSlot(
                             $version,
@@ -366,8 +351,7 @@ class TransformationImplementationCommercialMatrixService
 
         return [
             'matrix' => $fresh,
-            'readiness' =>
-                $this->readiness($fresh),
+            'readiness' => $this->readiness($fresh),
         ];
     }
 
@@ -417,8 +401,7 @@ class TransformationImplementationCommercialMatrixService
             xor $durationEmpty
         ) {
             throw ValidationException::withMessages([
-                $path =>
-                    'Precio y duración deben configurarse juntos o dejarse ambos vacíos.',
+                $path => 'Precio y duración deben configurarse juntos o dejarse ambos vacíos.',
             ]);
         }
 
@@ -427,8 +410,7 @@ class TransformationImplementationCommercialMatrixService
             || (float) $priceRaw < 0
         ) {
             throw ValidationException::withMessages([
-                "{$path}.price_amount" =>
-                    'El precio debe ser un monto mayor o igual a cero.',
+                "{$path}.price_amount" => 'El precio debe ser un monto mayor o igual a cero.',
             ]);
         }
 
@@ -443,8 +425,7 @@ class TransformationImplementationCommercialMatrixService
             || $duration < 1
         ) {
             throw ValidationException::withMessages([
-                "{$path}.duration_days" =>
-                    'La duración debe ser un número entero de días mayor o igual a 1.',
+                "{$path}.duration_days" => 'La duración debe ser un número entero de días mayor o igual a 1.',
             ]);
         }
 
@@ -503,17 +484,13 @@ class TransformationImplementationCommercialMatrixService
         $model =
             TransformationImplementationCommercialRate::query()
                 ->firstOrNew([
-                    'matrix_version' =>
-                        $version,
+                    'matrix_version' => $version,
 
-                    'modality' =>
-                        $modality,
+                    'modality' => $modality,
 
-                    'component_type' =>
-                        $type,
+                    'component_type' => $type,
 
-                    'component_key' =>
-                        $key,
+                    'component_key' => $key,
                 ]);
 
         if (! $model->exists) {
@@ -522,19 +499,15 @@ class TransformationImplementationCommercialMatrixService
         }
 
         $model->forceFill([
-            'price_amount' =>
-                $row['price_amount']
+            'price_amount' => $row['price_amount']
                 ?? null,
 
-            'duration_days' =>
-                $row['duration_days']
+            'duration_days' => $row['duration_days']
                 ?? null,
 
-            'currency' =>
-                $currency,
+            'currency' => $currency,
 
-            'updated_by_user_id' =>
-                $userId,
+            'updated_by_user_id' => $userId,
         ])->save();
     }
 

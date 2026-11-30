@@ -59,7 +59,7 @@ final class AppHubDiagnosisSidebarContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            "const tenantUserSections",
+            'const tenantUserSections',
             $source
         );
 

@@ -4,11 +4,12 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
-    extends TestCase
+final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest extends TestCase
 {
     private string $controller;
+
     private string $routes;
+
     private string $service;
 
     protected function setUp(): void
@@ -78,8 +79,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 'canonical_model.entities.fields.replace',
                 'canonical_model.relationships.replace',
                 'canonical_model.publish',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -112,8 +112,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 '$this->actor(',
                 '$this->assertRequest(',
                 '$this->workspaceResponse(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -143,8 +142,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 '->create(',
                 '->save(',
                 'DB::transaction(',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -164,8 +162,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 '->create(',
                 'prepareDraft(',
                 'DB::transaction(',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -192,8 +189,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
 
                 'public function publish(',
                 '$service->publish(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -209,8 +205,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 "&& (string) \$actor->role === 'admin'",
                 'DataTransformationBiTenantSourceWorkspaceGate::class',
                 "'data_transformation_bi'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -240,8 +235,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 '$implementationRequest->company_id',
                 'abort_unless(',
                 '404',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -273,8 +267,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 '$implementationRequest->company_id',
                 'abort_unless(',
                 '404',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -300,8 +293,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 "'relationships.*.to_field_key'",
                 "'relationships.*.relationship_type'",
                 'in:one_to_one,one_to_many,many_to_one,many_to_many',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -320,8 +312,7 @@ final class DataTransformationBiDynamicCanonicalRegistryHttpContractTest
                 "'domain_key'",
                 'domain_count',
                 'STANDARD_INTAKE_BASE_VERSION',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

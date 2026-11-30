@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Subscription;
+use App\Services\Billing\BusinessContractPeriods;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -13,7 +14,7 @@ class AdminSubscriptionsController extends Controller
     {
         $search = trim((string) $request->get('search', ''));
         $status = (string) $request->get('status', 'all');
-        $cycle  = (string) $request->get('cycle', 'all');
+        $cycle = (string) $request->get('cycle', 'all');
 
         $query = Subscription::query()
             ->with(['subscriber:id,name,slug,active'])
@@ -66,7 +67,7 @@ class AdminSubscriptionsController extends Controller
             ->paginate(12)
             ->withQueryString()
             ->through(function ($sub) {
-                $businessPeriod = \App\Services\Billing\BusinessContractPeriods::forSubscription($sub);
+                $businessPeriod = BusinessContractPeriods::forSubscription($sub);
 
                 return [
                     'id' => $sub->id,
@@ -108,16 +109,16 @@ class AdminSubscriptionsController extends Controller
             'filters' => [
                 'search' => $search,
                 'status' => $status,
-                'cycle'  => $cycle,
+                'cycle' => $cycle,
             ],
 
             'counts' => [
-                'all'       => (clone $countsBase)->count(),
-                'trialing'  => (clone $countsBase)->where('status', 'trialing')->count(),
-                'active'    => (clone $countsBase)->where('status', 'active')->count(),
-                'past_due'  => (clone $countsBase)->where('status', 'past_due')->count(),
+                'all' => (clone $countsBase)->count(),
+                'trialing' => (clone $countsBase)->where('status', 'trialing')->count(),
+                'active' => (clone $countsBase)->where('status', 'active')->count(),
+                'past_due' => (clone $countsBase)->where('status', 'past_due')->count(),
                 'cancelled' => (clone $countsBase)->where('status', 'cancelled')->count(),
-                'expired'   => (clone $countsBase)->where('status', 'expired')->count(),
+                'expired' => (clone $countsBase)->where('status', 'expired')->count(),
             ],
         ]);
     }

@@ -29,103 +29,22 @@ class TransformationImplementationPlanController extends Controller
             ->whereNotNull('presented_at')
             ->with([
                 'phases' => fn ($query) => $query->orderBy('sequence'),
-                'phases.capabilities' => fn ($query) =>
-                    $query->orderBy('sequence'),
+                'phases.capabilities' => fn ($query) => $query->orderBy('sequence'),
             ])
             ->orderByDesc('version')
             ->firstOrFail();
 
-        $phases = $plan->phases
-            ->map(function ($phase): array {
-                $initiatives = collect(
-                    data_get($phase->source_snapshot, 'initiatives', [])
-                )->map(fn ($initiative): array => [
-                    'id' => data_get($initiative, 'id'),
-                    'priority' => data_get($initiative, 'priority'),
-                    'title' => data_get($initiative, 'title'),
-                    'objective' => data_get($initiative, 'objective'),
-                    'actions' => data_get($initiative, 'actions', []),
-                    'owner_role' => data_get($initiative, 'owner_role'),
-                    'dependencies' => data_get($initiative, 'dependencies', []),
-                    'success_metrics' => data_get($initiative, 'success_metrics', []),
-                ])->values();
+        if (isset($plan->source_snapshot['adoption_steps'])) {
+            $documents = app(\App\Services\Diagnosis\DiagnosisDocument::class);
+            return Inertia::render('Diagnosis/AdoptionDocument', [
+                'title' => $documents::TITLES['plan'], 'company' => $assessment->organization_name,
+                'lines' => $documents->lines($documents->sections($assessment,'plan',$plan->version)),
+                'back' => route('diagnosis.show',$assessment,false),
+                'download' => route('diagnosis.pdf',[$assessment,'plan',$plan->version],false),
+            ]);
+        }
 
-                $capabilities = $phase->capabilities
-                    ->filter(function ($capability): bool {
-                        $kind = data_get(
-                            $capability->source_snapshot,
-                            'kind'
-                        );
-                        $subscriptionCandidate = (bool) data_get(
-                            $capability->source_snapshot,
-                            'subscription_candidate',
-                            false
-                        );
-
-                        return $kind !== 'subscription_service'
-                            && ! $subscriptionCandidate;
-                    })
-                    ->map(fn ($capability): array => [
-                        'id' => $capability->id,
-                        'sequence' => $capability->sequence,
-                        'capability_key' => $capability->capability_key,
-                        'capability_label' => $capability->capability_label,
-                        'summary' => $capability->capability_summary,
-                        'kind' => 'professional_service',
-                        'includes' => data_get(
-                            $capability->source_snapshot,
-                            'includes',
-                            []
-                        ),
-                        'requires_lauda_review' => (bool) data_get(
-                            $capability->source_snapshot,
-                            'requires_lauda_review',
-                            false
-                        ),
-                        'commercial_readiness' => data_get(
-                            $capability->source_snapshot,
-                            'commercial_readiness'
-                        ),
-                        'activation_policy' => data_get(
-                            $capability->source_snapshot,
-                            'activation_policy'
-                        ),
-                        'recommendation_basis' => data_get(
-                            $capability->source_snapshot,
-                            'recommendation_basis'
-                        ),
-                    ])
-                    ->values();
-
-                return [
-                    'id' => $phase->id,
-                    'sequence' => $phase->sequence,
-                    'name' => $phase->name,
-                    'objective' => $phase->objective,
-                    'horizon' => data_get(
-                        $phase->source_snapshot,
-                        'horizon'
-                    ),
-                    'initiative_ids' => data_get(
-                        $phase->source_snapshot,
-                        'initiative_ids',
-                        []
-                    ),
-                    'initiatives' => $initiatives,
-                    'dependencies' => data_get(
-                        $phase->source_snapshot,
-                        'dependencies',
-                        []
-                    ),
-                    'deliverables' => data_get(
-                        $phase->source_snapshot,
-                        'deliverables',
-                        []
-                    ),
-                    'capabilities' => $capabilities,
-                ];
-            })
-            ->values();
+        $phases = \App\Services\Diagnosis\DiagnosisDocument::publicPlanPhases($plan);
 
         return Inertia::render(
             'Diagnosis/ImplementationPlan',

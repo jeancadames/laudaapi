@@ -5,12 +5,10 @@ namespace Tests\Feature\Diagnosis;
 use App\Models\Company;
 use App\Models\DiagnosisAssessment;
 use App\Models\Subscriber;
+use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationPhaseCapability;
 use App\Models\TransformationImplementationPlan;
 use App\Models\User;
-use App\Services\Diagnosis\TransformationImplementationRequestDefinitionTenantDecisionService;
-use Illuminate\Auth\Access\AuthorizationException;
-use App\Models\TransformationImplementationDefinition;
 use App\Services\Diagnosis\TransformationImplementationDefinitionAutogenerator;
 use App\Services\Diagnosis\TransformationImplementationRequestContract;
 use App\Services\Diagnosis\TransformationImplementationRequestDefinitionReviewService;
@@ -26,11 +24,10 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesDataTransformationBiSourceReadinessFixture;
 use Tests\TestCase;
 
-final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
-    extends TestCase
+final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest extends TestCase
 {
-    use DatabaseTransactions;
     use CreatesDataTransformationBiSourceReadinessFixture;
+    use DatabaseTransactions;
 
     protected function setUp(): void
     {
@@ -77,18 +74,15 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
 
         $admin =
             User::factory()->create([
-                'name' =>
-                    'F6D2C Admin LAUDA',
+                'name' => 'F6D2C Admin LAUDA',
 
-                'email' =>
-                    'f6d2c-admin-'
+                'email' => 'f6d2c-admin-'
                     .Str::lower(
                         Str::random(14)
                     )
                     .'@example.test',
 
-                'role' =>
-                    'admin',
+                'role' => 'admin',
             ]);
 
         /*
@@ -222,8 +216,7 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
                         return array_merge(
                             $assignment,
                             [
-                                'responsible_party' =>
-                                    $parties[
+                                'responsible_party' => $parties[
                                         $index
                                         % count(
                                             $parties
@@ -257,34 +250,26 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
                     $v1,
                     [
                         'responsibility_model' => [
-                            'assignments' =>
-                                $reviewAssignments,
+                            'assignments' => $reviewAssignments,
                         ],
 
                         'readiness' => [
-                            'scope_confirmed' =>
-                                true,
+                            'scope_confirmed' => true,
 
-                            'deliverables_confirmed' =>
-                                true,
+                            'deliverables_confirmed' => true,
 
-                            'dependencies_confirmed' =>
-                                true,
+                            'dependencies_confirmed' => true,
 
-                            'inputs_validated' =>
-                                true,
+                            'inputs_validated' => true,
 
-                            'accesses_validated' =>
-                                true,
+                            'accesses_validated' => true,
 
-                            'responsibilities_confirmed' =>
-                                true,
+                            'responsibilities_confirmed' => true,
 
                             'validation_evidence' => [
                                 'inputs' => [
                                     [
-                                        'source_name' =>
-                                            'ERP principal V1',
+                                        'source_name' => 'ERP principal V1',
 
                                         'data_domains' => [
                                             'clientes',
@@ -293,42 +278,31 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
                                             'ventas',
                                         ],
 
-                                        'owner' =>
-                                            'Administración',
+                                        'owner' => 'Administración',
 
-                                        'historical_coverage' =>
-                                            '2022 a la fecha',
+                                        'historical_coverage' => '2022 a la fecha',
 
-                                        'granularity' =>
-                                            'transacción',
+                                        'granularity' => 'transacción',
 
-                                        'status' =>
-                                            'validated',
+                                        'status' => 'validated',
 
-                                        'notes' =>
-                                            'Evidencia funcional de V1.',
+                                        'notes' => 'Evidencia funcional de V1.',
                                     ],
                                 ],
 
                                 'accesses' => [
                                     [
-                                        'source_name' =>
-                                            'ERP principal V1',
+                                        'source_name' => 'ERP principal V1',
 
-                                        'access_method' =>
-                                            'lectura SQL',
+                                        'access_method' => 'lectura SQL',
 
-                                        'authorized' =>
-                                            true,
+                                        'authorized' => true,
 
-                                        'verified' =>
-                                            true,
+                                        'verified' => true,
 
-                                        'status' =>
-                                            'validated',
+                                        'status' => 'validated',
 
-                                        'notes' =>
-                                            'Acceso funcional validado en V1.',
+                                        'notes' => 'Acceso funcional validado en V1.',
                                     ],
                                 ],
                             ],
@@ -410,8 +384,7 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             ->post(
                 $changesUrl,
                 [
-                    'reason' =>
-                        $tenantReason,
+                    'reason' => $tenantReason,
                 ]
             )
             ->assertRedirect(
@@ -558,8 +531,7 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
         $guards = [];
 
         foreach (
-            $guardTables
-            as $table
+            $guardTables as $table
         ) {
             if (
                 Schema::hasTable(
@@ -583,8 +555,7 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.show',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
                 ]
             );
 
@@ -592,8 +563,7 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.revision.create',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
                 ]
             );
 
@@ -606,51 +576,50 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED
-                        )
-                        ->where(
-                            'definition.id',
-                            (int) $v1->id
-                        )
-                        ->where(
-                            'definition.version',
-                            1
-                        )
-                        ->where(
-                            'definition.status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_id',
-                            (int) $v1->id
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_version',
-                            1
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'definition_revision_context.tenant_change_reason',
-                            $tenantReason
-                        )
-                        ->where(
-                            'actions.can_create_definition_revision',
-                            true
-                        )
-                        ->where(
-                            'actions.definition_revision_endpoint',
-                            $revisionUrl
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED
+                    )
+                    ->where(
+                        'definition.id',
+                        (int) $v1->id
+                    )
+                    ->where(
+                        'definition.version',
+                        1
+                    )
+                    ->where(
+                        'definition.status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_id',
+                        (int) $v1->id
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_version',
+                        1
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'definition_revision_context.tenant_change_reason',
+                        $tenantReason
+                    )
+                    ->where(
+                        'actions.can_create_definition_revision',
+                        true
+                    )
+                    ->where(
+                        'actions.definition_revision_endpoint',
+                        $revisionUrl
+                    )
             );
 
         /*
@@ -805,8 +774,7 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
                     'version'
                 )
                 ->map(
-                    fn ($version): int =>
-                        (int) $version
+                    fn ($version): int => (int) $version
                 )
                 ->all()
         );
@@ -1184,19 +1152,16 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
                                 );
 
                             return [
-                                'event' =>
-                                    (string) ($audit->event ?? ''),
+                                'event' => (string) ($audit->event ?? ''),
 
-                                'data' =>
-                                    is_array($data)
+                                'data' => is_array($data)
                                         ? $data
                                         : [],
                             ];
                         }
                     )
                     ->first(
-                        fn (array $audit): bool =>
-                            $audit['event']
+                        fn (array $audit): bool => $audit['event']
                                 === 'transformation_implementation_definition_revision_created'
                     );
 
@@ -1254,11 +1219,9 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.generate',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
 
-                    'definition' =>
-                        $v2->id,
+                    'definition' => $v2->id,
                 ]
             );
 
@@ -1266,11 +1229,9 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             route(
                 'admin.transformation360.implementation_requests.definition.review',
                 [
-                    'implementationRequest' =>
-                        $implementationRequest->id,
+                    'implementationRequest' => $implementationRequest->id,
 
-                    'definition' =>
-                        $v2->id,
+                    'definition' => $v2->id,
                 ]
             );
 
@@ -1283,75 +1244,74 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'Admin/Transformation360/ImplementationRequests/Show'
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
-                        )
-                        ->where(
-                            'definition.id',
-                            (int) $v2->id
-                        )
-                        ->where(
-                            'definition.version',
-                            2
-                        )
-                        ->where(
-                            'definition.status',
-                            TransformationImplementationDefinition::STATUS_DRAFT
-                        )
-                        ->where(
-                            'definition.content_prepared',
-                            true
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_id',
-                            (int) $v1->id
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_version',
-                            1
-                        )
-                        ->where(
-                            'definition_revision_context.previous_definition_status',
-                            TransformationImplementationDefinition::STATUS_UNDER_REVIEW
-                        )
-                        ->where(
-                            'definition_revision_context.current_definition_version',
-                            2
-                        )
-                        ->where(
-                            'definition_revision_context.tenant_change_reason',
-                            $tenantReason
-                        )
-                        ->where(
-                            'actions.can_create_definition_revision',
-                            false
-                        )
-                        ->where(
-                            'actions.definition_revision_endpoint',
-                            null
-                        )
-                        ->where(
-                            'actions.can_generate_definition',
-                            false
-                        )
-                        ->where(
-                            'actions.definition_generate_endpoint',
-                            $generateV2Url
-                        )
-                        ->where(
-                            'actions.can_review_definition',
-                            true
-                        )
-                        ->where(
-                            'actions.definition_review_endpoint',
-                            $reviewV2Url
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'Admin/Transformation360/ImplementationRequests/Show'
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION
+                    )
+                    ->where(
+                        'definition.id',
+                        (int) $v2->id
+                    )
+                    ->where(
+                        'definition.version',
+                        2
+                    )
+                    ->where(
+                        'definition.status',
+                        TransformationImplementationDefinition::STATUS_DRAFT
+                    )
+                    ->where(
+                        'definition.content_prepared',
+                        true
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_id',
+                        (int) $v1->id
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_version',
+                        1
+                    )
+                    ->where(
+                        'definition_revision_context.previous_definition_status',
+                        TransformationImplementationDefinition::STATUS_UNDER_REVIEW
+                    )
+                    ->where(
+                        'definition_revision_context.current_definition_version',
+                        2
+                    )
+                    ->where(
+                        'definition_revision_context.tenant_change_reason',
+                        $tenantReason
+                    )
+                    ->where(
+                        'actions.can_create_definition_revision',
+                        false
+                    )
+                    ->where(
+                        'actions.definition_revision_endpoint',
+                        null
+                    )
+                    ->where(
+                        'actions.can_generate_definition',
+                        false
+                    )
+                    ->where(
+                        'actions.definition_generate_endpoint',
+                        $generateV2Url
+                    )
+                    ->where(
+                        'actions.can_review_definition',
+                        true
+                    )
+                    ->where(
+                        'actions.definition_review_endpoint',
+                        $reviewV2Url
+                    )
             );
 
         /*
@@ -1426,8 +1386,7 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
          */
 
         foreach (
-            $guards
-            as $table => $before
+            $guards as $table => $before
         ) {
             $this->assertSame(
                 $before,
@@ -1472,7 +1431,6 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
         );
     }
 
-
     private function createTenantBiFixture(
         string $tenantRole = 'owner'
     ): array {
@@ -1485,16 +1443,13 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
          * Usuario.
          */
         $user = User::factory()->create([
-            'name' =>
-                'F3B Tenant QA',
+            'name' => 'F3B Tenant QA',
 
-            'email' =>
-                'f3b-tenant-'
+            'email' => 'f3b-tenant-'
                 .$suffix
                 .'@example.test',
 
-            'role' =>
-                'subscriber',
+            'role' => 'subscriber',
         ]);
 
         /*
@@ -1504,20 +1459,15 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'subscribers',
                 [
-                    'name' =>
-                        'F3B Subscriber '.$suffix,
+                    'name' => 'F3B Subscriber '.$suffix,
 
-                    'slug' =>
-                        'f3b-subscriber-'.$suffix,
+                    'slug' => 'f3b-subscriber-'.$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -1534,17 +1484,13 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
         $this->insertFixtureRow(
             'subscriber_user',
             [
-                'subscriber_id' =>
-                    $subscriber->id,
+                'subscriber_id' => $subscriber->id,
 
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'role' =>
-                    $tenantRole,
+                'role' => $tenantRole,
 
-                'active' =>
-                    1,
+                'active' => 1,
             ],
             false
         );
@@ -1556,28 +1502,21 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'companies',
                 [
-                    'subscriber_id' =>
-                        $subscriber->id,
+                    'subscriber_id' => $subscriber->id,
 
-                    'owner_user_id' =>
-                        $tenantRole === 'owner'
+                    'owner_user_id' => $tenantRole === 'owner'
                             ? $user->id
                             : null,
 
-                    'name' =>
-                        'F3B Company '.$suffix,
+                    'name' => 'F3B Company '.$suffix,
 
-                    'slug' =>
-                        'f3b-company-'.$suffix,
+                    'slug' => 'f3b-company-'.$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -1634,47 +1573,37 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'diagnosis_assessments',
                 [
-                    'user_id' =>
-                        $user->id,
+                    'user_id' => $user->id,
 
-                    'organization_id' =>
-                        $company->id,
+                    'organization_id' => $company->id,
 
-                    'organization_name' =>
-                        $company->name,
+                    'organization_name' => $company->name,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'status' =>
-                        'reviewed',
+                    'status' => 'reviewed',
 
-                    'is_active' =>
-                        1,
+                    'is_active' => 1,
 
-                    'current_step' =>
-                        8,
+                    'current_step' => 8,
 
-                    'review_required' =>
-                        0,
+                    'review_required' => 0,
 
-                    'dimension_scores' =>
-                        json_encode(
-                            [
-                                'data' => 0,
-                                'people' => 50,
-                                'presence' => 50,
-                                'strategy' => 50,
-                                'commercial' => 50,
-                                'governance' => 50,
-                                'operations' => 50,
-                                'technology' => 50,
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'dimension_scores' => json_encode(
+                        [
+                            'data' => 0,
+                            'people' => 50,
+                            'presence' => 50,
+                            'strategy' => 50,
+                            'commercial' => 50,
+                            'governance' => 50,
+                            'operations' => 50,
+                            'technology' => 50,
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -1694,78 +1623,58 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'contact_requests',
                 [
-                    'name' =>
-                        'F3B Contact '.$suffix,
+                    'name' => 'F3B Contact '.$suffix,
 
-                    'email' =>
-                        'f3b-contact-'
+                    'email' => 'f3b-contact-'
                         .$suffix
                         .'@example.test',
 
-                    'phone' =>
-                        '0000000000',
+                    'phone' => '0000000000',
 
-                    'company' =>
-                        $company->name,
+                    'company' => $company->name,
 
-                    'topic' =>
-                        'Diagnóstico LAUDA 360',
+                    'topic' => 'Diagnóstico LAUDA 360',
 
-                    'message' =>
-                        'Fixture HTTP F3B',
+                    'message' => 'Fixture HTTP F3B',
 
-                    'terms' =>
-                        1,
+                    'terms' => 1,
 
-                    'metadata' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f3b_http_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'metadata' => json_encode(
+                        [
+                            'source' => 'f3b_http_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
         $this->insertFixtureRow(
             'diagnosis_access_requests',
             [
-                'public_id' =>
-                    (string) Str::ulid(),
+                'public_id' => (string) Str::ulid(),
 
-                'contact_request_id' =>
-                    $contactId,
+                'contact_request_id' => $contactId,
 
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'diagnosis_assessment_id' =>
-                    $assessment->id,
+                'diagnosis_assessment_id' => $assessment->id,
 
-                'status' =>
-                    'active',
+                'status' => 'active',
 
-                'approved_at' =>
-                    now(),
+                'approved_at' => now(),
 
-                'meta' =>
-                    json_encode(
-                        [
-                            'source' =>
-                                'f3b_http_fixture',
+                'meta' => json_encode(
+                    [
+                        'source' => 'f3b_http_fixture',
 
-                            'company_id' =>
-                                (int) $company->id,
+                        'company_id' => (int) $company->id,
 
-                            'subscriber_id' =>
-                                (int) $subscriber->id,
+                        'subscriber_id' => (int) $subscriber->id,
 
-                            'apphub_native' =>
-                                true,
-                        ],
-                        JSON_THROW_ON_ERROR
-                    ),
+                        'apphub_native' => true,
+                    ],
+                    JSON_THROW_ON_ERROR
+                ),
             ]
         );
 
@@ -1779,73 +1688,55 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'diagnosis_detailed_roadmaps',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'source_expanded_report_id' =>
-                        null,
+                    'source_expanded_report_id' => null,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        'published',
+                    'status' => 'published',
 
-                    'generated_by_user_id' =>
-                        $user->id,
+                    'generated_by_user_id' => $user->id,
 
-                    'reviewed_by_user_id' =>
-                        $user->id,
+                    'reviewed_by_user_id' => $user->id,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f3b_http_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'source_snapshot' => json_encode(
+                        [
+                            'source' => 'f3b_http_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'roadmap' =>
-                        json_encode(
-                            [
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi' => [
-                                        'title' =>
-                                            'Transformación e Inteligencia de Datos para BI',
+                    'roadmap' => json_encode(
+                        [
+                            'transformation_capabilities' => [
+                                'data_transformation_bi' => [
+                                    'title' => 'Transformación e Inteligencia de Datos para BI',
 
-                                        'type' =>
-                                            'professional_service',
+                                    'type' => 'professional_service',
 
-                                        'recommended' =>
-                                            true,
+                                    'recommended' => true,
 
-                                        'requires_lauda_review' =>
-                                            true,
+                                    'requires_lauda_review' => true,
 
-                                        'activation_policy' =>
-                                            'implementation_only',
+                                    'activation_policy' => 'implementation_only',
 
-                                        'purpose' =>
-                                            'Fixture funcional F3B.',
+                                    'purpose' => 'Fixture funcional F3B.',
 
-                                        'includes' => [
-                                            'Datos fundacionales para BI.',
-                                        ],
+                                    'includes' => [
+                                        'Datos fundacionales para BI.',
                                     ],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'reviewed_at' =>
-                        now(),
+                    'reviewed_at' => now(),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -1856,45 +1747,34 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_plans',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'diagnosis_detailed_roadmap_id' =>
-                        $roadmapId,
+                    'diagnosis_detailed_roadmap_id' => $roadmapId,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        TransformationImplementationPlan::STATUS_PRESENTED,
+                    'status' => TransformationImplementationPlan::STATUS_PRESENTED,
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source_type' =>
-                                    'published_roadmap',
+                    'source_snapshot' => json_encode(
+                        [
+                            'source_type' => 'published_roadmap',
 
-                                'assessment_id' =>
-                                    (int) $assessment->id,
+                            'assessment_id' => (int) $assessment->id,
 
-                                'roadmap_id' =>
-                                    $roadmapId,
+                            'roadmap_id' => $roadmapId,
 
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi',
-                                ],
+                            'transformation_capabilities' => [
+                                'data_transformation_bi',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $user->id,
+                    'created_by_user_id' => $user->id,
 
-                    'updated_by_user_id' =>
-                        $user->id,
+                    'updated_by_user_id' => $user->id,
 
-                    'presented_at' =>
-                        now(),
+                    'presented_at' => now(),
                 ]
             );
 
@@ -1912,39 +1792,30 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_phases',
                 [
-                    'transformation_implementation_plan_id' =>
-                        $plan->id,
+                    'transformation_implementation_plan_id' => $plan->id,
 
-                    'sequence' =>
-                        3,
+                    'sequence' => 3,
 
-                    'name' =>
-                        'Conectar y medir',
+                    'name' => 'Conectar y medir',
 
-                    'objective' =>
-                        'Preparar la capa fundacional de datos.',
+                    'objective' => 'Preparar la capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'horizon' =>
-                                    'Fase 3',
+                    'source_snapshot' => json_encode(
+                        [
+                            'horizon' => 'Fase 3',
 
-                                'dependencies' =>
-                                    [],
+                            'dependencies' => [],
 
-                                'deliverables' => [
-                                    'Capa fundacional de datos',
-                                ],
+                            'deliverables' => [
+                                'Capa fundacional de datos',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $user->id,
+                    'created_by_user_id' => $user->id,
 
-                    'updated_by_user_id' =>
-                        $user->id,
+                    'updated_by_user_id' => $user->id,
                 ]
             );
 
@@ -1955,39 +1826,30 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_phase_capabilities',
                 [
-                    'transformation_implementation_phase_id' =>
-                        $phaseId,
+                    'transformation_implementation_phase_id' => $phaseId,
 
-                    'sequence' =>
-                        1,
+                    'sequence' => 1,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'capability_label' =>
-                        'Transformación e Inteligencia de Datos para BI',
+                    'capability_label' => 'Transformación e Inteligencia de Datos para BI',
 
-                    'capability_summary' =>
-                        'Capa fundacional de datos.',
+                    'capability_summary' => 'Capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'capability_key' =>
-                                    'data_transformation_bi',
+                    'source_snapshot' => json_encode(
+                        [
+                            'capability_key' => 'data_transformation_bi',
 
-                                'activation_policy' =>
-                                    'implementation_only',
+                            'activation_policy' => 'implementation_only',
 
-                                'requires_lauda_review' =>
-                                    true,
+                            'requires_lauda_review' => true,
 
-                                'includes' => [
-                                    'Datos fundacionales para BI',
-                                ],
+                            'includes' => [
+                                'Datos fundacionales para BI',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
@@ -1999,23 +1861,17 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
                 );
 
         return [
-            'user' =>
-                $user,
+            'user' => $user,
 
-            'subscriber' =>
-                $subscriber,
+            'subscriber' => $subscriber,
 
-            'company' =>
-                $company,
+            'company' => $company,
 
-            'assessment' =>
-                $assessment,
+            'assessment' => $assessment,
 
-            'plan' =>
-                $plan,
+            'plan' => $plan,
 
-            'phase_capability' =>
-                $phaseCapability,
+            'phase_capability' => $phaseCapability,
         ];
     }
 
@@ -2085,12 +1941,11 @@ final class TransformationImplementationRequestDefinitionRevisionAdminHttpTest
                     fn (
                         mixed $value,
                         string $key
-                    ): bool =>
-                        in_array(
-                            $key,
-                            $columnNames,
-                            true
-                        )
+                    ): bool => in_array(
+                        $key,
+                        $columnNames,
+                        true
+                    )
                 )
                 ->all();
 

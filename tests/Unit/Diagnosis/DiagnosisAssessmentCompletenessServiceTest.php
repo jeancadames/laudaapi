@@ -5,7 +5,6 @@ namespace Tests\Unit\Diagnosis;
 use App\Models\DiagnosisAssessment;
 use App\Services\Diagnosis\DiagnosisAssessmentCompletenessService;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -18,7 +17,7 @@ final class DiagnosisAssessmentCompletenessServiceTest extends TestCase
         parent::setUp();
 
         $this->service = new DiagnosisAssessmentCompletenessService(
-            new DiagnosisBusinessProfileService()
+            new DiagnosisBusinessProfileService
         );
     }
 
@@ -159,8 +158,7 @@ final class DiagnosisAssessmentCompletenessServiceTest extends TestCase
         $expected = [];
 
         foreach (
-            config('lauda360_diagnosis.dimensions', [])
-            as $dimension
+            config('lauda360_diagnosis.dimensions', []) as $dimension
         ) {
             $expected = array_merge(
                 $expected,
@@ -334,7 +332,7 @@ final class DiagnosisAssessmentCompletenessServiceTest extends TestCase
 
     public function test_missing_information_combines_profile_and_answers(): void
     {
-        $assessment = new DiagnosisAssessment();
+        $assessment = new DiagnosisAssessment;
 
         $assessment->methodology_version =
             (string) config(
@@ -444,12 +442,11 @@ final class DiagnosisAssessmentCompletenessServiceTest extends TestCase
         $sectors = array_keys($options['sectors'] ?? []);
         $sector = collect($sectors)
             ->first(
-                fn (string $value): bool =>
-                    ! in_array(
-                        $value,
-                        ['other', 'logistics'],
-                        true
-                    )
+                fn (string $value): bool => ! in_array(
+                    $value,
+                    ['other', 'logistics'],
+                    true
+                )
             );
 
         $market = array_key_first(
@@ -479,8 +476,7 @@ final class DiagnosisAssessmentCompletenessServiceTest extends TestCase
             'sales_channel_other' => null,
             'logistics_operation_types' => [],
             'logistics_operation_other' => null,
-            'business_activity_description' =>
-                'Empresa dedicada a operaciones comerciales y servicios para sus clientes.',
+            'business_activity_description' => 'Empresa dedicada a operaciones comerciales y servicios para sus clientes.',
         ]);
     }
 }

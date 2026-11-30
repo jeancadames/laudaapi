@@ -8,10 +8,8 @@ use RuntimeException;
 final class DataTransformationBiCanonicalIdentity
 {
     public function __construct(
-        private readonly DataTransformationBiCanonicalNormalizer
-            $normalizer
-    ) {
-    }
+        private readonly DataTransformationBiCanonicalNormalizer $normalizer
+    ) {}
 
     /**
      * Build the semantic identity of one NORMALIZED canonical row.
@@ -20,7 +18,7 @@ final class DataTransformationBiCanonicalIdentity
      * staging identity preserves intake semantics, while this identity
      * represents the normalized dataset used by downstream consumers.
      *
-     * @param array<string,mixed> $normalizedPayload
+     * @param  array<string,mixed>  $normalizedPayload
      */
     public function hashForNormalizedPayload(
         string $domain,
@@ -30,8 +28,7 @@ final class DataTransformationBiCanonicalIdentity
             trim($domain);
 
         $identityKeys =
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys()[$domain]
+            DataTransformationBiStandardIntakeSchema::identityKeys()[$domain]
             ?? null;
 
         if (
@@ -63,11 +60,9 @@ final class DataTransformationBiCanonicalIdentity
         return hash(
             'sha256',
             $this->normalizer->canonicalJson([
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'identity' =>
-                    $identity,
+                'identity' => $identity,
             ])
         );
     }
@@ -78,15 +73,14 @@ final class DataTransformationBiCanonicalIdentity
      * Used later by relationship navigation after the source relation
      * value has already passed through canonical normalization.
      *
-     * @param array<string,mixed> $identityValues
+     * @param  array<string,mixed>  $identityValues
      */
     public function hashForIdentityValues(
         string $domain,
         array $identityValues
     ): string {
         $identityKeys =
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys()[$domain]
+            DataTransformationBiStandardIntakeSchema::identityKeys()[$domain]
             ?? null;
 
         if (
@@ -132,7 +126,7 @@ final class DataTransformationBiCanonicalIdentity
 
         if (! is_array($normalizedPayload)) {
             throw new RuntimeException(
-                "No se pudo normalizar la identidad canónica "
+                'No se pudo normalizar la identidad canónica '
                 ."del dominio {$domain}."
             );
         }

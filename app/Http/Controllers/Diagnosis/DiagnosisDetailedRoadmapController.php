@@ -35,6 +35,16 @@ class DiagnosisDetailedRoadmapController extends Controller
             ->orderByDesc('version')
             ->firstOrFail();
 
+        if (isset($roadmap->source_snapshot['adoption_report_version'])) {
+            $documents = app(\App\Services\Diagnosis\DiagnosisDocument::class);
+            return Inertia::render('Diagnosis/AdoptionDocument', [
+                'title' => $documents::TITLES['roadmap'], 'company' => $assessment->organization_name,
+                'lines' => $documents->lines($documents->sections($assessment,'roadmap',$roadmap->version)),
+                'back' => route('diagnosis.show',$assessment,false),
+                'download' => route('diagnosis.pdf',[$assessment,'roadmap',$roadmap->version],false),
+            ]);
+        }
+
         $implementationPlan = TransformationImplementationPlan::query()
             ->where(
                 'diagnosis_assessment_id',
@@ -109,28 +119,22 @@ class DiagnosisDetailedRoadmapController extends Controller
             [
                 'assessment' => [
                     'id' => $assessment->id,
-                    'organization_name' =>
-                        $assessment->organization_name,
-                    'maturity_score' =>
-                        $assessment->maturity_score,
-                    'capacity_score' =>
-                        $assessment->capacity_score,
-                    'urgency_score' =>
-                        $assessment->urgency_score,
+                    'organization_name' => $assessment->organization_name,
+                    'maturity_score' => $assessment->maturity_score,
+                    'capacity_score' => $assessment->capacity_score,
+                    'urgency_score' => $assessment->urgency_score,
                 ],
                 'roadmap' => [
                     'id' => $roadmap->id,
                     'version' => $roadmap->version,
                     'content' => $roadmap->roadmap ?? [],
-                    'published_at' =>
-                        $roadmap->published_at?->toISOString(),
+                    'published_at' => $roadmap->published_at?->toISOString(),
                 ],
                 'expanded_report_url' => route(
                     'diagnosis.expanded_report.show',
                     $assessment
                 ),
-                'implementation_plan_url' =>
-                    $implementationPlan
+                'implementation_plan_url' => $implementationPlan
                         ? route(
                             'diagnosis.implementation_plan.show',
                             $assessment
@@ -151,8 +155,7 @@ class DiagnosisDetailedRoadmapController extends Controller
                             $assessment
                         )
                         : null,
-                    'decline_endpoint' =>
-                        $available
+                    'decline_endpoint' => $available
                         && $brandingRecommended
                         && $decision
                             !== TransformationCapabilityDecision::DECISION_DECLINED

@@ -269,7 +269,7 @@ class TransformationImplementationE2EContractTest extends TestCase
         $this->assertStringContainsString('$existingActivation', $capability);
 
         $this->assertStringContainsString(
-            "->lockForUpdate()",
+            '->lockForUpdate()',
             $capability
         );
     }

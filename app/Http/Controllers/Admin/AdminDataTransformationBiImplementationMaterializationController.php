@@ -14,8 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
-final class AdminDataTransformationBiImplementationMaterializationController
-    extends Controller
+final class AdminDataTransformationBiImplementationMaterializationController extends Controller
 {
     public function store(
         Request $request,
@@ -46,11 +45,9 @@ final class AdminDataTransformationBiImplementationMaterializationController
         ) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        $exception->getMessage(),
+                    'message' => $exception->getMessage(),
                 ],
                 403
             );
@@ -59,14 +56,11 @@ final class AdminDataTransformationBiImplementationMaterializationController
         ) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        'La sesión no está lista para materialización técnica.',
+                    'message' => 'La sesión no está lista para materialización técnica.',
 
-                    'errors' =>
-                        $exception->errors(),
+                    'errors' => $exception->errors(),
                 ],
                 422
             );
@@ -75,11 +69,9 @@ final class AdminDataTransformationBiImplementationMaterializationController
         ) {
             return response()->json(
                 [
-                    'ok' =>
-                        false,
+                    'ok' => false,
 
-                    'message' =>
-                        $exception->getMessage(),
+                    'message' => $exception->getMessage(),
                 ],
                 503
             );
@@ -91,19 +83,16 @@ final class AdminDataTransformationBiImplementationMaterializationController
 
         return response()->json(
             [
-                'ok' =>
-                    true,
+                'ok' => true,
 
-                'message' =>
-                    $dispatch['reused']
+                'message' => $dispatch['reused']
                         ? 'La materialización técnica de esta sesión ya está en curso.'
                         : 'La materialización técnica fue encolada correctamente.',
 
-                'materialization' =>
-                    $this->runPayload(
-                        $run,
-                        (bool) $dispatch['reused']
-                    ),
+                'materialization' => $this->runPayload(
+                    $run,
+                    (bool) $dispatch['reused']
+                ),
             ],
             202
         );
@@ -126,8 +115,7 @@ final class AdminDataTransformationBiImplementationMaterializationController
             );
 
         $run =
-            DataTransformationBiImplementationMaterializationRun
-                ::query()
+            DataTransformationBiImplementationMaterializationRun::query()
                 ->where(
                     'company_id',
                     (int) $implementationRequest->company_id
@@ -147,13 +135,11 @@ final class AdminDataTransformationBiImplementationMaterializationController
                 ->firstOrFail();
 
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'materialization' =>
-                $this->runPayload(
-                    $run
-                ),
+            'materialization' => $this->runPayload(
+                $run
+            ),
         ]);
     }
 
@@ -202,52 +188,40 @@ final class AdminDataTransformationBiImplementationMaterializationController
         ?bool $reused = null
     ): array {
         $payload = [
-            'id' =>
-                (int) $run->getKey(),
+            'id' => (int) $run->getKey(),
 
-            'run_uuid' =>
-                (string) $run->run_uuid,
+            'run_uuid' => (string) $run->run_uuid,
 
-            'status' =>
-                (string) $run->status,
+            'status' => (string) $run->status,
 
-            'selected_mapping_count' =>
-                (int) $run->selected_mapping_count,
+            'selected_mapping_count' => (int) $run->selected_mapping_count,
 
-            'materialized_dataset_count' =>
-                (int) $run->materialized_dataset_count,
+            'materialized_dataset_count' => (int) $run->materialized_dataset_count,
 
-            'reused_dataset_count' =>
-                (int) $run->reused_dataset_count,
+            'reused_dataset_count' => (int) $run->reused_dataset_count,
 
-            'failure_code' =>
-                $run->failure_code !== null
+            'failure_code' => $run->failure_code !== null
                     ? (string) $run->failure_code
                     : null,
 
-            'failure_message' =>
-                $run->failure_message !== null
+            'failure_message' => $run->failure_message !== null
                     ? (string) $run->failure_message
                     : null,
 
-            'queued_at' =>
-                $run->queued_at
-                    ?->toISOString(),
+            'queued_at' => $run->queued_at
+                ?->toISOString(),
 
-            'started_at' =>
-                $run->started_at
-                    ?->toISOString(),
+            'started_at' => $run->started_at
+                ?->toISOString(),
 
-            'finished_at' =>
-                $run->finished_at
-                    ?->toISOString(),
+            'finished_at' => $run->finished_at
+                ?->toISOString(),
 
             /*
              * This snapshot contains only dataset ids/pins/hashes/counts.
              * Canonical row payloads are never exposed here.
              */
-            'result' =>
-                $run->result_snapshot,
+            'result' => $run->result_snapshot,
         ];
 
         if ($reused !== null) {

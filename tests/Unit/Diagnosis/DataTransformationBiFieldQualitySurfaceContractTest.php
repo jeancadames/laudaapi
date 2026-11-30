@@ -68,7 +68,7 @@ test(
                 "'issue_code'"
             )
             ->toContain(
-                "->groupBy("
+                '->groupBy('
             )
             ->toContain(
                 'SEVERITY_BLOCKING'

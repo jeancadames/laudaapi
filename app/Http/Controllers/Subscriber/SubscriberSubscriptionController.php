@@ -7,6 +7,8 @@ use App\Models\Company;
 use App\Models\Service;
 use App\Models\Subscription;
 use App\Models\SubscriptionItem;
+use App\Services\Billing\BusinessContractPeriods;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -15,10 +17,12 @@ class SubscriberSubscriptionController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         $company = $this->resolveCompany($user);
-        if (!$company || !$company->subscriber_id) {
+        if (! $company || ! $company->subscriber_id) {
             return redirect()->route('subscriber')
                 ->with('error', 'No tienes compañía/suscriptor asignado.');
         }
@@ -40,9 +44,9 @@ class SubscriberSubscriptionController extends Controller
             $services = empty($serviceIds)
                 ? collect()
                 : Service::query()
-                ->whereIn('id', $serviceIds)
-                ->get(['id', 'title', 'slug', 'icon', 'short_description'])
-                ->keyBy('id');
+                    ->whereIn('id', $serviceIds)
+                    ->get(['id', 'title', 'slug', 'icon', 'short_description'])
+                    ->keyBy('id');
 
             $items = $items->map(function ($it) use ($services) {
                 $s = $services->get($it->service_id);
@@ -64,7 +68,7 @@ class SubscriberSubscriptionController extends Controller
             })->values();
         }
 
-        $businessPeriod = \App\Services\Billing\BusinessContractPeriods::forSubscription($subscription);
+        $businessPeriod = BusinessContractPeriods::forSubscription($subscription);
 
         return Inertia::render('Subscriber/Subscription/Show', [
             'company' => [
@@ -90,18 +94,6 @@ class SubscriberSubscriptionController extends Controller
 
     private function resolveCompany($user): ?Company
     {
-        $company = null;
-
-        if (!empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-        if (!$company) {
-            $company = Company::query()->where('owner_user_id', $user->id)->first();
-        }
-        if (!$company && !empty($user->subscriber_id)) {
-            $company = Company::query()->where('subscriber_id', $user->subscriber_id)->first();
-        }
-
-        return $company;
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

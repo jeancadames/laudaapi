@@ -18,6 +18,7 @@ final class DataTransformationBiCanonicalModelService
         '/^[a-z][a-z0-9_]{0,99}$/';
 
     private const MAX_LABEL_LENGTH = 191;
+
     private const MAX_DESCRIPTION_LENGTH = 4000;
 
     private const FIELD_TYPES = [
@@ -37,13 +38,10 @@ final class DataTransformationBiCanonicalModelService
     ];
 
     public function __construct(
-        private readonly DataTransformationBiIntakeActorAuthorizationService
-            $authorization,
+        private readonly DataTransformationBiIntakeActorAuthorizationService $authorization,
 
-        private readonly TransformationImplementationAuthorizationGate
-            $implementationAuthorizationGate
-    ) {
-    }
+        private readonly TransformationImplementationAuthorizationGate $implementationAuthorizationGate
+    ) {}
 
     /**
      * Read-only effective workspace for the company's canonical model.
@@ -70,10 +68,8 @@ final class DataTransformationBiCanonicalModelService
                 ->whereIn(
                     'status',
                     [
-                        DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_DRAFT,
-                        DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_PUBLISHED,
+                        DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT,
+                        DataTransformationBiCanonicalRegistryVersion::STATUS_PUBLISHED,
                     ]
                 )
                 ->orderByRaw(
@@ -83,8 +79,7 @@ final class DataTransformationBiCanonicalModelService
                 ->first();
 
         return [
-            'registry' =>
-                $registry !== null
+            'registry' => $registry !== null
                     ? $this->registryPayload(
                         $registry
                     )
@@ -117,8 +112,7 @@ final class DataTransformationBiCanonicalModelService
                 )
                 ->where(
                     'status',
-                    DataTransformationBiCanonicalRegistryVersion
-                        ::STATUS_PUBLISHED
+                    DataTransformationBiCanonicalRegistryVersion::STATUS_PUBLISHED
                 )
                 ->orderByDesc(
                     'version'
@@ -189,8 +183,7 @@ final class DataTransformationBiCanonicalModelService
                         )
                         ->where(
                             'status',
-                            DataTransformationBiCanonicalRegistryVersion
-                                ::STATUS_DRAFT
+                            DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT
                         )
                         ->orderByDesc('version')
                         ->lockForUpdate()
@@ -218,24 +211,17 @@ final class DataTransformationBiCanonicalModelService
                 $draft =
                     DataTransformationBiCanonicalRegistryVersion::query()
                         ->create([
-                            'company_id' =>
-                                (int) $request->company_id,
+                            'company_id' => (int) $request->company_id,
 
-                            'source_transformation_implementation_request_id' =>
-                                (int) $request->getKey(),
+                            'source_transformation_implementation_request_id' => (int) $request->getKey(),
 
-                            'version' =>
-                                $nextVersion,
+                            'version' => $nextVersion,
 
-                            'status' =>
-                                DataTransformationBiCanonicalRegistryVersion
-                                    ::STATUS_DRAFT,
+                            'status' => DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT,
 
-                            'created_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'created_by_user_id' => (int) $actor->getKey(),
 
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
                         ]);
 
                 $published =
@@ -246,8 +232,7 @@ final class DataTransformationBiCanonicalModelService
                         )
                         ->where(
                             'status',
-                            DataTransformationBiCanonicalRegistryVersion
-                                ::STATUS_PUBLISHED
+                            DataTransformationBiCanonicalRegistryVersion::STATUS_PUBLISHED
                         )
                         ->orderByDesc('version')
                         ->first();
@@ -269,7 +254,7 @@ final class DataTransformationBiCanonicalModelService
     /**
      * Create one dynamic canonical entity in a draft model.
      *
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      */
     public function createEntity(
         TransformationImplementationRequest $request,
@@ -342,8 +327,7 @@ final class DataTransformationBiCanonicalModelService
                 if (
                     $lockedRegistry === null
                     || (string) $lockedRegistry->status
-                        !== DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_DRAFT
+                        !== DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT
                 ) {
                     throw ValidationException::withMessages([
                         'canonical_registry' => [
@@ -387,33 +371,23 @@ final class DataTransformationBiCanonicalModelService
 
                 return DataTransformationBiCanonicalEntity::query()
                     ->create([
-                        'canonical_registry_version_id' =>
-                            (int) $lockedRegistry->getKey(),
+                        'canonical_registry_version_id' => (int) $lockedRegistry->getKey(),
 
-                        'company_id' =>
-                            (int) $request->company_id,
+                        'company_id' => (int) $request->company_id,
 
-                        'entity_key' =>
-                            $entityKey,
+                        'entity_key' => $entityKey,
 
-                        'label' =>
-                            $label,
+                        'label' => $label,
 
-                        'description' =>
-                            $description,
+                        'description' => $description,
 
-                        'status' =>
-                            DataTransformationBiCanonicalEntity
-                                ::STATUS_ACTIVE,
+                        'status' => DataTransformationBiCanonicalEntity::STATUS_ACTIVE,
 
-                        'sort_order' =>
-                            $nextSortOrder,
+                        'sort_order' => $nextSortOrder,
 
-                        'created_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'created_by_user_id' => (int) $actor->getKey(),
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
                     ]);
             }
         );
@@ -422,7 +396,7 @@ final class DataTransformationBiCanonicalModelService
     /**
      * Replace the complete field definition of one draft entity.
      *
-     * @param array<int,array<string,mixed>> $fields
+     * @param  array<int,array<string,mixed>>  $fields
      */
     public function replaceFields(
         TransformationImplementationRequest $request,
@@ -495,8 +469,7 @@ final class DataTransformationBiCanonicalModelService
                     trim(
                         (string) (
                             $field['data_type']
-                            ?? DataTransformationBiCanonicalField
-                                ::TYPE_TEXT
+                            ?? DataTransformationBiCanonicalField::TYPE_TEXT
                         )
                     )
                 );
@@ -516,39 +489,33 @@ final class DataTransformationBiCanonicalModelService
             }
 
             $normalized[] = [
-                'field_key' =>
-                    $fieldKey,
+                'field_key' => $fieldKey,
 
-                'label' =>
-                    $this->validatedLabel(
-                        (string) (
-                            $field['label']
-                            ?? $fieldKey
-                        ),
-                        "fields.$index.label"
+                'label' => $this->validatedLabel(
+                    (string) (
+                        $field['label']
+                        ?? $fieldKey
                     ),
+                    "fields.$index.label"
+                ),
 
-                'data_type' =>
-                    $dataType,
+                'data_type' => $dataType,
 
-                'required' =>
-                    (bool) (
-                        $field['required']
-                        ?? false
-                    ),
+                'required' => (bool) (
+                    $field['required']
+                    ?? false
+                ),
 
-                'is_identity' =>
-                    (bool) (
-                        $field['is_identity']
-                        ?? false
-                    ),
+                'is_identity' => (bool) (
+                    $field['is_identity']
+                    ?? false
+                ),
 
-                'description' =>
-                    $this->nullableDescription(
-                        $field['description']
-                        ?? null,
-                        "fields.$index.description"
-                    ),
+                'description' => $this->nullableDescription(
+                    $field['description']
+                    ?? null,
+                    "fields.$index.description"
+                ),
             ];
         }
 
@@ -581,8 +548,7 @@ final class DataTransformationBiCanonicalModelService
                 if (
                     $lockedRegistry === null
                     || (string) $lockedRegistry->status
-                        !== DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_DRAFT
+                        !== DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT
                 ) {
                     throw ValidationException::withMessages([
                         'canonical_registry' => [
@@ -643,50 +609,36 @@ final class DataTransformationBiCanonicalModelService
                     ->delete();
 
                 foreach (
-                    $normalized
-                    as $sortOrder => $field
+                    $normalized as $sortOrder => $field
                 ) {
                     DataTransformationBiCanonicalField::query()
                         ->create([
-                            'canonical_entity_id' =>
-                                (int) $lockedEntity->getKey(),
+                            'canonical_entity_id' => (int) $lockedEntity->getKey(),
 
-                            'field_key' =>
-                                $field['field_key'],
+                            'field_key' => $field['field_key'],
 
-                            'label' =>
-                                $field['label'],
+                            'label' => $field['label'],
 
-                            'data_type' =>
-                                $field['data_type'],
+                            'data_type' => $field['data_type'],
 
-                            'required' =>
-                                $field['required'],
+                            'required' => $field['required'],
 
-                            'is_identity' =>
-                                $field['is_identity'],
+                            'is_identity' => $field['is_identity'],
 
-                            'description' =>
-                                $field['description'],
+                            'description' => $field['description'],
 
-                            'status' =>
-                                DataTransformationBiCanonicalField
-                                    ::STATUS_ACTIVE,
+                            'status' => DataTransformationBiCanonicalField::STATUS_ACTIVE,
 
-                            'sort_order' =>
-                                $sortOrder,
+                            'sort_order' => $sortOrder,
 
-                            'created_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'created_by_user_id' => (int) $actor->getKey(),
 
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
                         ]);
                 }
 
                 $lockedEntity->forceFill([
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
                 ])->save();
 
                 return $lockedEntity->fresh(
@@ -697,7 +649,7 @@ final class DataTransformationBiCanonicalModelService
     }
 
     /**
-     * @param array<int,array<string,mixed>> $relationships
+     * @param  array<int,array<string,mixed>>  $relationships
      */
     public function replaceRelationships(
         TransformationImplementationRequest $request,
@@ -743,8 +695,7 @@ final class DataTransformationBiCanonicalModelService
                 if (
                     $lockedRegistry === null
                     || (string) $lockedRegistry->status
-                        !== DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_DRAFT
+                        !== DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT
                 ) {
                     throw ValidationException::withMessages([
                         'canonical_registry' => [
@@ -761,15 +712,13 @@ final class DataTransformationBiCanonicalModelService
                         )
                         ->where(
                             'status',
-                            DataTransformationBiCanonicalEntity
-                                ::STATUS_ACTIVE
+                            DataTransformationBiCanonicalEntity::STATUS_ACTIVE
                         )
                         ->with([
                             'fields' => function ($query): void {
                                 $query->where(
                                     'status',
-                                    DataTransformationBiCanonicalField
-                                        ::STATUS_ACTIVE
+                                    DataTransformationBiCanonicalField::STATUS_ACTIVE
                                 );
                             },
                         ])
@@ -783,8 +732,7 @@ final class DataTransformationBiCanonicalModelService
                     [];
 
                 foreach (
-                    $relationships
-                    as $index => $relationship
+                    $relationships as $index => $relationship
                 ) {
                     if (! is_array($relationship)) {
                         throw ValidationException::withMessages([
@@ -835,8 +783,7 @@ final class DataTransformationBiCanonicalModelService
                             trim(
                                 (string) (
                                     $relationship['relationship_type']
-                                    ?? DataTransformationBiCanonicalRelationship
-                                        ::TYPE_MANY_TO_ONE
+                                    ?? DataTransformationBiCanonicalRelationship::TYPE_MANY_TO_ONE
                                 )
                             )
                         );
@@ -927,35 +874,28 @@ final class DataTransformationBiCanonicalModelService
                         true;
 
                     $resolved[] = [
-                        'from_entity_id' =>
-                            (int) $fromEntity->getKey(),
+                        'from_entity_id' => (int) $fromEntity->getKey(),
 
-                        'from_field_id' =>
-                            (int) $fromField->getKey(),
+                        'from_field_id' => (int) $fromField->getKey(),
 
-                        'to_entity_id' =>
-                            (int) $toEntity->getKey(),
+                        'to_entity_id' => (int) $toEntity->getKey(),
 
-                        'to_field_id' =>
-                            (int) $toField->getKey(),
+                        'to_field_id' => (int) $toField->getKey(),
 
-                        'relationship_type' =>
-                            $type,
+                        'relationship_type' => $type,
 
-                        'label' =>
-                            isset($relationship['label'])
+                        'label' => isset($relationship['label'])
                                 ? $this->nullableLabel(
                                     $relationship['label'],
                                     "relationships.$index.label"
                                 )
                                 : null,
 
-                        'description' =>
-                            $this->nullableDescription(
-                                $relationship['description']
-                                ?? null,
-                                "relationships.$index.description"
-                            ),
+                        'description' => $this->nullableDescription(
+                            $relationship['description']
+                            ?? null,
+                            "relationships.$index.description"
+                        ),
                     ];
                 }
 
@@ -964,50 +904,35 @@ final class DataTransformationBiCanonicalModelService
                     ->delete();
 
                 foreach (
-                    $resolved
-                    as $sortOrder => $relationship
+                    $resolved as $sortOrder => $relationship
                 ) {
                     DataTransformationBiCanonicalRelationship::query()
                         ->create([
-                            'canonical_registry_version_id' =>
-                                (int) $lockedRegistry->getKey(),
+                            'canonical_registry_version_id' => (int) $lockedRegistry->getKey(),
 
-                            'company_id' =>
-                                (int) $request->company_id,
+                            'company_id' => (int) $request->company_id,
 
-                            'from_canonical_entity_id' =>
-                                $relationship['from_entity_id'],
+                            'from_canonical_entity_id' => $relationship['from_entity_id'],
 
-                            'from_canonical_field_id' =>
-                                $relationship['from_field_id'],
+                            'from_canonical_field_id' => $relationship['from_field_id'],
 
-                            'to_canonical_entity_id' =>
-                                $relationship['to_entity_id'],
+                            'to_canonical_entity_id' => $relationship['to_entity_id'],
 
-                            'to_canonical_field_id' =>
-                                $relationship['to_field_id'],
+                            'to_canonical_field_id' => $relationship['to_field_id'],
 
-                            'relationship_type' =>
-                                $relationship['relationship_type'],
+                            'relationship_type' => $relationship['relationship_type'],
 
-                            'label' =>
-                                $relationship['label'],
+                            'label' => $relationship['label'],
 
-                            'description' =>
-                                $relationship['description'],
+                            'description' => $relationship['description'],
 
-                            'status' =>
-                                DataTransformationBiCanonicalRelationship
-                                    ::STATUS_ACTIVE,
+                            'status' => DataTransformationBiCanonicalRelationship::STATUS_ACTIVE,
 
-                            'sort_order' =>
-                                $sortOrder,
+                            'sort_order' => $sortOrder,
 
-                            'created_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'created_by_user_id' => (int) $actor->getKey(),
 
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
                         ]);
                 }
 
@@ -1064,8 +989,7 @@ final class DataTransformationBiCanonicalModelService
                 if (
                     $locked === null
                     || (string) $locked->status
-                        !== DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_DRAFT
+                        !== DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT
                 ) {
                     throw ValidationException::withMessages([
                         'canonical_registry' => [
@@ -1082,15 +1006,13 @@ final class DataTransformationBiCanonicalModelService
                         )
                         ->where(
                             'status',
-                            DataTransformationBiCanonicalEntity
-                                ::STATUS_ACTIVE
+                            DataTransformationBiCanonicalEntity::STATUS_ACTIVE
                         )
                         ->with([
                             'fields' => function ($query): void {
                                 $query->where(
                                     'status',
-                                    DataTransformationBiCanonicalField
-                                        ::STATUS_ACTIVE
+                                    DataTransformationBiCanonicalField::STATUS_ACTIVE
                                 );
                             },
                         ])
@@ -1119,8 +1041,7 @@ final class DataTransformationBiCanonicalModelService
                             ->contains(
                                 fn (
                                     DataTransformationBiCanonicalField $field
-                                ): bool =>
-                                    (bool) $field->is_identity
+                                ): bool => (bool) $field->is_identity
                             )
                     ) {
                         throw ValidationException::withMessages([
@@ -1138,34 +1059,25 @@ final class DataTransformationBiCanonicalModelService
                     )
                     ->where(
                         'status',
-                        DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_PUBLISHED
+                        DataTransformationBiCanonicalRegistryVersion::STATUS_PUBLISHED
                     )
                     ->whereKeyNot(
                         (int) $locked->getKey()
                     )
                     ->update([
-                        'status' =>
-                            DataTransformationBiCanonicalRegistryVersion
-                                ::STATUS_RETIRED,
+                        'status' => DataTransformationBiCanonicalRegistryVersion::STATUS_RETIRED,
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
                     ]);
 
                 $locked->forceFill([
-                    'status' =>
-                        DataTransformationBiCanonicalRegistryVersion
-                            ::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiCanonicalRegistryVersion::STATUS_PUBLISHED,
 
-                    'published_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'published_by_user_id' => (int) $actor->getKey(),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
                 ])->save();
 
                 return $locked->fresh()
@@ -1185,8 +1097,7 @@ final class DataTransformationBiCanonicalModelService
                 $query
                     ->where(
                         'status',
-                        DataTransformationBiCanonicalEntity
-                            ::STATUS_ACTIVE
+                        DataTransformationBiCanonicalEntity::STATUS_ACTIVE
                     )
                     ->orderBy('sort_order')
                     ->orderBy('id');
@@ -1195,8 +1106,7 @@ final class DataTransformationBiCanonicalModelService
                 $query
                     ->where(
                         'status',
-                        DataTransformationBiCanonicalField
-                            ::STATUS_ACTIVE
+                        DataTransformationBiCanonicalField::STATUS_ACTIVE
                     )
                     ->orderBy('sort_order')
                     ->orderBy('id');
@@ -1205,8 +1115,7 @@ final class DataTransformationBiCanonicalModelService
                 $query
                     ->where(
                         'status',
-                        DataTransformationBiCanonicalRelationship
-                            ::STATUS_ACTIVE
+                        DataTransformationBiCanonicalRelationship::STATUS_ACTIVE
                     )
                     ->orderBy('sort_order')
                     ->orderBy('id');
@@ -1218,123 +1127,97 @@ final class DataTransformationBiCanonicalModelService
         ]);
 
         return [
-            'id' =>
-                (int) $registry->getKey(),
+            'id' => (int) $registry->getKey(),
 
-            'company_id' =>
-                (int) $registry->company_id,
+            'company_id' => (int) $registry->company_id,
 
-            'version' =>
-                (int) $registry->version,
+            'version' => (int) $registry->version,
 
-            'status' =>
-                (string) $registry->status,
+            'status' => (string) $registry->status,
 
-            'published_at' =>
-                $registry->published_at?->toISOString(),
+            'published_at' => $registry->published_at?->toISOString(),
 
-            'entities' =>
-                $registry
-                    ->entities
-                    ->map(
-                        static function (
-                            DataTransformationBiCanonicalEntity $entity
-                        ): array {
-                            return [
-                                'id' =>
-                                    (int) $entity->getKey(),
+            'entities' => $registry
+                ->entities
+                ->map(
+                    static function (
+                        DataTransformationBiCanonicalEntity $entity
+                    ): array {
+                        return [
+                            'id' => (int) $entity->getKey(),
 
-                                'key' =>
-                                    (string) $entity->entity_key,
+                            'key' => (string) $entity->entity_key,
 
-                                'label' =>
-                                    (string) $entity->label,
+                            'label' => (string) $entity->label,
 
-                                'description' =>
-                                    $entity->description,
+                            'description' => $entity->description,
 
-                                'fields' =>
-                                    $entity
-                                        ->fields
-                                        ->mapWithKeys(
-                                            static function (
-                                                DataTransformationBiCanonicalField $field
-                                            ): array {
-                                                return [
-                                                    (string) $field->field_key => [
-                                                        'id' =>
-                                                            (int) $field->getKey(),
+                            'fields' => $entity
+                                ->fields
+                                ->mapWithKeys(
+                                    static function (
+                                        DataTransformationBiCanonicalField $field
+                                    ): array {
+                                        return [
+                                            (string) $field->field_key => [
+                                                'id' => (int) $field->getKey(),
 
-                                                        'key' =>
-                                                            (string) $field->field_key,
+                                                'key' => (string) $field->field_key,
 
-                                                        'label' =>
-                                                            (string) $field->label,
+                                                'label' => (string) $field->label,
 
-                                                        'type' =>
-                                                            (string) $field->data_type,
+                                                'type' => (string) $field->data_type,
 
-                                                        'required' =>
-                                                            (bool) $field->required,
+                                                'required' => (bool) $field->required,
 
-                                                        'is_identity' =>
-                                                            (bool) $field->is_identity,
+                                                'is_identity' => (bool) $field->is_identity,
 
-                                                        'description' =>
-                                                            $field->description,
-                                                    ],
-                                                ];
-                                            }
-                                        )
-                                        ->all(),
-                            ];
-                        }
-                    )
-                    ->values()
-                    ->all(),
+                                                'description' => $field->description,
+                                            ],
+                                        ];
+                                    }
+                                )
+                                ->all(),
+                        ];
+                    }
+                )
+                ->values()
+                ->all(),
 
-            'relationships' =>
-                $registry
-                    ->relationships
-                    ->map(
-                        static function (
-                            DataTransformationBiCanonicalRelationship $relationship
-                        ): array {
-                            return [
-                                'from_entity_key' =>
-                                    (string) $relationship
-                                        ->fromEntity
-                                        ->entity_key,
+            'relationships' => $registry
+                ->relationships
+                ->map(
+                    static function (
+                        DataTransformationBiCanonicalRelationship $relationship
+                    ): array {
+                        return [
+                            'from_entity_key' => (string) $relationship
+                                ->fromEntity
+                                ->entity_key,
 
-                                'from_field_key' =>
-                                    (string) $relationship
-                                        ->fromField
-                                        ->field_key,
+                            'from_field_key' => (string) $relationship
+                                ->fromField
+                                ->field_key,
 
-                                'to_entity_key' =>
-                                    (string) $relationship
-                                        ->toEntity
-                                        ->entity_key,
+                            'to_entity_key' => (string) $relationship
+                                ->toEntity
+                                ->entity_key,
 
-                                'to_field_key' =>
-                                    (string) $relationship
-                                        ->toField
-                                        ->field_key,
+                            'to_field_key' => (string) $relationship
+                                ->toField
+                                ->field_key,
 
-                                'relationship_type' =>
-                                    (string) $relationship
-                                        ->relationship_type,
+                            'relationship_type' => (string) $relationship
+                                ->relationship_type,
 
-                                'label' =>
-                                    $relationship->label,
+                            'label' => $relationship->label,
 
-                                'description' =>
-                                    $relationship->description,
-                            ];
-                        }
-                    )
-                    ->values()
-                    ->all(),
+                            'description' => $relationship->description,
+                        ];
+                    }
+                )
+                ->values()
+                ->all(),
         ];
     }
 
@@ -1357,38 +1240,28 @@ final class DataTransformationBiCanonicalModelService
         foreach (
             $published
                 ->entities
-                ->sortBy('sort_order')
-            as $sourceEntity
+                ->sortBy('sort_order') as $sourceEntity
         ) {
             $entity =
                 DataTransformationBiCanonicalEntity::query()
                     ->create([
-                        'canonical_registry_version_id' =>
-                            (int) $draft->getKey(),
+                        'canonical_registry_version_id' => (int) $draft->getKey(),
 
-                        'company_id' =>
-                            (int) $draft->company_id,
+                        'company_id' => (int) $draft->company_id,
 
-                        'entity_key' =>
-                            (string) $sourceEntity->entity_key,
+                        'entity_key' => (string) $sourceEntity->entity_key,
 
-                        'label' =>
-                            (string) $sourceEntity->label,
+                        'label' => (string) $sourceEntity->label,
 
-                        'description' =>
-                            $sourceEntity->description,
+                        'description' => $sourceEntity->description,
 
-                        'status' =>
-                            (string) $sourceEntity->status,
+                        'status' => (string) $sourceEntity->status,
 
-                        'sort_order' =>
-                            (int) $sourceEntity->sort_order,
+                        'sort_order' => (int) $sourceEntity->sort_order,
 
-                        'created_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'created_by_user_id' => (int) $actor->getKey(),
 
-                        'updated_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'updated_by_user_id' => (int) $actor->getKey(),
                     ]);
 
             $entityMap[
@@ -1399,44 +1272,32 @@ final class DataTransformationBiCanonicalModelService
             foreach (
                 $sourceEntity
                     ->fields
-                    ->sortBy('sort_order')
-                as $sourceField
+                    ->sortBy('sort_order') as $sourceField
             ) {
                 $field =
                     DataTransformationBiCanonicalField::query()
                         ->create([
-                            'canonical_entity_id' =>
-                                (int) $entity->getKey(),
+                            'canonical_entity_id' => (int) $entity->getKey(),
 
-                            'field_key' =>
-                                (string) $sourceField->field_key,
+                            'field_key' => (string) $sourceField->field_key,
 
-                            'label' =>
-                                (string) $sourceField->label,
+                            'label' => (string) $sourceField->label,
 
-                            'data_type' =>
-                                (string) $sourceField->data_type,
+                            'data_type' => (string) $sourceField->data_type,
 
-                            'required' =>
-                                (bool) $sourceField->required,
+                            'required' => (bool) $sourceField->required,
 
-                            'is_identity' =>
-                                (bool) $sourceField->is_identity,
+                            'is_identity' => (bool) $sourceField->is_identity,
 
-                            'description' =>
-                                $sourceField->description,
+                            'description' => $sourceField->description,
 
-                            'status' =>
-                                (string) $sourceField->status,
+                            'status' => (string) $sourceField->status,
 
-                            'sort_order' =>
-                                (int) $sourceField->sort_order,
+                            'sort_order' => (int) $sourceField->sort_order,
 
-                            'created_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'created_by_user_id' => (int) $actor->getKey(),
 
-                            'updated_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'updated_by_user_id' => (int) $actor->getKey(),
                         ]);
 
                 $fieldMap[
@@ -1449,8 +1310,7 @@ final class DataTransformationBiCanonicalModelService
         foreach (
             $published
                 ->relationships
-                ->sortBy('sort_order')
-            as $sourceRelationship
+                ->sortBy('sort_order') as $sourceRelationship
         ) {
             $fromEntityId =
                 $entityMap[
@@ -1491,45 +1351,32 @@ final class DataTransformationBiCanonicalModelService
 
             DataTransformationBiCanonicalRelationship::query()
                 ->create([
-                    'canonical_registry_version_id' =>
-                        (int) $draft->getKey(),
+                    'canonical_registry_version_id' => (int) $draft->getKey(),
 
-                    'company_id' =>
-                        (int) $draft->company_id,
+                    'company_id' => (int) $draft->company_id,
 
-                    'from_canonical_entity_id' =>
-                        $fromEntityId,
+                    'from_canonical_entity_id' => $fromEntityId,
 
-                    'from_canonical_field_id' =>
-                        $fromFieldId,
+                    'from_canonical_field_id' => $fromFieldId,
 
-                    'to_canonical_entity_id' =>
-                        $toEntityId,
+                    'to_canonical_entity_id' => $toEntityId,
 
-                    'to_canonical_field_id' =>
-                        $toFieldId,
+                    'to_canonical_field_id' => $toFieldId,
 
-                    'relationship_type' =>
-                        (string) $sourceRelationship
-                            ->relationship_type,
+                    'relationship_type' => (string) $sourceRelationship
+                        ->relationship_type,
 
-                    'label' =>
-                        $sourceRelationship->label,
+                    'label' => $sourceRelationship->label,
 
-                    'description' =>
-                        $sourceRelationship->description,
+                    'description' => $sourceRelationship->description,
 
-                    'status' =>
-                        (string) $sourceRelationship->status,
+                    'status' => (string) $sourceRelationship->status,
 
-                    'sort_order' =>
-                        (int) $sourceRelationship->sort_order,
+                    'sort_order' => (int) $sourceRelationship->sort_order,
 
-                    'created_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'created_by_user_id' => (int) $actor->getKey(),
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
                 ]);
         }
     }
@@ -1578,8 +1425,7 @@ final class DataTransformationBiCanonicalModelService
 
         if (
             (string) $registry->status
-                !== DataTransformationBiCanonicalRegistryVersion
-                    ::STATUS_DRAFT
+                !== DataTransformationBiCanonicalRegistryVersion::STATUS_DRAFT
         ) {
             throw ValidationException::withMessages([
                 'canonical_registry' => [

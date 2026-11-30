@@ -58,7 +58,11 @@ final class BusinessIdentityController extends Controller
 
     public function launch(Request $request, Company $company, Service $service): RedirectResponse
     {
-        return redirect()->away($this->identity->launch($request->user(), $company, $service));
+        $lead = $service->service_key === 'crm'
+            ? ($request->validate(['lead' => ['sometimes', 'integer', 'min:1']])['lead'] ?? null)
+            : null;
+
+        return redirect()->away($this->identity->launch($request->user(), $company, $service, $lead === null ? null : (int) $lead));
     }
 
     public function revoke(BusinessIdentityRequest $request, Company $company, string $service): JsonResponse

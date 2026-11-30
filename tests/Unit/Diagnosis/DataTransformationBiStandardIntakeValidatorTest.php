@@ -10,10 +10,10 @@ it(
     'accepts the generated standard xlsx template',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $validator =
-            new DataTransformationBiStandardIntakeValidator();
+            new DataTransformationBiStandardIntakeValidator;
 
         $path =
             $templates
@@ -55,10 +55,10 @@ it(
     'accepts the generated standard csv zip package',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $validator =
-            new DataTransformationBiStandardIntakeValidator();
+            new DataTransformationBiStandardIntakeValidator;
 
         $path =
             $templates
@@ -92,10 +92,10 @@ it(
     'rejects xlsx when a required domain sheet is missing',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $validator =
-            new DataTransformationBiStandardIntakeValidator();
+            new DataTransformationBiStandardIntakeValidator;
 
         $path =
             $templates
@@ -158,10 +158,10 @@ it(
     'rejects xlsx when a required canonical column is missing',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $validator =
-            new DataTransformationBiStandardIntakeValidator();
+            new DataTransformationBiStandardIntakeValidator;
 
         $path =
             $templates
@@ -195,17 +195,13 @@ it(
             expect($result['valid'])
                 ->toBeFalse()
                 ->and(
-                    $result['domains']
-                        ['customers']
-                        ['missing_required']
+                    $result['domains']['customers']['missing_required']
                 )
                 ->toContain(
                     'customer_id'
                 )
                 ->and(
-                    $result['domains']
-                        ['customers']
-                        ['unknown_columns']
+                    $result['domains']['customers']['unknown_columns']
                 )
                 ->toContain(
                     'wrong_customer_id'
@@ -220,10 +216,10 @@ it(
     'rejects unsafe paths inside a csv zip package',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $validator =
-            new DataTransformationBiStandardIntakeValidator();
+            new DataTransformationBiStandardIntakeValidator;
 
         $path =
             $templates
@@ -231,7 +227,7 @@ it(
 
         try {
             $zip =
-                new ZipArchive();
+                new ZipArchive;
 
             expect(
                 $zip->open($path)
@@ -271,7 +267,7 @@ it(
     'rejects unsupported intake file extensions',
     function () {
         $validator =
-            new DataTransformationBiStandardIntakeValidator();
+            new DataTransformationBiStandardIntakeValidator;
 
         $path =
             tempnam(

@@ -30,7 +30,7 @@ final class AppHubDiagnosis360CommercialContractTest extends TestCase
             $config
         );
         $this->assertStringContainsString(
-            "'manual_confirmation_required' => true",
+            "'manual_confirmation_required' => false",
             $config
         );
     }
@@ -46,7 +46,7 @@ final class AppHubDiagnosis360CommercialContractTest extends TestCase
             $this->assertStringNotContainsString($forbidden, $service);
         }
         foreach (["'free' => true", "'invoice_required' => false", "'payment_required' => false",
-            "'subscription_required' => false", "'manual_confirmation_required' => true"] as $required) {
+            "'subscription_required' => false", "'manual_confirmation_required' => false"] as $required) {
             $this->assertStringContainsString($required, $service);
         }
     }

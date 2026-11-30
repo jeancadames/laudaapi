@@ -3,23 +3,22 @@
 namespace Tests\Unit\Diagnosis;
 
 use App\Services\Diagnosis\DataTransformationBiDiagnosticAnalysisReadModel;
+use App\Services\Diagnosis\DataTransformationBiSemanticDiagnosticReadModel;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisReadModelTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisReadModelTest extends TestCase
 {
     public function test_v2_pinned_evidence_builds_available_analysis_context(): void
     {
         $result =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $this->evidenceV2(),
-                    3,
-                    str_repeat(
-                        'a',
-                        64
-                    )
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $this->evidenceV2(),
+                3,
+                str_repeat(
+                    'a',
+                    64
+                )
+            );
 
         self::assertTrue(
             $result['available']
@@ -42,14 +41,12 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
 
         self::assertSame(
             3,
-            $result['evidence']
-                ['evidence_version']
+            $result['evidence']['evidence_version']
         );
 
         self::assertSame(
             2,
-            $result['evidence']
-                ['schema_version']
+            $result['evidence']['schema_version']
         );
 
         self::assertSame(
@@ -101,8 +98,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
         );
 
         foreach (
-            $evidence['sources']
-            as &$source
+            $evidence['sources'] as &$source
         ) {
             unset(
                 $source[
@@ -117,15 +113,14 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
         unset($source);
 
         $result =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $evidence,
-                    1,
-                    str_repeat(
-                        'b',
-                        64
-                    )
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $evidence,
+                1,
+                str_repeat(
+                    'b',
+                    64
+                )
+            );
 
         self::assertFalse(
             $result['available']
@@ -147,15 +142,14 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
     public function test_relationship_candidates_are_derived_from_pinned_source_evidence(): void
     {
         $result =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $this->evidenceV2(),
-                    1,
-                    str_repeat(
-                        'c',
-                        64
-                    )
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $this->evidenceV2(),
+                1,
+                str_repeat(
+                    'c',
+                    64
+                )
+            );
 
         $relationships =
             $result[
@@ -190,15 +184,14 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
     public function test_domain_coverage_is_derived_from_pinned_source_evidence(): void
     {
         $result =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $this->evidenceV2(),
-                    1,
-                    str_repeat(
-                        'd',
-                        64
-                    )
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $this->evidenceV2(),
+                1,
+                str_repeat(
+                    'd',
+                    64
+                )
+            );
 
         $coverage =
             $result[
@@ -276,7 +269,6 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
         }
     }
 
-
     /**
      * @return array<string,mixed>
      */
@@ -288,10 +280,8 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
                 'Clientes',
                 [
                     [
-                        'domain' =>
-                            'Clientes',
-                        'group' =>
-                            'gestion',
+                        'domain' => 'Clientes',
+                        'group' => 'gestion',
                     ],
                 ],
                 'ClienteId'
@@ -302,10 +292,8 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
                 'Ventas',
                 [
                     [
-                        'domain' =>
-                            'Ventas',
-                        'group' =>
-                            'operaciones',
+                        'domain' => 'Ventas',
+                        'group' => 'operaciones',
                     ],
                 ],
                 'CodigoCliente'
@@ -313,44 +301,33 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
         ];
 
         return [
-            'kind' =>
-                'data_bi_diagnostic_evaluation_evidence',
+            'kind' => 'data_bi_diagnostic_evaluation_evidence',
 
-            'schema_version' =>
-                2,
+            'schema_version' => 2,
 
-            'session_id' =>
-                999,
+            'session_id' => 999,
 
-            'company_id' =>
-                777,
+            'company_id' => 777,
 
-            'transformation_implementation_request_id' =>
-                555,
+            'transformation_implementation_request_id' => 555,
 
-            'submission_manifest_sha256' =>
-                str_repeat(
-                    'f',
-                    64
-                ),
+            'submission_manifest_sha256' => str_repeat(
+                'f',
+                64
+            ),
 
-            'source_count' =>
-                2,
+            'source_count' => 2,
 
-            'sources' =>
-                $sources,
+            'sources' => $sources,
 
-            'semantic_diagnostic' =>
-                \App\Services\Diagnosis\DataTransformationBiSemanticDiagnosticReadModel
-                    ::fromSources(
-                        $sources
-                    ),
+            'semantic_diagnostic' => DataTransformationBiSemanticDiagnosticReadModel::fromSources(
+                $sources
+            ),
         ];
     }
 
     /**
-     * @param list<array{domain:string,group:string}> $domains
-     *
+     * @param  list<array{domain:string,group:string}>  $domains
      * @return array<string,mixed>
      */
     private function source(
@@ -360,23 +337,17 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
         string $identifierHeader
     ): array {
         return [
-            'source_asset_id' =>
-                $id,
+            'source_asset_id' => $id,
 
-            'display_name' =>
-                $name,
+            'display_name' => $name,
 
-            'source_object_name' =>
-                'dbo.'.$name,
+            'source_object_name' => 'dbo.'.$name,
 
-            'origin_system' =>
-                'sql_server',
+            'origin_system' => 'sql_server',
 
-            'delivery_format' =>
-                'xlsx',
+            'delivery_format' => 'xlsx',
 
-            'profiling_job_uuid' =>
-                '11111111-2222-4333-8444-'
+            'profiling_job_uuid' => '11111111-2222-4333-8444-'
                 .str_pad(
                     (string) $id,
                     12,
@@ -384,85 +355,64 @@ final class DataTransformationBiDiagnosticAnalysisReadModelTest
                     STR_PAD_LEFT
                 ),
 
-            'profiled_at' =>
-                '2026-09-28T22:00:00+00:00',
+            'profiled_at' => '2026-09-28T22:00:00+00:00',
 
             'diagnostic_summary' => [
-                'available' =>
-                    true,
+                'available' => true,
             ],
 
-            'business_domains' =>
-                $domains,
+            'business_domains' => $domains,
 
             'structural_semantic_signals' => [
-                'kind' =>
-                    'data_bi_structural_semantic_signals',
+                'kind' => 'data_bi_structural_semantic_signals',
 
-                'schema_version' =>
-                    1,
+                'schema_version' => 1,
 
-                'available' =>
-                    true,
+                'available' => true,
 
-                'signal_count' =>
-                    1,
+                'signal_count' => 1,
 
-                'matched_column_count' =>
-                    1,
+                'matched_column_count' => 1,
 
-                'unmatched_column_count' =>
-                    0,
+                'unmatched_column_count' => 0,
 
                 'signals' => [
                     [
-                        'key' =>
-                            'identifier',
+                        'key' => 'identifier',
 
-                        'label' =>
-                            'Identificación',
+                        'label' => 'Identificación',
 
-                        'column_count' =>
-                            1,
+                        'column_count' => 1,
 
                         'columns' => [
                             [
-                                'sheet_index' =>
-                                    0,
+                                'sheet_index' => 0,
 
-                                'sheet_name' =>
-                                    'Datos',
+                                'sheet_name' => 'Datos',
 
-                                'column_key' =>
-                                    strtolower(
-                                        $identifierHeader
-                                    ),
+                                'column_key' => strtolower(
+                                    $identifierHeader
+                                ),
 
-                                'column_index' =>
-                                    0,
+                                'column_index' => 0,
 
-                                'header' =>
-                                    $identifierHeader,
+                                'header' => $identifierHeader,
 
-                                'matched_term' =>
-                                    'id',
+                                'matched_term' => 'id',
 
-                                'coverage_status' =>
-                                    'complete',
+                                'coverage_status' => 'complete',
 
-                                'non_empty_percent' =>
-                                    100.0,
+                                'non_empty_percent' => 100.0,
 
                                 'observed_type_families' => [
-                                    'text',
+                                'text',
                                 ],
                             ],
                         ],
                     ],
                 ],
 
-                'matched_columns' =>
-                    [],
+                'matched_columns' => [],
             ],
         ];
     }

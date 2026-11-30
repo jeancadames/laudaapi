@@ -13,7 +13,7 @@ class DataTransformationBiFoundationContractTest extends TestCase
 {
     private function assessment(float $dataScore): DiagnosisAssessment
     {
-        $assessment = new DiagnosisAssessment();
+        $assessment = new DiagnosisAssessment;
 
         $assessment->id = 1301;
         $assessment->organization_name = 'S13 Contract Test';
@@ -64,7 +64,7 @@ class DataTransformationBiFoundationContractTest extends TestCase
 
     private function report(): DiagnosisExpandedReport
     {
-        $report = new DiagnosisExpandedReport();
+        $report = new DiagnosisExpandedReport;
 
         $report->id = 1302;
         $report->version = 1;
@@ -145,16 +145,14 @@ class DataTransformationBiFoundationContractTest extends TestCase
     public function test_data_score_70_recommends_bi_explainably(): void
     {
         $generated =
-            (new DiagnosisDetailedRoadmapGenerator())
+            (new DiagnosisDetailedRoadmapGenerator)
                 ->generate(
                     $this->assessment(70),
                     $this->report()
                 );
 
         $bi =
-            $generated['roadmap']
-                ['transformation_capabilities']
-                ['data_transformation_bi'];
+            $generated['roadmap']['transformation_capabilities']['data_transformation_bi'];
 
         $this->assertTrue(
             $bi['recommended']
@@ -188,16 +186,14 @@ class DataTransformationBiFoundationContractTest extends TestCase
     public function test_data_score_above_80_does_not_force_recommendation(): void
     {
         $generated =
-            (new DiagnosisDetailedRoadmapGenerator())
+            (new DiagnosisDetailedRoadmapGenerator)
                 ->generate(
                     $this->assessment(90),
                     $this->report()
                 );
 
         $bi =
-            $generated['roadmap']
-                ['transformation_capabilities']
-                ['data_transformation_bi'];
+            $generated['roadmap']['transformation_capabilities']['data_transformation_bi'];
 
         $this->assertFalse(
             $bi['recommended']
@@ -212,17 +208,14 @@ class DataTransformationBiFoundationContractTest extends TestCase
     public function test_analytical_model_contains_foundational_entities(): void
     {
         $generated =
-            (new DiagnosisDetailedRoadmapGenerator())
+            (new DiagnosisDetailedRoadmapGenerator)
                 ->generate(
                     $this->assessment(50),
                     $this->report()
                 );
 
         $model =
-            $generated['roadmap']
-                ['transformation_capabilities']
-                ['data_transformation_bi']
-                ['target_analytical_model'];
+            $generated['roadmap']['transformation_capabilities']['data_transformation_bi']['target_analytical_model'];
 
         $this->assertContains(
             'DimCustomerSegment',
@@ -274,12 +267,12 @@ class DataTransformationBiFoundationContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            "activation_policy",
+            'activation_policy',
             $source
         );
 
         $this->assertStringContainsString(
-            "implementation_only",
+            'implementation_only',
             $source
         );
     }

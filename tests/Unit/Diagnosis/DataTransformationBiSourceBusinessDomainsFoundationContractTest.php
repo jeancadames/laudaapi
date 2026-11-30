@@ -5,11 +5,10 @@ namespace Tests\Unit\Diagnosis;
 use App\Models\DataTransformationBiSourceAsset;
 use App\Services\Diagnosis\DataTransformationBiSourceAssetService;
 use Illuminate\Validation\ValidationException;
-use Tests\TestCase;
 use ReflectionClass;
+use Tests\TestCase;
 
-final class DataTransformationBiSourceBusinessDomainsFoundationContractTest
-    extends TestCase
+final class DataTransformationBiSourceBusinessDomainsFoundationContractTest extends TestCase
 {
     /**
      * @return list<array{domain:string,group:string}>
@@ -200,8 +199,7 @@ final class DataTransformationBiSourceBusinessDomainsFoundationContractTest
                 $projection,
                 $submission,
                 $readiness,
-            ]
-            as $source
+            ] as $source
         ) {
             self::assertIsString(
                 $source

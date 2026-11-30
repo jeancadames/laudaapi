@@ -7,32 +7,23 @@ function p19bDescriptor(
     int $rows = 3
 ): array {
     return [
-        'processing_run_id' =>
-            101,
+        'processing_run_id' => 101,
 
-        'intake_batch_id' =>
-            51,
+        'intake_batch_id' => 51,
 
-        'definition_version' =>
-            3,
+        'definition_version' => 3,
 
-        'schema_version' =>
-            1,
+        'schema_version' => 1,
 
-        'profiling_version' =>
-            1,
+        'profiling_version' => 1,
 
-        'normalization_version' =>
-            1,
+        'normalization_version' => 1,
 
-        'normalized_row_count' =>
-            $rows,
+        'normalized_row_count' => $rows,
 
-        'has_rows' =>
-            $rows > 0,
+        'has_rows' => $rows > 0,
 
-        'completed_at' =>
-            '2026-09-15T18:00:00+00:00',
+        'completed_at' => '2026-09-15T18:00:00+00:00',
     ];
 }
 
@@ -41,20 +32,17 @@ function p19bSignature(
     string $content
 ): array {
     return [
-        'normalized_row_id' =>
-            999,
+        'normalized_row_id' => 999,
 
-        'canonical_identity_hash' =>
-            str_repeat(
-                $identity,
-                64
-            ),
+        'canonical_identity_hash' => str_repeat(
+            $identity,
+            64
+        ),
 
-        'normalized_sha256' =>
-            str_repeat(
-                $content,
-                64
-            ),
+        'normalized_sha256' => str_repeat(
+            $content,
+            64
+        ),
     ];
 }
 
@@ -132,20 +120,19 @@ test(
     'p19 b domain fingerprint uses canonical identity and normalized content only',
     function () {
         $manifest =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDomain(
-                    'customers',
-                    [
-                        p19bSignature(
-                            '1',
-                            'a'
-                        ),
-                        p19bSignature(
-                            '2',
-                            'b'
-                        ),
-                    ]
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                'customers',
+                [
+                    p19bSignature(
+                        '1',
+                        'a'
+                    ),
+                    p19bSignature(
+                        '2',
+                        'b'
+                    ),
+                ]
+            );
 
         expect($manifest['domain'])
             ->toBe(
@@ -171,36 +158,30 @@ test(
         $first = [
             [
                 'normalized_row_id' => 1,
-                'canonical_identity_hash' =>
-                    str_repeat('1', 64),
-                'normalized_sha256' =>
-                    str_repeat('a', 64),
+                'canonical_identity_hash' => str_repeat('1', 64),
+                'normalized_sha256' => str_repeat('a', 64),
             ],
         ];
 
         $second = [
             [
                 'normalized_row_id' => 99999,
-                'canonical_identity_hash' =>
-                    str_repeat('1', 64),
-                'normalized_sha256' =>
-                    str_repeat('a', 64),
+                'canonical_identity_hash' => str_repeat('1', 64),
+                'normalized_sha256' => str_repeat('a', 64),
             ],
         ];
 
         $a =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDomain(
-                    'customers',
-                    $first
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                'customers',
+                $first
+            );
 
         $b =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDomain(
-                    'customers',
-                    $second
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                'customers',
+                $second
+            );
 
         expect(
             $a['fingerprint']
@@ -214,28 +195,26 @@ test(
     'p19 b domain fingerprint changes when normalized canonical content changes',
     function () {
         $a =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDomain(
-                    'customers',
-                    [
-                        p19bSignature(
-                            '1',
-                            'a'
-                        ),
-                    ]
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                'customers',
+                [
+                    p19bSignature(
+                        '1',
+                        'a'
+                    ),
+                ]
+            );
 
         $b =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDomain(
-                    'customers',
-                    [
-                        p19bSignature(
-                            '1',
-                            'b'
-                        ),
-                    ]
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                'customers',
+                [
+                    p19bSignature(
+                        '1',
+                        'b'
+                    ),
+                ]
+            );
 
         expect(
             $a['fingerprint']
@@ -249,41 +228,37 @@ test(
     'p19 b rejects unordered or duplicate canonical signatures',
     function () {
         expect(
-            fn () =>
-                DataTransformationBiCanonicalDatasetManifest
-                    ::fingerprintDomain(
-                        'customers',
-                        [
-                            p19bSignature(
-                                '2',
-                                'a'
-                            ),
-                            p19bSignature(
-                                '1',
-                                'b'
-                            ),
-                        ]
-                    )
+            fn () => DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                'customers',
+                [
+                    p19bSignature(
+                        '2',
+                        'a'
+                    ),
+                    p19bSignature(
+                        '1',
+                        'b'
+                    ),
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
 
         expect(
-            fn () =>
-                DataTransformationBiCanonicalDatasetManifest
-                    ::fingerprintDomain(
-                        'customers',
-                        [
-                            p19bSignature(
-                                '1',
-                                'a'
-                            ),
-                            p19bSignature(
-                                '1',
-                                'a'
-                            ),
-                        ]
-                    )
+            fn () => DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                'customers',
+                [
+                    p19bSignature(
+                        '1',
+                        'a'
+                    ),
+                    p19bSignature(
+                        '1',
+                        'a'
+                    ),
+                ]
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -305,11 +280,10 @@ test(
             'accounts_payable',
         ] as $domain) {
             $domains[] =
-                DataTransformationBiCanonicalDatasetManifest
-                    ::fingerprintDomain(
-                        $domain,
-                        []
-                    );
+                DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                    $domain,
+                    []
+                );
         }
 
         $first =
@@ -334,17 +308,15 @@ test(
             '2027-01-01T00:00:00+00:00';
 
         expect(
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDataset(
-                    $first,
-                    $domains
-                )
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
+                $first,
+                $domains
+            )
         )->toBe(
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDataset(
-                    $second,
-                    $domains
-                )
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
+                $second,
+                $domains
+            )
         );
     }
 );
@@ -364,11 +336,10 @@ test(
             'accounts_payable',
         ] as $domain) {
             $domains[] =
-                DataTransformationBiCanonicalDatasetManifest
-                    ::fingerprintDomain(
-                        $domain,
-                        []
-                    );
+                DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                    $domain,
+                    []
+                );
         }
 
         $first =
@@ -384,17 +355,15 @@ test(
         ] = 2;
 
         expect(
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDataset(
-                    $first,
-                    $domains
-                )
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
+                $first,
+                $domains
+            )
         )->not->toBe(
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDataset(
-                    $second,
-                    $domains
-                )
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
+                $second,
+                $domains
+            )
         );
     }
 );
@@ -414,11 +383,10 @@ test(
             'accounts_payable',
         ] as $domain) {
             $domains[] =
-                DataTransformationBiCanonicalDatasetManifest
-                    ::fingerprintDomain(
-                        $domain,
-                        []
-                    );
+                DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                    $domain,
+                    []
+                );
         }
 
         [$domains[0], $domains[1]] = [
@@ -427,14 +395,12 @@ test(
         ];
 
         expect(
-            fn () =>
-                DataTransformationBiCanonicalDatasetManifest
-                    ::fingerprintDataset(
-                        p19bDescriptor(
-                            0
-                        ),
-                        $domains
-                    )
+            fn () => DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
+                p19bDescriptor(
+                    0
+                ),
+                $domains
+            )
         )->toThrow(
             RuntimeException::class
         );

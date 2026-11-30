@@ -15,10 +15,10 @@ use Symfony\Component\Process\Process;
 final class DgiiXmlSigner
 {
     public function __construct(
-        private readonly XsdInlineParser $xsdParser = new XsdInlineParser(),
+        private readonly XsdInlineParser $xsdParser = new XsdInlineParser,
     ) {}
 
-    public function signAnyXml(string $xml, string $p12Binary, string $p12Password, ?string $kind = null): string    
+    public function signAnyXml(string $xml, string $p12Binary, string $p12Password, ?string $kind = null): string
     {
         $xml = $this->stripBom($xml);
         if (trim($xml) === '') {
@@ -30,16 +30,16 @@ final class DgiiXmlSigner
         }
 
         $tmpDir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
-            . DIRECTORY_SEPARATOR . 'dgii_xml_' . Str::random(12);
+            .DIRECTORY_SEPARATOR.'dgii_xml_'.Str::random(12);
 
-        if (!@mkdir($tmpDir, 0700, true) && !is_dir($tmpDir)) {
+        if (! @mkdir($tmpDir, 0700, true) && ! is_dir($tmpDir)) {
             throw new RuntimeException('No se pudo crear el directorio temporal para firmar.');
         }
 
-        $passFile   = $tmpDir . DIRECTORY_SEPARATOR . 'pass.txt';
-        $p12File    = $tmpDir . DIRECTORY_SEPARATOR . 'cert.p12';
-        $xmlFile    = $tmpDir . DIRECTORY_SEPARATOR . 'input.xml';
-        $signedFile = $tmpDir . DIRECTORY_SEPARATOR . 'output_signed.xml';
+        $passFile = $tmpDir.DIRECTORY_SEPARATOR.'pass.txt';
+        $p12File = $tmpDir.DIRECTORY_SEPARATOR.'cert.p12';
+        $xmlFile = $tmpDir.DIRECTORY_SEPARATOR.'input.xml';
+        $signedFile = $tmpDir.DIRECTORY_SEPARATOR.'output_signed.xml';
 
         try {
             file_put_contents($passFile, (string) $p12Password);
@@ -47,9 +47,9 @@ final class DgiiXmlSigner
             file_put_contents($xmlFile, $xml);
 
             $nodeBin = config('dgii.node_bin', 'node');
-            $script  = base_path('node_scripts/signCert.js');
+            $script = base_path('node_scripts/signCert.js');
 
-            if (!is_file($script)) {
+            if (! is_file($script)) {
                 throw new RuntimeException("No se encontró el script de firma Node: {$script}");
             }
 
@@ -59,13 +59,13 @@ final class DgiiXmlSigner
             $process->setTimeout((float) config('dgii.node_sign_timeout', 25));
             $process->run();
 
-            if (!$process->isSuccessful()) {
+            if (! $process->isSuccessful()) {
                 $err = trim($process->getErrorOutput() ?: $process->getOutput());
                 $err = $err !== '' ? $err : 'Node signing failed (sin salida).';
                 throw new RuntimeException($err);
             }
 
-            if (!is_file($signedFile)) {
+            if (! is_file($signedFile)) {
                 throw new RuntimeException('Node no generó el archivo signed XML.');
             }
 
@@ -92,15 +92,15 @@ final class DgiiXmlSigner
         $prev = libxml_use_internal_errors(true);
 
         try {
-            if (!$dom->loadXML($xml, LIBXML_NONET)) {
+            if (! $dom->loadXML($xml, LIBXML_NONET)) {
                 $errors = array_map(
-                    fn($e) => trim($e->message),
+                    fn ($e) => trim($e->message),
                     libxml_get_errors()
                 );
                 libxml_clear_errors();
 
                 throw new RuntimeException(
-                    'No se pudo parsear el XML antes de firmar: ' . implode(' | ', $errors)
+                    'No se pudo parsear el XML antes de firmar: '.implode(' | ', $errors)
                 );
             }
         } finally {
@@ -122,17 +122,17 @@ final class DgiiXmlSigner
         }
 
         $parentPath = array_slice($fechaHoraFirmaPath, 0, -1);
-        $leafName   = end($fechaHoraFirmaPath);
+        $leafName = end($fechaHoraFirmaPath);
 
         $parentSchemaNode = $this->findNodeByPath($xsdRoot, $parentPath);
-        if (!$parentSchemaNode) {
+        if (! $parentSchemaNode) {
             throw new RuntimeException('No se pudo resolver el nodo padre de FechaHoraFirma en el XSD.');
         }
 
         $parentDom = $this->findDomElementByPath($dom, $parentPath);
-        if (!$parentDom) {
+        if (! $parentDom) {
             throw new RuntimeException(
-                'No se encontró en el XML el nodo padre donde debe insertarse FechaHoraFirma: ' . implode('.', $parentPath)
+                'No se encontró en el XML el nodo padre donde debe insertarse FechaHoraFirma: '.implode('.', $parentPath)
             );
         }
 
@@ -152,7 +152,7 @@ final class DgiiXmlSigner
         }
 
         $result = $dom->saveXML();
-        if (!is_string($result) || trim($result) === '') {
+        if (! is_string($result) || trim($result) === '') {
             throw new RuntimeException('No se pudo reconstruir el XML preparado para firma.');
         }
 
@@ -164,11 +164,12 @@ final class DgiiXmlSigner
         $xp = new DOMXPath($dom);
         $node = $xp->query('//*[local-name()="TipoeCF"][1]')->item(0);
 
-        if (!$node) {
+        if (! $node) {
             return null;
         }
 
         $value = trim((string) $node->textContent);
+
         return $value !== '' ? $value : null;
     }
 
@@ -177,7 +178,7 @@ final class DgiiXmlSigner
         $disk = Storage::disk('public');
         $xsdRel = "xsd/{$tipoeCF}.xsd";
 
-        if (!$disk->exists($xsdRel)) {
+        if (! $disk->exists($xsdRel)) {
             throw new RuntimeException("No existe XSD para TipoeCF={$tipoeCF} en storage/app/public/{$xsdRel}");
         }
 
@@ -242,7 +243,7 @@ final class DgiiXmlSigner
                 }
             }
 
-            if (!$next) {
+            if (! $next) {
                 return null;
             }
 
@@ -255,7 +256,7 @@ final class DgiiXmlSigner
     private function findDomElementByPath(DOMDocument $dom, array $path): ?DOMElement
     {
         $root = $dom->documentElement;
-        if (!$root) {
+        if (! $root) {
             return null;
         }
 
@@ -267,7 +268,7 @@ final class DgiiXmlSigner
 
         for ($i = 1; $i < count($path); $i++) {
             $next = $this->findDirectChildElement($current, $path[$i]);
-            if (!$next) {
+            if (! $next) {
                 return null;
             }
             $current = $next;
@@ -279,7 +280,7 @@ final class DgiiXmlSigner
     private function findDirectChildElement(DOMElement $parent, string $localName): ?DOMElement
     {
         foreach ($parent->childNodes as $child) {
-            if (!($child instanceof DOMElement)) {
+            if (! ($child instanceof DOMElement)) {
                 continue;
             }
 
@@ -298,6 +299,7 @@ final class DgiiXmlSigner
 
         if ($ns) {
             $qualifiedName = $prefix ? "{$prefix}:{$name}" : $name;
+
             return $dom->createElementNS($ns, $qualifiedName);
         }
 
@@ -324,6 +326,7 @@ final class DgiiXmlSigner
 
         if ($targetIndex === false) {
             $parentDom->appendChild($newChild);
+
             return;
         }
 
@@ -332,6 +335,7 @@ final class DgiiXmlSigner
 
             if ($nextExistingSibling) {
                 $parentDom->insertBefore($newChild, $nextExistingSibling);
+
                 return;
             }
         }
@@ -365,13 +369,17 @@ final class DgiiXmlSigner
 
     private function safeCleanup(string $dir): void
     {
-        if (!is_dir($dir)) return;
+        if (! is_dir($dir)) {
+            return;
+        }
 
         $files = @scandir($dir);
         if (is_array($files)) {
             foreach ($files as $f) {
-                if ($f === '.' || $f === '..') continue;
-                @unlink($dir . DIRECTORY_SEPARATOR . $f);
+                if ($f === '.' || $f === '..') {
+                    continue;
+                }
+                @unlink($dir.DIRECTORY_SEPARATOR.$f);
             }
         }
         @rmdir($dir);

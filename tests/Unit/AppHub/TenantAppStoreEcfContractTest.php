@@ -67,7 +67,7 @@ final class TenantAppStoreEcfContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            "in_array(\$serviceKey, "
+            'in_array($serviceKey, '
             ."['social', 'crm', 'pos', 'ecf', 'cumplimiento', 'bys'], true)",
             $controller
         );

@@ -11,6 +11,7 @@ final class DataTransformationBiFunctionalCoverageUiContractTest extends TestCas
         $path = resource_path('js/pages/Admin/Transformation360/ImplementationRequests/Show.vue');
         $code = file_get_contents($path);
         $this->assertIsString($code);
+
         return $code;
     }
 

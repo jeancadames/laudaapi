@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationDatasetMaterializerContractTest
-    extends TestCase
+class DataTransformationBiImplementationDatasetMaterializerContractTest extends TestCase
 {
     public function test_materializer_preserves_modern_boundaries(): void
     {

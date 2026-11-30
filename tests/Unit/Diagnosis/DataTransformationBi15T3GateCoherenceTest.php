@@ -9,8 +9,8 @@ final class DataTransformationBi15T3GateCoherenceTest extends TestCase
     public function test_bi_presentation_copy_respects_four_confirmation_exception(): void
     {
         $root = dirname(__DIR__, 3);
-        $vue = file_get_contents($root . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue');
-        $tenantReviewService = file_get_contents($root . '/app/Services/Diagnosis/TransformationImplementationRequestDefinitionTenantReviewService.php');
+        $vue = file_get_contents($root.'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue');
+        $tenantReviewService = file_get_contents($root.'/app/Services/Diagnosis/TransformationImplementationRequestDefinitionTenantReviewService.php');
 
         $this->assertIsString($vue);
         $this->assertIsString($tenantReviewService);

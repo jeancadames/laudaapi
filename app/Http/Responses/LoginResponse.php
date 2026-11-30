@@ -19,6 +19,7 @@ class LoginResponse implements LoginResponseContract
         // Only this fixed, public return page can resume the explicit identity flow.
         if ($request->session()->get('url.intended') === route('business.identity.index')) {
             $request->session()->forget('url.intended');
+
             return redirect()->route('business.identity.index');
         }
 

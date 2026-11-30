@@ -5,13 +5,12 @@ namespace Tests\Unit\Diagnosis;
 use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceProjection;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourcePayloadHardeningTest
-    extends TestCase
+final class DataTransformationBiTenantSourcePayloadHardeningTest extends TestCase
 {
     public function test_projection_keeps_only_tenant_business_fields(): void
     {
         $projection =
-            new DataTransformationBiTenantSourceWorkspaceProjection();
+            new DataTransformationBiTenantSourceWorkspaceProjection;
 
         $state = [
             'schema_version' => 'internal-v2',
@@ -20,8 +19,7 @@ final class DataTransformationBiTenantSourcePayloadHardeningTest
                 'status' => 'draft',
                 'submitted_at' => null,
                 'submitted_by_user_id' => 29,
-                'submitted_manifest_sha256' =>
-                    str_repeat('a', 64),
+                'submitted_manifest_sha256' => str_repeat('a', 64),
                 'company_id' => 999,
                 'internal_note' => 'hidden',
             ],
@@ -172,8 +170,7 @@ final class DataTransformationBiTenantSourcePayloadHardeningTest
                 'company_id',
                 'data_transformation_bi_intake_session_id',
                 'created_by_user_id',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertArrayNotHasKey(
                 $forbidden,
@@ -207,8 +204,7 @@ final class DataTransformationBiTenantSourcePayloadHardeningTest
                 'reader_configuration',
                 'source_structure_snapshot',
                 'uploaded_by_user_id',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertArrayNotHasKey(
                 $forbidden,
@@ -220,7 +216,7 @@ final class DataTransformationBiTenantSourcePayloadHardeningTest
     public function test_source_asset_projection_accepts_service_payload(): void
     {
         $projection =
-            new DataTransformationBiTenantSourceWorkspaceProjection();
+            new DataTransformationBiTenantSourceWorkspaceProjection;
 
         $result =
             $projection->sourceAsset([

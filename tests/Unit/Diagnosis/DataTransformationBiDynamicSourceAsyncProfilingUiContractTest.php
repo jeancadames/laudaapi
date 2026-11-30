@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourceAsyncProfilingUiContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourceAsyncProfilingUiContractTest extends TestCase
 {
     private string $source;
 
@@ -46,8 +45,7 @@ final class DataTransformationBiDynamicSourceAsyncProfilingUiContractTest
                 'profiling_queued_at?',
                 'profiling_started_at?',
                 'profiling_finished_at?',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -138,8 +136,7 @@ final class DataTransformationBiDynamicSourceAsyncProfilingUiContractTest
                 'dynamicSourceProfilePollers',
                 'dynamicSourceProfilePollers.has(',
                 'runDynamicSourceAssetProfilingPoll',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -165,7 +162,6 @@ final class DataTransformationBiDynamicSourceAsyncProfilingUiContractTest
             $this->source
         );
     }
-
 
     public function test_ui_preserves_data_file_during_async_status_updates(): void
     {
@@ -202,5 +198,4 @@ final class DataTransformationBiDynamicSourceAsyncProfilingUiContractTest
             $this->source
         );
     }
-
 }

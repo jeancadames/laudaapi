@@ -55,7 +55,7 @@ class ServiceCatalogController extends Controller
             ->map(function ($group) {
                 return $group
                     ->take(5)
-                    ->map(fn($c) => [
+                    ->map(fn ($c) => [
                         'id' => $c->id,
                         'title' => $c->title,
                         'short_description' => $c->short_description,
@@ -87,6 +87,17 @@ class ServiceCatalogController extends Controller
         return Inertia::render('Marketplace/Index', [
             'canRegister' => Features::enabled(Features::registration()),
             'catalog' => $catalog,
+        ]);
+    }
+
+    public function show(string $clave)
+    {
+        $solutions = config('public_solutions');
+        abort_unless(isset($solutions[$clave]), 404);
+
+        return Inertia::render('Marketplace/Index', [
+            'canRegister' => Features::enabled(Features::registration()),
+            'selectedSolution' => ['key' => $clave, 'visibility' => $solutions[$clave]],
         ]);
     }
 }

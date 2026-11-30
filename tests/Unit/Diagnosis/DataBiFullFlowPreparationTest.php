@@ -10,6 +10,7 @@ use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Pipeline;
+use PHPUnit\Framework\SkippedTest;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -32,7 +33,7 @@ final class DataBiFullFlowPreparationTest extends TestCase
             try {
                 (new ReflectionMethod($case, 'setUp'))->invoke($case);
                 self::fail('Se requiere autorización B5 independiente.');
-            } catch (\PHPUnit\Framework\SkippedTest $e) {
+            } catch (SkippedTest $e) {
                 self::assertStringContainsString('FULL_FLOW_MYSQL_QA=PREPARED', $e->getMessage());
                 self::assertFalse((new ReflectionProperty($case, 'fixture'))->isInitialized($case));
                 self::assertFalse((new ReflectionProperty($case, 'ready'))->getValue($case));
@@ -88,7 +89,7 @@ final class DataBiFullFlowPreparationTest extends TestCase
             try {
                 (new ReflectionMethod($case, 'setUp'))->invoke($case);
                 self::fail('La autorización B5 no sustituye los guards MySQL B2.');
-            } catch (\PHPUnit\Framework\SkippedTest $e) {
+            } catch (SkippedTest $e) {
                 self::assertStringContainsString('MYSQL_QA=NOT_EXECUTED', $e->getMessage());
                 $fixture = (new ReflectionProperty($case, 'fixture'))->getValue($case);
                 self::assertNull((new ReflectionProperty($fixture, 'capsule'))->getValue($fixture));

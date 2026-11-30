@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\DataBiInformationRequest;
 use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationRequest;
+use App\Services\Diagnosis\DataBiInformationPublicationGate;
 use App\Services\Diagnosis\DataBiInformationRequestDraftService;
+use App\Services\Diagnosis\DataBiInformationRequestSendPolicy;
+use App\Services\Diagnosis\DataBiInformationRequestSendService;
 use App\Services\Diagnosis\DataBiInformationRequirementDraftGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,7 +70,7 @@ final class AdminDataBiInformationRequirementsDraftController extends Controller
         // PROD permanece bloqueado hasta habilitar la entrega.
 
         $latestInformation = $tableReady
-            ? \App\Models\DataBiInformationRequest::query()
+            ? DataBiInformationRequest::query()
                 ->where(
                     'transformation_implementation_request_id',
                     (int) $implementationRequest->getKey()
@@ -91,8 +94,8 @@ final class AdminDataBiInformationRequirementsDraftController extends Controller
 
         // T3E3: misma regla para la interfaz y el servidor.
         $sendReady =
-            \App\Services\Diagnosis\DataBiInformationPublicationGate::enabled()
-            && \App\Services\Diagnosis\DataBiInformationPublicationGate::hasActiveRecipient(
+            DataBiInformationPublicationGate::enabled()
+            && DataBiInformationPublicationGate::hasActiveRecipient(
                 (int) $implementationRequest->company_id
             );
 
@@ -101,25 +104,23 @@ final class AdminDataBiInformationRequirementsDraftController extends Controller
         if (
             $sendReady
             && $canSave
-            && !$hasLegacy
+            && ! $hasLegacy
             && $latestInformation !== null
             && $latestStatus === 'draft'
             && (int) $latestInformation->version === $version
-            && \App\Services\Diagnosis\DataBiInformationRequestSendService::eligible(
+            && DataBiInformationRequestSendService::eligible(
                 (string) $implementationRequest->capability_key,
                 (string) $implementationRequest->status,
                 $hasLegacy
             )
         ) {
             try {
-                $decision = \App\Services\Diagnosis\DataBiInformationRequestSendPolicy::decide(
+                $decision = DataBiInformationRequestSendPolicy::decide(
                     [
                         'version' => (int) $latestInformation->version,
                         'status' => $latestStatus,
-                        'content_sha256' =>
-                            (string) $latestInformation->content_sha256,
-                        'review_snapshot' =>
-                            $latestInformation->review_snapshot,
+                        'content_sha256' => (string) $latestInformation->content_sha256,
+                        'review_snapshot' => $latestInformation->review_snapshot,
                     ],
                     (int) $latestInformation->version
                 );

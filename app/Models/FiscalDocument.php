@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class FiscalDocument extends Model
 {
@@ -16,22 +16,22 @@ class FiscalDocument extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'issue_date'          => 'date',
-        'due_date'            => 'date',
-        'received_at'         => 'datetime',
-        'issued_at'           => 'datetime',
-        'voided_at'           => 'datetime',
+        'issue_date' => 'date',
+        'due_date' => 'date',
+        'received_at' => 'datetime',
+        'issued_at' => 'datetime',
+        'voided_at' => 'datetime',
 
-        'exchange_rate'       => 'decimal:6',
-        'subtotal'            => 'decimal:2',
-        'discount_total'      => 'decimal:2',
-        'tax_total'           => 'decimal:2',
-        'grand_total'         => 'decimal:2',
-        'balance_due'         => 'decimal:2',
+        'exchange_rate' => 'decimal:6',
+        'subtotal' => 'decimal:2',
+        'discount_total' => 'decimal:2',
+        'tax_total' => 'decimal:2',
+        'grand_total' => 'decimal:2',
+        'balance_due' => 'decimal:2',
 
-        'payload'             => 'array',
-        'meta'                => 'array',
-        'version'             => 'integer',
+        'payload' => 'array',
+        'meta' => 'array',
+        'version' => 'integer',
     ];
 
     /**

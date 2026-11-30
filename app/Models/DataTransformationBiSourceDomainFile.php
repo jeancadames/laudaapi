@@ -9,15 +9,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DataTransformationBiSourceDomainFile extends Model
 {
     public const STATUS_UPLOADED = 'uploaded';
+
     public const STATUS_PROFILING = 'profiling';
+
     public const STATUS_PROFILED = 'profiled';
+
     public const STATUS_MAPPING = 'mapping';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_TRANSFORMING = 'transforming';
+
     public const STATUS_TRANSFORMED = 'transformed';
+
     public const STATUS_FAILED = 'failed';
 
     public const FORMAT_CSV = 'csv';
+
     public const FORMAT_XLSX = 'xlsx';
 
     protected $table =
@@ -59,41 +67,29 @@ class DataTransformationBiSourceDomainFile extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_intake_domain_delivery_id' =>
-                'integer',
+            'data_transformation_bi_intake_domain_delivery_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'source_size_bytes' =>
-                'integer',
+            'source_size_bytes' => 'integer',
 
-            'reader_configuration' =>
-                'array',
+            'reader_configuration' => 'array',
 
-            'source_structure_snapshot' =>
-                'array',
+            'source_structure_snapshot' => 'array',
 
-            'profiling_snapshot' =>
-                'array',
+            'profiling_snapshot' => 'array',
 
-            'source_row_count' =>
-                'integer',
+            'source_row_count' => 'integer',
 
-            'uploaded_by_user_id' =>
-                'integer',
+            'uploaded_by_user_id' => 'integer',
 
-            'uploaded_at' =>
-                'datetime',
+            'uploaded_at' => 'datetime',
 
-            'profiled_at' =>
-                'datetime',
+            'profiled_at' => 'datetime',
 
-            'mapping_ready_at' =>
-                'datetime',
+            'mapping_ready_at' => 'datetime',
 
-            'transformed_at' =>
-                'datetime',
+            'transformed_at' => 'datetime',
         ];
     }
 

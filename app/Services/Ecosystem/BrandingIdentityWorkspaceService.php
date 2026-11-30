@@ -11,8 +11,7 @@ final class BrandingIdentityWorkspaceService
 {
     public function __construct(
         private readonly BrandingIdentityPlanContextService $planContext
-    ) {
-    }
+    ) {}
 
     public function forActivation(
         TransformationCapabilityActivation $activation
@@ -68,174 +67,132 @@ final class BrandingIdentityWorkspaceService
             : null;
 
         return [
-            'capability_key' =>
-                'branding_identity',
+            'capability_key' => 'branding_identity',
 
-            'title' =>
-                (string) (
-                    $catalog['title']
-                    ?? 'Branding e Identidad Digital'
-                ),
+            'title' => (string) (
+                $catalog['title']
+                ?? 'Branding e Identidad Digital'
+            ),
 
-            'status' =>
-                $status,
+            'status' => $status,
 
-            'status_label' =>
-                $this->statusLabel($status),
+            'status_label' => $this->statusLabel($status),
 
-            'purpose' =>
-                $catalog['purpose']
+            'purpose' => $catalog['purpose']
                 ?? null,
 
-            'scope' =>
-                array_values(
-                    array_filter(
-                        $catalog['includes']
-                        ?? [],
-                        fn ($item) =>
-                            is_string($item)
-                            && trim($item) !== ''
-                    )
-                ),
+            'scope' => array_values(
+                array_filter(
+                    $catalog['includes']
+                    ?? [],
+                    fn ($item) => is_string($item)
+                        && trim($item) !== ''
+                )
+            ),
 
-            'needs' =>
-                $this->needs(
-                    $activation
-                ),
+            'needs' => $this->needs(
+                $activation
+            ),
 
-            'final_result' =>
-                $this->finalResult(
-                    $activation
-                ),
+            'final_result' => $this->finalResult(
+                $activation
+            ),
 
-            'plan_context' =>
-                $this->planContext->forActivation(
-                    $activation
-                ),
+            'plan_context' => $this->planContext->forActivation(
+                $activation
+            ),
 
-            'requires_lauda_review' =>
-                (bool) (
-                    $catalog['requires_lauda_review']
-                    ?? true
-                ),
+            'requires_lauda_review' => (bool) (
+                $catalog['requires_lauda_review']
+                ?? true
+            ),
 
             'recommendation' => [
-                'recommended' =>
-                    (bool) (
-                        $roadmap['recommended']
-                        ?? false
-                    ),
+            'recommended' => (bool) (
+                $roadmap['recommended']
+                ?? false
+            ),
 
-                'basis' =>
-                    $roadmap['recommendation_basis']
-                    ?? null,
+            'basis' => $roadmap['recommendation_basis']
+                ?? null,
             ],
 
             'source' => [
-                'assessment_id' =>
-                    $assessmentId,
+                'assessment_id' => $assessmentId,
 
-                'type' =>
-                    $activation->source_type,
+                'type' => $activation->source_type,
 
-                'id' =>
-                    $sourceId,
+                'id' => $sourceId,
 
-                'version' =>
-                    $activation->source_version,
+                'version' => $activation->source_version,
 
-                'roadmap_url' =>
-                    $roadmapUrl,
+                'roadmap_url' => $roadmapUrl,
             ],
 
             'timestamps' => [
-                'activated_at' =>
-                    $activation->activated_at?->toISOString(),
+                'activated_at' => $activation->activated_at?->toISOString(),
 
-                'started_at' =>
-                    $activation->started_at?->toISOString(),
+                'started_at' => $activation->started_at?->toISOString(),
 
-                'ready_for_review_at' =>
-                    $activation->ready_for_review_at?->toISOString(),
+                'ready_for_review_at' => $activation->ready_for_review_at?->toISOString(),
 
-                'validated_at' =>
-                    $activation->validated_at?->toISOString(),
+                'validated_at' => $activation->validated_at?->toISOString(),
 
-                'completed_at' =>
-                    $activation->completed_at?->toISOString(),
+                'completed_at' => $activation->completed_at?->toISOString(),
             ],
 
             'progress' => [
-                'steps' =>
-                    $this->progressSteps(
-                        $activation
-                    ),
+                'steps' => $this->progressSteps(
+                    $activation
+                ),
 
-                'current_label' =>
-                    $this->statusLabel($status),
+                'current_label' => $this->statusLabel($status),
 
-                'next_step_label' =>
-                    $this->nextStepLabel($status),
+                'next_step_label' => $this->nextStepLabel($status),
             ],
 
-            'next_action' =>
-                $status
+            'next_action' => $status
                     === TransformationCapabilityActivation::STATUS_ACTIVATED
                         ? [
-                            'key' =>
-                                'start',
+                        'key' => 'start',
 
-                            'label' =>
-                                'Continuar evaluación',
+                        'label' => 'Continuar evaluación',
 
-                            'method' =>
-                                'post',
+                        'method' => 'post',
 
-                            'url' =>
-                                route(
-                                    'app.branding.start',
-                                    [],
-                                    false
-                                ),
+                        'url' => route(
+                            'app.branding.start',
+                            [],
+                            false
+                        ),
 
-                            'description' =>
-                                'Continúa con la evaluación de Branding e Identidad Digital. Cualquier trabajo posterior de diseño, desarrollo o implementación se definirá y cotizará por separado.',
-                        ]
+                        'description' => 'Continúa con la evaluación de Branding e Identidad Digital. Cualquier trabajo posterior de diseño, desarrollo o implementación se definirá y cotizará por separado.',
+                    ]
                         : null,
 
             'free_contract' => [
-                'free' =>
-                    (bool) (
-                        $freeContract['free']
-                        ?? true
-                    ),
+                'free' => (bool) (
+                    $freeContract['free']
+                    ?? true
+                ),
 
-                'commercial_acceptance' =>
-                    false,
+                'commercial_acceptance' => false,
 
-                'requires_modality' =>
-                    false,
+                'requires_modality' => false,
 
-                'requires_payment' =>
-                    false,
+                'requires_payment' => false,
 
-                'creates_order' =>
-                    false,
+                'creates_order' => false,
 
-                'creates_invoice' =>
-                    false,
+                'creates_invoice' => false,
 
-                'creates_payment' =>
-                    false,
+                'creates_payment' => false,
 
-                'creates_subscription' =>
-                    false,
+                'creates_subscription' => false,
 
-                'creates_subscription_item' =>
-                    false,
+                'creates_subscription_item' => false,
 
-                'creates_go_live' =>
-                    false,
+                'creates_go_live' => false,
             ],
         ];
     }
@@ -311,44 +268,33 @@ final class BrandingIdentityWorkspaceService
                                 : null;
 
                         return [
-                            'id' =>
-                                (int) $need->id,
+                            'id' => (int) $need->id,
 
-                            'sequence' =>
-                                (int) $need->sequence,
+                            'sequence' => (int) $need->sequence,
 
-                            'key' =>
-                                (string) $need->need_key,
+                            'key' => (string) $need->need_key,
 
-                            'title' =>
-                                (string) $need->title,
+                            'title' => (string) $need->title,
 
-                            'result' =>
-                                $result,
+                            'result' => $result,
 
-                            'result_label' =>
-                                $this->evaluationResultLabel(
-                                    $result
-                                ),
+                            'result_label' => $this->evaluationResultLabel(
+                                $result
+                            ),
 
-                            'findings' =>
-                                $evaluation->findings,
+                            'findings' => $evaluation->findings,
 
-                            'recommendation' =>
-                                $evaluation->recommendation,
+                            'recommendation' => $evaluation->recommendation,
 
-                            'priority' =>
-                                $priority,
+                            'priority' => $priority,
 
-                            'priority_label' =>
-                                $this->evaluationPriorityLabel(
-                                    $priority
-                                ),
+                            'priority_label' => $this->evaluationPriorityLabel(
+                                $priority
+                            ),
 
-                            'evaluated_at' =>
-                                $evaluation
-                                    ->evaluated_at
-                                    ?->toISOString(),
+                            'evaluated_at' => $evaluation
+                                ->evaluated_at
+                                ?->toISOString(),
                         ];
                     }
                 )
@@ -356,81 +302,68 @@ final class BrandingIdentityWorkspaceService
                 ->values();
 
         return [
-            'status' =>
-                (string) $activation->status,
+            'status' => (string) $activation->status,
 
-            'status_label' =>
-                $activation->status
+            'status_label' => $activation->status
                     === TransformationCapabilityActivation::STATUS_COMPLETED
                         ? 'Evaluación completada'
                         : 'Evaluación validada',
 
-            'validated_at' =>
-                $activation
-                    ->validated_at
-                    ?->toISOString(),
+            'validated_at' => $activation
+                ->validated_at
+                ?->toISOString(),
 
-            'completed_at' =>
-                $activation
-                    ->completed_at
-                    ?->toISOString(),
+            'completed_at' => $activation
+                ->completed_at
+                ?->toISOString(),
 
-            'reviewed_at' =>
-                $summary
-                    ->reviewed_at
-                    ?->toISOString(),
+            'reviewed_at' => $summary
+                ->reviewed_at
+                ?->toISOString(),
 
             'counts' => [
-                'total' =>
-                    $allNeeds->count(),
+                'total' => $allNeeds->count(),
 
-                'evaluated' =>
-                    $areas->count(),
+                'evaluated' => $areas->count(),
 
-                'requires_attention' =>
-                    $areas
-                        ->where(
-                            'result',
-                            'requires_attention'
-                        )
-                        ->count(),
+                'requires_attention' => $areas
+                    ->where(
+                        'result',
+                        'requires_attention'
+                    )
+                    ->count(),
 
-                'adequate' =>
-                    $areas
-                        ->where(
-                            'result',
-                            'adequate'
-                        )
-                        ->count(),
+                'adequate' => $areas
+                    ->where(
+                        'result',
+                        'adequate'
+                    )
+                    ->count(),
 
-                'not_applicable' =>
-                    $areas
-                        ->where(
-                            'result',
-                            'not_applicable'
-                        )
-                        ->count(),
+                'not_applicable' => $areas
+                    ->where(
+                        'result',
+                        'not_applicable'
+                    )
+                    ->count(),
             ],
 
-            'executive_summary' =>
-                $reviewed[
+            'executive_summary' => $reviewed[
                     'executive_summary'
                 ]
                 ?? null,
 
-            'overall_recommendation' =>
-                $reviewed[
+            'overall_recommendation' => $reviewed[
                     'overall_recommendation'
                 ]
                 ?? null,
 
-            'priority_order' =>
-                is_array(
-                    $reviewed[
-                        'priority_order'
-                    ]
-                    ?? null
-                )
+            'priority_order' => is_array(
+                $reviewed[
+                    'priority_order'
+                ]
+                ?? null
+            )
                     ? array_values(
                         $reviewed[
                             'priority_order'
@@ -438,13 +371,12 @@ final class BrandingIdentityWorkspaceService
                     )
                     : [],
 
-            'dependencies' =>
-                is_array(
-                    $reviewed[
-                        'dependencies'
-                    ]
-                    ?? null
-                )
+            'dependencies' => is_array(
+                $reviewed[
+                    'dependencies'
+                ]
+                ?? null
+            )
                     ? array_values(
                         $reviewed[
                             'dependencies'
@@ -452,18 +384,14 @@ final class BrandingIdentityWorkspaceService
                     )
                     : [],
 
-            'areas' =>
-                $areas->all(),
+            'areas' => $areas->all(),
 
             'commercial_boundary' => [
-                'evaluation_included' =>
-                    true,
+                'evaluation_included' => true,
 
-                'follow_up_requires_separate_quote' =>
-                    true,
+                'follow_up_requires_separate_quote' => true,
 
-                'automatic_commercial_execution' =>
-                    false,
+                'automatic_commercial_execution' => false,
             ],
         ];
     }
@@ -472,17 +400,13 @@ final class BrandingIdentityWorkspaceService
         string $result
     ): string {
         return match ($result) {
-            'requires_attention' =>
-                'Requiere atención',
+            'requires_attention' => 'Requiere atención',
 
-            'adequate' =>
-                'Adecuado / no requiere intervención',
+            'adequate' => 'Adecuado / no requiere intervención',
 
-            'not_applicable' =>
-                'No aplica',
+            'not_applicable' => 'No aplica',
 
-            default =>
-                $result,
+            default => $result,
         };
     }
 
@@ -490,17 +414,13 @@ final class BrandingIdentityWorkspaceService
         ?string $priority
     ): ?string {
         return match ($priority) {
-            'high' =>
-                'Alta',
+            'high' => 'Alta',
 
-            'medium' =>
-                'Media',
+            'medium' => 'Media',
 
-            'low' =>
-                'Baja',
+            'low' => 'Baja',
 
-            default =>
-                null,
+            default => null,
         };
     }
 
@@ -514,34 +434,25 @@ final class BrandingIdentityWorkspaceService
                 fn (
                     TransformationCapabilityNeed $need
                 ): array => [
-                    'id' =>
-                        (int) $need->id,
+                    'id' => (int) $need->id,
 
-                    'sequence' =>
-                        (int) $need->sequence,
+                    'sequence' => (int) $need->sequence,
 
-                    'key' =>
-                        (string) $need->need_key,
+                    'key' => (string) $need->need_key,
 
-                    'title' =>
-                        (string) $need->title,
+                    'title' => (string) $need->title,
 
-                    'description' =>
-                        $need->description,
+                    'description' => $need->description,
 
-                    'source_type' =>
-                        (string) $need->source_type,
+                    'source_type' => (string) $need->source_type,
 
-                    'status' =>
-                        (string) $need->status,
+                    'status' => (string) $need->status,
 
-                    'status_label' =>
-                        $this->needStatusLabel(
-                            (string) $need->status
-                        ),
+                    'status_label' => $this->needStatusLabel(
+                        (string) $need->status
+                    ),
 
-                    'identified_at' =>
-                        $need->identified_at?->toISOString(),
+                    'identified_at' => $need->identified_at?->toISOString(),
                 ]
             )
             ->values()
@@ -552,11 +463,9 @@ final class BrandingIdentityWorkspaceService
         string $status
     ): string {
         return match ($status) {
-            TransformationCapabilityNeed::STATUS_IDENTIFIED =>
-                'Pendiente de evaluación',
+            TransformationCapabilityNeed::STATUS_IDENTIFIED => 'Pendiente de evaluación',
 
-            default =>
-                $status,
+            default => $status,
         };
     }
 
@@ -567,44 +476,29 @@ final class BrandingIdentityWorkspaceService
 
         $steps = [
             [
-                'key' =>
-                    TransformationCapabilityActivation::STATUS_ACTIVATED,
-                'label' =>
-                    'Activado',
-                'at' =>
-                    $activation->activated_at?->toISOString(),
+                'key' => TransformationCapabilityActivation::STATUS_ACTIVATED,
+                'label' => 'Activado',
+                'at' => $activation->activated_at?->toISOString(),
             ],
             [
-                'key' =>
-                    TransformationCapabilityActivation::STATUS_IN_PROGRESS,
-                'label' =>
-                    'En progreso',
-                'at' =>
-                    $activation->started_at?->toISOString(),
+                'key' => TransformationCapabilityActivation::STATUS_IN_PROGRESS,
+                'label' => 'En progreso',
+                'at' => $activation->started_at?->toISOString(),
             ],
             [
-                'key' =>
-                    TransformationCapabilityActivation::STATUS_READY_FOR_REVIEW,
-                'label' =>
-                    'Listo para revisión',
-                'at' =>
-                    $activation->ready_for_review_at?->toISOString(),
+                'key' => TransformationCapabilityActivation::STATUS_READY_FOR_REVIEW,
+                'label' => 'Listo para revisión',
+                'at' => $activation->ready_for_review_at?->toISOString(),
             ],
             [
-                'key' =>
-                    TransformationCapabilityActivation::STATUS_VALIDATED,
-                'label' =>
-                    'Validado',
-                'at' =>
-                    $activation->validated_at?->toISOString(),
+                'key' => TransformationCapabilityActivation::STATUS_VALIDATED,
+                'label' => 'Validado',
+                'at' => $activation->validated_at?->toISOString(),
             ],
             [
-                'key' =>
-                    TransformationCapabilityActivation::STATUS_COMPLETED,
-                'label' =>
-                    'Completado',
-                'at' =>
-                    $activation->completed_at?->toISOString(),
+                'key' => TransformationCapabilityActivation::STATUS_COMPLETED,
+                'label' => 'Completado',
+                'at' => $activation->completed_at?->toISOString(),
             ],
         ];
 
@@ -653,23 +547,17 @@ final class BrandingIdentityWorkspaceService
         string $status
     ): string {
         return match ($status) {
-            TransformationCapabilityActivation::STATUS_ACTIVATED =>
-                'Activado',
+            TransformationCapabilityActivation::STATUS_ACTIVATED => 'Activado',
 
-            TransformationCapabilityActivation::STATUS_IN_PROGRESS =>
-                'En progreso',
+            TransformationCapabilityActivation::STATUS_IN_PROGRESS => 'En progreso',
 
-            TransformationCapabilityActivation::STATUS_READY_FOR_REVIEW =>
-                'Listo para revisión',
+            TransformationCapabilityActivation::STATUS_READY_FOR_REVIEW => 'Listo para revisión',
 
-            TransformationCapabilityActivation::STATUS_VALIDATED =>
-                'Validado',
+            TransformationCapabilityActivation::STATUS_VALIDATED => 'Validado',
 
-            TransformationCapabilityActivation::STATUS_COMPLETED =>
-                'Completado',
+            TransformationCapabilityActivation::STATUS_COMPLETED => 'Completado',
 
-            default =>
-                $status,
+            default => $status,
         };
     }
 
@@ -677,23 +565,17 @@ final class BrandingIdentityWorkspaceService
         string $status
     ): ?string {
         return match ($status) {
-            TransformationCapabilityActivation::STATUS_ACTIVATED =>
-                'Iniciar la Evaluación de Branding e Identidad Digital.',
+            TransformationCapabilityActivation::STATUS_ACTIVATED => 'Iniciar la Evaluación de Branding e Identidad Digital.',
 
-            TransformationCapabilityActivation::STATUS_IN_PROGRESS =>
-                'Preparar el trabajo para revisión de LAUDA.',
+            TransformationCapabilityActivation::STATUS_IN_PROGRESS => 'Preparar el trabajo para revisión de LAUDA.',
 
-            TransformationCapabilityActivation::STATUS_READY_FOR_REVIEW =>
-                'Revisión de LAUDA pendiente.',
+            TransformationCapabilityActivation::STATUS_READY_FOR_REVIEW => 'Revisión de LAUDA pendiente.',
 
-            TransformationCapabilityActivation::STATUS_VALIDATED =>
-                'La evaluación fue validada por LAUDA y está pendiente de cierre administrativo.',
+            TransformationCapabilityActivation::STATUS_VALIDATED => 'La evaluación fue validada por LAUDA y está pendiente de cierre administrativo.',
 
-            TransformationCapabilityActivation::STATUS_COMPLETED =>
-                null,
+            TransformationCapabilityActivation::STATUS_COMPLETED => null,
 
-            default =>
-                null,
+            default => null,
         };
     }
 }

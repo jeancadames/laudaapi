@@ -9,24 +9,17 @@ use App\Models\SupportFaqVote;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
 use App\Services\AuditService;
+use App\Services\BusinessIdentity\CentralMembership;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class SubscriberSupportController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
-        if (!$user) abort(403);
-
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) {
-            return redirect()->route('subscriber')
-                ->with('error', 'No tienes empresa asignada todavía. Completa tu activación primero.');
-        }
+        $company = $this->company($request);
 
         // Tickets del subscriber/company
         $tickets = SupportTicket::query()
@@ -41,7 +34,7 @@ class SubscriberSupportController extends Controller
                 'priority',
                 'channel',
                 'last_reply_at',
-                'created_at'
+                'created_at',
             ]);
 
         // FAQ público + publicado
@@ -60,7 +53,7 @@ class SubscriberSupportController extends Controller
                 'tags',
                 'view_count',
                 'helpful_up',
-                'helpful_down'
+                'helpful_down',
             ]);
 
         return Inertia::render('Subscriber/Support/Index', [
@@ -77,11 +70,8 @@ class SubscriberSupportController extends Controller
 
     public function storeTicket(Request $request)
     {
+        $company = $this->company($request);
         $user = $request->user();
-        if (!$user) abort(403);
-
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) return back()->with('error', 'No tienes empresa asignada todavía.');
 
         $data = $request->validate([
             'subject' => ['required', 'string', 'max:255'],
@@ -96,7 +86,7 @@ class SubscriberSupportController extends Controller
         $channel = $data['channel'] ?? 'web';
 
         try {
-            $result = DB::transaction(function () use ($company, $user, $subject, $message, $priority, $channel) {
+            DB::transaction(function () use ($company, $user, $subject, $message, $priority, $channel) {
                 $ticket = SupportTicket::create([
                     'company_id' => $company->id,
                     'user_id' => $user->id,
@@ -125,20 +115,15 @@ class SubscriberSupportController extends Controller
                     'meta' => null,
                 ]);
 
-                $ticket->last_reply_at = now();
-                $ticket->save();
-
-                return $ticket;
+                AuditService::log('subscriber_support_ticket_created', $ticket, [
+                    'company_id' => $company->id,
+                    'user_id' => $user->id,
+                    'ticket_id' => $ticket->id,
+                    'ticket_number' => $ticket->number,
+                ], ['user_id' => $user->id]);
             });
 
-            AuditService::log('subscriber_support_ticket_created', $result, [
-                'company_id' => $company->id,
-                'user_id' => $user->id,
-                'ticket_id' => $result->id,
-                'ticket_number' => $result->number,
-            ], ['user_id' => $user->id]);
-
-            return back()->with('success', 'Ticket creado. Te responderemos lo antes posible.');
+            return redirect()->route('app.support.index', status: 303)->with('success', 'Ticket creado. Te responderemos lo antes posible.');
         } catch (\Throwable $e) {
             report($e);
             AuditService::log('subscriber_support_ticket_create_failed', null, [
@@ -147,20 +132,15 @@ class SubscriberSupportController extends Controller
                 'error' => $e->getMessage(),
             ], ['user_id' => $user->id]);
 
-            return back()->with('error', 'No se pudo crear el ticket: ' . $e->getMessage());
+            return redirect()->route('app.support.index', status: 303)->with('error', 'No se pudo crear el ticket. Puedes reintentar.');
         }
     }
 
-    public function showTicket(Request $request, SupportTicket $ticket)
+    public function showTicket(Request $request, string $ticket)
     {
-        $user = $request->user();
-        if (!$user) abort(403);
+        $company = $this->company($request);
 
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) return redirect()->route('subscriber')->with('error', 'No tienes empresa asignada todavía.');
-
-        // ✅ Aislamiento tenant
-        if ((int) $ticket->company_id !== (int) $company->id) abort(403);
+        $ticket = SupportTicket::where('company_id', $company->id)->findOrFail($ticket);
 
         $messages = SupportTicketMessage::query()
             ->where('ticket_id', $ticket->id)
@@ -179,61 +159,59 @@ class SubscriberSupportController extends Controller
         ]);
     }
 
-    public function storeMessage(Request $request, SupportTicket $ticket)
+    public function storeMessage(Request $request, string $ticket)
     {
+        $company = $this->company($request);
         $user = $request->user();
-        if (!$user) abort(403);
 
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) return back()->with('error', 'No tienes empresa asignada todavía.');
+        return DB::transaction(function () use ($request, $company, $user, $ticket) {
+            $ticket = SupportTicket::where('company_id', $company->id)->lockForUpdate()->findOrFail($ticket);
 
-        if ((int) $ticket->company_id !== (int) $company->id) abort(403);
+            $data = $request->validate([
+                'body' => ['required', 'string', 'max:20000'],
+            ]);
 
-        $data = $request->validate([
-            'body' => ['required', 'string', 'max:20000'],
-        ]);
+            if ($ticket->status === 'closed') {
+                return redirect()->route('app.support.tickets.show', $ticket, 303)->with('error', 'Este ticket está cerrado.');
+            }
 
-        if ($ticket->status === 'closed') {
-            return back()->with('error', 'Este ticket está cerrado.');
-        }
+            SupportTicketMessage::create([
+                'ticket_id' => $ticket->id,
+                'user_id' => $user->id,
+                'is_staff' => false,
+                'body' => trim($data['body']),
+                'attachments' => null,
+                'meta' => null,
+            ]);
 
-        $body = trim($data['body']);
+            $ticket->last_reply_at = now();
+            $ticket->status = 'pending';
+            $ticket->save();
 
-        SupportTicketMessage::create([
-            'ticket_id' => $ticket->id,
-            'user_id' => $user->id,
-            'is_staff' => false,
-            'body' => $body,
-            'attachments' => null,
-            'meta' => null,
-        ]);
+            AuditService::log('subscriber_support_ticket_message_created', $ticket, [
+                'company_id' => $company->id,
+                'user_id' => $user->id,
+                'ticket_id' => $ticket->id,
+            ], ['user_id' => $user->id]);
 
-        $ticket->last_reply_at = now();
-        $ticket->status = 'pending'; // el usuario respondió => pendiente de staff
-        $ticket->save();
-
-        AuditService::log('subscriber_support_ticket_message_created', $ticket, [
-            'company_id' => $company->id,
-            'user_id' => $user->id,
-            'ticket_id' => $ticket->id,
-        ], ['user_id' => $user->id]);
-
-        return back()->with('success', 'Mensaje enviado.');
+            return redirect()->route('app.support.tickets.show', $ticket, 303)->with('success', 'Mensaje enviado.');
+        });
     }
 
     public function voteFaq(Request $request, SupportFaqItem $faqItem)
     {
+        $this->company($request);
+        abort_unless($faqItem->is_public && $faqItem->is_published, 404);
         $user = $request->user();
 
         $data = $request->validate([
             'is_helpful' => ['required', 'boolean'],
         ]);
 
-        // si no hay login, igual guardamos (pero user_id null)
-        $vote = SupportFaqVote::updateOrCreate(
+        SupportFaqVote::updateOrCreate(
             [
                 'faq_item_id' => $faqItem->id,
-                'user_id' => $user?->id,
+                'user_id' => $user->id,
             ],
             [
                 'is_helpful' => (bool) $data['is_helpful'],
@@ -250,7 +228,7 @@ class SubscriberSupportController extends Controller
         $faqItem->helpful_down = $down;
         $faqItem->save();
 
-        return back()->with('success', 'Gracias por tu feedback.');
+        return redirect()->route('app.support.index', status: 303)->with('success', 'Gracias por tu feedback.');
     }
 
     private function nextTicketNumber(): string
@@ -271,29 +249,19 @@ class SubscriberSupportController extends Controller
         return sprintf('SUP-%s-%06d', $year, $n);
     }
 
-    private function resolveCompanyForUser(int $userId, $userCompanyId, $userSubscriberId): ?Company
+    private function company(Request $request): Company
     {
-        if (!empty($userCompanyId)) {
-            $c = Company::query()->find((int) $userCompanyId);
-            if ($c) return $c;
+        $user = $request->user();
+        abort_unless($user, 403);
+        $company = app(CompanyContextResolver::class)->resolve($user);
+
+        if (! $company) {
+            abort_unless($user->activeSubscribers()->where('subscribers.active', true)->exists(), 403);
+            abort(409);
         }
 
-        $c = Company::query()->where('owner_user_id', $userId)->first();
-        if ($c) return $c;
+        app(CentralMembership::class)->authorize($user, $company);
 
-        $subscriberId = (int) DB::table('subscriber_user')
-            ->where('user_id', $userId)
-            ->where('active', 1)
-            ->value('subscriber_id');
-
-        if ($subscriberId <= 0 && !empty($userSubscriberId)) {
-            $subscriberId = (int) $userSubscriberId;
-        }
-
-        if ($subscriberId > 0) {
-            return Company::query()->where('subscriber_id', $subscriberId)->first();
-        }
-
-        return null;
+        return $company;
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Services\Diagnosis;
 
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
 use RuntimeException;
@@ -35,10 +34,8 @@ final class DataTransformationBiSourceFileReader
     ];
 
     public function __construct(
-        private readonly DataTransformationBiStandardIntakeResourceGuard
-            $resourceGuard
-    ) {
-    }
+        private readonly DataTransformationBiStandardIntakeResourceGuard $resourceGuard
+    ) {}
 
     /**
      * Inspect the structure of a client-native CSV/XLSX.
@@ -124,36 +121,28 @@ final class DataTransformationBiSourceFileReader
 
         $inspection =
             match ($extension) {
-                'csv' =>
-                    $this->inspectCsv(
-                        $path
-                    ),
+                'csv' => $this->inspectCsv(
+                    $path
+                ),
 
-                'xlsx' =>
-                    $this->inspectXlsx(
-                        $path,
-                        $originalName
-                    ),
+                'xlsx' => $this->inspectXlsx(
+                    $path,
+                    $originalName
+                ),
             };
 
         return [
-            'format' =>
-                $extension,
+            'format' => $extension,
 
-            'original_filename' =>
-                $originalName,
+            'original_filename' => $originalName,
 
-            'source_size_bytes' =>
-                (int) $size,
+            'source_size_bytes' => (int) $size,
 
-            'source_sha256' =>
-                $sha256,
+            'source_sha256' => $sha256,
 
-            'reader_configuration' =>
-                $inspection['reader_configuration'],
+            'reader_configuration' => $inspection['reader_configuration'],
 
-            'sheets' =>
-                $inspection['sheets'],
+            'sheets' => $inspection['sheets'],
         ];
     }
 
@@ -213,11 +202,10 @@ final class DataTransformationBiSourceFileReader
 
             $headers =
                 array_map(
-                    fn (mixed $value): string =>
-                        $this->normalizeCsvText(
-                            $value,
-                            $encoding
-                        ),
+                    fn (mixed $value): string => $this->normalizeCsvText(
+                        $value,
+                        $encoding
+                    ),
                     $rawHeaders
                 );
 
@@ -285,48 +273,36 @@ final class DataTransformationBiSourceFileReader
 
             return [
                 'reader_configuration' => [
-                    'encoding' =>
-                        $encoding,
+                    'encoding' => $encoding,
 
-                    'delimiter' =>
-                        $this->delimiterName(
-                            $delimiter
-                        ),
+                    'delimiter' => $this->delimiterName(
+                        $delimiter
+                    ),
 
-                    'delimiter_character' =>
-                        $delimiter,
+                    'delimiter_character' => $delimiter,
 
-                    'header_row' =>
-                        1,
+                    'header_row' => 1,
 
-                    'has_bom' =>
-                        $hasBom,
+                    'has_bom' => $hasBom,
                 ],
 
                 'sheets' => [
                     [
-                        'index' =>
-                            0,
+                    'index' => 0,
 
-                        'name' =>
-                            null,
+                    'name' => null,
 
-                        'total_row_count' =>
-                            $dataRowCount + 1,
+                    'total_row_count' => $dataRowCount + 1,
 
-                        'row_count' =>
-                            $dataRowCount,
+                    'row_count' => $dataRowCount,
 
-                        'column_count' =>
-                            count($headers),
+                    'column_count' => count($headers),
 
-                        'headers' =>
-                            $headers,
+                    'headers' => $headers,
 
-                        'columns' =>
-                            $this->columnsFromHeaders(
-                                $headers
-                            ),
+                    'columns' => $this->columnsFromHeaders(
+                        $headers
+                    ),
                     ],
                 ],
             ];
@@ -367,8 +343,7 @@ final class DataTransformationBiSourceFileReader
                     array_filter(
                         $guard['errors']
                         ?? [],
-                        static fn (mixed $error): bool =>
-                            is_string($error)
+                        static fn (mixed $error): bool => is_string($error)
                             && trim($error) !== ''
                     )
                 );
@@ -407,7 +382,8 @@ final class DataTransformationBiSourceFileReader
              * worksheet so original candidate headers can be preserved.
              */
             $reader->setReadFilter(
-                new class implements IReadFilter {
+                new class implements IReadFilter
+                {
                     public function readCell(
                         string $columnAddress,
                         int $row,
@@ -434,8 +410,7 @@ final class DataTransformationBiSourceFileReader
             $sheets = [];
 
             foreach (
-                $worksheetInfo
-                as $index => $info
+                $worksheetInfo as $index => $info
             ) {
                 $sheetName =
                     (string) (
@@ -498,31 +473,24 @@ final class DataTransformationBiSourceFileReader
                 }
 
                 $sheets[] = [
-                    'index' =>
-                        (int) $index,
+                    'index' => (int) $index,
 
-                    'name' =>
-                        $sheetName,
+                    'name' => $sheetName,
 
-                    'total_row_count' =>
-                        $totalRows,
+                    'total_row_count' => $totalRows,
 
-                    'row_count' =>
-                        max(
-                            0,
-                            $totalRows - 1
-                        ),
+                    'row_count' => max(
+                        0,
+                        $totalRows - 1
+                    ),
 
-                    'column_count' =>
-                        $totalColumns,
+                    'column_count' => $totalColumns,
 
-                    'headers' =>
-                        $headers,
+                    'headers' => $headers,
 
-                    'columns' =>
-                        $this->columnsFromHeaders(
-                            $headers
-                        ),
+                    'columns' => $this->columnsFromHeaders(
+                        $headers
+                    ),
                 ];
             }
 
@@ -533,18 +501,14 @@ final class DataTransformationBiSourceFileReader
                      * A later mapping/configuration step may choose
                      * another header row or worksheet.
                      */
-                    'header_row' =>
-                        1,
+                    'header_row' => 1,
 
-                    'selected_sheet' =>
-                        null,
+                    'selected_sheet' => null,
 
-                    'sheet_count' =>
-                        count($sheets),
+                    'sheet_count' => count($sheets),
                 ],
 
-                'sheets' =>
-                    $sheets,
+                'sheets' => $sheets,
             ];
         } finally {
             $spreadsheet
@@ -707,14 +671,11 @@ final class DataTransformationBiSourceFileReader
             );
 
         return [
-            'encoding' =>
-                $encoding,
+            'encoding' => $encoding,
 
-            'delimiter' =>
-                $delimiter,
+            'delimiter' => $delimiter,
 
-            'has_bom' =>
-                $hasBom,
+            'has_bom' => $hasBom,
         ];
     }
 
@@ -723,7 +684,7 @@ final class DataTransformationBiSourceFileReader
      * across the sample. Single-column CSV remains valid and falls back
      * to comma.
      *
-     * @param array<int,string> $lines
+     * @param  array<int,string>  $lines
      */
     private function detectDelimiter(
         array $lines
@@ -855,8 +816,7 @@ final class DataTransformationBiSourceFileReader
      * Mapping uses the stable positional key (column_N), not the display
      * header, because legacy files can contain repeated or blank names.
      *
-     * @param array<int,string> $headers
-     *
+     * @param  array<int,string>  $headers
      * @return array<int,array{
      *     index:int,
      *     key:string,
@@ -869,21 +829,17 @@ final class DataTransformationBiSourceFileReader
         $columns = [];
 
         foreach (
-            $headers
-            as $offset => $header
+            $headers as $offset => $header
         ) {
             $index =
                 $offset + 1;
 
             $columns[] = [
-                'index' =>
-                    $index,
+                'index' => $index,
 
-                'key' =>
-                    "column_{$index}",
+                'key' => "column_{$index}",
 
-                'header' =>
-                    (string) $header,
+                'header' => (string) $header,
             ];
         }
 
@@ -891,7 +847,7 @@ final class DataTransformationBiSourceFileReader
     }
 
     /**
-     * @param array<int,mixed> $row
+     * @param  array<int,mixed>  $row
      */
     private function isEmptyCsvRow(
         array $row
@@ -917,20 +873,15 @@ final class DataTransformationBiSourceFileReader
         string $delimiter
     ): string {
         return match ($delimiter) {
-            ',' =>
-                'comma',
+            ',' => 'comma',
 
-            ';' =>
-                'semicolon',
+            ';' => 'semicolon',
 
-            "\t" =>
-                'tab',
+            "\t" => 'tab',
 
-            '|' =>
-                'pipe',
+            '|' => 'pipe',
 
-            default =>
-                'unknown',
+            default => 'unknown',
         };
     }
 }

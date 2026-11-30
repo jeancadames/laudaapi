@@ -41,8 +41,7 @@ class TransformationImplementationPhaseService
             )
         ) {
             throw ValidationException::withMessages([
-                'capabilities' =>
-                    'La fase debe contener al menos una capacidad del Roadmap.',
+                'capabilities' => 'La fase debe contener al menos una capacidad del Roadmap.',
             ]);
         }
 
@@ -57,7 +56,7 @@ class TransformationImplementationPhaseService
         $normalizedCapabilities = [];
 
         foreach ($capabilities as $index => $capability) {
-            if (!is_array($capability)) {
+            if (! is_array($capability)) {
                 throw ValidationException::withMessages([
                     "capabilities.$index" => 'La capacidad debe ser una estructura válida.',
                 ]);
@@ -78,10 +77,9 @@ class TransformationImplementationPhaseService
                 ]);
             }
 
-            if (!$this->snapshotContainsToken($snapshot, $key)) {
+            if (! $this->snapshotContainsToken($snapshot, $key)) {
                 throw ValidationException::withMessages([
-                    "capabilities.$index.capability_key" =>
-                        "La capacidad [$key] no pertenece al snapshot del Roadmap de este plan.",
+                    "capabilities.$index.capability_key" => "La capacidad [$key] no pertenece al snapshot del Roadmap de este plan.",
                 ]);
             }
 

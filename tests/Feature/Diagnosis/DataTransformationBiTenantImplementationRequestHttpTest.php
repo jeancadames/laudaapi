@@ -16,8 +16,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-final class DataTransformationBiTenantImplementationRequestHttpTest
-    extends TestCase
+final class DataTransformationBiTenantImplementationRequestHttpTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -57,7 +56,6 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
         $repeatPayload = $needsPayload;
         $repeatPayload['need'] =
             'Esta segunda solicitud no debe sobrescribir la primera.';
-
 
         /** @var User $user */
         $user = $context['user'];
@@ -117,35 +115,34 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'App/DataTransformationBi'
+                fn (Assert $page) => $page
+                    ->component(
+                        'App/DataTransformationBi'
+                    )
+                    ->where(
+                        'company.id',
+                        (int) $company->id
+                    )
+                    ->where(
+                        'transformation360.assessment_id',
+                        (int) $assessment->id
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        null
+                    )
+                    ->where(
+                        'implementation_request.can_request',
+                        true
+                    )
+                    ->where(
+                        'implementation_request.request_endpoint',
+                        route(
+                            'app.transformation.data_bi.request',
+                            [],
+                            false
                         )
-                        ->where(
-                            'company.id',
-                            (int) $company->id
-                        )
-                        ->where(
-                            'transformation360.assessment_id',
-                            (int) $assessment->id
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            null
-                        )
-                        ->where(
-                            'implementation_request.can_request',
-                            true
-                        )
-                        ->where(
-                            'implementation_request.request_endpoint',
-                            route(
-                                'app.transformation.data_bi.request',
-                                [],
-                                false
-                            )
-                        )
+                    )
             );
 
         /*
@@ -245,7 +242,6 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             (string) $row->tenant_note
         );
 
-
         $this->assertSame(
             (int) $company->id,
             (int) data_get(
@@ -297,7 +293,6 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
                 'business_needs.need'
             )
         );
-
 
         $requests = DB::table(
             'transformation_implementation_requests'
@@ -355,31 +350,30 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             )
             ->assertOk()
             ->assertInertia(
-                fn (Assert $page) =>
-                    $page
-                        ->component(
-                            'App/DataTransformationBi'
-                        )
-                        ->where(
-                            'implementation_request.id',
-                            $firstRequestId
-                        )
-                        ->where(
-                            'implementation_request.status',
-                            'requested'
-                        )
-                        ->where(
-                            'implementation_request.status_label',
-                            'Solicitud enviada'
-                        )
-                        ->where(
-                            'implementation_request.can_request',
-                            false
-                        )
-                        ->where(
-                            'implementation_request.request_endpoint',
-                            null
-                        )
+                fn (Assert $page) => $page
+                    ->component(
+                        'App/DataTransformationBi'
+                    )
+                    ->where(
+                        'implementation_request.id',
+                        $firstRequestId
+                    )
+                    ->where(
+                        'implementation_request.status',
+                        'requested'
+                    )
+                    ->where(
+                        'implementation_request.status_label',
+                        'Solicitud enviada'
+                    )
+                    ->where(
+                        'implementation_request.can_request',
+                        false
+                    )
+                    ->where(
+                        'implementation_request.request_endpoint',
+                        null
+                    )
             );
 
         /*
@@ -395,7 +389,6 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             );
         }
     }
-
 
     public function test_tenant_rejects_incomplete_business_needs(): void
     {
@@ -559,16 +552,13 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
     public function test_lauda_admin_cannot_submit_tenant_request(): void
     {
         $admin = User::factory()->create([
-            'name' =>
-                'F3B LAUDA Admin QA',
+            'name' => 'F3B LAUDA Admin QA',
 
-            'email' =>
-                'f3b-lauda-admin-'
+            'email' => 'f3b-lauda-admin-'
                 .Str::lower(Str::random(12))
                 .'@example.test',
 
-            'role' =>
-                'admin',
+            'role' => 'admin',
         ]);
 
         $before = DB::table(
@@ -647,16 +637,13 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
          * Usuario.
          */
         $user = User::factory()->create([
-            'name' =>
-                'F3B Tenant QA',
+            'name' => 'F3B Tenant QA',
 
-            'email' =>
-                'f3b-tenant-'
+            'email' => 'f3b-tenant-'
                 .$suffix
                 .'@example.test',
 
-            'role' =>
-                'subscriber',
+            'role' => 'subscriber',
         ]);
 
         /*
@@ -666,20 +653,15 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'subscribers',
                 [
-                    'name' =>
-                        'F3B Subscriber '.$suffix,
+                    'name' => 'F3B Subscriber '.$suffix,
 
-                    'slug' =>
-                        'f3b-subscriber-'.$suffix,
+                    'slug' => 'f3b-subscriber-'.$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -696,17 +678,13 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
         $this->insertFixtureRow(
             'subscriber_user',
             [
-                'subscriber_id' =>
-                    $subscriber->id,
+                'subscriber_id' => $subscriber->id,
 
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'role' =>
-                    $tenantRole,
+                'role' => $tenantRole,
 
-                'active' =>
-                    1,
+                'active' => 1,
             ],
             false
         );
@@ -718,28 +696,21 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'companies',
                 [
-                    'subscriber_id' =>
-                        $subscriber->id,
+                    'subscriber_id' => $subscriber->id,
 
-                    'owner_user_id' =>
-                        $tenantRole === 'owner'
+                    'owner_user_id' => $tenantRole === 'owner'
                             ? $user->id
                             : null,
 
-                    'name' =>
-                        'F3B Company '.$suffix,
+                    'name' => 'F3B Company '.$suffix,
 
-                    'slug' =>
-                        'f3b-company-'.$suffix,
+                    'slug' => 'f3b-company-'.$suffix,
 
-                    'currency' =>
-                        'DOP',
+                    'currency' => 'DOP',
 
-                    'timezone' =>
-                        'America/Santo_Domingo',
+                    'timezone' => 'America/Santo_Domingo',
 
-                    'active' =>
-                        1,
+                    'active' => 1,
                 ]
             );
 
@@ -796,47 +767,37 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'diagnosis_assessments',
                 [
-                    'user_id' =>
-                        $user->id,
+                    'user_id' => $user->id,
 
-                    'organization_id' =>
-                        $company->id,
+                    'organization_id' => $company->id,
 
-                    'organization_name' =>
-                        $company->name,
+                    'organization_name' => $company->name,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'status' =>
-                        'reviewed',
+                    'status' => 'reviewed',
 
-                    'is_active' =>
-                        1,
+                    'is_active' => 1,
 
-                    'current_step' =>
-                        8,
+                    'current_step' => 8,
 
-                    'review_required' =>
-                        0,
+                    'review_required' => 0,
 
-                    'dimension_scores' =>
-                        json_encode(
-                            [
-                                'data' => 0,
-                                'people' => 50,
-                                'presence' => 50,
-                                'strategy' => 50,
-                                'commercial' => 50,
-                                'governance' => 50,
-                                'operations' => 50,
-                                'technology' => 50,
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'dimension_scores' => json_encode(
+                        [
+                            'data' => 0,
+                            'people' => 50,
+                            'presence' => 50,
+                            'strategy' => 50,
+                            'commercial' => 50,
+                            'governance' => 50,
+                            'operations' => 50,
+                            'technology' => 50,
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -856,78 +817,58 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'contact_requests',
                 [
-                    'name' =>
-                        'F3B Contact '.$suffix,
+                    'name' => 'F3B Contact '.$suffix,
 
-                    'email' =>
-                        'f3b-contact-'
+                    'email' => 'f3b-contact-'
                         .$suffix
                         .'@example.test',
 
-                    'phone' =>
-                        '0000000000',
+                    'phone' => '0000000000',
 
-                    'company' =>
-                        $company->name,
+                    'company' => $company->name,
 
-                    'topic' =>
-                        'Diagnóstico LAUDA 360',
+                    'topic' => 'Diagnóstico LAUDA 360',
 
-                    'message' =>
-                        'Fixture HTTP F3B',
+                    'message' => 'Fixture HTTP F3B',
 
-                    'terms' =>
-                        1,
+                    'terms' => 1,
 
-                    'metadata' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f3b_http_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'metadata' => json_encode(
+                        [
+                            'source' => 'f3b_http_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
         $this->insertFixtureRow(
             'diagnosis_access_requests',
             [
-                'public_id' =>
-                    (string) Str::ulid(),
+                'public_id' => (string) Str::ulid(),
 
-                'contact_request_id' =>
-                    $contactId,
+                'contact_request_id' => $contactId,
 
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'diagnosis_assessment_id' =>
-                    $assessment->id,
+                'diagnosis_assessment_id' => $assessment->id,
 
-                'status' =>
-                    'active',
+                'status' => 'active',
 
-                'approved_at' =>
-                    now(),
+                'approved_at' => now(),
 
-                'meta' =>
-                    json_encode(
-                        [
-                            'source' =>
-                                'f3b_http_fixture',
+                'meta' => json_encode(
+                    [
+                        'source' => 'f3b_http_fixture',
 
-                            'company_id' =>
-                                (int) $company->id,
+                        'company_id' => (int) $company->id,
 
-                            'subscriber_id' =>
-                                (int) $subscriber->id,
+                        'subscriber_id' => (int) $subscriber->id,
 
-                            'apphub_native' =>
-                                true,
-                        ],
-                        JSON_THROW_ON_ERROR
-                    ),
+                        'apphub_native' => true,
+                    ],
+                    JSON_THROW_ON_ERROR
+                ),
             ]
         );
 
@@ -941,73 +882,55 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'diagnosis_detailed_roadmaps',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'source_expanded_report_id' =>
-                        null,
+                    'source_expanded_report_id' => null,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        'published',
+                    'status' => 'published',
 
-                    'generated_by_user_id' =>
-                        $user->id,
+                    'generated_by_user_id' => $user->id,
 
-                    'reviewed_by_user_id' =>
-                        $user->id,
+                    'reviewed_by_user_id' => $user->id,
 
-                    'methodology_version' =>
-                        '1.0',
+                    'methodology_version' => '1.0',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source' =>
-                                    'f3b_http_fixture',
-                            ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                    'source_snapshot' => json_encode(
+                        [
+                            'source' => 'f3b_http_fixture',
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'roadmap' =>
-                        json_encode(
-                            [
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi' => [
-                                        'title' =>
-                                            'Transformación e Inteligencia de Datos para BI',
+                    'roadmap' => json_encode(
+                        [
+                            'transformation_capabilities' => [
+                                'data_transformation_bi' => [
+                                    'title' => 'Transformación e Inteligencia de Datos para BI',
 
-                                        'type' =>
-                                            'professional_service',
+                                    'type' => 'professional_service',
 
-                                        'recommended' =>
-                                            true,
+                                    'recommended' => true,
 
-                                        'requires_lauda_review' =>
-                                            true,
+                                    'requires_lauda_review' => true,
 
-                                        'activation_policy' =>
-                                            'implementation_only',
+                                    'activation_policy' => 'implementation_only',
 
-                                        'purpose' =>
-                                            'Fixture funcional F3B.',
+                                    'purpose' => 'Fixture funcional F3B.',
 
-                                        'includes' => [
-                                            'Datos fundacionales para BI.',
-                                        ],
+                                    'includes' => [
+                                        'Datos fundacionales para BI.',
                                     ],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'reviewed_at' =>
-                        now(),
+                    'reviewed_at' => now(),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ]
             );
 
@@ -1018,45 +941,34 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_plans',
                 [
-                    'diagnosis_assessment_id' =>
-                        $assessment->id,
+                    'diagnosis_assessment_id' => $assessment->id,
 
-                    'diagnosis_detailed_roadmap_id' =>
-                        $roadmapId,
+                    'diagnosis_detailed_roadmap_id' => $roadmapId,
 
-                    'version' =>
-                        1,
+                    'version' => 1,
 
-                    'status' =>
-                        TransformationImplementationPlan::STATUS_PRESENTED,
+                    'status' => TransformationImplementationPlan::STATUS_PRESENTED,
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'source_type' =>
-                                    'published_roadmap',
+                    'source_snapshot' => json_encode(
+                        [
+                            'source_type' => 'published_roadmap',
 
-                                'assessment_id' =>
-                                    (int) $assessment->id,
+                            'assessment_id' => (int) $assessment->id,
 
-                                'roadmap_id' =>
-                                    $roadmapId,
+                            'roadmap_id' => $roadmapId,
 
-                                'transformation_capabilities' => [
-                                    'data_transformation_bi',
-                                ],
+                            'transformation_capabilities' => [
+                                'data_transformation_bi',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $user->id,
+                    'created_by_user_id' => $user->id,
 
-                    'updated_by_user_id' =>
-                        $user->id,
+                    'updated_by_user_id' => $user->id,
 
-                    'presented_at' =>
-                        now(),
+                    'presented_at' => now(),
                 ]
             );
 
@@ -1074,39 +986,30 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_phases',
                 [
-                    'transformation_implementation_plan_id' =>
-                        $plan->id,
+                    'transformation_implementation_plan_id' => $plan->id,
 
-                    'sequence' =>
-                        3,
+                    'sequence' => 3,
 
-                    'name' =>
-                        'Conectar y medir',
+                    'name' => 'Conectar y medir',
 
-                    'objective' =>
-                        'Preparar la capa fundacional de datos.',
+                    'objective' => 'Preparar la capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'horizon' =>
-                                    'Fase 3',
+                    'source_snapshot' => json_encode(
+                        [
+                            'horizon' => 'Fase 3',
 
-                                'dependencies' =>
-                                    [],
+                            'dependencies' => [],
 
-                                'deliverables' => [
-                                    'Capa fundacional de datos',
-                                ],
+                            'deliverables' => [
+                                'Capa fundacional de datos',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
 
-                    'created_by_user_id' =>
-                        $user->id,
+                    'created_by_user_id' => $user->id,
 
-                    'updated_by_user_id' =>
-                        $user->id,
+                    'updated_by_user_id' => $user->id,
                 ]
             );
 
@@ -1117,39 +1020,30 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
             $this->insertFixtureRow(
                 'transformation_implementation_phase_capabilities',
                 [
-                    'transformation_implementation_phase_id' =>
-                        $phaseId,
+                    'transformation_implementation_phase_id' => $phaseId,
 
-                    'sequence' =>
-                        1,
+                    'sequence' => 1,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'capability_label' =>
-                        'Transformación e Inteligencia de Datos para BI',
+                    'capability_label' => 'Transformación e Inteligencia de Datos para BI',
 
-                    'capability_summary' =>
-                        'Capa fundacional de datos.',
+                    'capability_summary' => 'Capa fundacional de datos.',
 
-                    'source_snapshot' =>
-                        json_encode(
-                            [
-                                'capability_key' =>
-                                    'data_transformation_bi',
+                    'source_snapshot' => json_encode(
+                        [
+                            'capability_key' => 'data_transformation_bi',
 
-                                'activation_policy' =>
-                                    'implementation_only',
+                            'activation_policy' => 'implementation_only',
 
-                                'requires_lauda_review' =>
-                                    true,
+                            'requires_lauda_review' => true,
 
-                                'includes' => [
-                                    'Datos fundacionales para BI',
-                                ],
+                            'includes' => [
+                                'Datos fundacionales para BI',
                             ],
-                            JSON_THROW_ON_ERROR
-                        ),
+                        ],
+                        JSON_THROW_ON_ERROR
+                    ),
                 ]
             );
 
@@ -1161,23 +1055,17 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
                 );
 
         return [
-            'user' =>
-                $user,
+            'user' => $user,
 
-            'subscriber' =>
-                $subscriber,
+            'subscriber' => $subscriber,
 
-            'company' =>
-                $company,
+            'company' => $company,
 
-            'assessment' =>
-                $assessment,
+            'assessment' => $assessment,
 
-            'plan' =>
-                $plan,
+            'plan' => $plan,
 
-            'phase_capability' =>
-                $phaseCapability,
+            'phase_capability' => $phaseCapability,
         ];
     }
 
@@ -1247,12 +1135,11 @@ final class DataTransformationBiTenantImplementationRequestHttpTest
                     fn (
                         mixed $value,
                         string $key
-                    ): bool =>
-                        in_array(
-                            $key,
-                            $columnNames,
-                            true
-                        )
+                    ): bool => in_array(
+                        $key,
+                        $columnNames,
+                        true
+                    )
                 )
                 ->all();
 

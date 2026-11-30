@@ -27,8 +27,7 @@ final class DataTransformationBiIntakeActorAuthorizationService
         private readonly SubscriberResolver $subscriberResolver,
         private readonly CompanyContextResolver $companyResolver,
         private readonly TenantAccessService $tenantAccessService
-    ) {
-    }
+    ) {}
 
     public function assertCanManage(
         TransformationImplementationRequest $implementationRequest,

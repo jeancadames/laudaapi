@@ -86,38 +86,27 @@ final class DataTransformationBiEvaluationService
                 if (! $current) {
                     $evaluation =
                         DataTransformationBiEvaluation::create([
-                            'data_transformation_bi_intake_session_id' =>
-                                $lockedSession->getKey(),
+                            'data_transformation_bi_intake_session_id' => $lockedSession->getKey(),
 
-                            'company_id' =>
-                                (int) $lockedSession->company_id,
+                            'company_id' => (int) $lockedSession->company_id,
 
-                            'transformation_implementation_request_id' =>
-                                (int) $lockedSession
-                                    ->transformation_implementation_request_id,
+                            'transformation_implementation_request_id' => (int) $lockedSession
+                                ->transformation_implementation_request_id,
 
-                            'status' =>
-                                DataTransformationBiEvaluation
-                                    ::STATUS_DRAFT,
+                            'status' => DataTransformationBiEvaluation::STATUS_DRAFT,
 
-                            'submission_manifest_sha256' =>
-                                (string) $lockedSession
-                                    ->submitted_manifest_sha256,
+                            'submission_manifest_sha256' => (string) $lockedSession
+                                ->submitted_manifest_sha256,
 
-                            'evidence_version' =>
-                                1,
+                            'evidence_version' => 1,
 
-                            'evidence_sha256' =>
-                                $evidence['sha256'],
+                            'evidence_sha256' => $evidence['sha256'],
 
-                            'evidence_snapshot' =>
-                                $evidence['snapshot'],
+                            'evidence_snapshot' => $evidence['snapshot'],
 
-                            'evidence_captured_at' =>
-                                now(),
+                            'evidence_captured_at' => now(),
 
-                            'created_by_user_id' =>
-                                $actor->getKey(),
+                            'created_by_user_id' => $actor->getKey(),
                         ]);
 
                     $this->audit(
@@ -126,8 +115,7 @@ final class DataTransformationBiEvaluationService
                         $lockedSession,
                         $actor,
                         [
-                            'evidence_version' =>
-                                1,
+                            'evidence_version' => 1,
                         ]
                     );
 
@@ -139,41 +127,31 @@ final class DataTransformationBiEvaluationService
                     + 1;
 
                 $current->forceFill([
-                    'submission_manifest_sha256' =>
-                        (string) $lockedSession
-                            ->submitted_manifest_sha256,
+                    'submission_manifest_sha256' => (string) $lockedSession
+                        ->submitted_manifest_sha256,
 
-                    'evidence_version' =>
-                        $nextEvidenceVersion,
+                    'evidence_version' => $nextEvidenceVersion,
 
-                    'evidence_sha256' =>
-                        $evidence['sha256'],
+                    'evidence_sha256' => $evidence['sha256'],
 
-                    'evidence_snapshot' =>
-                        $evidence['snapshot'],
+                    'evidence_snapshot' => $evidence['snapshot'],
 
-                    'evidence_captured_at' =>
-                        now(),
+                    'evidence_captured_at' => now(),
 
                     /*
                      * A refreshed evidence revision invalidates any
                      * diagnostic-analysis result that could have been
                      * associated with the prior evidence revision.
                      */
-                    'diagnostic_analysis_schema_version' =>
-                        null,
+                    'diagnostic_analysis_schema_version' => null,
 
-                    'diagnostic_analysis_evidence_version' =>
-                        null,
+                    'diagnostic_analysis_evidence_version' => null,
 
-                    'diagnostic_analysis_sha256' =>
-                        null,
+                    'diagnostic_analysis_sha256' => null,
 
-                    'diagnostic_analysis_snapshot' =>
-                        null,
+                    'diagnostic_analysis_snapshot' => null,
 
-                    'diagnostic_analysis_generated_at' =>
-                        null,
+                    'diagnostic_analysis_generated_at' => null,
                 ])->save();
 
                 $this->audit(
@@ -182,8 +160,7 @@ final class DataTransformationBiEvaluationService
                     $lockedSession,
                     $actor,
                     [
-                        'evidence_version' =>
-                            $nextEvidenceVersion,
+                        'evidence_version' => $nextEvidenceVersion,
                     ]
                 );
 
@@ -262,37 +239,28 @@ final class DataTransformationBiEvaluationService
                     );
 
                 $evaluation->forceFill([
-                    'diagnostic_analysis_schema_version' =>
-                        $diagnosticAnalysis[
+                    'diagnostic_analysis_schema_version' => $diagnosticAnalysis[
                             'schema_version'
                         ],
 
-                    'diagnostic_analysis_evidence_version' =>
-                        (int) $evaluation
-                            ->evidence_version,
+                    'diagnostic_analysis_evidence_version' => (int) $evaluation
+                        ->evidence_version,
 
-                    'diagnostic_analysis_sha256' =>
-                        $diagnosticAnalysis[
+                    'diagnostic_analysis_sha256' => $diagnosticAnalysis[
                             'sha256'
                         ],
 
-                    'diagnostic_analysis_snapshot' =>
-                        $diagnosticAnalysis[
+                    'diagnostic_analysis_snapshot' => $diagnosticAnalysis[
                             'snapshot'
                         ],
 
-                    'diagnostic_analysis_generated_at' =>
-                        now(),
+                    'diagnostic_analysis_generated_at' => now(),
 
-                    'status' =>
-                        DataTransformationBiEvaluation
-                            ::STATUS_READY_FOR_REVIEW,
+                    'status' => DataTransformationBiEvaluation::STATUS_READY_FOR_REVIEW,
 
-                    'ready_for_review_by_user_id' =>
-                        $actor->getKey(),
+                    'ready_for_review_by_user_id' => $actor->getKey(),
 
-                    'ready_for_review_at' =>
-                        now(),
+                    'ready_for_review_at' => now(),
                 ])->save();
 
                 $this->audit(
@@ -377,15 +345,11 @@ final class DataTransformationBiEvaluationService
                 );
 
                 $evaluation->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation
-                            ::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
 
-                    'published_by_user_id' =>
-                        $actor->getKey(),
+                    'published_by_user_id' => $actor->getKey(),
 
-                    'published_at' =>
-                        now(),
+                    'published_at' => now(),
                 ])->save();
 
                 $this->audit(
@@ -406,8 +370,7 @@ final class DataTransformationBiEvaluationService
     ): void {
         if (
             $session->status
-            !== DataTransformationBiIntakeSession
-                ::STATUS_SUBMITTED_FOR_EVALUATION
+            !== DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION
             || empty(
                 $session->submitted_manifest_sha256
             )
@@ -474,8 +437,7 @@ final class DataTransformationBiEvaluationService
             $findings->contains(
                 fn (
                     DataTransformationBiEvaluationFinding $finding
-                ): bool =>
-                    (int) $finding->evidence_version
+                ): bool => (int) $finding->evidence_version
                     !== $currentEvidenceVersion
             );
 
@@ -502,8 +464,7 @@ final class DataTransformationBiEvaluationService
         DataTransformationBiEvaluation $evaluation
     ): void {
         $challenges =
-            DataTransformationBiEvaluationImplementationChallenge
-                ::query()
+            DataTransformationBiEvaluationImplementationChallenge::query()
                 ->where(
                     'data_transformation_bi_evaluation_id',
                     $evaluation->getKey()
@@ -532,8 +493,7 @@ final class DataTransformationBiEvaluationService
             $challenges->contains(
                 fn (
                     DataTransformationBiEvaluationImplementationChallenge $challenge
-                ): bool =>
-                    (int) $challenge->evidence_version
+                ): bool => (int) $challenge->evidence_version
                     !== $currentEvidenceVersion
             );
 
@@ -545,7 +505,6 @@ final class DataTransformationBiEvaluationService
             ]);
         }
     }
-
 
     private function assertEvidenceStillCurrent(
         DataTransformationBiEvaluation $evaluation,
@@ -611,14 +570,13 @@ final class DataTransformationBiEvaluationService
                 : [];
 
         $snapshot =
-            DataTransformationBiDiagnosticAnalysisReadModel
-                ::fromEvidence(
-                    $evidenceSnapshot,
-                    (int) $evaluation
-                        ->evidence_version,
-                    (string) $evaluation
-                        ->evidence_sha256
-                );
+            DataTransformationBiDiagnosticAnalysisReadModel::fromEvidence(
+                $evidenceSnapshot,
+                (int) $evaluation
+                    ->evidence_version,
+                (string) $evaluation
+                    ->evidence_sha256
+            );
 
         if (
             ($snapshot['available'] ?? false)
@@ -646,21 +604,18 @@ final class DataTransformationBiEvaluationService
         }
 
         return [
-            'schema_version' =>
-                $schemaVersion,
+            'schema_version' => $schemaVersion,
 
-            'snapshot' =>
-                $snapshot,
+            'snapshot' => $snapshot,
 
             /*
              * Analysis hashes use canonical semantic JSON:
              * associative-object keys are ordered recursively while
              * list order remains meaningful and preserved.
              */
-            'sha256' =>
-                $this->diagnosticAnalysisSha256(
-                    $snapshot
-                ),
+            'sha256' => $this->diagnosticAnalysisSha256(
+                $snapshot
+            ),
         ];
     }
 
@@ -807,7 +762,7 @@ final class DataTransformationBiEvaluationService
     }
 
     /**
-     * @param array<string,mixed> $snapshot
+     * @param  array<string,mixed>  $snapshot
      */
     private function diagnosticAnalysisSha256(
         array $snapshot
@@ -863,11 +818,10 @@ final class DataTransformationBiEvaluationService
 
         if (array_is_list($value)) {
             return array_map(
-                fn (mixed $item): mixed =>
-                    $this
-                        ->canonicalizeDiagnosticAnalysisValue(
-                            $item
-                        ),
+                fn (mixed $item): mixed => $this
+                    ->canonicalizeDiagnosticAnalysisValue(
+                        $item
+                    ),
                 $value
             );
         }
@@ -878,8 +832,7 @@ final class DataTransformationBiEvaluationService
         );
 
         foreach (
-            $value
-            as $key => $item
+            $value as $key => $item
         ) {
             $value[$key] =
                 $this
@@ -982,10 +935,9 @@ final class DataTransformationBiEvaluationService
                         }
 
                         $summary =
-                            DataTransformationBiSourceDiagnosticReadModel
-                                ::fromSnapshot(
-                                    $source->profiling_snapshot
-                                );
+                            DataTransformationBiSourceDiagnosticReadModel::fromSnapshot(
+                                $source->profiling_snapshot
+                            );
 
                         if (
                             ($summary['available'] ?? false)
@@ -999,41 +951,33 @@ final class DataTransformationBiEvaluationService
                         }
 
                         $payload = [
-                            'source_asset_id' =>
-                                (int) $source->getKey(),
+                            'source_asset_id' => (int) $source->getKey(),
 
-                            'display_name' =>
-                                (string) $source->display_name,
+                            'display_name' => (string) $source->display_name,
 
-                            'source_object_name' =>
-                                (string) $source
-                                    ->source_object_name,
+                            'source_object_name' => (string) $source
+                                ->source_object_name,
 
-                            'origin_system' =>
-                                $source->origin_system !== null
+                            'origin_system' => $source->origin_system !== null
                                     ? (string) $source
                                         ->origin_system
                                     : null,
 
-                            'delivery_format' =>
-                                $source->delivery_format !== null
+                            'delivery_format' => $source->delivery_format !== null
                                     ? (string) $source
                                         ->delivery_format
                                     : null,
 
-                            'profiling_job_uuid' =>
-                                $source->profiling_job_uuid !== null
+                            'profiling_job_uuid' => $source->profiling_job_uuid !== null
                                     ? (string) $source
                                         ->profiling_job_uuid
                                     : null,
 
-                            'profiled_at' =>
-                                $this->timestamp(
-                                    $source->profiled_at
-                                ),
+                            'profiled_at' => $this->timestamp(
+                                $source->profiled_at
+                            ),
 
-                            'diagnostic_summary' =>
-                                $summary,
+                            'diagnostic_summary' => $summary,
                         ];
 
                         if (
@@ -1048,11 +992,10 @@ final class DataTransformationBiEvaluationService
                             $payload[
                                 'structural_semantic_signals'
                             ] =
-                                DataTransformationBiStructuralSemanticSignalsReadModel
-                                    ::fromSnapshot(
-                                        $source
-                                            ->profiling_snapshot
-                                    );
+                                DataTransformationBiStructuralSemanticSignalsReadModel::fromSnapshot(
+                                    $source
+                                        ->profiling_snapshot
+                                );
                         }
 
                         return $payload;
@@ -1062,33 +1005,25 @@ final class DataTransformationBiEvaluationService
                 ->all();
 
         $snapshot = [
-            'kind' =>
-                'data_bi_diagnostic_evaluation_evidence',
+            'kind' => 'data_bi_diagnostic_evaluation_evidence',
 
-            'schema_version' =>
-                $schemaVersion,
+            'schema_version' => $schemaVersion,
 
-            'session_id' =>
-                (int) $session->getKey(),
+            'session_id' => (int) $session->getKey(),
 
-            'company_id' =>
-                (int) $session->company_id,
+            'company_id' => (int) $session->company_id,
 
-            'transformation_implementation_request_id' =>
-                (int) $session
-                    ->transformation_implementation_request_id,
+            'transformation_implementation_request_id' => (int) $session
+                ->transformation_implementation_request_id,
 
-            'submission_manifest_sha256' =>
-                (string) $session
-                    ->submitted_manifest_sha256,
+            'submission_manifest_sha256' => (string) $session
+                ->submitted_manifest_sha256,
 
-            'source_count' =>
-                count(
-                    $sourceEvidence
-                ),
+            'source_count' => count(
+                $sourceEvidence
+            ),
 
-            'sources' =>
-                $sourceEvidence,
+            'sources' => $sourceEvidence,
         ];
 
         if (
@@ -1096,10 +1031,9 @@ final class DataTransformationBiEvaluationService
             >= self::EVIDENCE_SCHEMA_VERSION
         ) {
             $snapshot['semantic_diagnostic'] =
-                DataTransformationBiSemanticDiagnosticReadModel
-                    ::fromSources(
-                        $sourceEvidence
-                    );
+                DataTransformationBiSemanticDiagnosticReadModel::fromSources(
+                    $sourceEvidence
+                );
         }
 
         $encoded =
@@ -1112,14 +1046,12 @@ final class DataTransformationBiEvaluationService
             );
 
         return [
-            'snapshot' =>
-                $snapshot,
+            'snapshot' => $snapshot,
 
-            'sha256' =>
-                hash(
-                    'sha256',
-                    $encoded
-                ),
+            'sha256' => hash(
+                'sha256',
+                $encoded
+            ),
         ];
     }
 
@@ -1212,8 +1144,7 @@ final class DataTransformationBiEvaluationService
                 $domain === ''
                 || ! in_array(
                     $group,
-                    DataTransformationBiSourceAsset
-                        ::BUSINESS_GROUPS,
+                    DataTransformationBiSourceAsset::BUSINESS_GROUPS,
                     true
                 )
             ) {
@@ -1221,11 +1152,9 @@ final class DataTransformationBiEvaluationService
             }
 
             $result[] = [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'group' =>
-                    $group,
+                'group' => $group,
             ];
         }
 
@@ -1251,7 +1180,7 @@ final class DataTransformationBiEvaluationService
     }
 
     /**
-     * @param array<string,mixed> $context
+     * @param  array<string,mixed>  $context
      */
     private function audit(
         string $event,
@@ -1265,31 +1194,23 @@ final class DataTransformationBiEvaluationService
             $evaluation,
             array_merge(
                 [
-                    'company_id' =>
-                        (int) $session->company_id,
+                    'company_id' => (int) $session->company_id,
 
-                    'intake_session_id' =>
-                        (int) $session->getKey(),
+                    'intake_session_id' => (int) $session->getKey(),
 
-                    'transformation_implementation_request_id' =>
-                        (int) $session
-                            ->transformation_implementation_request_id,
+                    'transformation_implementation_request_id' => (int) $session
+                        ->transformation_implementation_request_id,
 
-                    'actor_user_id' =>
-                        (int) $actor->getKey(),
+                    'actor_user_id' => (int) $actor->getKey(),
 
-                    'evaluation_status' =>
-                        (string) $evaluation->status,
+                    'evaluation_status' => (string) $evaluation->status,
 
-                    'evidence_sha256' =>
-                        (string) $evaluation
-                            ->evidence_sha256,
+                    'evidence_sha256' => (string) $evaluation
+                        ->evidence_sha256,
 
-                    'commercial_acceptance' =>
-                        false,
+                    'commercial_acceptance' => false,
 
-                    'implementation_started' =>
-                        false,
+                    'implementation_started' => false,
                 ],
                 $context
             )

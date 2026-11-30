@@ -5,14 +5,12 @@ namespace Tests\Unit\Diagnosis;
 use App\Services\Diagnosis\DataTransformationBiSemanticDiagnosticReadModel;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSemanticDiagnosticReadModelTest
-    extends TestCase
+final class DataTransformationBiSemanticDiagnosticReadModelTest extends TestCase
 {
     public function test_empty_delivery_keeps_three_groups_without_claiming_business_absence(): void
     {
         $result =
-            DataTransformationBiSemanticDiagnosticReadModel
-                ::fromSources([]);
+            DataTransformationBiSemanticDiagnosticReadModel::fromSources([]);
 
         self::assertSame(
             'declared_delivery_evidence',
@@ -33,13 +31,11 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
 
         self::assertSame(
             0,
-            $result['classification']
-                ['unique_domain_count']
+            $result['classification']['unique_domain_count']
         );
 
         foreach (
-            $result['groups']
-            as $group
+            $result['groups'] as $group
         ) {
             self::assertFalse(
                 $group['has_declared_evidence']
@@ -55,24 +51,19 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
     public function test_one_source_can_support_domains_in_multiple_groups(): void
     {
         $result =
-            DataTransformationBiSemanticDiagnosticReadModel
-                ::fromSources([
+            DataTransformationBiSemanticDiagnosticReadModel::fromSources([
                     [
                         'id' => 10,
                         'business_domains' => [
                             [
-                                'domain' =>
-                                    'Ventas',
+                                'domain' => 'Ventas',
 
-                                'group' =>
-                                    'operaciones',
+                                'group' => 'operaciones',
                             ],
                             [
-                                'domain' =>
-                                    'CxC',
+                                'domain' => 'CxC',
 
-                                'group' =>
-                                    'finanzas',
+                                'group' => 'finanzas',
                             ],
                         ],
                         'diagnostic_summary' => [
@@ -83,14 +74,12 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
 
         self::assertSame(
             2,
-            $result['classification']
-                ['declaration_count']
+            $result['classification']['declaration_count']
         );
 
         self::assertSame(
             2,
-            $result['classification']
-                ['unique_domain_count']
+            $result['classification']['unique_domain_count']
         );
 
         $operations =
@@ -121,8 +110,7 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
 
         self::assertSame(
             'profiled',
-            $operations['domains'][0]
-                ['technical_evidence_status']
+            $operations['domains'][0]['technical_evidence_status']
         );
 
         self::assertSame(
@@ -134,17 +122,14 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
     public function test_same_dynamic_domain_is_combined_across_sources_without_canonicalizing_it(): void
     {
         $result =
-            DataTransformationBiSemanticDiagnosticReadModel
-                ::fromSources([
+            DataTransformationBiSemanticDiagnosticReadModel::fromSources([
                     [
                         'id' => 20,
                         'business_domains' => [
                             [
-                                'domain' =>
-                                    'Clientes',
+                                'domain' => 'Clientes',
 
-                                'group' =>
-                                    'gestion',
+                                'group' => 'gestion',
                             ],
                         ],
                         'diagnostic_summary' => [
@@ -155,11 +140,9 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
                         'id' => 21,
                         'business_domains' => [
                             [
-                                'domain' =>
-                                    'clientes',
+                                'domain' => 'clientes',
 
-                                'group' =>
-                                    'gestion',
+                                'group' => 'gestion',
                             ],
                         ],
                         'diagnostic_summary' => [
@@ -170,8 +153,7 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
 
         self::assertSame(
             1,
-            $result['classification']
-                ['unique_domain_count']
+            $result['classification']['unique_domain_count']
         );
 
         $management =
@@ -184,37 +166,31 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
 
         self::assertSame(
             [20, 21],
-            $management['domains'][0]
-                ['source_ids']
+            $management['domains'][0]['source_ids']
         );
 
         self::assertSame(
             1,
-            $management['domains'][0]
-                ['profiled_source_count']
+            $management['domains'][0]['profiled_source_count']
         );
 
         self::assertSame(
             'partial',
-            $management['domains'][0]
-                ['technical_evidence_status']
+            $management['domains'][0]['technical_evidence_status']
         );
     }
 
     public function test_conflicting_group_declarations_are_exposed_for_review_not_resolved_automatically(): void
     {
         $result =
-            DataTransformationBiSemanticDiagnosticReadModel
-                ::fromSources([
+            DataTransformationBiSemanticDiagnosticReadModel::fromSources([
                     [
                         'id' => 30,
                         'business_domains' => [
                             [
-                                'domain' =>
-                                    'Clientes',
+                                'domain' => 'Clientes',
 
-                                'group' =>
-                                    'gestion',
+                                'group' => 'gestion',
                             ],
                         ],
                         'diagnostic_summary' => [
@@ -225,11 +201,9 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
                         'id' => 31,
                         'business_domains' => [
                             [
-                                'domain' =>
-                                    'CLIENTES',
+                                'domain' => 'CLIENTES',
 
-                                'group' =>
-                                    'operaciones',
+                                'group' => 'operaciones',
                             ],
                         ],
                         'diagnostic_summary' => [
@@ -240,8 +214,7 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
 
         self::assertSame(
             1,
-            $result['classification']
-                ['group_conflict_count']
+            $result['classification']['group_conflict_count']
         );
 
         self::assertCount(
@@ -254,22 +227,19 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
                 'operaciones',
                 'gestion',
             ],
-            $result['classification_conflicts'][0]
-                ['groups']
+            $result['classification_conflicts'][0]['groups']
         );
 
         self::assertSame(
             [30, 31],
-            $result['classification_conflicts'][0]
-                ['source_ids']
+            $result['classification_conflicts'][0]['source_ids']
         );
     }
 
     public function test_source_without_declared_domains_is_tracked_without_becoming_a_gate(): void
     {
         $result =
-            DataTransformationBiSemanticDiagnosticReadModel
-                ::fromSources([
+            DataTransformationBiSemanticDiagnosticReadModel::fromSources([
                     [
                         'id' => 40,
                         'business_domains' => [],
@@ -281,11 +251,9 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
                         'id' => 41,
                         'business_domains' => [
                             [
-                                'domain' =>
-                                    'Inventario',
+                                'domain' => 'Inventario',
 
-                                'group' =>
-                                    'operaciones',
+                                'group' => 'operaciones',
                             ],
                         ],
                         'diagnostic_summary' => [
@@ -296,20 +264,17 @@ final class DataTransformationBiSemanticDiagnosticReadModelTest
 
         self::assertSame(
             2,
-            $result['classification']
-                ['source_count']
+            $result['classification']['source_count']
         );
 
         self::assertSame(
             1,
-            $result['classification']
-                ['declared_source_count']
+            $result['classification']['declared_source_count']
         );
 
         self::assertSame(
             1,
-            $result['classification']
-                ['unclassified_source_count']
+            $result['classification']['unclassified_source_count']
         );
 
         self::assertSame(

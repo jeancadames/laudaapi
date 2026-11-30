@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Services\Diagnosis\DiagnosisAssessmentCompletenessService;
-
-use App\Mail\DiagnosisMoreInfoRequiredMail;
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Diagnosis\PublishDiagnosisResultRequest;
 use App\Http\Requests\Diagnosis\SaveDiagnosisReviewRequest;
+use App\Mail\DiagnosisMoreInfoRequiredMail;
 use App\Mail\DiagnosisResultPublishedMail;
+use App\Models\Company;
+use App\Models\CompanyDiagnosisSetting;
 use App\Models\ContactRequest;
 use App\Models\DiagnosisAccessRequest;
 use App\Services\AuditService;
 use App\Services\Diagnosis\DiagnosisAccessService;
+use App\Services\Diagnosis\DiagnosisAssessmentCompletenessService;
 use App\Services\Diagnosis\DiagnosisAssessmentDeletionService;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
 use App\Services\Diagnosis\DiagnosisDeliverableValidationService;
 use App\Services\Diagnosis\DiagnosisResultPublisher;
 use App\Services\Diagnosis\DiagnosisTransformationProgressService;
+use App\Services\Diagnosis\InitialDiagnosisCommercialService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class AdminDiagnosisAccessRequestController extends Controller
 
         if (
             $status !== 'all'
-            && !in_array($status, DiagnosisAccessRequest::STATUSES, true)
+            && ! in_array($status, DiagnosisAccessRequest::STATUSES, true)
         ) {
             $status = 'all';
         }
@@ -131,16 +132,13 @@ class AdminDiagnosisAccessRequestController extends Controller
                     'workflow_public_id' => $contact->workflow_public_id,
                     'user_id' => $contact->workflow_user_id,
                     'assessment_id' => $contact->workflow_assessment_id,
-                    'assessment_is_active' =>
-                        $contact->assessment_is_active !== null
+                    'assessment_is_active' => $contact->assessment_is_active !== null
                             ? (bool) $contact->assessment_is_active
                             : null,
-                    'assessment_inactivated_at' =>
-                        $contact->assessment_inactivated_at
+                    'assessment_inactivated_at' => $contact->assessment_inactivated_at
                             ? (string) $contact->assessment_inactivated_at
                             : null,
-                    'assessment_superseded_by_assessment_id' =>
-                        $contact->assessment_superseded_by_assessment_id !== null
+                    'assessment_superseded_by_assessment_id' => $contact->assessment_superseded_by_assessment_id !== null
                             ? (int) $contact->assessment_superseded_by_assessment_id
                             : null,
                     'invitation_sent_at' => $contact
@@ -209,7 +207,7 @@ class AdminDiagnosisAccessRequestController extends Controller
         DiagnosisDeliverableValidationService $validations,
         DiagnosisBusinessProfileService $businessProfile
     ): Response {
-        if (!$service->isDiagnosisContact($contact)) {
+        if (! $service->isDiagnosisContact($contact)) {
             abort(404);
         }
 
@@ -229,7 +227,7 @@ class AdminDiagnosisAccessRequestController extends Controller
         );
 
         $diagnosisCompany = $companyId > 0
-            ? \App\Models\Company::query()
+            ? Company::query()
                 ->with('diagnosisSetting')
                 ->find($companyId)
             : null;
@@ -249,16 +247,12 @@ class AdminDiagnosisAccessRequestController extends Controller
             'workflow' => $workflow ? [
                 'public_id' => $workflow->public_id,
                 'status' => $workflow->status,
-                'inactivated_at' =>
-                    $workflow->inactivated_at?->toISOString(),
-                'inactivated_by_user_id' =>
-                    $workflow->inactivated_by_user_id !== null
+                'inactivated_at' => $workflow->inactivated_at?->toISOString(),
+                'inactivated_by_user_id' => $workflow->inactivated_by_user_id !== null
                         ? (int) $workflow->inactivated_by_user_id
                         : null,
-                'inactivation_reason' =>
-                    $workflow->inactivation_reason,
-                'status_before_inactivation' =>
-                    $workflow->status_before_inactivation,
+                'inactivation_reason' => $workflow->inactivation_reason,
+                'status_before_inactivation' => $workflow->status_before_inactivation,
                 'review_notes' => $workflow->review_notes,
                 'rejection_reason' => $workflow->rejection_reason,
                 'approved_at' => $workflow->approved_at?->toISOString(),
@@ -281,10 +275,8 @@ class AdminDiagnosisAccessRequestController extends Controller
                     'organization_name' => $assessment->organization_name,
                     'status' => $assessment->status,
                     'is_active' => (bool) $assessment->is_active,
-                    'inactivated_at' =>
-                        $assessment->inactivated_at?->toISOString(),
-                    'superseded_by_assessment_id' =>
-                        $assessment->superseded_by_assessment_id !== null
+                    'inactivated_at' => $assessment->inactivated_at?->toISOString(),
+                    'superseded_by_assessment_id' => $assessment->superseded_by_assessment_id !== null
                             ? (int) $assessment->superseded_by_assessment_id
                             : null,
                     'current_step' => $assessment->current_step,
@@ -314,46 +306,37 @@ class AdminDiagnosisAccessRequestController extends Controller
                 ] : null,
             ] : null,
             'statuses' => DiagnosisAccessRequest::STATUSES,
-            'diagnosis_request_control' =>
-                $diagnosisCompany ? [
-                    'company_id' =>
-                        (int) $diagnosisCompany->id,
-                    'company_name' =>
-                        $diagnosisCompany->name,
-                    'new_requests_blocked' =>
-                        (bool) (
-                            $diagnosisCompany
-                                ->diagnosisSetting
-                                ?->new_requests_blocked
-                            ?? false
-                        ),
-                    'blocked_at' =>
-                        $diagnosisCompany
-                            ->diagnosisSetting
-                            ?->blocked_at
-                            ?->toISOString(),
-                    'blocked_by_user_id' =>
-                        $diagnosisCompany
-                            ->diagnosisSetting
-                            ?->blocked_by_user_id,
-                    'block_reason' =>
-                        $diagnosisCompany
-                            ->diagnosisSetting
-                            ?->block_reason,
-                ] : null,
+            'diagnosis_request_control' => $diagnosisCompany ? [
+                'company_id' => (int) $diagnosisCompany->id,
+                'company_name' => $diagnosisCompany->name,
+                'new_requests_blocked' => (bool) (
+                    $diagnosisCompany
+                        ->diagnosisSetting
+                        ?->new_requests_blocked
+                    ?? false
+                ),
+                'blocked_at' => $diagnosisCompany
+                    ->diagnosisSetting
+                    ?->blocked_at
+                    ?->toISOString(),
+                'blocked_by_user_id' => $diagnosisCompany
+                    ->diagnosisSetting
+                    ?->blocked_by_user_id,
+                'block_reason' => $diagnosisCompany
+                    ->diagnosisSetting
+                    ?->block_reason,
+            ] : null,
             'businessProfileOptions' => config(
                 'lauda360_business_profile',
                 []
             ),
-            'transformation_progress' =>
-                $assessment
+            'transformation_progress' => $assessment
                     ? $progressService->forAssessment(
                         $assessment,
                         true
                     )
                     : null,
-            'document_closure' =>
-                $assessment
+            'document_closure' => $assessment
                     ? $validations->closureForAssessment($assessment)
                     : null,
         ]);
@@ -394,8 +377,7 @@ class AdminDiagnosisAccessRequestController extends Controller
             [
                 'previous_status' => $previousStatus,
                 'status' => $workflow->status,
-                'reviewed_by_user_id' =>
-                    $request->user()->id,
+                'reviewed_by_user_id' => $request->user()->id,
             ]
         );
 
@@ -436,22 +418,18 @@ class AdminDiagnosisAccessRequestController extends Controller
                     'diagnosis_more_info_email_queued',
                     $workflow,
                     [
-                        'recipient' =>
-                            $workflow->user->email,
-                        'assessment_id' =>
-                            $workflow->diagnosis_assessment_id,
-                        'business_profile_items' =>
-                            count(
-                                $missingInformation[
-                                    'business_profile'
-                                ] ?? []
-                            ),
-                        'missing_answer_count' =>
-                            count(
-                                $missingInformation[
-                                    'missing_answers'
-                                ] ?? []
-                            ),
+                        'recipient' => $workflow->user->email,
+                        'assessment_id' => $workflow->diagnosis_assessment_id,
+                        'business_profile_items' => count(
+                            $missingInformation[
+                                'business_profile'
+                            ] ?? []
+                        ),
+                        'missing_answer_count' => count(
+                            $missingInformation[
+                                'missing_answers'
+                            ] ?? []
+                        ),
                     ]
                 );
             }
@@ -472,7 +450,7 @@ class AdminDiagnosisAccessRequestController extends Controller
             ->where('contact_request_id', $contact->id)
             ->firstOrFail();
 
-        if (!$workflow->diagnosis_assessment_id) {
+        if (! $workflow->diagnosis_assessment_id) {
             abort(
                 422,
                 'La solicitud no tiene un diagnóstico asociado para eliminar.'
@@ -509,7 +487,7 @@ class AdminDiagnosisAccessRequestController extends Controller
             ->where('contact_request_id', $contact->id)
             ->firstOrFail();
 
-        if (!$workflow->diagnosis_assessment_id) {
+        if (! $workflow->diagnosis_assessment_id) {
             abort(
                 422,
                 'La solicitud no tiene un diagnóstico asociado para inactivar.'
@@ -521,7 +499,7 @@ class AdminDiagnosisAccessRequestController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (!$assessment->is_active) {
+            if (! $assessment->is_active) {
                 return;
             }
 
@@ -538,8 +516,7 @@ class AdminDiagnosisAccessRequestController extends Controller
                     'contact_request_id' => $workflow->contact_request_id,
                     'actor_user_id' => $request->user()?->id,
                     'published_at' => $assessment->published_at?->toISOString(),
-                    'superseded_by_assessment_id' =>
-                        $assessment->superseded_by_assessment_id,
+                    'superseded_by_assessment_id' => $assessment->superseded_by_assessment_id,
                 ]
             );
         });
@@ -558,7 +535,7 @@ class AdminDiagnosisAccessRequestController extends Controller
             ->where('contact_request_id', $contact->id)
             ->firstOrFail();
 
-        if (!$workflow->diagnosis_assessment_id) {
+        if (! $workflow->diagnosis_assessment_id) {
             abort(
                 422,
                 'La solicitud no tiene un diagnóstico asociado para reactivar.'
@@ -641,27 +618,20 @@ class AdminDiagnosisAccessRequestController extends Controller
                 $previousStatus = $workflow->status;
 
                 $workflow->forceFill([
-                    'status' =>
-                        DiagnosisAccessRequest::STATUS_INACTIVE,
-                    'status_before_inactivation' =>
-                        $previousStatus,
+                    'status' => DiagnosisAccessRequest::STATUS_INACTIVE,
+                    'status_before_inactivation' => $previousStatus,
                     'inactivated_at' => now(),
-                    'inactivated_by_user_id' =>
-                        $request->user()->id,
-                    'inactivation_reason' =>
-                        $data['reason'] ?? null,
+                    'inactivated_by_user_id' => $request->user()->id,
+                    'inactivation_reason' => $data['reason'] ?? null,
                 ])->save();
 
                 AuditService::log(
                     'diagnosis_access_request_inactivated',
                     $workflow,
                     [
-                        'previous_status' =>
-                            $previousStatus,
-                        'reason' =>
-                            $data['reason'] ?? null,
-                        'actor_user_id' =>
-                            $request->user()->id,
+                        'previous_status' => $previousStatus,
+                        'reason' => $data['reason'] ?? null,
+                        'actor_user_id' => $request->user()->id,
                     ]
                 );
             }
@@ -740,10 +710,8 @@ class AdminDiagnosisAccessRequestController extends Controller
                     'diagnosis_access_request_reactivated',
                     $workflow,
                     [
-                        'restored_status' =>
-                            $restoreStatus,
-                        'actor_user_id' =>
-                            $request->user()->id,
+                        'restored_status' => $restoreStatus,
+                        'actor_user_id' => $request->user()->id,
                     ]
                 );
             }
@@ -794,13 +762,13 @@ class AdminDiagnosisAccessRequestController extends Controller
                 $data
             ): void {
                 $company =
-                    \App\Models\Company::query()
+                    Company::query()
                         ->whereKey($companyId)
                         ->lockForUpdate()
                         ->firstOrFail();
 
                 $setting =
-                    \App\Models\CompanyDiagnosisSetting::query()
+                    CompanyDiagnosisSetting::query()
                         ->firstOrNew([
                             'company_id' => $company->id,
                         ]);
@@ -814,20 +782,16 @@ class AdminDiagnosisAccessRequestController extends Controller
                 $setting->forceFill([
                     'new_requests_blocked' => true,
                     'blocked_at' => now(),
-                    'blocked_by_user_id' =>
-                        $request->user()->id,
-                    'block_reason' =>
-                        $data['reason'] ?? null,
+                    'blocked_by_user_id' => $request->user()->id,
+                    'block_reason' => $data['reason'] ?? null,
                 ])->save();
 
                 AuditService::log(
                     'diagnosis_new_requests_blocked',
                     $company,
                     [
-                        'reason' =>
-                            $data['reason'] ?? null,
-                        'actor_user_id' =>
-                            $request->user()->id,
+                        'reason' => $data['reason'] ?? null,
+                        'actor_user_id' => $request->user()->id,
                     ]
                 );
             }
@@ -869,13 +833,13 @@ class AdminDiagnosisAccessRequestController extends Controller
                 $request
             ): void {
                 $company =
-                    \App\Models\Company::query()
+                    Company::query()
                         ->whereKey($companyId)
                         ->lockForUpdate()
                         ->firstOrFail();
 
                 $setting =
-                    \App\Models\CompanyDiagnosisSetting::query()
+                    CompanyDiagnosisSetting::query()
                         ->where(
                             'company_id',
                             $company->id
@@ -905,10 +869,8 @@ class AdminDiagnosisAccessRequestController extends Controller
                     'diagnosis_new_requests_unblocked',
                     $company,
                     [
-                        'previous_reason' =>
-                            $previousReason,
-                        'actor_user_id' =>
-                            $request->user()->id,
+                        'previous_reason' => $previousReason,
+                        'actor_user_id' => $request->user()->id,
                     ]
                 );
             }
@@ -932,7 +894,7 @@ class AdminDiagnosisAccessRequestController extends Controller
 
         $native =
             data_get($workflow->meta, 'source')
-            === \App\Services\Diagnosis\InitialDiagnosisCommercialService::SOURCE;
+            === InitialDiagnosisCommercialService::SOURCE;
 
         return back()->with(
             'success',
@@ -947,7 +909,7 @@ class AdminDiagnosisAccessRequestController extends Controller
         ContactRequest $contact,
         DiagnosisAccessService $service
     ): RedirectResponse {
-        if (!$service->isDiagnosisContact($contact)) {
+        if (! $service->isDiagnosisContact($contact)) {
             abort(404);
         }
 
@@ -955,7 +917,7 @@ class AdminDiagnosisAccessRequestController extends Controller
             ->where('contact_request_id', $contact->id)
             ->firstOrFail();
 
-        if (!$workflow->canResendInvitation()) {
+        if (! $workflow->canResendInvitation()) {
             abort(
                 422,
                 'La solicitud todavía no está preparada para reenviar la invitación.'
@@ -1009,7 +971,7 @@ class AdminDiagnosisAccessRequestController extends Controller
         DiagnosisAccessService $accessService,
         DiagnosisResultPublisher $publisher
     ): RedirectResponse {
-        if (!$accessService->isDiagnosisContact($contact)) {
+        if (! $accessService->isDiagnosisContact($contact)) {
             abort(404);
         }
 
@@ -1018,7 +980,7 @@ class AdminDiagnosisAccessRequestController extends Controller
             ->with('assessment')
             ->firstOrFail();
 
-        if (!$workflow->assessment) {
+        if (! $workflow->assessment) {
             abort(
                 422,
                 'La solicitud no tiene un diagnóstico vinculado.'
@@ -1043,7 +1005,7 @@ class AdminDiagnosisAccessRequestController extends Controller
         DiagnosisAccessService $accessService,
         DiagnosisResultPublisher $publisher
     ): RedirectResponse {
-        if (!$accessService->isDiagnosisContact($contact)) {
+        if (! $accessService->isDiagnosisContact($contact)) {
             abort(404);
         }
 
@@ -1052,7 +1014,7 @@ class AdminDiagnosisAccessRequestController extends Controller
             ->with(['user', 'assessment'])
             ->firstOrFail();
 
-        if (!$workflow->assessment || !$workflow->user) {
+        if (! $workflow->assessment || ! $workflow->user) {
             abort(
                 422,
                 'La solicitud no tiene diagnóstico y usuario vinculados.'
@@ -1064,6 +1026,10 @@ class AdminDiagnosisAccessRequestController extends Controller
             $request->user(),
             $request->validated()
         );
+
+        if (! $assessment->wasChanged(['published_at', 'review_summary', 'review_priorities'])) {
+            return back()->with('success', 'Este resultado ya estaba publicado.');
+        }
 
         try {
             Mail::to($workflow->user->email)->send(

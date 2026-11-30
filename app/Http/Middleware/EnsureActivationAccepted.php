@@ -11,7 +11,9 @@ class EnsureActivationAccepted
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         // ✅ Regla correcta:
         // No usamos "latest status" porque si el user crea otra solicitud pending,
@@ -22,7 +24,7 @@ class EnsureActivationAccepted
             ->accessAllowed() // accepted | trialing | converted
             ->exists();
 
-        if (!$hasAccess) {
+        if (! $hasAccess) {
             return redirect('/')
                 ->with('error', 'Debes confirmar tu activación desde el enlace enviado a tu correo.');
         }

@@ -30,6 +30,7 @@ interface Assessment {
     id: number;
     revision: string;
     can_edit: boolean;
+    can_publish_submitted: boolean;
     status: 'draft' | 'in_progress' | 'submitted' | 'reviewed' | string;
     current_step: number;
     answers: Record<string, number>;
@@ -64,7 +65,7 @@ interface Result {
 }
 
 interface Organization {
-    id: number | string;
+    id: number | string | null;
     name: string;
 }
 
@@ -77,6 +78,8 @@ interface BusinessProfileOptions {
 }
 
 interface Endpoints {
+    adoption: string | null;
+    transformation: string | null;
     implementation_plan_url: string | null;
 
     update: string;
@@ -297,6 +300,22 @@ const isReviewed = computed(
     () => props.assessment.status === 'reviewed' && props.result !== null,
 );
 
+function publishSubmitted() {
+    if (busy.value || !props.assessment.can_publish_submitted) return;
+    const stored = freshDraft(props.assessment);
+    busy.value = true;
+    submitError.value = null;
+    router.post(props.endpoints.submit, {
+        ...businessProfilePayload(stored.profile),
+        answers: stored.answers,
+        notes: stored.notes,
+        expected_revision: stored.revision,
+    }, {
+        onError: (errors) => { submitError.value = Object.values(errors)[0] ?? 'No se pudo publicar el diagnóstico.'; },
+        onFinish: () => { busy.value = false; },
+    });
+}
+
 const statusLabel = computed(() => {
     switch (props.assessment.status) {
         case 'draft':
@@ -304,7 +323,7 @@ const statusLabel = computed(() => {
         case 'in_progress':
             return 'En progreso';
         case 'submitted':
-            return 'En revisión por LAUDA';
+            return 'Enviado';
         case 'reviewed':
             return 'Resultado disponible';
         default:
@@ -813,16 +832,12 @@ function loadSavedDraft() {
                                     class="mt-2 max-w-3xl text-sm leading-7 text-muted-foreground"
                                 >
                                     Hemos recibido sus respuestas correctamente.
-                                    El diagnóstico queda bloqueado mientras el
-                                    equipo de LAUDA revisa los resultados y
-                                    prepara las conclusiones, prioridades de
-                                    transformación y modalidad de acompañamiento
-                                    recomendada.
+                                    Se conservarán las respuestas y puntuaciones registradas.
                                 </p>
-                                <p class="mt-3 text-sm font-semibold">
-                                    Le notificaremos cuando su resultado esté
-                                    disponible.
-                                </p>
+                                <Button v-if="assessment.can_publish_submitted" class="mt-3" :disabled="busy" @click="publishSubmitted">
+                                    Consultar mi resultado
+                                </Button>
+                                <p v-if="submitError" role="alert" class="mt-2 text-sm">{{ submitError }}</p>
                             </div>
                         </div>
                     </CardContent>
@@ -842,15 +857,17 @@ function loadSavedDraft() {
                                 />
                                 <div>
                                     <p class="text-lg font-black">
-                                        Resultado revisado por LAUDA
+                                        Resultado del Diagnóstico LAUDA 360
                                     </p>
                                     <p
                                         class="mt-2 text-sm leading-7 text-muted-foreground"
                                     >
-                                        La revisión del Diagnóstico LAUDA 360 ha
-                                        sido completada. Este es el resultado
-                                        oficial de la evaluación inicial.
+                                        El resultado se basa en la información autodeclarada por la empresa y no equivale a una auditoría independiente.
                                     </p>
+                                    <a :href="`/diagnostico/${assessment.id}/documentos/diagnostico/1/pdf`" class="mr-5 underline">Descargar diagnóstico en PDF</a>
+                                    <Link v-if="endpoints.adoption" :href="endpoints.adoption" class="mt-3 inline-block underline">
+                                        Continuar a la Ruta de Transformación
+                                    </Link>
                                 </div>
                             </div>
                         </CardContent>
@@ -1033,8 +1050,7 @@ function loadSavedDraft() {
                                 v-else
                                 class="mt-4 rounded-xl border border-dashed p-4"
                             >
-                                El Informe Ampliado será preparado y presentado
-                                como parte del Diagnóstico 360.
+                                Puedes conservar el diagnóstico y volver a la Ruta de Transformación cuando lo desees.
                             </div>
                         </CardContent>
                     </Card>

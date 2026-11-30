@@ -15,8 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-final class AdminTransformationImplementationDefinitionController
-    extends Controller
+final class AdminTransformationImplementationDefinitionController extends Controller
 {
     public function show(
         ContactRequest $contact,
@@ -44,115 +43,89 @@ final class AdminTransformationImplementationDefinitionController
             'Admin/DiagnosisRequests/ImplementationDefinition',
             [
                 'contact' => [
-                    'id' =>
-                        $contact->id,
+                    'id' => $contact->id,
 
-                    'company' =>
-                        $contact->company
+                    'company' => $contact->company
                         ?? null,
 
-                    'name' =>
-                        $contact->name
+                    'name' => $contact->name
                         ?? null,
                 ],
 
                 'assessment' => [
-                    'id' =>
-                        $assessment->id,
+                    'id' => $assessment->id,
 
-                    'organization_name' =>
-                        $assessment
-                            ->organization_name,
+                    'organization_name' => $assessment
+                        ->organization_name,
                 ],
 
                 'plan' => [
-                    'id' =>
-                        $plan->id,
+                    'id' => $plan->id,
 
-                    'version' =>
-                        $plan->version,
+                    'version' => $plan->version,
 
-                    'status' =>
-                        $plan->status,
+                    'status' => $plan->status,
 
-                    'presented_at' =>
-                        $plan->presented_at
-                            ?->toISOString(),
+                    'presented_at' => $plan->presented_at
+                        ?->toISOString(),
                 ],
 
-                'definition' =>
-                    $definition
+                'definition' => $definition
                         ? $this->definitionPayload(
                             $definition
                         )
                         : null,
 
                 'endpoints' => [
-                    'back' =>
-                        route(
-                            'admin.diagnosis_requests.implementation_plan.show',
-                            $contact
-                        ),
+                    'back' => route(
+                        'admin.diagnosis_requests.implementation_plan.show',
+                        $contact
+                    ),
 
-                    'create' =>
-                        route(
-                            'admin.diagnosis_requests.implementation_definition.create',
-                            [
-                                'contact' =>
-                                    $contact,
+                    'create' => route(
+                        'admin.diagnosis_requests.implementation_definition.create',
+                        [
+                            'contact' => $contact,
 
-                                'plan' =>
-                                    $plan,
-                            ]
-                        ),
+                            'plan' => $plan,
+                        ]
+                    ),
 
-                    'regenerate' =>
-                        $definition
+                    'regenerate' => $definition
                             ? route(
                                 'admin.diagnosis_requests.implementation_definition.regenerate',
                                 [
-                                    'contact' =>
-                                        $contact,
+                                    'contact' => $contact,
 
-                                    'plan' =>
-                                        $plan,
+                                    'plan' => $plan,
 
-                                    'definition' =>
-                                        $definition,
+                                    'definition' => $definition,
                                 ]
                             )
                             : null,
 
-                    'review' =>
-                        $definition
+                    'review' => $definition
                             ? route(
                                 'admin.diagnosis_requests.implementation_definition.review',
                                 [
-                                    'contact' =>
-                                        $contact,
+                                    'contact' => $contact,
 
-                                    'plan' =>
-                                        $plan,
+                                    'plan' => $plan,
 
-                                    'definition' =>
-                                        $definition,
+                                    'definition' => $definition,
                                 ]
                             )
                             : null,
 
-                    'ready' =>
-                        $definition
+                    'ready' => $definition
                             ? route(
                                 'admin.diagnosis_requests.implementation_definition.ready',
                                 [
-                                    'contact' =>
-                                        $contact,
+                                    'contact' => $contact,
 
-                                    'plan' =>
-                                        $plan,
+                                    'plan' => $plan,
 
-                                    'definition' =>
-                                        $definition,
+                                    'definition' => $definition,
                                 ]
                             )
                             : null,
@@ -187,11 +160,9 @@ final class AdminTransformationImplementationDefinitionController
                 ->route(
                     'admin.diagnosis_requests.implementation_definition.show',
                     [
-                        'contact' =>
-                            $contact,
+                        'contact' => $contact,
 
-                        'plan' =>
-                            $plan,
+                        'plan' => $plan,
                     ]
                 )
                 ->with(
@@ -217,11 +188,9 @@ final class AdminTransformationImplementationDefinitionController
             ->route(
                 'admin.diagnosis_requests.implementation_definition.show',
                 [
-                    'contact' =>
-                        $contact,
+                    'contact' => $contact,
 
-                    'plan' =>
-                        $plan,
+                    'plan' => $plan,
                 ]
             )
             ->with(
@@ -269,51 +238,37 @@ final class AdminTransformationImplementationDefinitionController
 
         $validated =
             $request->validate([
-                'implementation_scope' =>
-                    ['sometimes', 'array'],
+                'implementation_scope' => ['sometimes', 'array'],
 
-                'deliverables' =>
-                    ['sometimes', 'array'],
+                'deliverables' => ['sometimes', 'array'],
 
-                'dependencies' =>
-                    ['sometimes', 'array'],
+                'dependencies' => ['sometimes', 'array'],
 
-                'responsibility_model' =>
-                    ['required', 'array'],
+                'responsibility_model' => ['required', 'array'],
 
-                'responsibility_model.assignments' =>
-                    ['required', 'array'],
+                'responsibility_model.assignments' => ['required', 'array'],
 
-                'responsibility_model.assignments.*.initiative_id' =>
-                    ['required', 'string'],
+                'responsibility_model.assignments.*.initiative_id' => ['required', 'string'],
 
-                'responsibility_model.assignments.*.responsible_party' =>
-                    [
-                        'required',
-                        'string',
-                        'in:lauda,client,shared',
-                    ],
+                'responsibility_model.assignments.*.responsible_party' => [
+                    'required',
+                    'string',
+                    'in:lauda,client,shared',
+                ],
 
-                'readiness' =>
-                    ['required', 'array'],
+                'readiness' => ['required', 'array'],
 
-                'readiness.scope_confirmed' =>
-                    ['required', 'boolean'],
+                'readiness.scope_confirmed' => ['required', 'boolean'],
 
-                'readiness.deliverables_confirmed' =>
-                    ['required', 'boolean'],
+                'readiness.deliverables_confirmed' => ['required', 'boolean'],
 
-                'readiness.dependencies_confirmed' =>
-                    ['required', 'boolean'],
+                'readiness.dependencies_confirmed' => ['required', 'boolean'],
 
-                'readiness.inputs_validated' =>
-                    ['required', 'boolean'],
+                'readiness.inputs_validated' => ['required', 'boolean'],
 
-                'readiness.accesses_validated' =>
-                    ['required', 'boolean'],
+                'readiness.accesses_validated' => ['required', 'boolean'],
 
-                'readiness.responsibilities_confirmed' =>
-                    ['required', 'boolean'],
+                'readiness.responsibilities_confirmed' => ['required', 'boolean'],
             ]);
 
         $reviewService->saveReview(
@@ -403,50 +358,38 @@ final class AdminTransformationImplementationDefinitionController
         TransformationImplementationDefinition $definition
     ): array {
         return [
-            'id' =>
-                $definition->id,
+            'id' => $definition->id,
 
-            'version' =>
-                $definition->version,
+            'version' => $definition->version,
 
-            'status' =>
-                $definition->status,
+            'status' => $definition->status,
 
-            'implementation_scope' =>
-                $definition
-                    ->implementation_scope
+            'implementation_scope' => $definition
+                ->implementation_scope
                 ?? [],
 
-            'deliverables' =>
-                $definition->deliverables
+            'deliverables' => $definition->deliverables
                 ?? [],
 
-            'dependencies' =>
-                $definition->dependencies
+            'dependencies' => $definition->dependencies
                 ?? [],
 
-            'responsibility_model' =>
-                $definition
-                    ->responsibility_model
+            'responsibility_model' => $definition
+                ->responsibility_model
                 ?? [],
 
-            'readiness' =>
-                $definition->readiness
+            'readiness' => $definition->readiness
                 ?? [],
 
-            'reviewed_at' =>
-                $definition->reviewed_at
-                    ?->toISOString(),
+            'reviewed_at' => $definition->reviewed_at
+                ?->toISOString(),
 
-            'ready_at' =>
-                $definition->ready_at
-                    ?->toISOString(),
+            'ready_at' => $definition->ready_at
+                ?->toISOString(),
 
-            'editable' =>
-                $definition->isEditable(),
+            'editable' => $definition->isEditable(),
 
-            'is_ready' =>
-                $definition->isReady(),
+            'is_ready' => $definition->isReady(),
         ];
     }
 }

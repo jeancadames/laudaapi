@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourceWorkspaceUxPolishContractTest
-    extends TestCase
+final class DataTransformationBiTenantSourceWorkspaceUxPolishContractTest extends TestCase
 {
     private function root(): string
     {
@@ -63,8 +62,7 @@ final class DataTransformationBiTenantSourceWorkspaceUxPolishContractTest
         );
 
         foreach (
-            $matches[0]
-            as $button
+            $matches[0] as $button
         ) {
             self::assertStringContainsString(
                 'cursor-pointer',

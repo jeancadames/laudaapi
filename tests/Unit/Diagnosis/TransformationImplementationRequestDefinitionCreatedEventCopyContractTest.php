@@ -5,12 +5,12 @@ it('presents definition created events with functional spanish copy', function (
 
     $controller = file_get_contents(
         $projectRoot
-        . '/app/Http/Controllers/Admin/AdminTransformationImplementationRequestController.php'
+        .'/app/Http/Controllers/Admin/AdminTransformationImplementationRequestController.php'
     );
 
     $service = file_get_contents(
         $projectRoot
-        . '/app/Services/Diagnosis/TransformationImplementationRequestDefinitionService.php'
+        .'/app/Services/Diagnosis/TransformationImplementationRequestDefinitionService.php'
     );
 
     expect($controller)

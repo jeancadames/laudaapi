@@ -12,24 +12,28 @@ class DgiiWsActivityLogger
     public static function correlationId(Request $request): string
     {
         $cid = trim((string) $request->header('X-Correlation-Id'));
-        if ($cid === '') $cid = (string) Str::uuid();
+        if ($cid === '') {
+            $cid = (string) Str::uuid();
+        }
 
         $request->attributes->set('correlation_id', $cid);
+
         return $cid;
     }
 
     private static function companyFromRequest(Request $request): ?Company
     {
         $c = $request->attributes->get('company');
+
         return ($c instanceof Company) ? $c : null;
     }
 
     private static function baseCtx(?Company $company, array $ctx): array
     {
         return array_merge([
-            'company_id'    => $company?->id,
-            'company_slug'  => $company?->slug,
-            'ws_subdomain'  => $company?->ws_subdomain,
+            'company_id' => $company?->id,
+            'company_slug' => $company?->slug,
+            'ws_subdomain' => $company?->ws_subdomain,
         ], $ctx);
     }
 
@@ -44,15 +48,15 @@ class DgiiWsActivityLogger
         $company = self::companyFromRequest($request);
 
         $base = [
-            'cid'          => $cid,
-            'host'         => $request->getHost(),
-            'path'         => $request->getPathInfo(),
-            'method'       => $request->getMethod(),
-            'ip'           => $request->ip(),
+            'cid' => $cid,
+            'host' => $request->getHost(),
+            'path' => $request->getPathInfo(),
+            'method' => $request->getMethod(),
+            'ip' => $request->ip(),
             'content_type' => $request->header('Content-Type'),
-            'accept'       => $request->header('Accept'),
-            'user_agent'   => Str::limit((string) $request->userAgent(), 160),
-            'content_len'  => $request->header('Content-Length'),
+            'accept' => $request->header('Accept'),
+            'user_agent' => Str::limit((string) $request->userAgent(), 160),
+            'content_len' => $request->header('Content-Length'),
         ];
 
         self::info($company, $event, array_merge($base, $ctx));
@@ -82,9 +86,9 @@ class DgiiWsActivityLogger
         $company = self::companyFromRequest($request);
 
         self::error($company, $event, array_merge([
-            'cid'   => $cid,
+            'cid' => $cid,
             'error' => Str::limit($e->getMessage(), 500),
-            'ex'    => get_class($e),
+            'ex' => get_class($e),
         ], $ctx));
     }
 

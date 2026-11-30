@@ -11,6 +11,7 @@ final class DataTransformationBiUx2R4WorkspaceCompactTest extends TestCase
         $path = dirname(__DIR__, 3).'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue';
         $source = file_get_contents($path);
         self::assertIsString($source);
+
         return $source;
     }
 
@@ -22,7 +23,9 @@ final class DataTransformationBiUx2R4WorkspaceCompactTest extends TestCase
             'bi13Ux2R2MatchCount()',
             'v-show="bi13Ux2R2Matches(improvement)"',
             'items[index].status', 'items[index].rationale',
-        ] as $needle) self::assertStringContainsString($needle, $source);
+        ] as $needle) {
+            self::assertStringContainsString($needle, $source);
+        }
     }
 
     public function test_requirements_fold_without_remounting_inputs(): void

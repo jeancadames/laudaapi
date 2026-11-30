@@ -15,13 +15,11 @@ test(
     'profiling versions are explicit and deterministic',
     function () {
         expect(
-            DataTransformationBiStagingProfilingService
-                ::PROFILING_VERSION
+            DataTransformationBiStagingProfilingService::PROFILING_VERSION
         )
             ->toBe(1)
             ->and(
-                DataTransformationBiStagingProfilingService
-                    ::NORMALIZATION_VERSION
+                DataTransformationBiStagingProfilingService::NORMALIZATION_VERSION
             )
             ->toBe(1);
     }

@@ -5,6 +5,7 @@ import { portalButton } from '@/components/portal/buttons';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import Textarea from '@/components/ui/textarea/Textarea.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { SUPPORT_PATH } from '@/lib/portalApps';
 import { formatDay } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
 
@@ -31,10 +32,10 @@ const props = defineProps<{
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Inicio', href: '/app' },
-    { title: 'Soporte', href: '/subscriber/support' },
+    { title: 'Soporte', href: SUPPORT_PATH },
     {
         title: props.ticket.subject,
-        href: `/subscriber/support/tickets/${props.ticket.id}`,
+        href: `${SUPPORT_PATH}/tickets/${props.ticket.id}`,
     },
 ];
 
@@ -42,7 +43,7 @@ const form = useForm({ body: '' });
 const isSaving = computed(() => form.processing);
 
 function send() {
-    form.post(`/subscriber/support/tickets/${props.ticket.id}/messages`, {
+    form.post(`${SUPPORT_PATH}/tickets/${props.ticket.id}/messages`, {
         preserveScroll: true,
     });
 }
@@ -66,7 +67,7 @@ const closed = computed(() => props.ticket.status === 'closed');
             :title="props.ticket.subject"
             :description="`${status(props.ticket.status)}${props.ticket.created_at ? ` · Enviada ${formatDay(props.ticket.created_at)}` : ''}`"
             width="narrow"
-            :back="{ href: '/subscriber/support', label: 'Volver a soporte' }"
+            :back="{ href: SUPPORT_PATH, label: 'Volver a soporte' }"
         >
             <ol class="space-y-3" aria-label="Conversación">
                 <li

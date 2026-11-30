@@ -1,4 +1,5 @@
 <?php
+
 // app/Http/Controllers/ServiceController.php
 
 namespace App\Http\Controllers;
@@ -15,7 +16,7 @@ class ServiceController extends Controller
         $role = $user ? $user->role : null;
         $plan = $user && method_exists($user, 'currentPlan') ? $user->currentPlan() : null;
 
-        $cacheKey = 'menu:' . ($role ?? 'guest') . ':' . ($plan ?? 'none');
+        $cacheKey = 'menu:'.($role ?? 'guest').':'.($plan ?? 'none');
 
         $menu = Cache::remember($cacheKey, 60, function () use ($role, $plan) {
             $parents = Service::active()->whereNull('parent_id')->get();
@@ -35,6 +36,7 @@ class ServiceController extends Controller
                     if ($c->required_plan && $plan && $c->required_plan !== $plan) {
                         return false;
                     }
+
                     return true;
                 })->values();
 
@@ -44,7 +46,7 @@ class ServiceController extends Controller
                     'icon' => $p->icon,
                     'badge' => $p->badge,
                     'slug' => $p->slug,
-                    'children' => $children->map(fn($c) => [
+                    'children' => $children->map(fn ($c) => [
                         'title' => $c->title,
                         'href' => $c->href,
                         'icon' => $c->icon,

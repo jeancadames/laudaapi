@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-
 use RuntimeException;
 
 class HttpDgiiAuthClient implements DgiiAuthClient
@@ -33,7 +32,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
 
         $cacheKey = "dgii:token:company:{$setting->company_id}:cf:{$cf}";
 
-        if (!$skipCache) {
+        if (! $skipCache) {
             $cached = cache()->get($cacheKey);
 
             if (is_array($cached)) {
@@ -45,7 +44,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
         }
 
         // ✅ keys correctos
-        $seedUrl     = $this->endpointUrl($setting, 'auth.seed');
+        $seedUrl = $this->endpointUrl($setting, 'auth.seed');
         $validateUrl = $this->endpointUrl($setting, 'auth.validate_seed');
 
         // Semilla fresca
@@ -61,8 +60,8 @@ class HttpDgiiAuthClient implements DgiiAuthClient
 
         $out = $this->validateSignedSeed($validateUrl, $signedSeedXml);
 
-        if (!$skipCache) {
-            $expiresIn  = (int) ($out['expires_in'] ?? 3600);
+        if (! $skipCache) {
+            $expiresIn = (int) ($out['expires_in'] ?? 3600);
             $ttlSeconds = max(60, $expiresIn - 120);
             cache()->put($cacheKey, $out, now()->addSeconds($ttlSeconds));
         }
@@ -94,7 +93,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
             }
         }
 
-        /** @var \App\Models\DgiiEndpointCatalog|null $row */
+        /** @var DgiiEndpointCatalog|null $row */
         $row = DgiiEndpointCatalog::query()
             ->where('environment', (string) $setting->environment)
             ->where('key', $key)
@@ -103,12 +102,12 @@ class HttpDgiiAuthClient implements DgiiAuthClient
             ->orderByDesc('id')
             ->first();
 
-        if (!$row) {
+        if (! $row) {
             throw new RuntimeException("DGII endpoint no encontrado: key={$key}, env={$setting->environment}.");
         }
 
         $baseUrl = (string) $row->base_url;
-        $path    = (string) $row->path;
+        $path = (string) $row->path;
 
         if (trim($baseUrl) === '' || trim($path) === '') {
             throw new RuntimeException("DGII endpoint inválido: key={$key}, env={$setting->environment}.");
@@ -129,8 +128,8 @@ class HttpDgiiAuthClient implements DgiiAuthClient
             ])
             ->get($url);
 
-        if (!$res->ok()) {
-            throw new RuntimeException("DGII get_seed failed ({$res->status()}): " . $this->safeBody($res->body()));
+        if (! $res->ok()) {
+            throw new RuntimeException("DGII get_seed failed ({$res->status()}): ".$this->safeBody($res->body()));
         }
 
         $body = (string) $res->body();
@@ -155,7 +154,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
             ->attach('xml', $signedXml, 'semilla.xml')
             ->post($url);
 
-        if (!$res->ok()) {
+        if (! $res->ok()) {
             Log::warning('DGII validate_seed failed', [
                 'status' => $res->status(),
                 'url' => $url,
@@ -164,7 +163,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
                 'req_len' => strlen($signedXml),
             ]);
 
-            throw new RuntimeException("DGII validate_seed failed ({$res->status()}): " . $this->safeBody($res->body()));
+            throw new RuntimeException("DGII validate_seed failed ({$res->status()}): ".$this->safeBody($res->body()));
         }
 
         $body = (string) $res->body();
@@ -177,6 +176,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
 
             if (is_string($token) && trim($token) !== '') {
                 $expiresIn = (int) (data_get($json, 'expires_in') ?? 3600);
+
                 return ['token' => trim($token), 'expires_in' => $expiresIn > 0 ? $expiresIn : 3600];
             }
         }
@@ -210,7 +210,9 @@ class HttpDgiiAuthClient implements DgiiAuthClient
         string $validateUrl
     ): void {
         $debug = (bool) config('dgii.auth_debug', (bool) env('DGII_AUTH_DEBUG', false));
-        if (!$debug) return;
+        if (! $debug) {
+            return;
+        }
 
         $disk = Storage::disk('private');
 
@@ -226,7 +228,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
         $disk->makeDirectory($dir);
 
         // ✅ nombres fijos (siempre se sobreescriben)
-        $seedPath   = "{$dir}/seed.xml";
+        $seedPath = "{$dir}/seed.xml";
         $signedPath = "{$dir}/seed_signed.xml";
 
         $disk->put($seedPath, $seedXml);
@@ -264,13 +266,13 @@ class HttpDgiiAuthClient implements DgiiAuthClient
             ->whereIn('type', ['p12', 'pfx'])
             ->when(
                 Schema::hasColumn('dgii_certificates', 'status'),
-                fn($q) => $q->where('status', 'active')
+                fn ($q) => $q->where('status', 'active')
             )
             ->orderByDesc('is_default')
             ->orderByDesc('id')
             ->first();
 
-        if (!$cert) {
+        if (! $cert) {
             throw new RuntimeException("No existe certificado P12/PFX activo para company_id={$companyId}.");
         }
 
@@ -281,10 +283,10 @@ class HttpDgiiAuthClient implements DgiiAuthClient
             throw new RuntimeException("Certificado sin file_path (cert_id={$cert->id}).");
         }
 
-        if (!Storage::disk($disk)->exists($path)) {
+        if (! Storage::disk($disk)->exists($path)) {
             throw new RuntimeException(
-                "No se encontró el archivo del certificado en storage (cert_id={$cert->id}): disk={$disk}, path={$path}. " .
-                    "Esto suele pasar si el certificado se subió desde otra app/servidor con storage distinto."
+                "No se encontró el archivo del certificado en storage (cert_id={$cert->id}): disk={$disk}, path={$path}. ".
+                    'Esto suele pasar si el certificado se subió desde otra app/servidor con storage distinto.'
             );
         }
 
@@ -294,11 +296,11 @@ class HttpDgiiAuthClient implements DgiiAuthClient
         }
 
         $sha = hash('sha256', $bytes);
-        if (!empty($cert->file_sha256) && is_string($cert->file_sha256) && $sha !== $cert->file_sha256) {
+        if (! empty($cert->file_sha256) && is_string($cert->file_sha256) && $sha !== $cert->file_sha256) {
             throw new RuntimeException(
-                "Storage mismatch (cert_id={$cert->id}): sha256 leído NO coincide con DB. " .
-                    "leído={$sha}, db={$cert->file_sha256}, disk={$disk}, path={$path}. " .
-                    "=> Estás leyendo OTRO archivo (storage root diferente entre apps)."
+                "Storage mismatch (cert_id={$cert->id}): sha256 leído NO coincide con DB. ".
+                    "leído={$sha}, db={$cert->file_sha256}, disk={$disk}, path={$path}. ".
+                    '=> Estás leyendo OTRO archivo (storage root diferente entre apps).'
             );
         }
 
@@ -309,7 +311,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
 
         if (($info['status'] ?? null) !== 'active') {
             $hint = data_get($info, 'meta.hint') ?: 'Certificado no válido.';
-            $src  = data_get($info, 'meta.parse_source') ?: 'unknown';
+            $src = data_get($info, 'meta.parse_source') ?: 'unknown';
             throw new RuntimeException(
                 "No se pudo leer el P12/PFX (cert_id={$cert->id}): {$hint} [parse_source={$src}, disk={$disk}, path={$path}]"
             );
@@ -335,10 +337,13 @@ class HttpDgiiAuthClient implements DgiiAuthClient
 
     private function normalizeMeta(mixed $meta): array
     {
-        if (is_array($meta)) return $meta;
+        if (is_array($meta)) {
+            return $meta;
+        }
 
         if (is_string($meta) && trim($meta) !== '') {
             $decoded = json_decode($meta, true);
+
             return is_array($decoded) ? $decoded : [];
         }
 
@@ -348,10 +353,10 @@ class HttpDgiiAuthClient implements DgiiAuthClient
     private function extractP12PasswordFromMeta(array $meta, int $certId): string
     {
         try {
-            if (!empty($meta['p12_password_enc']) && is_string($meta['p12_password_enc'])) {
+            if (! empty($meta['p12_password_enc']) && is_string($meta['p12_password_enc'])) {
                 return trim((string) Crypt::decryptString($meta['p12_password_enc']));
             }
-            if (!empty($meta['password_enc']) && is_string($meta['password_enc'])) {
+            if (! empty($meta['password_enc']) && is_string($meta['password_enc'])) {
                 return trim((string) Crypt::decryptString($meta['password_enc']));
             }
         } catch (DecryptException $e) {
@@ -368,15 +373,17 @@ class HttpDgiiAuthClient implements DgiiAuthClient
         }
 
         throw new RuntimeException(
-            "Certificado sin password en meta (cert_id={$certId}). " .
-                "Debes guardar meta.p12_password_enc o meta.password_enc (o p12_password/password)."
+            "Certificado sin password en meta (cert_id={$certId}). ".
+                'Debes guardar meta.p12_password_enc o meta.password_enc (o p12_password/password).'
         );
     }
 
     private function extractTokenFromXml(string $xml): ?string
     {
         $xml = trim($xml);
-        if ($xml === '') return null;
+        if ($xml === '') {
+            return null;
+        }
 
         if (preg_match('/<\s*(access_token|token|Token)\s*>\s*([^<]+)\s*<\s*\/\s*\1\s*>/i', $xml, $m)) {
             return trim($m[2]);
@@ -388,6 +395,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
     private function safeBody(string $body): string
     {
         $b = trim($body);
+
         return $b === '' ? '(empty body)' : mb_substr($b, 0, 1200);
     }
 
@@ -399,8 +407,8 @@ class HttpDgiiAuthClient implements DgiiAuthClient
         $map = function (string $v): string {
             return match ($v) {
                 'precert' => 'testecf',
-                'cert'    => 'certecf',
-                'prod'    => 'ecf',
+                'cert' => 'certecf',
+                'prod' => 'ecf',
 
                 // ya en formato DGII
                 'testecf', 'certecf', 'ecf' => $v,
@@ -418,7 +426,7 @@ class HttpDgiiAuthClient implements DgiiAuthClient
 
         // fallback: usar environment
         $env = trim((string) ($setting->environment ?? 'precert'));
-        $cf  = $map($env);
+        $cf = $map($env);
 
         return in_array($cf, ['testecf', 'certecf', 'ecf'], true) ? $cf : 'testecf';
     }

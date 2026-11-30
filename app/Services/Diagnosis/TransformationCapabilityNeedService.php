@@ -22,7 +22,7 @@ final class TransformationCapabilityNeedService
             );
 
         if ($definitions === []) {
-            return new Collection();
+            return new Collection;
         }
 
         $snapshot = is_array($activation->source_snapshot)
@@ -36,8 +36,7 @@ final class TransformationCapabilityNeedService
         $createdKeys = [];
 
         foreach (
-            array_values($definitions)
-            as $index => $definition
+            array_values($definitions) as $index => $definition
         ) {
             $needKey = trim(
                 (string) (
@@ -53,75 +52,59 @@ final class TransformationCapabilityNeedService
             $need =
                 TransformationCapabilityNeed::query()
                     ->firstOrNew([
-                        'transformation_capability_activation_id' =>
-                            $activation->id,
-                        'need_key' =>
-                            $needKey,
+                        'transformation_capability_activation_id' => $activation->id,
+                        'need_key' => $needKey,
                     ]);
 
             $isNew = ! $need->exists;
 
             $need->forceFill([
-                'sequence' =>
-                    $index + 1,
+                'sequence' => $index + 1,
 
-                'title' =>
-                    (string) (
-                        $definition['title']
-                        ?? $needKey
-                    ),
+                'title' => (string) (
+                    $definition['title']
+                    ?? $needKey
+                ),
 
-                'description' =>
-                    $definition['description']
+                'description' => $definition['description']
                     ?? null,
 
-                'source_type' =>
-                    self::SOURCE_CAPABILITY_CATALOG,
+                'source_type' => self::SOURCE_CAPABILITY_CATALOG,
 
                 'source_snapshot' => [
-                    'catalog_version' =>
-                        TransformationCapabilityNeedCatalog::versionFor(
-                            (string) $activation->capability_key
-                        ),
+                'catalog_version' => TransformationCapabilityNeedCatalog::versionFor(
+                    (string) $activation->capability_key
+                ),
 
-                    'capability_key' =>
-                        (string) $activation->capability_key,
+                'capability_key' => (string) $activation->capability_key,
 
-                    'activation_source' => [
-                        'type' =>
-                            $activation->source_type,
-                        'id' =>
-                            $activation->source_id !== null
-                                ? (int) $activation->source_id
-                                : null,
-                        'version' =>
-                            $activation->source_version,
+                'activation_source' => [
+                'type' => $activation->source_type,
+                'id' => $activation->source_id !== null
+                        ? (int) $activation->source_id
+                        : null,
+                'version' => $activation->source_version,
                     ],
 
-                    'roadmap_recommendation' => [
-                        'recommended' =>
-                            (bool) (
-                                $roadmap['recommended']
-                                ?? false
-                            ),
+                'roadmap_recommendation' => [
+                'recommended' => (bool) (
+                    $roadmap['recommended']
+                    ?? false
+                ),
 
-                        'basis' =>
-                            $roadmap['recommendation_basis']
-                            ?? null,
+                'basis' => $roadmap['recommendation_basis']
+                    ?? null,
                     ],
 
-                    'free_activation' =>
-                        true,
+                'free_activation' => true,
                 ],
             ]);
 
             if ($isNew) {
                 $need->forceFill([
-                    'status' =>
-                        TransformationCapabilityNeed::STATUS_IDENTIFIED,
+                    'status' => TransformationCapabilityNeed::STATUS_IDENTIFIED,
 
-                    'identified_at' =>
-                        now(),
+                    'identified_at' => now(),
                 ]);
 
                 $createdKeys[] =
@@ -133,14 +116,11 @@ final class TransformationCapabilityNeedService
             TransformationCapabilityNeedEvaluation::query()
                 ->firstOrCreate(
                     [
-                        'transformation_capability_need_id' =>
-                            $need->id,
+                        'transformation_capability_need_id' => $need->id,
                     ],
                     [
-                        'status' =>
-                            TransformationCapabilityNeedEvaluation::STATUS_PENDING,
-                        'generation_version' =>
-                            0,
+                        'status' => TransformationCapabilityNeedEvaluation::STATUS_PENDING,
+                        'generation_version' => 0,
                     ]
                 );
         }
@@ -150,18 +130,12 @@ final class TransformationCapabilityNeedService
                 'transformation_capability_needs_identified',
                 $activation,
                 [
-                    'company_id' =>
-                        $activation->company_id,
-                    'assessment_id' =>
-                        $activation->diagnosis_assessment_id,
-                    'capability_key' =>
-                        $activation->capability_key,
-                    'need_keys' =>
-                        array_values($createdKeys),
-                    'need_count' =>
-                        count($createdKeys),
-                    'commercial_acceptance' =>
-                        false,
+                    'company_id' => $activation->company_id,
+                    'assessment_id' => $activation->diagnosis_assessment_id,
+                    'capability_key' => $activation->capability_key,
+                    'need_keys' => array_values($createdKeys),
+                    'need_count' => count($createdKeys),
+                    'commercial_acceptance' => false,
                 ]
             );
         }

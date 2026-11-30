@@ -6,13 +6,17 @@ namespace Tests\Feature\Diagnosis;
 
 use App\Models\TransformationImplementationRequest;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cookie\CookieValuePrefix;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Foundation\Providers\FoundationServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Pipeline;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
@@ -324,10 +328,10 @@ final class DataBiDeclarativeFullFlowMySqlTest extends TestCase
                 && $original->getMessage() === 'Method Illuminate\\Http\\Request::validate does not exist.' => 'missing_framework_request_validation_macro',
             str_starts_with($ownFile ?? '', 'tests/Support/') => 'qa_guard',
             $error instanceof QueryException, $original instanceof PDOException => 'database',
-            $original instanceof \Illuminate\Auth\AuthenticationException => 'authentication',
-            $original instanceof \Illuminate\Session\TokenMismatchException => 'csrf',
-            $original instanceof \Illuminate\Database\Eloquent\ModelNotFoundException => 'route_binding',
-            $original instanceof \Illuminate\Auth\Access\AuthorizationException => 'authorization',
+            $original instanceof AuthenticationException => 'authentication',
+            $original instanceof TokenMismatchException => 'csrf',
+            $original instanceof ModelNotFoundException => 'route_binding',
+            $original instanceof AuthorizationException => 'authorization',
             str_starts_with($ownFile ?? '', 'app/Services/') => 'service',
             str_starts_with($ownFile ?? '', 'app/Http/Controllers/') => 'controller',
             str_starts_with($ownFile ?? '', 'app/Http/Middleware/') => 'middleware',

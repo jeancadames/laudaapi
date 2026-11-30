@@ -96,15 +96,13 @@ final class TransformationImplementationDefinitionValidationEvidence
         );
 
         return [
-            'inputs' =>
-                self::normalizeInputs(
-                    $value['inputs'] ?? []
-                ),
+            'inputs' => self::normalizeInputs(
+                $value['inputs'] ?? []
+            ),
 
-            'accesses' =>
-                self::normalizeAccesses(
-                    $value['accesses'] ?? []
-                ),
+            'accesses' => self::normalizeAccesses(
+                $value['accesses'] ?? []
+            ),
         ];
     }
 
@@ -264,14 +262,11 @@ final class TransformationImplementationDefinitionValidationEvidence
 
             if ($status === 'validated') {
                 foreach ([
-                    'owner' =>
-                        $owner,
+                    'owner' => $owner,
 
-                    'historical_coverage' =>
-                        $historicalCoverage,
+                    'historical_coverage' => $historicalCoverage,
 
-                    'granularity' =>
-                        $granularity,
+                    'granularity' => $granularity,
                 ] as $key => $value) {
                     if ($value === null) {
                         throw ValidationException::withMessages([
@@ -332,14 +327,12 @@ final class TransformationImplementationDefinitionValidationEvidence
             }
 
             $normalized[] = [
-                'source_name' =>
-                    $sourceName,
+                'source_name' => $sourceName,
 
                 ...(
                     $hasLegacySourceType
                         ? [
-                            'source_type' =>
-                                $sourceType,
+                            'source_type' => $sourceType,
                         ]
                         : []
                 ),
@@ -347,35 +340,26 @@ final class TransformationImplementationDefinitionValidationEvidence
                 ...(
                     $usesStandardIntakeContract
                         ? [
-                            'source_role' =>
-                                $sourceRole,
+                            'source_role' => $sourceRole,
 
-                            'delivery_format' =>
-                                $deliveryFormat,
+                            'delivery_format' => $deliveryFormat,
 
-                            'extraction_assistance_required' =>
-                                $extractionAssistanceRequired,
+                            'extraction_assistance_required' => $extractionAssistanceRequired,
                         ]
                         : []
                 ),
 
-                'data_domains' =>
-                    $dataDomains,
+                'data_domains' => $dataDomains,
 
-                'owner' =>
-                    $owner,
+                'owner' => $owner,
 
-                'historical_coverage' =>
-                    $historicalCoverage,
+                'historical_coverage' => $historicalCoverage,
 
-                'granularity' =>
-                    $granularity,
+                'granularity' => $granularity,
 
-                'status' =>
-                    $status,
+                'status' => $status,
 
-                'notes' =>
-                    $notes,
+                'notes' => $notes,
             ];
         }
 
@@ -488,23 +472,17 @@ final class TransformationImplementationDefinitionValidationEvidence
             }
 
             $normalized[] = [
-                'source_name' =>
-                    $sourceName,
+                'source_name' => $sourceName,
 
-                'access_method' =>
-                    $accessMethod,
+                'access_method' => $accessMethod,
 
-                'authorized' =>
-                    $authorized,
+                'authorized' => $authorized,
 
-                'verified' =>
-                    $verified,
+                'verified' => $verified,
 
-                'status' =>
-                    $status,
+                'status' => $status,
 
-                'notes' =>
-                    $notes,
+                'notes' => $notes,
             ];
         }
 

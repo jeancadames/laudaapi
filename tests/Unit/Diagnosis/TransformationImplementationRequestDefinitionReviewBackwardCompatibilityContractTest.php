@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationRequestDefinitionReviewBackwardCompatibilityContractTest
-    extends TestCase
+final class TransformationImplementationRequestDefinitionReviewBackwardCompatibilityContractTest extends TestCase
 {
     private function reviewMethod(): string
     {

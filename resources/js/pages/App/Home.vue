@@ -6,6 +6,7 @@ import {
     ChevronRight,
     Clock3,
     LayoutGrid,
+    LifeBuoy,
     Package,
     PackagePlus,
     PlugZap,
@@ -15,9 +16,16 @@ import {
 import { computed } from 'vue';
 import AppTile from '@/components/portal/AppTile.vue';
 import { portalButton } from '@/components/portal/buttons';
+import FiscalToolsSection from '@/components/portal/FiscalToolsSection.vue';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import PortalSection from '@/components/portal/PortalSection.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import {
+    connectionNotes,
+    portalAppAction,
+    SUPPORT_PATH,
+    type ConnectionAction,
+} from '@/lib/portalApps';
 import type { BreadcrumbItem } from '@/types';
 import type { SelfServiceHomeEntry } from '@/types/businessSelfService';
 
@@ -39,6 +47,9 @@ type Solution = {
     entitled?: boolean;
     state: SolutionState;
     launch_url: string | null;
+    connect_url?: string | null;
+    connection_state?: 'ready' | 'member_pending' | 'company_pending' | 'not_required' | null;
+    connection_action?: ConnectionAction | null;
     target_url: string | null;
 };
 
@@ -134,7 +145,15 @@ const uniqueSolutions = computed(() => {
 
 const launchableApps = computed(() =>
     uniqueSolutions.value.filter(
-        (app) => !!app.entitled && !!app.launch_url && app.state === 'active',
+        (app) => !!app.entitled && (!!app.launch_url || !!app.connect_url) && app.state === 'active'
+            && app.integration !== 'internal',
+    ),
+);
+
+/** Herramientas fiscales del portal: sección propia, no se mezclan con las apps. */
+const fiscalTools = computed(() =>
+    uniqueSolutions.value.filter(
+        (app) => app.integration === 'internal' && !!app.launch_url,
     ),
 );
 
@@ -287,6 +306,20 @@ const shortcuts = computed(() =>
                 "
             >
                 <div
+                    v-if="connectionNotes(launchableApps, isTenantAdmin).length"
+                    class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+                >
+                    <PlugZap class="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <ul class="space-y-1">
+                        <li
+                            v-for="note in connectionNotes(launchableApps, isTenantAdmin)"
+                            :key="note"
+                        >
+                            {{ note }}
+                        </li>
+                    </ul>
+                </div>
+                <div
                     v-if="launchableApps.length"
                     class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
                 >
@@ -295,17 +328,22 @@ const shortcuts = computed(() =>
                         :key="`home-${app.key}`"
                         :title="app.title"
                         :description="app.description"
-                        status="Activa"
-                        tone="active"
+                        :status="portalAppAction(app, isTenantAdmin).status"
+                        :tone="portalAppAction(app, isTenantAdmin).tone"
                         solid
                     >
                         <a
-                            :href="app.launch_url!"
+                            :href="app.connect_url || app.launch_url || undefined"
                             class="w-full"
-                            :class="portalButton.dark"
+                            :class="portalButton[portalAppAction(app, isTenantAdmin).emphasis]"
                         >
-                            Abrir {{ app.title }}
-                            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+                            {{ portalAppAction(app, isTenantAdmin).label }}
+                            <ArrowUpRight
+                                v-if="portalAppAction(app, isTenantAdmin).kind === 'open'"
+                                class="h-4 w-4"
+                                aria-hidden="true"
+                            />
+                            <PlugZap v-else class="h-4 w-4" aria-hidden="true" />
                         </a>
                     </AppTile>
                 </div>
@@ -361,6 +399,44 @@ const shortcuts = computed(() =>
                     </Link>
                 </div>
             </PortalSection>
+
+            <FiscalToolsSection :tools="fiscalTools" />
+
+            <section
+                v-if="!isTenantAdmin"
+                aria-labelledby="home-help-title"
+                class="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800 dark:bg-slate-950"
+            >
+                <div class="flex min-w-0 items-start gap-3">
+                    <span
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                        <LifeBuoy class="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div class="min-w-0">
+                        <h2
+                            id="home-help-title"
+                            class="font-semibold text-slate-950 dark:text-white"
+                        >
+                            ¿Te falta una aplicación o un permiso?
+                        </h2>
+                        <p
+                            class="mt-0.5 text-sm leading-6 text-slate-600 dark:text-slate-400"
+                        >
+                            Pídele acceso a quien administra la cuenta de
+                            {{ props.company.name }}. Si algo no funciona,
+                            escríbenos a Soporte.
+                        </p>
+                    </div>
+                </div>
+                <Link
+                    :href="SUPPORT_PATH"
+                    class="w-full shrink-0 sm:w-auto"
+                    :class="portalButton.secondary"
+                >
+                    Escribir a Soporte
+                </Link>
+            </section>
 
             <PortalSection
                 v-if="isTenantAdmin && managedServices.length"

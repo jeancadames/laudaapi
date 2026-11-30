@@ -3,25 +3,32 @@
 namespace Tests\Unit\Diagnosis;
 
 use App\Http\Controllers\Diagnosis\DigitalDiagnosisController;
-use App\Http\Requests\Diagnosis\UpdateDiagnosisAssessmentRequest;
 use App\Http\Requests\Diagnosis\SubmitDiagnosisAssessmentRequest;
+use App\Http\Requests\Diagnosis\UpdateDiagnosisAssessmentRequest;
 use App\Models\DiagnosisAssessment;
 use App\Models\User;
 use App\Policies\DiagnosisAssessmentPolicy;
+use App\Services\Diagnosis\DiagnosisAssessmentCompletenessService;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
 use App\Services\Diagnosis\DiagnosisDraftRevision;
-use App\Services\Diagnosis\DiagnosisAssessmentCompletenessService;
 use App\Services\Diagnosis\DiagnosisExecutiveSummaryGenerator;
-use App\Services\Diagnosis\Lauda360ScoringService;
 use App\Services\Diagnosis\InitialDiagnosisCommercialService;
+use App\Services\Diagnosis\Lauda360ScoringService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Database\ConnectionResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\MySqlConnection;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Router;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
+use Illuminate\Routing\RouteCollection;
+use Illuminate\Routing\Router;
+use Illuminate\Routing\UrlGenerator;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Facades\DB;
@@ -40,8 +47,11 @@ use ReflectionProperty;
 final class DiagnosisFunctionalCorrectionsTest extends TestCase
 {
     private array $previous;
+
     private Container $app;
+
     private DiagnosisCorrectionsMemory $db;
+
     private array $modelState;
 
     protected function setUp(): void
@@ -67,17 +77,20 @@ final class DiagnosisFunctionalCorrectionsTest extends TestCase
         Model::unsetEventDispatcher();
         Model::clearBootedModels();
         DB::swap($this->db);
-        Gate::swap(new class {
+        Gate::swap(new class
+        {
             public function authorize($ability, $assessment): void
             {
-                if (! $assessment->isEditable()) throw new \Illuminate\Auth\Access\AuthorizationException;
+                if (! $assessment->isEditable()) {
+                    throw new AuthorizationException;
+                }
             }
         });
         $session = new Store('pure', new ArraySessionHandler(120));
-        $routes = new \Illuminate\Routing\RouteCollection;
+        $routes = new RouteCollection;
         $routes->add((new \Illuminate\Routing\Route('GET', 'diagnostico/{assessment}', fn () => null))->name('diagnosis.show'));
-        $url = new \Illuminate\Routing\UrlGenerator($routes, \Illuminate\Http\Request::create('http://localhost/diagnostico/50'));
-        $redirect = new \Illuminate\Routing\Redirector($url);
+        $url = new UrlGenerator($routes, Request::create('http://localhost/diagnostico/50'));
+        $redirect = new Redirector($url);
         $redirect->setSession($session);
         $this->app->instance('redirect', $redirect);
     }
@@ -99,6 +112,7 @@ final class DiagnosisFunctionalCorrectionsTest extends TestCase
     {
         $a = (new DiagnosisAssessment)->setRawAttributes(array_replace($this->db->assessment, $overrides), true);
         $a->exists = true;
+
         return $a;
     }
 
@@ -212,14 +226,20 @@ final class DiagnosisFunctionalCorrectionsTest extends TestCase
 
     private function saveDraft(string $expected, int $step = 2): RedirectResponse
     {
-        $request = new class extends UpdateDiagnosisAssessmentRequest {
+        $request = new class extends UpdateDiagnosisAssessmentRequest
+        {
             public array $testData;
-            public function validated($key = null, $default = null) { return $this->testData; }
+
+            public function validated($key = null, $default = null)
+            {
+                return $this->testData;
+            }
         };
         $request->testData = [
             'answers' => ['STR-01' => 4], 'notes' => ['STR-01' => 'Evidencia conservada'],
             'current_step' => $step, 'expected_revision' => $expected, ...$this->profile(),
         ];
+
         return (new DigitalDiagnosisController)->update($request, $this->assessment(), new DiagnosisBusinessProfileService, new DiagnosisDraftRevision);
     }
 
@@ -239,23 +259,33 @@ final class DiagnosisFunctionalCorrectionsTest extends TestCase
         $revision = (new DiagnosisDraftRevision)->forAssessment($this->assessment());
         $this->saveDraft($revision);
         $first = $this->db->assessment;
-        try { $this->saveDraft($revision, 3); self::fail('Stale writer accepted'); }
-        catch (ValidationException $e) { self::assertArrayHasKey('expected_revision', $e->errors()); }
+        try {
+            $this->saveDraft($revision, 3);
+            self::fail('Stale writer accepted');
+        } catch (ValidationException $e) {
+            self::assertArrayHasKey('expected_revision', $e->errors());
+        }
         self::assertSame($first, $this->db->assessment);
         self::assertSame(1, $this->db->writes);
     }
 
     private function submission(array $answers): SubmitDiagnosisAssessmentRequest
     {
-        $request = new class extends SubmitDiagnosisAssessmentRequest {
+        $request = new class extends SubmitDiagnosisAssessmentRequest
+        {
             public array $testData;
-            public function validated($key = null, $default = null) { return $this->testData; }
+
+            public function validated($key = null, $default = null)
+            {
+                return $this->testData;
+            }
         };
         $request->testData = [
             'answers' => $answers, 'notes' => ['STR-01' => 'Nota al enviar'],
             'expected_revision' => (new DiagnosisDraftRevision)->forAssessment($this->assessment()),
             ...$this->profile(),
         ];
+
         return $request;
     }
 
@@ -281,8 +311,12 @@ final class DiagnosisFunctionalCorrectionsTest extends TestCase
 
     public function test_incomplete_final_submission_still_fails_before_any_write(): void
     {
-        try { $this->submitRequest($this->submission(['STR-01' => 4])); self::fail('Incomplete submission accepted'); }
-        catch (ValidationException $e) { self::assertNotEmpty($e->errors()); }
+        try {
+            $this->submitRequest($this->submission(['STR-01' => 4]));
+            self::fail('Incomplete submission accepted');
+        } catch (ValidationException $e) {
+            self::assertNotEmpty($e->errors());
+        }
         self::assertSame(0, $this->db->writes);
     }
 
@@ -311,34 +345,48 @@ final class DiagnosisFunctionalCorrectionsTest extends TestCase
     {
         $request = $this->submission(array_fill_keys((new Lauda360ScoringService)->allQuestionIds(), 4));
         $this->submitRequest($request);
-        try { $this->submitRequest($request); self::fail('Second submission accepted'); }
-        catch (\Illuminate\Auth\Access\AuthorizationException) { self::assertSame(1, $this->db->writes); }
+        try {
+            $this->submitRequest($request);
+            self::fail('Second submission accepted');
+        } catch (AuthorizationException) {
+            self::assertSame(1, $this->db->writes);
+        }
     }
 
     public function test_questionnaire_routes_are_registered_once_with_auth_verified_and_web_csrf(): void
     {
-        $router = new class(new Dispatcher($this->app), $this->app) extends Router {
+        $router = new class(new Dispatcher($this->app), $this->app) extends Router
+        {
             public array $registrations = [];
-            public function addRoute($methods, $uri, $action) {
+
+            public function addRoute($methods, $uri, $action)
+            {
                 $route = parent::addRoute($methods, $uri, $action);
                 $this->registrations[] = $route;
+
                 return $route;
             }
         };
         Route::swap($router);
-        $router->middlewareGroup('web', (new \Illuminate\Foundation\Configuration\Middleware)->getMiddlewareGroups()['web']);
-        $router->middleware('web')->group(function (): void { require dirname(__DIR__, 3).'/routes/web.php'; });
+        $router->middlewareGroup('web', (new Middleware)->getMiddlewareGroups()['web']);
+        $router->middleware('web')->group(function (): void {
+            require dirname(__DIR__, 3).'/routes/web.php';
+        });
         $router->getRoutes()->refreshNameLookups();
         foreach (['show' => 'GET', 'update' => 'PATCH', 'submit' => 'POST'] as $action => $method) {
             $routes = array_values(array_filter($router->registrations, fn ($r) => $r->getName() === 'diagnosis.'.$action));
             self::assertCount(1, $routes);
             self::assertContains($method, $routes[0]->methods());
-            foreach (['web', 'auth', 'verified'] as $required) self::assertContains($required, $routes[0]->gatherMiddleware());
-            self::assertContains(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, $router->getMiddlewareGroups()['web']);
+            foreach (['web', 'auth', 'verified'] as $required) {
+                self::assertContains($required, $routes[0]->gatherMiddleware());
+            }
+            self::assertContains(ValidateCsrfToken::class, $router->getMiddlewareGroups()['web']);
         }
         $signatures = [];
         foreach ($router->registrations as $route) {
-            if (! preg_match('#^diagnostico/\{assessment\}(?:/submit)?$#', $route->uri())) continue;
+            if (! preg_match('#^diagnostico/\{assessment\}(?:/submit)?$#', $route->uri())) {
+                continue;
+            }
             foreach (array_diff($route->methods(), ['HEAD']) as $method) {
                 $signature = $method.' '.$route->uri();
                 self::assertArrayNotHasKey($signature, $signatures, 'Duplicate questionnaire method/URI, regardless of route name.');
@@ -352,20 +400,32 @@ final class DiagnosisFunctionalCorrectionsTest extends TestCase
 final class DiagnosisCorrectionsMemory extends MySqlConnection
 {
     public bool $pdoAttempted = false;
+
     public bool $member = true;
+
     public bool $companyActive = true;
+
     public ?array $invitation = null;
+
     public bool $locked = false;
+
     public int $writes = 0;
+
     public array $assessment = ['id' => 50, 'user_id' => 20, 'organization_id' => 7, 'is_active' => 1,
         'status' => 'draft', 'current_step' => 1, 'answers' => '{}', 'notes' => '{}', 'updated_at' => '2026-11-03 10:00:00'];
 
     public function __construct()
     {
-        parent::__construct(function () { $this->pdoAttempted = true; throw new LogicException('PDO_FORBIDDEN'); }, 'pure', '', ['driver' => 'mysql']);
+        parent::__construct(function () {
+            $this->pdoAttempted = true;
+            throw new LogicException('PDO_FORBIDDEN');
+        }, 'pure', '', ['driver' => 'mysql']);
     }
 
-    public function transaction(\Closure $callback, $attempts = 1) { return $callback($this); }
+    public function transaction(\Closure $callback, $attempts = 1)
+    {
+        return $callback($this);
+    }
 
     public function select($query, $bindings = [], $useReadPdo = true)
     {
@@ -380,6 +440,7 @@ final class DiagnosisCorrectionsMemory extends MySqlConnection
         }
         if ($query === 'select * from `diagnosis_assessments` where `diagnosis_assessments`.`id` = ? limit 1 for update' && $bindings === [50]) {
             $this->locked = true;
+
             return [(object) $this->assessment];
         }
         throw new LogicException('UNEXPECTED_READ: '.$query.' '.json_encode($bindings));
@@ -387,11 +448,18 @@ final class DiagnosisCorrectionsMemory extends MySqlConnection
 
     public function update($query, $bindings = [])
     {
-        if (! $this->locked || !str_starts_with($query, 'update `diagnosis_assessments` set ') || end($bindings) !== 50) throw new LogicException('UNEXPECTED_WRITE');
+        if (! $this->locked || ! str_starts_with($query, 'update `diagnosis_assessments` set ') || end($bindings) !== 50) {
+            throw new LogicException('UNEXPECTED_WRITE');
+        }
         preg_match_all('/`([a-z_]+)` = \?/', explode(' where ', $query)[0], $m);
-        if (count($m[1]) !== count($bindings) - 1) throw new LogicException('UPDATE_SHAPE');
-        foreach ($m[1] as $i => $column) $this->assessment[$column] = $bindings[$i];
-        ++$this->writes;
+        if (count($m[1]) !== count($bindings) - 1) {
+            throw new LogicException('UPDATE_SHAPE');
+        }
+        foreach ($m[1] as $i => $column) {
+            $this->assessment[$column] = $bindings[$i];
+        }
+        $this->writes++;
+
         return 1;
     }
 }

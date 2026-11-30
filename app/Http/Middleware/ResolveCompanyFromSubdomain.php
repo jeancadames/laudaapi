@@ -32,7 +32,7 @@ class ResolveCompanyFromSubdomain
         // host = suplidores-electricos-jerez-jimenez-2.laudaapi.com
         // base = laudaapi.com
         // sub  = suplidores-electricos-jerez-jimenez-2
-        $suffix = '.' . $base;
+        $suffix = '.'.$base;
 
         if (! Str::endsWith($host, $suffix)) {
             abort(404);

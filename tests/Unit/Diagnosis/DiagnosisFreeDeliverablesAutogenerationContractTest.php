@@ -11,7 +11,7 @@ class DiagnosisFreeDeliverablesAutogenerationContractTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    public function test_diagnosis_publication_triggers_free_deliverables_orchestrator(): void
+    public function test_diagnosis_publication_defers_free_deliverables(): void
     {
         $publisher = file_get_contents(
             $this->root().'/app/Services/Diagnosis/DiagnosisResultPublisher.php'
@@ -22,7 +22,7 @@ class DiagnosisFreeDeliverablesAutogenerationContractTest extends TestCase
             '$this->deliverables->generateAndPresent(',
             "'free_deliverables_generated' =>",
         ] as $token) {
-            $this->assertStringContainsString($token, $publisher);
+            $this->assertStringNotContainsString($token, $publisher);
         }
     }
 
@@ -59,10 +59,10 @@ class DiagnosisFreeDeliverablesAutogenerationContractTest extends TestCase
         );
 
         foreach ([
-            "DiagnosisExpandedReport::STATUS_PUBLISHED",
-            "DiagnosisDetailedRoadmap::STATUS_PUBLISHED",
+            'DiagnosisExpandedReport::STATUS_PUBLISHED',
+            'DiagnosisDetailedRoadmap::STATUS_PUBLISHED',
             '$this->plans->latestForAssessment(',
-            "TransformationImplementationPlan::STATUS_DRAFT",
+            'TransformationImplementationPlan::STATUS_DRAFT',
             "'purchase_required' => false",
             "'payment_required' => false",
             "'modality_required' => false",

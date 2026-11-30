@@ -7,72 +7,53 @@ use App\Services\Diagnosis\TransformationImplementationDefinitionAutogenerator;
 use App\Services\Diagnosis\TransformationImplementationDefinitionRequestScopeContract;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorContractTest
-    extends TestCase
+final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorContractTest extends TestCase
 {
     private function definition(): TransformationImplementationDefinition
     {
         $definition =
-            new TransformationImplementationDefinition();
+            new TransformationImplementationDefinition;
 
         $definition->forceFill([
-            'transformation_implementation_plan_id' =>
-                100,
+            'transformation_implementation_plan_id' => 100,
 
-            'diagnosis_assessment_id' =>
-                101,
+            'diagnosis_assessment_id' => 101,
 
-            'company_id' =>
-                102,
+            'company_id' => 102,
 
-            'transformation_implementation_request_id' =>
-                200,
+            'transformation_implementation_request_id' => 200,
 
-            'transformation_implementation_phase_capability_id' =>
-                300,
+            'transformation_implementation_phase_capability_id' => 300,
 
-            'capability_key' =>
-                'data_transformation_bi',
+            'capability_key' => 'data_transformation_bi',
 
-            'version' =>
-                1,
+            'version' => 1,
 
-            'status' =>
-                TransformationImplementationDefinition::STATUS_DRAFT,
+            'status' => TransformationImplementationDefinition::STATUS_DRAFT,
 
             'source_snapshot' => [
-                'source_type' =>
-                    'implementation_request',
+                'source_type' => 'implementation_request',
 
-                'scope_mode' =>
-                    TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+                'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
                 'phase' => [
-                    'id' =>
-                        30,
+                    'id' => 30,
 
-                    'sequence' =>
-                        3,
+                    'sequence' => 3,
 
-                    'name' =>
-                        'Conectar y medir',
+                    'name' => 'Conectar y medir',
 
-                    'objective' =>
-                        'Preparar la capa fundacional de datos.',
+                    'objective' => 'Preparar la capa fundacional de datos.',
                 ],
 
                 'capability' => [
-                    'id' =>
-                        300,
+                    'id' => 300,
 
-                    'capability_key' =>
-                        'data_transformation_bi',
+                    'capability_key' => 'data_transformation_bi',
 
-                    'capability_label' =>
-                        'Transformación e Inteligencia de Datos para BI',
+                    'capability_label' => 'Transformación e Inteligencia de Datos para BI',
 
-                    'capability_summary' =>
-                        'Capa fundacional de datos.',
+                    'capability_summary' => 'Capa fundacional de datos.',
 
                     'source_snapshot' => [
                         'dependencies' => [
@@ -83,32 +64,23 @@ final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorCont
             ],
 
             'implementation_scope' => [
-                'scope_mode' =>
-                    TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+                'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
-                'request_id' =>
-                    200,
+                'request_id' => 200,
 
-                'phase_id' =>
-                    30,
+                'phase_id' => 30,
 
-                'phase_sequence' =>
-                    3,
+                'phase_sequence' => 3,
 
-                'phase_name' =>
-                    'Conectar y medir',
+                'phase_name' => 'Conectar y medir',
 
-                'phase_capability_id' =>
-                    300,
+                'phase_capability_id' => 300,
 
-                'capability_key' =>
-                    'data_transformation_bi',
+                'capability_key' => 'data_transformation_bi',
 
-                'capability_label' =>
-                    'Transformación e Inteligencia de Datos para BI',
+                'capability_label' => 'Transformación e Inteligencia de Datos para BI',
 
-                'purpose' =>
-                    'Preparar una capa fundacional de datos.',
+                'purpose' => 'Preparar una capa fundacional de datos.',
 
                 'includes' => [
                     'Clientes normalizados.',
@@ -117,8 +89,7 @@ final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorCont
                     'Suplidores preparados.',
                 ],
 
-                'definition_scope_locked_to_request' =>
-                    true,
+                'definition_scope_locked_to_request' => true,
             ],
         ]);
 
@@ -129,7 +100,7 @@ final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorCont
     {
         $generated =
             (
-                new TransformationImplementationDefinitionAutogenerator()
+                new TransformationImplementationDefinitionAutogenerator
             )->preview(
                 $this->definition()
             );
@@ -184,7 +155,7 @@ final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorCont
     {
         $generated =
             (
-                new TransformationImplementationDefinitionAutogenerator()
+                new TransformationImplementationDefinitionAutogenerator
             )->preview(
                 $this->definition()
             );
@@ -240,13 +211,12 @@ final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorCont
         ];
 
         $definition->forceFill([
-            'source_snapshot' =>
-                $snapshot,
+            'source_snapshot' => $snapshot,
         ]);
 
         $generated =
             (
-                new TransformationImplementationDefinitionAutogenerator()
+                new TransformationImplementationDefinitionAutogenerator
             )->preview(
                 $definition
             );
@@ -276,7 +246,7 @@ final class DataTransformationBiDefinitionGeneralResponsibilityAutogeneratorCont
     {
         $generated =
             (
-                new TransformationImplementationDefinitionAutogenerator()
+                new TransformationImplementationDefinitionAutogenerator
             )->preview(
                 $this->definition()
             );

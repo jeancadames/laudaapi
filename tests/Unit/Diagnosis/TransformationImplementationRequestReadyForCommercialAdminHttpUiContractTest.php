@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationRequestReadyForCommercialAdminHttpUiContractTest
-    extends TestCase
+final class TransformationImplementationRequestReadyForCommercialAdminHttpUiContractTest extends TestCase
 {
     private function root(): string
     {

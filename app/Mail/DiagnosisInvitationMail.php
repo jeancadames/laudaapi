@@ -16,8 +16,7 @@ class DiagnosisInvitationMail extends Mailable
     public function __construct(
         public DiagnosisAccessRequest $access,
         public string $invitationUrl,
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {

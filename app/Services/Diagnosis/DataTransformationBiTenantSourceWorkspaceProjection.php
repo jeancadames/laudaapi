@@ -78,51 +78,43 @@ final class DataTransformationBiTenantSourceWorkspaceProjection
             );
 
         return [
-            'session' =>
-                $session === []
+            'session' => $session === []
                     ? null
                     : [
-                        'id' =>
-                            isset($session['id'])
+                        'id' => isset($session['id'])
                                 ? (int) $session['id']
                                 : null,
 
-                        'status' =>
-                            isset($session['status'])
+                        'status' => isset($session['status'])
                                 ? (string) $session['status']
                                 : null,
 
-                        'submitted_at' =>
-                            isset($session['submitted_at'])
+                        'submitted_at' => isset($session['submitted_at'])
                                 ? (string) $session['submitted_at']
                                 : null,
                     ],
 
             'actions' => [
-                'can_start_or_resume' =>
-                    (bool) (
-                        $actions['can_start_or_resume']
-                        ?? false
-                    ),
+                'can_start_or_resume' => (bool) (
+                    $actions['can_start_or_resume']
+                    ?? false
+                ),
 
-                'can_manage_sources' =>
-                    (bool) (
-                        $actions['can_manage_sources']
-                        ?? false
-                    ),
+                'can_manage_sources' => (bool) (
+                    $actions['can_manage_sources']
+                    ?? false
+                ),
 
-                'can_submit_for_evaluation' =>
-                    (bool) (
-                        $actions['can_submit_for_evaluation']
-                        ?? false
-                    ),
+                'can_submit_for_evaluation' => (bool) (
+                    $actions['can_submit_for_evaluation']
+                    ?? false
+                ),
             ],
 
-            'source_assets' =>
-                $this->sourceAssets(
-                    $state['source_assets']
-                    ?? []
-                ),
+            'source_assets' => $this->sourceAssets(
+                $state['source_assets']
+                ?? []
+            ),
         ];
     }
 
@@ -181,8 +173,7 @@ final class DataTransformationBiTenantSourceWorkspaceProjection
         $result = [];
 
         foreach (
-            self::SOURCE_ASSET_KEYS
-            as $key
+            self::SOURCE_ASSET_KEYS as $key
         ) {
             if (
                 array_key_exists(
@@ -237,8 +228,7 @@ final class DataTransformationBiTenantSourceWorkspaceProjection
         $result = [];
 
         foreach (
-            self::DATA_FILE_KEYS
-            as $key
+            self::DATA_FILE_KEYS as $key
         ) {
             if (
                 array_key_exists(

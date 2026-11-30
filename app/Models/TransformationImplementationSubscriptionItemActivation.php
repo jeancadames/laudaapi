@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TransformationImplementationSubscriptionItemActivation extends Model
 {
     public const TYPE_CREATED = 'created';
+
     public const TYPE_REUSED = 'reused';
 
     public const STATUS_ACTIVE = 'active';

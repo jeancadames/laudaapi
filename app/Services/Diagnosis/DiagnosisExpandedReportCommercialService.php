@@ -22,8 +22,7 @@ class DiagnosisExpandedReportCommercialService
 {
     public function __construct(
         private readonly DiagnosisExpandedReportService $reportService
-    ) {
-    }
+    ) {}
 
     public function requestPurchase(
         DiagnosisAssessment $assessment,
@@ -381,7 +380,7 @@ class DiagnosisExpandedReportCommercialService
                 'provider' => 'manual',
                 'provider_mode' => 'live',
                 'provider_transaction_id' => $reference
-                    ?: 'manual-payment-' . $payment->id,
+                    ?: 'manual-payment-'.$payment->id,
                 'provider_payment_intent_id' => null,
                 'provider_checkout_session_id' => null,
                 'provider_customer_id' => null,
@@ -490,8 +489,7 @@ class DiagnosisExpandedReportCommercialService
             'requested_at' => $order->requested_at?->toISOString(),
             'invoiced_at' => $order->invoiced_at?->toISOString(),
             'paid_at' => $order->paid_at?->toISOString(),
-            'paid_access' =>
-                $order->isPaid()
+            'paid_access' => $order->isPaid()
                 && $invoice?->status === 'paid',
             'invoice' => $invoice
                 ? [
@@ -693,7 +691,7 @@ class DiagnosisExpandedReportCommercialService
                 ->where('slug', $slug)
                 ->exists()
         ) {
-            $slug = $base . '-' . $suffix;
+            $slug = $base.'-'.$suffix;
             $suffix++;
         }
 

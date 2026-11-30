@@ -84,8 +84,7 @@ final class TransformationImplementationCommercialScopeService
     public function assertPersistedContract(
         TransformationImplementationCommercialEngagement $engagement,
         ?TransformationImplementationDefinition $definition = null
-    ): void
-    {
+    ): void {
         $scope = $engagement->contracted_scope_snapshot;
         $selected = $engagement->contracted_deliverables_snapshot;
         $reference = $engagement->deliverables_snapshot;

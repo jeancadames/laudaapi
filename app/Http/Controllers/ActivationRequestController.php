@@ -54,7 +54,7 @@ class ActivationRequestController extends Controller
                     if ($existingActive->status === ActivationRequest::STATUS_PENDING) {
                         $meta = $existingActive->metadata ?? [];
 
-                        $expiresAt = !empty($meta['activation_email_expires_at'])
+                        $expiresAt = ! empty($meta['activation_email_expires_at'])
                             ? Carbon::parse($meta['activation_email_expires_at'])
                             : $existingActive->created_at->copy()->addHours(24);
 
@@ -74,6 +74,7 @@ class ActivationRequestController extends Controller
 
                     if ($existingActive) {
                         $wasExisting = true;
+
                         return $existingActive;
                     }
                 }
@@ -82,14 +83,14 @@ class ActivationRequestController extends Controller
                 $user = User::where('email', $payload['email'])->first();
 
                 // Permite subscriber y user; bloquea otros roles
-                if ($user && !in_array($user->role, ['subscriber', 'user'], true)) {
+                if ($user && ! in_array($user->role, ['subscriber', 'user'], true)) {
                     throw ValidationException::withMessages([
                         'email' => ['Este correo ya está registrado con otro tipo de cuenta.'],
                     ]);
                 }
 
                 // Crear subscriber si no existe
-                if (!$user) {
+                if (! $user) {
                     $user = User::create([
                         'name' => $payload['name'] ?? 'Usuario LaudaAPI',
                         'email' => $payload['email'],
@@ -132,7 +133,7 @@ class ActivationRequestController extends Controller
         } catch (ValidationException $e) {
             return response()->json(['errors' => $e->errors()], 422);
         } catch (\Throwable $e) {
-            Log::error('Error creando activation request: ' . $e->getMessage(), [
+            Log::error('Error creando activation request: '.$e->getMessage(), [
                 'exception' => $e,
             ]);
 
@@ -172,7 +173,7 @@ class ActivationRequestController extends Controller
             if ($status === ActivationRequest::STATUS_PENDING) {
                 $meta = $activation->metadata ?? [];
 
-                $expiresAt = !empty($meta['activation_email_expires_at'])
+                $expiresAt = ! empty($meta['activation_email_expires_at'])
                     ? Carbon::parse($meta['activation_email_expires_at'])
                     : $activation->created_at->copy()->addHours(24);
 
@@ -202,7 +203,7 @@ class ActivationRequestController extends Controller
                         Mail::to($activation->email)
                             ->send(new ActivationConfirmationMail($activation, $activationUrl));
                     } catch (\Throwable $e) {
-                        Log::warning('Falló envío de ActivationConfirmationMail al usuario: ' . $e->getMessage(), [
+                        Log::warning('Falló envío de ActivationConfirmationMail al usuario: '.$e->getMessage(), [
                             'activation_request_id' => $activation->id,
                             'email' => $activation->email,
                             'mailer' => config('mail.default'),
@@ -217,7 +218,7 @@ class ActivationRequestController extends Controller
                         Mail::to('contacto@laudaapi.com')
                             ->send(new ActivationInternalNotificationMail($activation));
                     } catch (\Throwable $e) {
-                        Log::warning('Falló envío de ActivationInternalNotificationMail interno: ' . $e->getMessage(), [
+                        Log::warning('Falló envío de ActivationInternalNotificationMail interno: '.$e->getMessage(), [
                             'activation_request_id' => $activation->id,
                             'mailer' => config('mail.default'),
                             'exception' => $e,
@@ -225,7 +226,7 @@ class ActivationRequestController extends Controller
                     }
                 } catch (\Throwable $e) {
                     // Catch global por si algo inesperado ocurre en la lógica de envío
-                    Log::warning('ActivationRequest creada/recuperada pero ocurrió un error inesperado en el flujo de correos: ' . $e->getMessage(), [
+                    Log::warning('ActivationRequest creada/recuperada pero ocurrió un error inesperado en el flujo de correos: '.$e->getMessage(), [
                         'activation_request_id' => $activation->id,
                         'was_existing' => $wasExisting,
                         'mailer' => config('mail.default'),
@@ -244,7 +245,7 @@ class ActivationRequestController extends Controller
                 $activation->update(['metadata' => $meta]);
             }
         } catch (\Throwable $e) {
-            Log::warning('ActivationRequest creada/recuperada pero falló el envío/encolado de correos: ' . $e->getMessage(), [
+            Log::warning('ActivationRequest creada/recuperada pero falló el envío/encolado de correos: '.$e->getMessage(), [
                 'activation_request_id' => $activation->id,
                 'was_existing' => $wasExisting,
                 'mailer' => config('mail.default'),

@@ -44,8 +44,7 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
         public readonly string $sourceSha256,
         public readonly int $actorUserId,
         public readonly string $runUuid
-    ) {
-    }
+    ) {}
 
     public function handle(
         DataTransformationBiSourceAssetProfilingService $service
@@ -142,20 +141,18 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                 array_merge(
                     $this->logContext(),
                     [
-                        'elapsed_seconds' =>
-                            round(
-                                microtime(true)
-                                - $startedAt,
-                                3
-                            ),
+                        'elapsed_seconds' => round(
+                            microtime(true)
+                            - $startedAt,
+                            3
+                        ),
 
-                        'memory_peak_mb' =>
-                            round(
-                                memory_get_peak_usage(true)
-                                / 1024
-                                / 1024,
-                                2
-                            ),
+                        'memory_peak_mb' => round(
+                            memory_get_peak_usage(true)
+                            / 1024
+                            / 1024,
+                            2
+                        ),
                     ]
                 )
             );
@@ -169,18 +166,15 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                 array_merge(
                     $this->logContext(),
                     [
-                        'exception' =>
-                            $exception::class,
+                        'exception' => $exception::class,
 
-                        'message' =>
-                            $exception->getMessage(),
+                        'message' => $exception->getMessage(),
 
-                        'elapsed_seconds' =>
-                            round(
-                                microtime(true)
-                                - $startedAt,
-                                3
-                            ),
+                        'elapsed_seconds' => round(
+                            microtime(true)
+                            - $startedAt,
+                            3
+                        ),
                     ]
                 )
             );
@@ -224,16 +218,13 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
             array_merge(
                 $this->logContext(),
                 [
-                    'failure_code' =>
-                        $code,
+                    'failure_code' => $code,
 
-                    'exception' =>
-                        $exception !== null
+                    'exception' => $exception !== null
                             ? $exception::class
                             : null,
 
-                    'message' =>
-                        $exception?->getMessage(),
+                    'message' => $exception?->getMessage(),
                 ]
             )
         );
@@ -260,8 +251,7 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                     || (string) $asset->profiling_job_uuid
                         !== $this->runUuid
                     || (string) $asset->profiling_status
-                        !== DataTransformationBiSourceAsset
-                            ::PROFILING_QUEUED
+                        !== DataTransformationBiSourceAsset::PROFILING_QUEUED
                 ) {
                     return false;
                 }
@@ -281,8 +271,7 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                         )
                         ->where(
                             'status',
-                            DataTransformationBiSourceAssetFile
-                                ::STATUS_UPLOADED
+                            DataTransformationBiSourceAssetFile::STATUS_UPLOADED
                         )
                         ->first();
 
@@ -298,18 +287,13 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                     )
                 ) {
                     $asset->forceFill([
-                        'profiling_status' =>
-                            DataTransformationBiSourceAsset
-                                ::PROFILING_FAILED,
+                        'profiling_status' => DataTransformationBiSourceAsset::PROFILING_FAILED,
 
-                        'profiling_finished_at' =>
-                            now(),
+                        'profiling_finished_at' => now(),
 
-                        'failure_code' =>
-                            'source_profiling_artifact_changed',
+                        'failure_code' => 'source_profiling_artifact_changed',
 
-                        'failure_message' =>
-                            'El archivo fuente cambió antes de iniciar el profiling técnico.',
+                        'failure_message' => 'El archivo fuente cambió antes de iniciar el profiling técnico.',
                     ]);
 
                     $asset->save();
@@ -318,21 +302,15 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                 }
 
                 $asset->forceFill([
-                    'profiling_status' =>
-                        DataTransformationBiSourceAsset
-                            ::PROFILING_PROCESSING,
+                    'profiling_status' => DataTransformationBiSourceAsset::PROFILING_PROCESSING,
 
-                    'profiling_started_at' =>
-                        now(),
+                    'profiling_started_at' => now(),
 
-                    'profiling_finished_at' =>
-                        null,
+                    'profiling_finished_at' => null,
 
-                    'failure_code' =>
-                        null,
+                    'failure_code' => null,
 
-                    'failure_message' =>
-                        null,
+                    'failure_message' => null,
                 ]);
 
                 $asset->save();
@@ -359,8 +337,7 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                 )
                 ->where(
                     'status',
-                    DataTransformationBiSourceAssetFile
-                        ::STATUS_UPLOADED
+                    DataTransformationBiSourceAssetFile::STATUS_UPLOADED
                 )
                 ->first();
 
@@ -400,21 +377,15 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
                 DataTransformationBiSourceAsset::DATA_ANALYZED
             )
             ->update([
-                'profiling_status' =>
-                    DataTransformationBiSourceAsset
-                        ::PROFILING_COMPLETED,
+                'profiling_status' => DataTransformationBiSourceAsset::PROFILING_COMPLETED,
 
-                'profiling_finished_at' =>
-                    now(),
+                'profiling_finished_at' => now(),
 
-                'failure_code' =>
-                    null,
+                'failure_code' => null,
 
-                'failure_message' =>
-                    null,
+                'failure_message' => null,
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
     }
 
@@ -436,35 +407,27 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
             ->whereIn(
                 'profiling_status',
                 [
-                    DataTransformationBiSourceAsset
-                        ::PROFILING_QUEUED,
+                    DataTransformationBiSourceAsset::PROFILING_QUEUED,
 
-                    DataTransformationBiSourceAsset
-                        ::PROFILING_PROCESSING,
+                    DataTransformationBiSourceAsset::PROFILING_PROCESSING,
                 ]
             )
             ->update([
-                'profiling_status' =>
-                    DataTransformationBiSourceAsset
-                        ::PROFILING_FAILED,
+                'profiling_status' => DataTransformationBiSourceAsset::PROFILING_FAILED,
 
-                'profiling_finished_at' =>
-                    now(),
+                'profiling_finished_at' => now(),
 
-                'failure_code' =>
-                    $failureCode,
+                'failure_code' => $failureCode,
 
                 /*
                  * sourceAssetPayload is visible to Admin LAUDA. Keep the
                  * persisted message generic; detailed exceptions stay in log.
                  */
-                'failure_message' =>
-                    $failureCode === 'source_profiling_timeout'
+                'failure_message' => $failureCode === 'source_profiling_timeout'
                         ? 'El profiling técnico excedió el tiempo disponible del worker.'
                         : 'No se pudo completar el profiling técnico de la fuente.',
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
     }
 
@@ -474,23 +437,17 @@ final class ProfileDataTransformationBiSourceAsset implements ShouldQueue
     private function logContext(): array
     {
         return [
-            'implementation_request_id' =>
-                $this->implementationRequestId,
+            'implementation_request_id' => $this->implementationRequestId,
 
-            'company_id' =>
-                $this->companyId,
+            'company_id' => $this->companyId,
 
-            'session_id' =>
-                $this->sessionId,
+            'session_id' => $this->sessionId,
 
-            'source_asset_id' =>
-                $this->sourceAssetId,
+            'source_asset_id' => $this->sourceAssetId,
 
-            'source_file_id' =>
-                $this->sourceFileId,
+            'source_file_id' => $this->sourceFileId,
 
-            'run_uuid' =>
-                $this->runUuid,
+            'run_uuid' => $this->runUuid,
         ];
     }
 }

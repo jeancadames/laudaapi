@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationMaterializationJobContractTest
-    extends TestCase
+class DataTransformationBiImplementationMaterializationJobContractTest extends TestCase
 {
     public function test_job_uses_dedicated_worker_boundary(): void
     {
@@ -26,8 +25,7 @@ class DataTransformationBiImplementationMaterializationJobContractTest
                 '::STATUS_PROCESSING',
                 '::STATUS_COMPLETED',
                 '::STATUS_FAILED',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -58,8 +56,7 @@ class DataTransformationBiImplementationMaterializationJobContractTest
                 'DataTransformationBiIntakeBatch',
                 'DataTransformationBiNormalizedRow',
                 'TransformationImplementationExecutionService',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -79,8 +76,7 @@ class DataTransformationBiImplementationMaterializationJobContractTest
                 '$this->runUuid',
                 '::STATUS_QUEUED',
                 'DATA_BI_IMPLEMENTATION_MATERIALIZATION_STALE_JOB_SKIPPED',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -105,8 +101,7 @@ class DataTransformationBiImplementationMaterializationJobContractTest
                 'source_row_number',
                 'source_row_sha256',
                 'canonical_payload_sha256',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

@@ -5,7 +5,7 @@ it('maps implementation request events to user facing transition labels', functi
 
     $controller = file_get_contents(
         $projectRoot
-        . '/app/Http/Controllers/Admin/AdminTransformationImplementationRequestController.php'
+        .'/app/Http/Controllers/Admin/AdminTransformationImplementationRequestController.php'
     );
 
     expect($controller)

@@ -55,9 +55,9 @@ final class BrandingIdentityEvaluationSummaryContractTest extends TestCase
         );
 
         foreach ([
-            "STATUS_PENDING",
-            "STATUS_DRAFT_GENERATED",
-            "STATUS_REVIEWED",
+            'STATUS_PENDING',
+            'STATUS_DRAFT_GENERATED',
+            'STATUS_REVIEWED',
             'hasGeneratedDraft()',
         ] as $token) {
             $this->assertStringContainsString(

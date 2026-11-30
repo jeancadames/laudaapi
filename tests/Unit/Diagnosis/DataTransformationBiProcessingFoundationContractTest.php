@@ -117,7 +117,7 @@ test(
 test(
     'normalized rows are derived and source row traceable',
     function () {
-        $model = new DataTransformationBiNormalizedRow();
+        $model = new DataTransformationBiNormalizedRow;
 
         expect($model->getTable())
             ->toBe(

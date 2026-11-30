@@ -14,8 +14,7 @@ final class DataTransformationBiProjectedRelationshipNavigator
         private readonly DataTransformationBiProjectedDatasetReader $projectedDatasetReader,
         private readonly DataTransformationBiCanonicalIdentity $canonicalIdentity,
         private readonly DataTransformationBiCanonicalDomainProjection $projection
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int,array<string,string>>
@@ -30,17 +29,15 @@ final class DataTransformationBiProjectedRelationshipNavigator
 
         return array_values(
             array_filter(
-                DataTransformationBiStandardIntakeSchema
-                    ::relationships(),
+                DataTransformationBiStandardIntakeSchema::relationships(),
                 static fn (
                     array $relationship
-                ): bool =>
-                    (
-                        $relationship[
-                            'from_domain'
-                        ]
-                        ?? null
-                    )
+                ): bool => (
+                    $relationship[
+                        'from_domain'
+                    ]
+                    ?? null
+                )
                     === $fromDomain
             )
         );
@@ -50,9 +47,8 @@ final class DataTransformationBiProjectedRelationshipNavigator
      * Resolve one canonical relationship for a bounded list of projected
      * source rows inside one already-pinned dataset.
      *
-     * @param array<string,mixed> $dataset
-     * @param array<int,array<string,mixed>> $sourceRows
-     *
+     * @param  array<string,mixed>  $dataset
+     * @param  array<int,array<string,mixed>>  $sourceRows
      * @return array<int,array{
      *     source_identity:array<string,mixed>,
      *     relationship:array<string,string>,
@@ -115,8 +111,7 @@ final class DataTransformationBiProjectedRelationshipNavigator
         $requiredTargetHashes = [];
 
         foreach (
-            $sourceRows
-            as $sourceRow
+            $sourceRows as $sourceRow
         ) {
             $canonicalSource =
                 $this->canonicalSourceRow(
@@ -178,8 +173,7 @@ final class DataTransformationBiProjectedRelationshipNavigator
                         ->hashForIdentityValues(
                             $toDomain,
                             [
-                                $toField =>
-                                    $relationValue,
+                                $toField => $relationValue,
                             ]
                         );
 
@@ -190,14 +184,11 @@ final class DataTransformationBiProjectedRelationshipNavigator
             }
 
             $sources[] = [
-                'identity' =>
-                    $sourceIdentity,
+                'identity' => $sourceIdentity,
 
-                'target_hash' =>
-                    $targetHash,
+                'target_hash' => $targetHash,
 
-                'missing' =>
-                    $missing,
+                'missing' => $missing,
             ];
         }
 
@@ -221,8 +212,7 @@ final class DataTransformationBiProjectedRelationshipNavigator
         $resolved = [];
 
         foreach (
-            $sources
-            as $source
+            $sources as $source
         ) {
             $targetHash =
                 $source[
@@ -231,22 +221,17 @@ final class DataTransformationBiProjectedRelationshipNavigator
 
             if ($targetHash === null) {
                 $resolved[] = [
-                    'source_identity' =>
-                        $source[
+                    'source_identity' => $source[
                             'identity'
                         ],
 
-                    'relationship' =>
-                        $relationship,
+                    'relationship' => $relationship,
 
-                    'source_relation_value_missing' =>
-                        true,
+                    'source_relation_value_missing' => true,
 
-                    'target_found' =>
-                        false,
+                    'target_found' => false,
 
-                    'target' =>
-                        null,
+                    'target' => null,
                 ];
 
                 continue;
@@ -271,22 +256,17 @@ final class DataTransformationBiProjectedRelationshipNavigator
             }
 
             $resolved[] = [
-                'source_identity' =>
-                    $source[
+                'source_identity' => $source[
                         'identity'
                     ],
 
-                'relationship' =>
-                    $relationship,
+                'relationship' => $relationship,
 
-                'source_relation_value_missing' =>
-                    false,
+                'source_relation_value_missing' => false,
 
-                'target_found' =>
-                    true,
+                'target_found' => true,
 
-                'target' =>
-                    $target,
+                'target' => $target,
             ];
         }
 
@@ -368,8 +348,7 @@ final class DataTransformationBiProjectedRelationshipNavigator
                     $dataset,
                     $fromDomain,
                     $chunkSize
-                )
-            as $sourceRow
+                ) as $sourceRow
         ) {
             if (! is_array($sourceRow)) {
                 throw new RuntimeException(
@@ -411,8 +390,8 @@ final class DataTransformationBiProjectedRelationshipNavigator
     }
 
     /**
-     * @param array<string,mixed> $dataset
-     * @param array<int,array<string,mixed>> $chunk
+     * @param  array<string,mixed>  $dataset
+     * @param  array<int,array<string,mixed>>  $chunk
      */
     private function yieldResolvedChunk(
         int $companyId,
@@ -431,16 +410,14 @@ final class DataTransformationBiProjectedRelationshipNavigator
             );
 
         foreach (
-            $resolved
-            as $item
+            $resolved as $item
         ) {
             yield $item;
         }
     }
 
     /**
-     * @param array<string,mixed> $sourceRow
-     *
+     * @param  array<string,mixed>  $sourceRow
      * @return array{
      *     domain:string,
      *     identity:array<string,mixed>,
@@ -551,17 +528,15 @@ final class DataTransformationBiProjectedRelationshipNavigator
         $matches =
             array_values(
                 array_filter(
-                    DataTransformationBiStandardIntakeSchema
-                        ::relationships(),
+                    DataTransformationBiStandardIntakeSchema::relationships(),
                     static fn (
                         array $relationship
-                    ): bool =>
-                        (
-                            $relationship[
-                                'from_domain'
-                            ]
-                            ?? null
-                        )
+                    ): bool => (
+                        $relationship[
+                            'from_domain'
+                        ]
+                        ?? null
+                    )
                         === $fromDomain
                         && (
                             $relationship[
@@ -575,14 +550,14 @@ final class DataTransformationBiProjectedRelationshipNavigator
 
         if ($matches === []) {
             throw new InvalidArgumentException(
-                "No existe una relación canónica proyectada "
+                'No existe una relación canónica proyectada '
                 ."{$fromDomain} -> {$toDomain}."
             );
         }
 
         if (count($matches) !== 1) {
             throw new RuntimeException(
-                "La relación canónica proyectada "
+                'La relación canónica proyectada '
                 ."{$fromDomain} -> {$toDomain} es ambigua."
             );
         }
@@ -601,8 +576,7 @@ final class DataTransformationBiProjectedRelationshipNavigator
         if (
             ! in_array(
                 $domain,
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             )
         ) {

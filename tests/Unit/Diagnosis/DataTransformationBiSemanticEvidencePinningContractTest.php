@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSemanticEvidencePinningContractTest
-    extends TestCase
+final class DataTransformationBiSemanticEvidencePinningContractTest extends TestCase
 {
     private string $service;
 
@@ -78,12 +77,12 @@ final class DataTransformationBiSemanticEvidencePinningContractTest
     public function test_existing_evaluation_is_checked_using_its_original_schema_version(): void
     {
         self::assertStringContainsString(
-            "\$this->evidenceSchemaVersion(",
+            '$this->evidenceSchemaVersion(',
             $this->service
         );
 
         self::assertStringContainsString(
-            "\$evaluation",
+            '$evaluation',
             $this->service
         );
 

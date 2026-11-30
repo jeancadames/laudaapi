@@ -37,7 +37,6 @@ class DiagnosisContactRequestValidationTest extends TestCase
                 'request_type' => 'digital_diagnosis_access_request',
                 'company_size' => '11 a 50 personas',
                 'main_challenge' => 'Organizar procesos y reducir trabajo manual',
-                'assistance_level' => 'Quiero que LAUDA me recomiende la modalidad',
                 'intake_type' => 'digital_transformation_360',
                 'diagnosis_access' => 'private_invitation',
             ],
@@ -66,7 +65,7 @@ class DiagnosisContactRequestValidationTest extends TestCase
         $this->assertArrayHasKey('company', $validator->errors()->toArray());
         $this->assertArrayHasKey('metadata.company_size', $validator->errors()->toArray());
         $this->assertArrayHasKey('metadata.main_challenge', $validator->errors()->toArray());
-        $this->assertArrayHasKey('metadata.assistance_level', $validator->errors()->toArray());
+        $this->assertArrayNotHasKey('metadata.assistance_level', $validator->errors()->toArray());
     }
 
     public function test_diagnosis_rejects_values_outside_public_catalog(): void

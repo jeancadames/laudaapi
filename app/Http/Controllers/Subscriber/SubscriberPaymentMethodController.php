@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Subscriber;
 
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\PaymentMethod;
 use App\Services\AuditService;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -16,11 +16,13 @@ class SubscriberPaymentMethodController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
+        $company = app(CompanyContextResolver::class)->resolve($user);
 
-        if (!$company) {
+        if (! $company) {
             return redirect()->route('subscriber')
                 ->with('error', 'No tienes empresa asignada todavía. Completa tu activación primero.');
         }
@@ -70,10 +72,14 @@ class SubscriberPaymentMethodController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) return back()->with('error', 'No tienes empresa asignada todavía.');
+        $company = app(CompanyContextResolver::class)->resolve($user);
+        if (! $company) {
+            return back()->with('error', 'No tienes empresa asignada todavía.');
+        }
 
         $data = $this->validatePayload($request);
 
@@ -83,7 +89,7 @@ class SubscriberPaymentMethodController extends Controller
         try {
             $result = DB::transaction(function () use ($company, $user, $data) {
                 // Si este será default, apaga los demás
-                if (!empty($data['is_default'])) {
+                if (! empty($data['is_default'])) {
                     PaymentMethod::query()
                         ->where('company_id', $company->id)
                         ->update(['is_default' => false]);
@@ -141,27 +147,34 @@ class SubscriberPaymentMethodController extends Controller
             ], ['user_id' => $user->id]);
 
             report($e);
-            return back()->with('error', 'No se pudo crear el método de pago: ' . $e->getMessage());
+
+            return back()->with('error', 'No se pudo crear el método de pago: '.$e->getMessage());
         }
     }
 
     public function update(Request $request, PaymentMethod $paymentMethod)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) return back()->with('error', 'No tienes empresa asignada todavía.');
+        $company = app(CompanyContextResolver::class)->resolve($user);
+        if (! $company) {
+            return back()->with('error', 'No tienes empresa asignada todavía.');
+        }
 
         // ✅ Multi-tenant guard
-        if ((int) $paymentMethod->company_id !== (int) $company->id) abort(403);
+        if ((int) $paymentMethod->company_id !== (int) $company->id) {
+            abort(403);
+        }
 
         $data = $this->validatePayload($request, true);
         $data = $this->normalizePayload($data);
 
         try {
             DB::transaction(function () use ($company, $paymentMethod, $data) {
-                if (!empty($data['is_default'])) {
+                if (! empty($data['is_default'])) {
                     PaymentMethod::query()
                         ->where('company_id', $company->id)
                         ->where('id', '!=', $paymentMethod->id)
@@ -212,20 +225,27 @@ class SubscriberPaymentMethodController extends Controller
             ], ['user_id' => $user->id]);
 
             report($e);
-            return back()->with('error', 'No se pudo actualizar: ' . $e->getMessage());
+
+            return back()->with('error', 'No se pudo actualizar: '.$e->getMessage());
         }
     }
 
     public function destroy(Request $request, PaymentMethod $paymentMethod)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
-        $company = $this->resolveCompanyForUser($user->id, $user->company_id, $user->subscriber_id);
-        if (!$company) return back()->with('error', 'No tienes empresa asignada todavía.');
+        $company = app(CompanyContextResolver::class)->resolve($user);
+        if (! $company) {
+            return back()->with('error', 'No tienes empresa asignada todavía.');
+        }
 
         // ✅ Multi-tenant guard
-        if ((int) $paymentMethod->company_id !== (int) $company->id) abort(403);
+        if ((int) $paymentMethod->company_id !== (int) $company->id) {
+            abort(403);
+        }
 
         try {
             DB::transaction(function () use ($company, $paymentMethod) {
@@ -266,7 +286,8 @@ class SubscriberPaymentMethodController extends Controller
             ], ['user_id' => $user->id]);
 
             report($e);
-            return back()->with('error', 'No se pudo eliminar: ' . $e->getMessage());
+
+            return back()->with('error', 'No se pudo eliminar: '.$e->getMessage());
         }
     }
 
@@ -355,38 +376,5 @@ class SubscriberPaymentMethodController extends Controller
         }
 
         return $data;
-    }
-
-    /**
-     * ✅ Resolver Company de forma segura.
-     * Orden:
-     * 1) user->company_id
-     * 2) companies.owner_user_id
-     * 3) companies.subscriber_id por pivot subscriber_user activo o user->subscriber_id (fallback)
-     */
-    private function resolveCompanyForUser(int $userId, $userCompanyId, $userSubscriberId): ?Company
-    {
-        if (!empty($userCompanyId)) {
-            $c = Company::query()->find((int) $userCompanyId);
-            if ($c) return $c;
-        }
-
-        $c = Company::query()->where('owner_user_id', $userId)->first();
-        if ($c) return $c;
-
-        $subscriberId = (int) DB::table('subscriber_user')
-            ->where('user_id', $userId)
-            ->where('active', 1)
-            ->value('subscriber_id');
-
-        if ($subscriberId <= 0 && !empty($userSubscriberId)) {
-            $subscriberId = (int) $userSubscriberId;
-        }
-
-        if ($subscriberId > 0) {
-            return Company::query()->where('subscriber_id', $subscriberId)->first();
-        }
-
-        return null;
     }
 }

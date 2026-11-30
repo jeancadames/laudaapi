@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceOwnerReadinessIsolationContractTest
-    extends TestCase
+final class DataTransformationBiSourceOwnerReadinessIsolationContractTest extends TestCase
 {
     public function test_owner_is_not_a_source_readiness_gate(): void
     {

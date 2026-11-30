@@ -37,46 +37,38 @@ final class BrandingIdentityEvaluationDraftGenerator
                 : [];
 
         $generationContext = [
-            'generation_mode' =>
-                $context['generation_mode']
+            'generation_mode' => $context['generation_mode']
                 ?? 'deterministic_context_v1',
 
-            'sources' =>
-                $sources,
+            'sources' => $sources,
 
-            'evidence_terms' =>
-                $matches,
+            'evidence_terms' => $matches,
 
-            'diagnosis_available' =>
-                is_array(
-                    $context['assessment']
-                    ?? null
-                ),
+            'diagnosis_available' => is_array(
+                $context['assessment']
+                ?? null
+            ),
 
-            'roadmap_context_available' =>
-                is_array(
-                    $context['roadmap']
-                    ?? null
-                ),
+            'roadmap_context_available' => is_array(
+                $context['roadmap']
+                ?? null
+            ),
 
-            'plan_context_available' =>
-                (bool) data_get(
-                    $context,
-                    'plan_context.available',
-                    false
-                ),
+            'plan_context_available' => (bool) data_get(
+                $context,
+                'plan_context.available',
+                false
+            ),
 
-            'presence_score' =>
-                data_get(
-                    $context,
-                    'assessment.dimension_scores.presence'
-                ),
+            'presence_score' => data_get(
+                $context,
+                'assessment.dimension_scores.presence'
+            ),
 
-            'urgency_score' =>
-                data_get(
-                    $context,
-                    'assessment.urgency_score'
-                ),
+            'urgency_score' => data_get(
+                $context,
+                'assessment.urgency_score'
+            ),
         ];
 
         /*
@@ -88,23 +80,17 @@ final class BrandingIdentityEvaluationDraftGenerator
          */
         if ($matches === []) {
             return [
-                'suggested_result' =>
-                    'insufficient_information',
+                'suggested_result' => 'insufficient_information',
 
-                'suggested_findings' =>
-                    'El contexto disponible no contiene evidencia suficiente para confirmar si esta área requiere intervención.',
+                'suggested_findings' => 'El contexto disponible no contiene evidencia suficiente para confirmar si esta área requiere intervención.',
 
-                'suggested_recommendation' =>
-                    null,
+                'suggested_recommendation' => null,
 
-                'suggested_priority' =>
-                    null,
+                'suggested_priority' => null,
 
-                'suggested_questions' =>
-                    $definition['questions'],
+                'suggested_questions' => $definition['questions'],
 
-                'generation_context' =>
-                    $generationContext,
+                'generation_context' => $generationContext,
             ];
         }
 
@@ -114,30 +100,24 @@ final class BrandingIdentityEvaluationDraftGenerator
             );
 
         return [
-            'suggested_result' =>
-                'requires_attention',
+            'suggested_result' => 'requires_attention',
 
-            'suggested_findings' =>
-                $this->findings(
-                    $matches,
-                    $sources
-                ),
+            'suggested_findings' => $this->findings(
+                $matches,
+                $sources
+            ),
 
-            'suggested_recommendation' =>
-                $definition[
+            'suggested_recommendation' => $definition[
                     'recommendation'
                 ],
 
-            'suggested_priority' =>
-                $priority,
+            'suggested_priority' => $priority,
 
-            'suggested_questions' =>
-                $definition[
+            'suggested_questions' => $definition[
                     'validation_questions'
                 ],
 
-            'generation_context' =>
-                $generationContext,
+            'generation_context' => $generationContext,
         ];
     }
 
@@ -155,8 +135,7 @@ final class BrandingIdentityEvaluationDraftGenerator
                     'promesa de marca',
                 ],
 
-                'recommendation' =>
-                    'Revisar la propuesta de valor, la diferenciación y los mensajes prioritarios de marca para definir un posicionamiento consistente y comprensible.',
+                'recommendation' => 'Revisar la propuesta de valor, la diferenciación y los mensajes prioritarios de marca para definir un posicionamiento consistente y comprensible.',
 
                 'questions' => [
                     '¿La empresa tiene definida formalmente su propuesta de valor?',
@@ -181,8 +160,7 @@ final class BrandingIdentityEvaluationDraftGenerator
                     'rediseño de imagen',
                 ],
 
-                'recommendation' =>
-                    'Revisar la identidad visual actual y definir los ajustes necesarios para alinearla con el posicionamiento y los usos reales de la marca.',
+                'recommendation' => 'Revisar la identidad visual actual y definir los ajustes necesarios para alinearla con el posicionamiento y los usos reales de la marca.',
 
                 'questions' => [
                     '¿La empresa dispone de logotipo en formatos editables y versiones autorizadas?',
@@ -206,8 +184,7 @@ final class BrandingIdentityEvaluationDraftGenerator
                     'normas de identidad',
                 ],
 
-                'recommendation' =>
-                    'Consolidar los elementos y criterios aprobados de identidad en un Brand Kit reutilizable que facilite el uso consistente de la marca.',
+                'recommendation' => 'Consolidar los elementos y criterios aprobados de identidad en un Brand Kit reutilizable que facilite el uso consistente de la marca.',
 
                 'questions' => [
                     '¿Existe actualmente un manual o Brand Kit vigente?',
@@ -232,8 +209,7 @@ final class BrandingIdentityEvaluationDraftGenerator
                     'perfiles sociales',
                 ],
 
-                'recommendation' =>
-                    'Revisar y normalizar la presentación de los perfiles sociales prioritarios para asegurar consistencia visual, descriptiva y de posicionamiento.',
+                'recommendation' => 'Revisar y normalizar la presentación de los perfiles sociales prioritarios para asegurar consistencia visual, descriptiva y de posicionamiento.',
 
                 'questions' => [
                     '¿Qué redes sociales utiliza actualmente la empresa?',
@@ -260,8 +236,7 @@ final class BrandingIdentityEvaluationDraftGenerator
                     'factura',
                 ],
 
-                'recommendation' =>
-                    'Identificar los documentos comerciales prioritarios y normalizar su aplicación visual y de marca utilizando lineamientos consistentes.',
+                'recommendation' => 'Identificar los documentos comerciales prioritarios y normalizar su aplicación visual y de marca utilizando lineamientos consistentes.',
 
                 'questions' => [
                     '¿Cuáles son los documentos comerciales utilizados con mayor frecuencia?',
@@ -287,8 +262,7 @@ final class BrandingIdentityEvaluationDraftGenerator
                     'web corporativa',
                 ],
 
-                'recommendation' =>
-                    'Revisar la presencia web y alinear su identidad, mensajes y elementos visuales con los lineamientos definidos para la marca.',
+                'recommendation' => 'Revisar la presencia web y alinear su identidad, mensajes y elementos visuales con los lineamientos definidos para la marca.',
 
                 'questions' => [
                     '¿La empresa dispone actualmente de sitio o presencia web propia?',
@@ -303,18 +277,15 @@ final class BrandingIdentityEvaluationDraftGenerator
             ],
 
             default => [
-                'keywords' =>
-                    [],
+                'keywords' => [],
 
-                'recommendation' =>
-                    null,
+                'recommendation' => null,
 
                 'questions' => [
                     '¿Qué información adicional debe revisarse para evaluar esta área?',
                 ],
 
-                'validation_questions' =>
-                    [],
+                'validation_questions' => [],
             ],
         };
     }
@@ -461,20 +432,18 @@ final class BrandingIdentityEvaluationDraftGenerator
 
         return collect($keywords)
             ->map(
-                fn ($keyword): string =>
-                    mb_strtolower(
-                        trim(
-                            (string) $keyword
-                        )
+                fn ($keyword): string => mb_strtolower(
+                    trim(
+                        (string) $keyword
                     )
+                )
             )
             ->filter()
             ->filter(
-                fn (string $keyword): bool =>
-                    str_contains(
-                        $context,
-                        $keyword
-                    )
+                fn (string $keyword): bool => str_contains(
+                    $context,
+                    $keyword
+                )
             )
             ->unique()
             ->values()

@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class TransformationImplementationAuthorizationServiceContractTest
-    extends TestCase
+final class TransformationImplementationAuthorizationServiceContractTest extends TestCase
 {
     private function source(): string
     {
@@ -37,8 +36,7 @@ final class TransformationImplementationAuthorizationServiceContractTest
                 'assertDefinitionContext(',
                 'assertEngagementContext(',
                 'assertCommercialEvidence(',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -70,8 +68,7 @@ final class TransformationImplementationAuthorizationServiceContractTest
                 'duration_days',
                 'accepted_by_user_id',
                 'accepted_at',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -93,8 +90,7 @@ final class TransformationImplementationAuthorizationServiceContractTest
                 'STATUS_AUTHORIZED',
                 'authorized_by_user_id',
                 'authorized_at',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -134,8 +130,7 @@ final class TransformationImplementationAuthorizationServiceContractTest
                 'Invoice::',
                 'Payment::',
                 'acceptPlan(',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -148,8 +143,7 @@ final class TransformationImplementationAuthorizationServiceContractTest
                 "'ready_for_execution_mutated' =>\n                            false",
                 "'execution_started' =>\n                            false",
                 "'canonical_write' =>\n                            false",
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -171,8 +165,7 @@ final class TransformationImplementationAuthorizationServiceContractTest
                 '$request->update(',
                 '$definition->update(',
                 '$lockedEngagement->update(',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

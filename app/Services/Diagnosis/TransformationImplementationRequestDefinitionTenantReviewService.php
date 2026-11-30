@@ -22,8 +22,7 @@ final class TransformationImplementationRequestDefinitionTenantReviewService
 
     public function __construct(
         private readonly TransformationImplementationRequestService $requests
-    ) {
-    }
+    ) {}
 
     /**
      * Envía una Definition funcional revisada por LAUDA
@@ -135,48 +134,34 @@ final class TransformationImplementationRequestDefinitionTenantReviewService
                     'transformation_implementation_definition_submitted_for_tenant_review',
                     $lockedDefinition,
                     [
-                        'request_id' =>
-                            $lockedRequest->id,
+                        'request_id' => $lockedRequest->id,
 
-                        'definition_id' =>
-                            $lockedDefinition->id,
+                        'definition_id' => $lockedDefinition->id,
 
-                        'definition_version' =>
-                            $lockedDefinition->version,
+                        'definition_version' => $lockedDefinition->version,
 
-                        'definition_status' =>
-                            $lockedDefinition->status,
+                        'definition_status' => $lockedDefinition->status,
 
-                        'phase_capability_id' =>
-                            $lockedDefinition
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => $lockedDefinition
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            $lockedDefinition->capability_key,
+                        'capability_key' => $lockedDefinition->capability_key,
 
-                        'scope_mode' =>
-                            TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+                        'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
-                        'request_status' =>
-                            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
+                        'request_status' => TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
 
-                        'definition_ready' =>
-                            false,
+                        'definition_ready' => false,
 
-                        'tenant_agreed' =>
-                            false,
+                        'tenant_agreed' => false,
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'commercial_stage_started' =>
-                            false,
+                        'commercial_stage_started' => false,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
                     ]
                 );
 
@@ -349,7 +334,6 @@ final class TransformationImplementationRequestDefinitionTenantReviewService
         }
     }
 
-
     private function assertReadyForTenantReview(
         TransformationImplementationDefinition $definition
     ): void {
@@ -458,8 +442,7 @@ final class TransformationImplementationRequestDefinitionTenantReviewService
         foreach (
             $this->requiredConfirmations(
                 $definition
-            )
-            as $confirmation
+            ) as $confirmation
         ) {
             if (
                 (

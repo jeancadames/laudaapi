@@ -41,8 +41,7 @@ final class TransformationImplementationRequestDefinitionFunctionalClosureServic
     public function __construct(
         private readonly TransformationImplementationDefinitionReviewService $definitionReviews,
         private readonly DataTransformationBiSourceReadinessService $sourceReadiness
-    ) {
-    }
+    ) {}
 
     /**
      * Finaliza exclusivamente la Definition exacta que el tenant acordó.
@@ -263,94 +262,66 @@ final class TransformationImplementationRequestDefinitionFunctionalClosureServic
                  */
                 TransformationImplementationRequestEvent::query()
                     ->create([
-                        'transformation_implementation_request_id' =>
-                            $lockedRequest->id,
+                        'transformation_implementation_request_id' => $lockedRequest->id,
 
-                        'event_type' =>
-                            self::FUNCTIONAL_CLOSURE_EVENT,
+                        'event_type' => self::FUNCTIONAL_CLOSURE_EVENT,
 
-                        'from_status' =>
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                        'from_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                        'to_status' =>
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                        'to_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                        'actor_type' =>
-                            TransformationImplementationRequestService::ACTOR_LAUDA_ADMIN,
+                        'actor_type' => TransformationImplementationRequestService::ACTOR_LAUDA_ADMIN,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'notes' =>
-                            'Definition funcional V'
+                        'notes' => 'Definition funcional V'
                             .(int) $readyDefinition->version
                             .' finalizada por Admin LAUDA.',
 
                         'metadata' => [
-                            'request_id' =>
-                                (int) $lockedRequest->id,
+                            'request_id' => (int) $lockedRequest->id,
 
-                            'agreement_event_id' =>
-                                (int) $agreementEvent->id,
+                            'agreement_event_id' => (int) $agreementEvent->id,
 
-                            'definition_id' =>
-                                (int) $readyDefinition->id,
+                            'definition_id' => (int) $readyDefinition->id,
 
-                            'definition_version' =>
-                                (int) $readyDefinition->version,
+                            'definition_version' => (int) $readyDefinition->version,
 
-                            'company_id' =>
-                                (int) $lockedRequest->company_id,
+                            'company_id' => (int) $lockedRequest->company_id,
 
-                            'phase_capability_id' =>
-                                (int) $lockedRequest
-                                    ->transformation_implementation_phase_capability_id,
+                            'phase_capability_id' => (int) $lockedRequest
+                                ->transformation_implementation_phase_capability_id,
 
-                            'capability_key' =>
-                                (string) $lockedRequest->capability_key,
+                            'capability_key' => (string) $lockedRequest->capability_key,
 
-                            'request_status' =>
-                                TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                            'request_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                            'definition_status_from' =>
-                                TransformationImplementationDefinition::STATUS_UNDER_REVIEW,
+                            'definition_status_from' => TransformationImplementationDefinition::STATUS_UNDER_REVIEW,
 
-                            'definition_status_to' =>
-                                TransformationImplementationDefinition::STATUS_READY,
+                            'definition_status_to' => TransformationImplementationDefinition::STATUS_READY,
 
-                            'definition_ready' =>
-                                true,
+                            'definition_ready' => true,
 
-                            'technical_readiness' =>
-                                true,
+                            'technical_readiness' => true,
 
-                            'ready_for_execution' =>
-                                false,
+                            'ready_for_execution' => false,
 
-                            'execution_started' =>
-                                false,
+                            'execution_started' => false,
 
-                            'commercial_acceptance' =>
-                                false,
+                            'commercial_acceptance' => false,
 
-                            'commercial_stage_started' =>
-                                false,
+                            'commercial_stage_started' => false,
 
-                            'ready_for_commercial' =>
-                                false,
+                            'ready_for_commercial' => false,
 
-                            'activation_started' =>
-                                false,
+                            'activation_started' => false,
 
-                            'subscription_created' =>
-                                false,
+                            'subscription_created' => false,
 
-                            'actor_user_id' =>
-                                (int) $actor->id,
+                            'actor_user_id' => (int) $actor->id,
                         ],
 
-                        'occurred_at' =>
-                            now(),
+                        'occurred_at' => now(),
                     ]);
 
                 /*
@@ -364,63 +335,44 @@ final class TransformationImplementationRequestDefinitionFunctionalClosureServic
                     'transformation_implementation_definition_functionally_finalized_by_lauda',
                     $readyDefinition,
                     [
-                        'request_id' =>
-                            (int) $lockedRequest->id,
+                        'request_id' => (int) $lockedRequest->id,
 
-                        'agreement_event_id' =>
-                            (int) $agreementEvent->id,
+                        'agreement_event_id' => (int) $agreementEvent->id,
 
-                        'definition_id' =>
-                            (int) $readyDefinition->id,
+                        'definition_id' => (int) $readyDefinition->id,
 
-                        'definition_version' =>
-                            (int) $readyDefinition->version,
+                        'definition_version' => (int) $readyDefinition->version,
 
-                        'company_id' =>
-                            (int) $lockedRequest->company_id,
+                        'company_id' => (int) $lockedRequest->company_id,
 
-                        'phase_capability_id' =>
-                            (int) $lockedRequest
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => (int) $lockedRequest
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            (string) $lockedRequest->capability_key,
+                        'capability_key' => (string) $lockedRequest->capability_key,
 
-                        'request_status' =>
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                        'request_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                        'definition_status' =>
-                            TransformationImplementationDefinition::STATUS_READY,
+                        'definition_status' => TransformationImplementationDefinition::STATUS_READY,
 
-                        'definition_ready' =>
-                            true,
+                        'definition_ready' => true,
 
-                        'technical_readiness' =>
-                            true,
+                        'technical_readiness' => true,
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
 
-                        'commercial_stage_started' =>
-                            false,
+                        'commercial_stage_started' => false,
 
-                        'ready_for_commercial' =>
-                            false,
+                        'ready_for_commercial' => false,
 
-                        'activation_started' =>
-                            false,
+                        'activation_started' => false,
 
-                        'subscription_created' =>
-                            false,
+                        'subscription_created' => false,
 
-                        'actor_user_id' =>
-                            (int) $actor->id,
+                        'actor_user_id' => (int) $actor->id,
                     ]
                 );
 
@@ -649,8 +601,7 @@ final class TransformationImplementationRequestDefinitionFunctionalClosureServic
         foreach (
             $this->requiredConfirmations(
                 $definition
-            )
-            as $confirmation
+            ) as $confirmation
         ) {
             if (
                 data_get(
@@ -833,11 +784,9 @@ final class TransformationImplementationRequestDefinitionFunctionalClosureServic
 
         $definition
             ->forceFill([
-                'readiness' =>
-                    $readiness,
+                'readiness' => $readiness,
 
-                'updated_by_user_id' =>
-                    $actor->id,
+                'updated_by_user_id' => $actor->id,
             ])
             ->save();
 

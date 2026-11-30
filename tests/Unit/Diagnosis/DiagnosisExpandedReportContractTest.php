@@ -11,7 +11,7 @@ class DiagnosisExpandedReportContractTest extends TestCase
         $root = dirname(__DIR__, 3);
 
         $migration = file_get_contents(
-            $root .
+            $root.
             '/database/migrations/2026_08_23_230000_create_diagnosis_expanded_reports_table.php'
         );
 
@@ -58,7 +58,7 @@ class DiagnosisExpandedReportContractTest extends TestCase
         $root = dirname(__DIR__, 3);
 
         $config = file_get_contents(
-            $root . '/config/lauda360_commercial.php'
+            $root.'/config/lauda360_commercial.php'
         );
 
         $this->assertIsString($config);
@@ -89,7 +89,7 @@ class DiagnosisExpandedReportContractTest extends TestCase
         $root = dirname(__DIR__, 3);
 
         $model = file_get_contents(
-            $root .
+            $root.
             '/app/Models/DiagnosisExpandedReport.php'
         );
 

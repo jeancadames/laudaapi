@@ -109,6 +109,6 @@ class Payment extends Model
 
     public function invoice(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Invoice::class);
+        return $this->belongsTo(Invoice::class);
     }
 }

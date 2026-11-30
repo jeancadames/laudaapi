@@ -35,8 +35,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
      */
     private const SIGNALS = [
         'identifier' => [
-            'label' =>
-                'Identificación',
+            'label' => 'Identificación',
 
             'patterns' => [
                 'id',
@@ -51,8 +50,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'temporal' => [
-            'label' =>
-                'Temporalidad',
+            'label' => 'Temporalidad',
 
             'patterns' => [
                 'fecha',
@@ -79,8 +77,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'geographic' => [
-            'label' =>
-                'Geografía',
+            'label' => 'Geografía',
 
             'patterns' => [
                 'pais',
@@ -107,8 +104,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'contact' => [
-            'label' =>
-                'Contacto',
+            'label' => 'Contacto',
 
             'patterns' => [
                 'email',
@@ -123,8 +119,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'monetary' => [
-            'label' =>
-                'Valores monetarios',
+            'label' => 'Valores monetarios',
 
             'patterns' => [
                 'monto',
@@ -142,8 +137,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'quantity' => [
-            'label' =>
-                'Cantidades',
+            'label' => 'Cantidades',
 
             'patterns' => [
                 'cantidad',
@@ -157,8 +151,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'product_reference' => [
-            'label' =>
-                'Referencia de producto',
+            'label' => 'Referencia de producto',
 
             'patterns' => [
                 'sku',
@@ -172,8 +165,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'financial_terms' => [
-            'label' =>
-                'Condiciones financieras',
+            'label' => 'Condiciones financieras',
 
             'patterns' => [
                 'credito',
@@ -194,8 +186,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         ],
 
         'classification_status' => [
-            'label' =>
-                'Clasificación o estado',
+            'label' => 'Clasificación o estado',
 
             'patterns' => [
                 'estado',
@@ -212,8 +203,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
     ];
 
     /**
-     * @param array<string,mixed>|null $snapshot
-     *
+     * @param  array<string,mixed>|null  $snapshot
      * @return array<string,mixed>
      */
     public static function fromSnapshot(
@@ -236,29 +226,21 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
 
         if (! $available) {
             return [
-                'kind' =>
-                    'data_bi_structural_semantic_signals',
+                'kind' => 'data_bi_structural_semantic_signals',
 
-                'schema_version' =>
-                    self::SCHEMA_VERSION,
+                'schema_version' => self::SCHEMA_VERSION,
 
-                'available' =>
-                    false,
+                'available' => false,
 
-                'signal_count' =>
-                    0,
+                'signal_count' => 0,
 
-                'matched_column_count' =>
-                    0,
+                'matched_column_count' => 0,
 
-                'unmatched_column_count' =>
-                    0,
+                'unmatched_column_count' => 0,
 
-                'signals' =>
-                    [],
+                'signals' => [],
 
-                'matched_columns' =>
-                    [],
+                'matched_columns' => [],
             ];
         }
 
@@ -302,8 +284,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
                     : [];
 
             foreach (
-                $columns
-                as $columnPosition => $column
+                $columns as $columnPosition => $column
             ) {
                 if (! is_array($column)) {
                     continue;
@@ -376,17 +357,13 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
                     );
 
                 $columnEvidence = [
-                    'sheet_index' =>
-                        $sheetIndex,
+                    'sheet_index' => $sheetIndex,
 
-                    'sheet_name' =>
-                        $sheetName,
+                    'sheet_name' => $sheetName,
 
-                    'column_key' =>
-                        $columnKey,
+                    'column_key' => $columnKey,
 
-                    'column_index' =>
-                        isset($column['index'])
+                    'column_index' => isset($column['index'])
                             ? (int) $column['index']
                             : $columnPosition,
 
@@ -394,43 +371,35 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
                      * Column header is structural metadata.
                      * No row values or samples are included.
                      */
-                    'header' =>
-                        $header,
+                    'header' => $header,
 
-                    'profiled_value_count' =>
-                        $profiled,
+                    'profiled_value_count' => $profiled,
 
-                    'non_empty_count' =>
+                    'non_empty_count' => $nonEmpty,
+
+                    'empty_count' => $empty,
+
+                    'non_empty_percent' => self::percentage(
                         $nonEmpty,
+                        $profiled
+                    ),
 
-                    'empty_count' =>
-                        $empty,
+                    'coverage_status' => self::coverageStatus(
+                        $profiled,
+                        $nonEmpty,
+                        $empty
+                    ),
 
-                    'non_empty_percent' =>
-                        self::percentage(
-                            $nonEmpty,
-                            $profiled
-                        ),
+                    'observed_type_families' => self::observedTypeFamilies(
+                        is_array(
+                            $column['primitive_types']
+                            ?? null
+                        )
+                            ? $column['primitive_types']
+                            : []
+                    ),
 
-                    'coverage_status' =>
-                        self::coverageStatus(
-                            $profiled,
-                            $nonEmpty,
-                            $empty
-                        ),
-
-                    'observed_type_families' =>
-                        self::observedTypeFamilies(
-                            is_array(
-                                $column['primitive_types']
-                                ?? null
-                            )
-                                ? $column['primitive_types']
-                                : []
-                        ),
-
-                    'matches' =>
-                        $matches,
+                    'matches' => $matches,
                 ];
 
                 $matchedColumns[] =
@@ -442,51 +411,38 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
 
                     if (! isset($signals[$signalKey])) {
                         $signals[$signalKey] = [
-                            'key' =>
-                                $signalKey,
+                            'key' => $signalKey,
 
-                            'label' =>
-                                self::SIGNALS[$signalKey]
-                                    ['label'],
+                            'label' => self::SIGNALS[$signalKey]['label'],
 
-                            'columns' =>
-                                [],
+                            'columns' => [],
                         ];
                     }
 
                     $signals[$signalKey]['columns'][] = [
-                        'sheet_index' =>
-                            $sheetIndex,
+                        'sheet_index' => $sheetIndex,
 
-                        'sheet_name' =>
-                            $sheetName,
+                        'sheet_name' => $sheetName,
 
-                        'column_key' =>
-                            $columnKey,
+                        'column_key' => $columnKey,
 
-                        'column_index' =>
-                            isset($column['index'])
+                        'column_index' => isset($column['index'])
                                 ? (int) $column['index']
                                 : $columnPosition,
 
-                        'header' =>
-                            $header,
+                        'header' => $header,
 
-                        'matched_term' =>
-                            $match['matched_term'],
+                        'matched_term' => $match['matched_term'],
 
-                        'coverage_status' =>
-                            $columnEvidence[
+                        'coverage_status' => $columnEvidence[
                                 'coverage_status'
                             ],
 
-                        'non_empty_percent' =>
-                            $columnEvidence[
+                        'non_empty_percent' => $columnEvidence[
                                 'non_empty_percent'
                             ],
 
-                        'observed_type_families' =>
-                            $columnEvidence[
+                        'observed_type_families' => $columnEvidence[
                                 'observed_type_families'
                             ],
                     ];
@@ -516,47 +472,38 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
             static fn (
                 array $left,
                 array $right
-            ): int =>
-                strcmp(
-                    (string) $left['key'],
-                    (string) $right['key']
-                )
+            ): int => strcmp(
+                (string) $left['key'],
+                (string) $right['key']
+            )
         );
 
         return [
-            'kind' =>
-                'data_bi_structural_semantic_signals',
+            'kind' => 'data_bi_structural_semantic_signals',
 
-            'schema_version' =>
-                self::SCHEMA_VERSION,
+            'schema_version' => self::SCHEMA_VERSION,
 
-            'available' =>
-                true,
+            'available' => true,
 
-            'signal_count' =>
-                count(
-                    $signalPayloads
-                ),
+            'signal_count' => count(
+                $signalPayloads
+            ),
 
-            'matched_column_count' =>
-                count(
+            'matched_column_count' => count(
+                $matchedColumns
+            ),
+
+            'unmatched_column_count' => max(
+                0,
+                $totalColumns
+                - count(
                     $matchedColumns
-                ),
+                )
+            ),
 
-            'unmatched_column_count' =>
-                max(
-                    0,
-                    $totalColumns
-                    - count(
-                        $matchedColumns
-                    )
-                ),
+            'signals' => $signalPayloads,
 
-            'signals' =>
-                $signalPayloads,
-
-            'matched_columns' =>
-                $matchedColumns,
+            'matched_columns' => $matchedColumns,
         ];
     }
 
@@ -584,12 +531,10 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
         $matches = [];
 
         foreach (
-            self::SIGNALS
-            as $signalKey => $definition
+            self::SIGNALS as $signalKey => $definition
         ) {
             foreach (
-                $definition['patterns']
-                as $pattern
+                $definition['patterns'] as $pattern
             ) {
                 $normalizedPattern =
                     self::normalizeLabel(
@@ -607,11 +552,9 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
                 }
 
                 $matches[] = [
-                    'signal_key' =>
-                        $signalKey,
+                    'signal_key' => $signalKey,
 
-                    'matched_term' =>
-                        $pattern,
+                    'matched_term' => $pattern,
                 ];
 
                 /*
@@ -704,8 +647,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModel
     }
 
     /**
-     * @param array<string,mixed> $types
-     *
+     * @param  array<string,mixed>  $types
      * @return list<string>
      */
     private static function observedTypeFamilies(

@@ -20,6 +20,9 @@ final class CentralIdentityService
         return DB::transaction(function () use ($user, $company, $service, $manageCompany, $peer, $restart): array {
             $company = Company::query()->lockForUpdate()->findOrFail($company->id);
             $this->membership->authorize($user->fresh(), $company, $manageCompany);
+            if (in_array($service, ManagedPilotAccess::SERVICES, true)) {
+                app(ManagedPilotAccess::class)->authorize($user->fresh(), $company, $service);
+            }
             abort_unless(Service::where('service_key', $service)->where('active', true)->exists(), 404, 'Servicio no disponible.');
             $link = $this->registry->reserve($service, $company->id, $company->subscriber_id);
             abort_unless($manageCompany || ($link->active && $link->local_company_id), 403, 'Un propietario o administrador debe vincular primero la empresa.');
@@ -81,6 +84,9 @@ final class CentralIdentityService
             }
             abort_unless((int) $company->subscriber_id === $data['central_subscriber_id'], 409);
             $this->membership->authorize($user->fresh(), $company, $expected['mode'] === 'company');
+            if (in_array($data['service'], ManagedPilotAccess::SERVICES, true)) {
+                app(ManagedPilotAccess::class)->authorize($user->fresh(), $company, $data['service']);
+            }
             $this->registry->assertAvailable($data);
             if ($review) {
                 return [...IdentityFlow::summary($data, min($claims['exp'], (int) $intent->expires_at)), 'cancel_url' => route('business.identity.cancel', $data['consent'], false)];
@@ -102,17 +108,23 @@ final class CentralIdentityService
         }, 3);
     }
 
-    public function launch(User $user, Company $company, Service $service): string
+    public function launch(User $user, Company $company, Service $service, ?int $crmLead = null): string
     {
         $key = (string) $service->service_key;
         $peer = $this->peer($key);
         $company = $company->fresh();
         $user = $user->fresh();
         $this->membership->authorize($user, $company);
+        if (in_array($key, ManagedPilotAccess::SERVICES, true)) {
+            app(ManagedPilotAccess::class)->authorize($user, $company, $key);
+        }
         abort_unless(app(ServiceAccessResolver::class)->userCanAccess($user, $company, $service->fresh()), 403, 'No tienes acceso comercial a este servicio.');
         $data = $this->registry->binding($key, $company->id, $user->id);
         abort_unless($data['central_subscriber_id'] === (int) $company->subscriber_id, 409);
         abort_unless(DB::table('business_identity_members')->where('link_id', $data['link_id'])->where('central_user_id', $user->id)->whereNotNull('ready_at')->exists(), 409, 'Finaliza la vinculación antes de abrir la aplicación.');
+        if ($key === 'crm' && $crmLead !== null) {
+            $data['crm_lead_id'] = $crmLead;
+        }
         $token = (new IdentityToken($peer['secret']))->encode($this->issuer(), $key, 'launch', $data, now()->timestamp, 60);
 
         return IdentityFlow::handoff($peer['url'], 'launch', $key, $token);
@@ -160,6 +172,9 @@ final class CentralIdentityService
         return DB::transaction(function () use ($user, $data): array {
             $company = Company::query()->lockForUpdate()->findOrFail($data['central_company_id']);
             $this->membership->authorize($user->fresh(), $company);
+            if (in_array($data['service'], ManagedPilotAccess::SERVICES, true)) {
+                app(ManagedPilotAccess::class)->authorize($user->fresh(), $company, $data['service']);
+            }
             abort_unless((int) $company->subscriber_id === $data['central_subscriber_id'], 409);
             $this->registry->markReady($data);
 

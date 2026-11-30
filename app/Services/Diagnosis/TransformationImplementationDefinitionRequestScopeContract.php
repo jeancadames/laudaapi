@@ -32,38 +32,27 @@ final class TransformationImplementationDefinitionRequestScopeContract
     public static function boundary(): array
     {
         return [
-            'definition_scope' =>
-                self::SCOPE_MODE,
+            'definition_scope' => self::SCOPE_MODE,
 
-            'request_required' =>
-                true,
+            'request_required' => true,
 
-            'phase_capability_required' =>
-                true,
+            'phase_capability_required' => true,
 
-            'capability_key_required' =>
-                true,
+            'capability_key_required' => true,
 
-            'request_status_required' =>
-                self::REQUIRED_REQUEST_STATUS,
+            'request_status_required' => self::REQUIRED_REQUEST_STATUS,
 
-            'plan_wide_definition' =>
-                false,
+            'plan_wide_definition' => false,
 
-            'auto_definition' =>
-                false,
+            'auto_definition' => false,
 
-            'activation' =>
-                false,
+            'activation' => false,
 
-            'commercial_acceptance' =>
-                false,
+            'commercial_acceptance' => false,
 
-            'execution_started' =>
-                false,
+            'execution_started' => false,
 
-            'subscription_created' =>
-                false,
+            'subscription_created' => false,
         ];
     }
 }

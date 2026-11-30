@@ -7,8 +7,7 @@ use App\Services\Diagnosis\DataTransformationBiSourceAssetProfilingDispatchServi
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiDedicatedProfilingQueueContractTest
-    extends TestCase
+final class DataTransformationBiDedicatedProfilingQueueContractTest extends TestCase
 {
     private function sourceFor(
         string $class
@@ -62,8 +61,7 @@ final class DataTransformationBiDedicatedProfilingQueueContractTest
                 "env('DATA_BI_QUEUE', 'data-bi')",
                 "'DATA_BI_QUEUE_RETRY_AFTER'",
                 '900',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

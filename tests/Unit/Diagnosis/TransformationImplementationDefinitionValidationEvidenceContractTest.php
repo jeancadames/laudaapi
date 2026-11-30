@@ -2,8 +2,9 @@
 
 use App\Services\Diagnosis\TransformationImplementationDefinitionValidationEvidence;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 it('starts with empty version-specific evidence', function () {
     expect(
@@ -65,14 +66,13 @@ it('allows pending evidence while confirmation remains false', function () {
 
 it('blocks inputs true without evidence', function () {
     expect(
-        fn () =>
-            TransformationImplementationDefinitionValidationEvidence::assertSupportsConfirmations(
-                [
-                    'inputs_validated' => true,
-                    'accesses_validated' => false,
-                ],
-                TransformationImplementationDefinitionValidationEvidence::empty()
-            )
+        fn () => TransformationImplementationDefinitionValidationEvidence::assertSupportsConfirmations(
+            [
+                'inputs_validated' => true,
+                'accesses_validated' => false,
+            ],
+            TransformationImplementationDefinitionValidationEvidence::empty()
+        )
     )->toThrow(
         ValidationException::class
     );
@@ -80,14 +80,13 @@ it('blocks inputs true without evidence', function () {
 
 it('blocks accesses true without evidence', function () {
     expect(
-        fn () =>
-            TransformationImplementationDefinitionValidationEvidence::assertSupportsConfirmations(
-                [
-                    'inputs_validated' => false,
-                    'accesses_validated' => true,
-                ],
-                TransformationImplementationDefinitionValidationEvidence::empty()
-            )
+        fn () => TransformationImplementationDefinitionValidationEvidence::assertSupportsConfirmations(
+            [
+                'inputs_validated' => false,
+                'accesses_validated' => true,
+            ],
+            TransformationImplementationDefinitionValidationEvidence::empty()
+        )
     )->toThrow(
         ValidationException::class
     );
@@ -136,20 +135,19 @@ it('accepts complete input and access evidence', function () {
 
 it('rejects fields outside the evidence schema', function () {
     expect(
-        fn () =>
-            TransformationImplementationDefinitionValidationEvidence::normalize([
-                'inputs' => [
-                    [
-                        'source_name' => 'ERP',
-                        'data_domains' => [
-                            'clientes',
-                        ],
-                        'status' => 'pending',
-                        'api_key' => 'NO-DEBE-PERSISTIRSE',
+        fn () => TransformationImplementationDefinitionValidationEvidence::normalize([
+            'inputs' => [
+                [
+                    'source_name' => 'ERP',
+                    'data_domains' => [
+                        'clientes',
                     ],
+                    'status' => 'pending',
+                    'api_key' => 'NO-DEBE-PERSISTIRSE',
                 ],
-                'accesses' => [],
-            ])
+            ],
+            'accesses' => [],
+        ])
     )->toThrow(
         ValidationException::class
     );

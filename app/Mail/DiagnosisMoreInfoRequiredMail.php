@@ -18,8 +18,7 @@ class DiagnosisMoreInfoRequiredMail extends Mailable implements ShouldQueue
         public DiagnosisAccessRequest $workflow,
         public array $missingInformation,
         public ?string $reviewNotes = null
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {
@@ -39,10 +38,8 @@ class DiagnosisMoreInfoRequiredMail extends Mailable implements ShouldQueue
                 'diagnosis_more_info_email_delivery_failed',
                 $this->workflow,
                 [
-                    'recipient' =>
-                        $this->workflow->user?->email,
-                    'assessment_id' =>
-                        $this->workflow->diagnosis_assessment_id,
+                    'recipient' => $this->workflow->user?->email,
+                    'assessment_id' => $this->workflow->diagnosis_assessment_id,
                     'error' => $exception->getMessage(),
                 ]
             );

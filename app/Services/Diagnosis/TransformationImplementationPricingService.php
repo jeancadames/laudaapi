@@ -12,8 +12,7 @@ class TransformationImplementationPricingService
 
     public function __construct(
         private readonly TransformationImplementationModalityCatalog $catalog
-    ) {
-    }
+    ) {}
 
     public function upsertEstimate(
         TransformationImplementationPhase $phase,
@@ -22,22 +21,21 @@ class TransformationImplementationPricingService
     ): TransformationImplementationPhaseEstimate {
         $phase->loadMissing('plan');
 
-        if (!$phase->plan) {
+        if (! $phase->plan) {
             throw ValidationException::withMessages([
                 'phase' => 'La fase no pertenece a un Plan de Implementación válido.',
             ]);
         }
 
-        if (!in_array($phase->plan->status, ['draft', 'presented'], true)) {
+        if (! in_array($phase->plan->status, ['draft', 'presented'], true)) {
             throw ValidationException::withMessages([
-                'estimate' =>
-                    'Precio y tiempo solo pueden modificarse antes de aceptar el Plan de Implementación.',
+                'estimate' => 'Precio y tiempo solo pueden modificarse antes de aceptar el Plan de Implementación.',
             ]);
         }
 
         $modality = trim((string) ($data['modality'] ?? ''));
 
-        if (!$this->catalog->exists($modality)) {
+        if (! $this->catalog->exists($modality)) {
             throw ValidationException::withMessages([
                 'modality' => 'La modalidad de la estimación no es válida.',
             ]);
@@ -45,7 +43,7 @@ class TransformationImplementationPricingService
 
         $price = $data['price_amount'] ?? null;
 
-        if (!is_numeric($price) || (float) $price < 0) {
+        if (! is_numeric($price) || (float) $price < 0) {
             throw ValidationException::withMessages([
                 'price_amount' => 'El precio debe ser un monto mayor o igual a cero.',
             ]);
@@ -53,7 +51,7 @@ class TransformationImplementationPricingService
 
         $currency = strtoupper(trim((string) ($data['currency'] ?? 'DOP')));
 
-        if (!preg_match('/^[A-Z]{3}$/', $currency)) {
+        if (! preg_match('/^[A-Z]{3}$/', $currency)) {
             throw ValidationException::withMessages([
                 'currency' => 'La moneda debe utilizar un código ISO de tres letras.',
             ]);
@@ -68,7 +66,7 @@ class TransformationImplementationPricingService
             ]);
         }
 
-        if (!in_array($durationUnit, self::DURATION_UNITS, true)) {
+        if (! in_array($durationUnit, self::DURATION_UNITS, true)) {
             throw ValidationException::withMessages([
                 'estimated_duration_unit' => 'La unidad de tiempo estimado no es válida.',
             ]);
@@ -104,7 +102,7 @@ class TransformationImplementationPricingService
 
         $selected = $phase->plan?->selected_modality;
 
-        if (!$selected) {
+        if (! $selected) {
             return null;
         }
 
@@ -127,7 +125,7 @@ class TransformationImplementationPricingService
         foreach ($phases as $phase) {
             $estimate = $this->forSelectedModality($phase);
 
-            if (!$estimate) {
+            if (! $estimate) {
                 continue;
             }
 

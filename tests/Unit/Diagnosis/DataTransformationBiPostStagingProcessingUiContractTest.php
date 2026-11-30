@@ -114,7 +114,7 @@ test(
                 'function canNormalizeStandardIntake()'
             )
             ->toContain(
-                "(processing.blocking_issue_count ?? 0) === 0"
+                '(processing.blocking_issue_count ?? 0) === 0'
             )
             ->toContain(
                 '!canNormalizeStandardIntake()'

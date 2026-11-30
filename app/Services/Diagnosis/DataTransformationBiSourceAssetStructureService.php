@@ -67,14 +67,11 @@ final class DataTransformationBiSourceAssetStructureService
             ! in_array(
                 $format,
                 [
-                    DataTransformationBiSourceAsset
-                        ::STRUCTURE_FORMAT_FIELD_TYPE_LIST,
+                    DataTransformationBiSourceAsset::STRUCTURE_FORMAT_FIELD_TYPE_LIST,
 
-                    DataTransformationBiSourceAsset
-                        ::STRUCTURE_FORMAT_SQL_SERVER_DDL,
+                    DataTransformationBiSourceAsset::STRUCTURE_FORMAT_SQL_SERVER_DDL,
 
-                    DataTransformationBiSourceAsset
-                        ::STRUCTURE_FORMAT_OTHER,
+                    DataTransformationBiSourceAsset::STRUCTURE_FORMAT_OTHER,
                 ],
                 true
             )
@@ -140,48 +137,34 @@ final class DataTransformationBiSourceAssetStructureService
                 );
 
                 $asset->forceFill([
-                    'structure_format' =>
-                        $format,
+                    'structure_format' => $format,
 
-                    'structure_text' =>
-                        $text,
+                    'structure_text' => $text,
 
-                    'structure_status' =>
-                        DataTransformationBiSourceAsset
-                            ::STRUCTURE_PROVIDED,
+                    'structure_status' => DataTransformationBiSourceAsset::STRUCTURE_PROVIDED,
 
                     'structure_snapshot' => [
-                        'format' =>
-                            $format,
+                        'format' => $format,
 
-                        'character_count' =>
-                            mb_strlen(
-                                $text
-                            ),
+                        'character_count' => mb_strlen(
+                            $text
+                        ),
 
-                        'line_count' =>
-                            $lineCount + 1,
+                        'line_count' => $lineCount + 1,
                     ],
 
-                    'structure_analyzed_at' =>
-                        null,
+                    'structure_analyzed_at' => null,
 
-                    'status' =>
-                        (string) $asset->status
-                            === DataTransformationBiSourceAsset
-                                ::STATUS_DRAFT
-                            ? DataTransformationBiSourceAsset
-                                ::STATUS_ACTIVE
+                    'status' => (string) $asset->status
+                            === DataTransformationBiSourceAsset::STATUS_DRAFT
+                            ? DataTransformationBiSourceAsset::STATUS_ACTIVE
                             : $asset->status,
 
-                    'failure_code' =>
-                        null,
+                    'failure_code' => null,
 
-                    'failure_message' =>
-                        null,
+                    'failure_message' => null,
 
-                    'updated_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'updated_by_user_id' => (int) $actor->getKey(),
                 ]);
 
                 $asset->save();
@@ -267,11 +250,9 @@ final class DataTransformationBiSourceAssetStructureService
             ! in_array(
                 (string) $session->status,
                 [
-                    DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                    DataTransformationBiIntakeSession
-                        ::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_READY,
                 ],
                 true
             )
@@ -307,8 +288,7 @@ final class DataTransformationBiSourceAssetStructureService
         if (
             $asset->archived_at !== null
             || (string) $asset->status
-                === DataTransformationBiSourceAsset
-                    ::STATUS_ARCHIVED
+                === DataTransformationBiSourceAsset::STATUS_ARCHIVED
         ) {
             throw ValidationException::withMessages([
                 'source_asset' => [

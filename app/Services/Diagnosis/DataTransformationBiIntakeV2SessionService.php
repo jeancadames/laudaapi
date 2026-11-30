@@ -7,7 +7,6 @@ use App\Models\DataTransformationBiIntakeSession;
 use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationRequest;
 use App\Models\User;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -75,8 +74,7 @@ final class DataTransformationBiIntakeV2SessionService
                 );
 
                 $schemaVersion =
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION;
+                    DataTransformationBiStandardIntakeSchema::VERSION;
 
                 $existing =
                     DataTransformationBiIntakeSession::query()
@@ -95,17 +93,13 @@ final class DataTransformationBiIntakeV2SessionService
                         ->whereIn(
                             'status',
                             [
-                                DataTransformationBiIntakeSession
-                                    ::STATUS_DRAFT,
+                                DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                                DataTransformationBiIntakeSession
-                                    ::STATUS_READY,
+                                DataTransformationBiIntakeSession::STATUS_READY,
 
-                                DataTransformationBiIntakeSession
-                                    ::STATUS_SUBMITTED_FOR_EVALUATION,
+                                DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION,
 
-                                DataTransformationBiIntakeSession
-                                    ::STATUS_FINALIZING,
+                                DataTransformationBiIntakeSession::STATUS_FINALIZING,
                             ]
                         )
                         ->orderByDesc('id')
@@ -115,8 +109,7 @@ final class DataTransformationBiIntakeV2SessionService
                 if (
                     $existing !== null
                     && $existing->status
-                        === DataTransformationBiIntakeSession
-                            ::STATUS_FINALIZING
+                        === DataTransformationBiIntakeSession::STATUS_FINALIZING
                 ) {
                     throw ValidationException::withMessages([
                         'intake_session' => [
@@ -129,8 +122,7 @@ final class DataTransformationBiIntakeV2SessionService
                 if (
                     $existing !== null
                     && (string) $existing->status
-                        === DataTransformationBiIntakeSession
-                            ::STATUS_SUBMITTED_FOR_EVALUATION
+                        === DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION
                 ) {
                     /*
                      * A submitted source delivery is frozen.
@@ -164,54 +156,37 @@ final class DataTransformationBiIntakeV2SessionService
                 $session =
                     DataTransformationBiIntakeSession::query()
                         ->create([
-                            'company_id' =>
-                                (int) $lockedRequest->company_id,
+                            'company_id' => (int) $lockedRequest->company_id,
 
-                            'transformation_implementation_request_id' =>
-                                (int) $lockedRequest->getKey(),
+                            'transformation_implementation_request_id' => (int) $lockedRequest->getKey(),
 
-                            'transformation_implementation_definition_id' =>
-                                $definition?->getKey(),
+                            'transformation_implementation_definition_id' => $definition?->getKey(),
 
-                            'definition_version' =>
-                                $definition?->version,
+                            'definition_version' => $definition?->version,
 
-                            'schema_version' =>
-                                $schemaVersion,
+                            'schema_version' => $schemaVersion,
 
-                            'status' =>
-                                DataTransformationBiIntakeSession
-                                    ::STATUS_DRAFT,
+                            'status' => DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                            'created_by_user_id' =>
-                                (int) $actor->getKey(),
+                            'created_by_user_id' => (int) $actor->getKey(),
 
-                            'resulting_intake_batch_id' =>
-                                null,
+                            'resulting_intake_batch_id' => null,
 
-                            'resolved_manifest_sha256' =>
-                                null,
+                            'resolved_manifest_sha256' => null,
 
-                            'relational_validation_snapshot' =>
-                                null,
+                            'relational_validation_snapshot' => null,
 
-                            'failure_code' =>
-                                null,
+                            'failure_code' => null,
 
-                            'failure_message' =>
-                                null,
+                            'failure_message' => null,
 
-                            'started_at' =>
-                                now(),
+                            'started_at' => now(),
 
-                            'ready_at' =>
-                                null,
+                            'ready_at' => null,
 
-                            'finalized_at' =>
-                                null,
+                            'finalized_at' => null,
 
-                            'cancelled_at' =>
-                                null,
+                            'cancelled_at' => null,
                         ]);
 
                 $this->ensureCanonicalSlots(
@@ -232,71 +207,49 @@ final class DataTransformationBiIntakeV2SessionService
         User $actor
     ): void {
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             DataTransformationBiIntakeDomainDelivery::query()
                 ->firstOrCreate(
                     [
-                        'data_transformation_bi_intake_session_id' =>
-                            (int) $session->getKey(),
+                        'data_transformation_bi_intake_session_id' => (int) $session->getKey(),
 
-                        'domain_key' =>
-                            $domain,
+                        'domain_key' => $domain,
                     ],
                     [
-                        'company_id' =>
-                            (int) $session->company_id,
+                        'company_id' => (int) $session->company_id,
 
-                        'delivery_mode' =>
-                            null,
+                        'delivery_mode' => null,
 
-                        'status' =>
-                            DataTransformationBiIntakeDomainDelivery
-                                ::STATUS_PENDING,
+                        'status' => DataTransformationBiIntakeDomainDelivery::STATUS_PENDING,
 
-                        'source_disk' =>
-                            null,
+                        'source_disk' => null,
 
-                        'source_path' =>
-                            null,
+                        'source_path' => null,
 
-                        'original_filename' =>
-                            null,
+                        'original_filename' => null,
 
-                        'source_format' =>
-                            null,
+                        'source_format' => null,
 
-                        'source_mime_type' =>
-                            null,
+                        'source_mime_type' => null,
 
-                        'source_size_bytes' =>
-                            null,
+                        'source_size_bytes' => null,
 
-                        'source_sha256' =>
-                            null,
+                        'source_sha256' => null,
 
-                        'validation_snapshot' =>
-                            null,
+                        'validation_snapshot' => null,
 
-                        'source_row_count' =>
-                            0,
+                        'source_row_count' => 0,
 
-                        'accepted_row_count' =>
-                            0,
+                        'accepted_row_count' => 0,
 
-                        'carry_forward_processing_run_id' =>
-                            null,
+                        'carry_forward_processing_run_id' => null,
 
-                        'carry_forward_intake_batch_id' =>
-                            null,
+                        'carry_forward_intake_batch_id' => null,
 
-                        'created_by_user_id' =>
-                            (int) $actor->getKey(),
+                        'created_by_user_id' => (int) $actor->getKey(),
 
-                        'validated_at' =>
-                            null,
+                        'validated_at' => null,
                     ]
                 );
         }
@@ -313,8 +266,7 @@ final class DataTransformationBiIntakeV2SessionService
                 ->all();
 
         $expectedDomains =
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys();
+            DataTransformationBiStandardIntakeSchema::domainKeys();
 
         sort(
             $actualDomains
@@ -374,31 +326,24 @@ final class DataTransformationBiIntakeV2SessionService
         bool $reused
     ): array {
         return [
-            'reused' =>
-                $reused,
+            'reused' => $reused,
 
-            'session_id' =>
-                (int) $session->getKey(),
+            'session_id' => (int) $session->getKey(),
 
-            'company_id' =>
-                (int) $session->company_id,
+            'company_id' => (int) $session->company_id,
 
-            'implementation_request_id' =>
-                (int) $session
-                    ->transformation_implementation_request_id,
+            'implementation_request_id' => (int) $session
+                ->transformation_implementation_request_id,
 
-            'schema_version' =>
-                (int) $session->schema_version,
+            'schema_version' => (int) $session->schema_version,
 
-            'status' =>
-                (string) $session->status,
+            'status' => (string) $session->status,
 
             /*
              * Diagnosis source delivery is source-native and dynamic.
              * Canonical domains belong to the later implementation phase.
              */
-            'domains' =>
-                [],
+            'domains' => [],
         ];
     }
 
@@ -420,9 +365,7 @@ final class DataTransformationBiIntakeV2SessionService
         $domains = [];
 
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             $delivery =
                 $deliveries->get(
@@ -439,59 +382,43 @@ final class DataTransformationBiIntakeV2SessionService
             }
 
             $domains[$domain] = [
-                'delivery_id' =>
-                    (int) $delivery->getKey(),
+                'delivery_id' => (int) $delivery->getKey(),
 
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'delivery_mode' =>
-                    $delivery->delivery_mode,
+                'delivery_mode' => $delivery->delivery_mode,
 
-                'status' =>
-                    (string) $delivery->status,
+                'status' => (string) $delivery->status,
 
-                'format' =>
-                    $delivery->source_format,
+                'format' => $delivery->source_format,
 
-                'original_filename' =>
-                    $delivery->original_filename,
+                'original_filename' => $delivery->original_filename,
 
-                'source_row_count' =>
-                    (int) $delivery->source_row_count,
+                'source_row_count' => (int) $delivery->source_row_count,
 
-                'accepted_row_count' =>
-                    (int) $delivery->accepted_row_count,
+                'accepted_row_count' => (int) $delivery->accepted_row_count,
 
-                'validated_at' =>
-                    $delivery->validated_at
+                'validated_at' => $delivery->validated_at
                         ? $delivery->validated_at->toISOString()
                         : null,
             ];
         }
 
         return [
-            'reused' =>
-                $reused,
+            'reused' => $reused,
 
-            'session_id' =>
-                (int) $session->getKey(),
+            'session_id' => (int) $session->getKey(),
 
-            'company_id' =>
-                (int) $session->company_id,
+            'company_id' => (int) $session->company_id,
 
-            'implementation_request_id' =>
-                (int) $session
-                    ->transformation_implementation_request_id,
+            'implementation_request_id' => (int) $session
+                ->transformation_implementation_request_id,
 
-            'schema_version' =>
-                (int) $session->schema_version,
+            'schema_version' => (int) $session->schema_version,
 
-            'status' =>
-                (string) $session->status,
+            'status' => (string) $session->status,
 
-            'domains' =>
-                $domains,
+            'domains' => $domains,
         ];
     }
 

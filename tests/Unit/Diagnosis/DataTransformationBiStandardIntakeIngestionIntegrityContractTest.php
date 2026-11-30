@@ -224,8 +224,7 @@ test(
                 'source_disk',
                 'source_path',
                 'SOURCE_DISK',
-            ]
-            as $token
+            ] as $token
         ) {
             expect($method)
                 ->toContain(

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
 
 class DgiiCertificate extends Model
 {
@@ -14,11 +14,11 @@ class DgiiCertificate extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'is_default'      => 'boolean',
+        'is_default' => 'boolean',
         'has_private_key' => 'boolean',
-        'password_ok'     => 'boolean',
-        'valid_from'      => 'datetime',
-        'valid_to'        => 'datetime',
+        'password_ok' => 'boolean',
+        'valid_from' => 'datetime',
+        'valid_to' => 'datetime',
     ];
 
     /**
@@ -80,7 +80,9 @@ class DgiiCertificate extends Model
         $attrs = $this->getAttributes();
         $unknown = array_diff(array_keys($attrs), $allowed);
 
-        if (!$unknown) return;
+        if (! $unknown) {
+            return;
+        }
 
         $meta = (array) ($this->meta ?? []);
 
@@ -102,26 +104,35 @@ class DgiiCertificate extends Model
     {
         return Attribute::make(
             get: function ($value) {
-                if ($value === null) return [];
+                if ($value === null) {
+                    return [];
+                }
 
-                if (is_array($value)) return $value;
+                if (is_array($value)) {
+                    return $value;
+                }
 
                 if (is_string($value) && trim($value) !== '') {
                     $decoded = json_decode($value, true);
+
                     return is_array($decoded) ? $decoded : [];
                 }
 
                 return [];
             },
             set: function ($value) {
-                if ($value === null) return null;
+                if ($value === null) {
+                    return null;
+                }
 
                 if (is_string($value) && trim($value) !== '') {
                     $decoded = json_decode($value, true);
                     $value = is_array($decoded) ? $decoded : [];
                 }
 
-                if (!is_array($value)) $value = [];
+                if (! is_array($value)) {
+                    $value = [];
+                }
 
                 // 👇 Fuerza persistencia consistente (evita mezcla array/string)
                 return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

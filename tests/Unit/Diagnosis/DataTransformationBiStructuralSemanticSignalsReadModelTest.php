@@ -5,16 +5,14 @@ namespace Tests\Unit\Diagnosis;
 use App\Services\Diagnosis\DataTransformationBiStructuralSemanticSignalsReadModel;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiStructuralSemanticSignalsReadModelTest
-    extends TestCase
+final class DataTransformationBiStructuralSemanticSignalsReadModelTest extends TestCase
 {
     public function test_missing_profile_is_safe_and_unavailable(): void
     {
         $result =
-            DataTransformationBiStructuralSemanticSignalsReadModel
-                ::fromSnapshot(
-                    null
-                );
+            DataTransformationBiStructuralSemanticSignalsReadModel::fromSnapshot(
+                null
+            );
 
         self::assertFalse(
             $result['available']
@@ -39,13 +37,10 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
     public function test_column_headers_generate_explainable_structural_signals(): void
     {
         $result =
-            DataTransformationBiStructuralSemanticSignalsReadModel
-                ::fromSnapshot([
+            DataTransformationBiStructuralSemanticSignalsReadModel::fromSnapshot([
                     'version' => 1,
-                    'kind' =>
-                        'source_asset_value_profile',
-                    'format' =>
-                        'xlsx',
+                    'kind' => 'source_asset_value_profile',
+                    'format' => 'xlsx',
 
                     'sheets' => [
                         [
@@ -55,17 +50,13 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
                                 [
                                     'key' => 'col_1',
                                     'index' => 0,
-                                    'header' =>
-                                        'CodigoCliente',
+                                    'header' => 'CodigoCliente',
 
-                                    'profiled_value_count' =>
-                                        100,
+                                    'profiled_value_count' => 100,
 
-                                    'non_empty_count' =>
-                                        100,
+                                    'non_empty_count' => 100,
 
-                                    'empty_count' =>
-                                        0,
+                                    'empty_count' => 0,
 
                                     'primitive_types' => [
                                         'integer' => 0,
@@ -78,17 +69,13 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
                                 [
                                     'key' => 'col_2',
                                     'index' => 1,
-                                    'header' =>
-                                        'fecha_nacimiento',
+                                    'header' => 'fecha_nacimiento',
 
-                                    'profiled_value_count' =>
-                                        100,
+                                    'profiled_value_count' => 100,
 
-                                    'non_empty_count' =>
-                                        95,
+                                    'non_empty_count' => 95,
 
-                                    'empty_count' =>
-                                        5,
+                                    'empty_count' => 5,
 
                                     'primitive_types' => [
                                         'integer' => 0,
@@ -101,17 +88,13 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
                                 [
                                     'key' => 'col_3',
                                     'index' => 2,
-                                    'header' =>
-                                        'Ciudad',
+                                    'header' => 'Ciudad',
 
-                                    'profiled_value_count' =>
-                                        100,
+                                    'profiled_value_count' => 100,
 
-                                    'non_empty_count' =>
-                                        80,
+                                    'non_empty_count' => 80,
 
-                                    'empty_count' =>
-                                        20,
+                                    'empty_count' => 20,
 
                                     'primitive_types' => [
                                         'integer' => 0,
@@ -124,17 +107,13 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
                                 [
                                     'key' => 'col_4',
                                     'index' => 3,
-                                    'header' =>
-                                        'Correo Electronico',
+                                    'header' => 'Correo Electronico',
 
-                                    'profiled_value_count' =>
-                                        100,
+                                    'profiled_value_count' => 100,
 
-                                    'non_empty_count' =>
-                                        90,
+                                    'non_empty_count' => 90,
 
-                                    'empty_count' =>
-                                        10,
+                                    'empty_count' => 10,
 
                                     'primitive_types' => [
                                         'integer' => 0,
@@ -211,10 +190,8 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
     public function test_financial_quantity_and_product_signals_are_structural_only(): void
     {
         $result =
-            DataTransformationBiStructuralSemanticSignalsReadModel
-                ::fromSnapshot([
-                    'kind' =>
-                        'source_asset_value_profile',
+            DataTransformationBiStructuralSemanticSignalsReadModel::fromSnapshot([
+                    'kind' => 'source_asset_value_profile',
 
                     'sheets' => [
                         [
@@ -295,10 +272,8 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
     public function test_matching_uses_token_boundaries_not_arbitrary_substrings(): void
     {
         $result =
-            DataTransformationBiStructuralSemanticSignalsReadModel
-                ::fromSnapshot([
-                    'kind' =>
-                        'source_asset_value_profile',
+            DataTransformationBiStructuralSemanticSignalsReadModel::fromSnapshot([
+                    'kind' => 'source_asset_value_profile',
 
                     'sheets' => [
                         [
@@ -311,17 +286,13 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
                                      * become a temporal signal.
                                      */
                                     'key' => 'candidate',
-                                    'header' =>
-                                        'candidate',
+                                    'header' => 'candidate',
 
-                                    'profiled_value_count' =>
-                                        5,
+                                    'profiled_value_count' => 5,
 
-                                    'non_empty_count' =>
-                                        5,
+                                    'non_empty_count' => 5,
 
-                                    'empty_count' =>
-                                        0,
+                                    'empty_count' => 0,
 
                                     'primitive_types' => [
                                         'text' => 5,
@@ -346,10 +317,8 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
     public function test_raw_values_and_samples_are_never_projected(): void
     {
         $result =
-            DataTransformationBiStructuralSemanticSignalsReadModel
-                ::fromSnapshot([
-                    'kind' =>
-                        'source_asset_value_profile',
+            DataTransformationBiStructuralSemanticSignalsReadModel::fromSnapshot([
+                    'kind' => 'source_asset_value_profile',
 
                     'sheets' => [
                         [
@@ -369,8 +338,7 @@ final class DataTransformationBiStructuralSemanticSignalsReadModelTest
                                      * Deliberately injected unsafe keys.
                                      * The read model must ignore them.
                                      */
-                                    'sample' =>
-                                        'persona@example.com',
+                                    'sample' => 'persona@example.com',
 
                                     'values' => [
                                         'persona@example.com',

@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class ExpireTrials extends Command
 {
     protected $signature = 'billing:expire-trials';
+
     protected $description = 'Marca como expired las suscripciones trialing cuyo trial_ends_at ya venció';
 
     public function handle(): int
@@ -42,6 +43,7 @@ class ExpireTrials extends Command
         }
 
         $this->info("Expired trials: {$count}");
+
         return self::SUCCESS;
     }
 }

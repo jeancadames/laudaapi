@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantReadOnlySourceNavigationContractTest
-    extends TestCase
+final class DataTransformationBiTenantReadOnlySourceNavigationContractTest extends TestCase
 {
     private string $source;
 
@@ -134,9 +133,9 @@ final class DataTransformationBiTenantReadOnlySourceNavigationContractTest
 
         foreach ([
             '!canManage',
-            "activeSourceTab.value",
+            'activeSourceTab.value',
             "=== 'extraction'",
-            "goToSourceStep(",
+            'goToSourceStep(',
             "'information'",
             'immediate: true',
         ] as $token) {

@@ -2,18 +2,19 @@
 
 namespace Tests\Unit\Diagnosis;
 
-use App\Models\DataTransformationBiSourceAsset;
 use App\Models\DataTransformationBiSourceAssetFile;
 use App\Services\Diagnosis\DataTransformationBiSourceAssetDataUploadService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiSourceAssetDataArtifactContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetDataArtifactContractTest extends TestCase
 {
     private string $migration;
+
     private string $model;
+
     private string $assetModel;
+
     private string $service;
 
     protected function setUp(): void
@@ -66,7 +67,7 @@ final class DataTransformationBiSourceAssetDataArtifactContractTest
         );
 
         self::assertStringContainsString(
-            "public function dataFile(): HasOne",
+            'public function dataFile(): HasOne',
             $this->assetModel
         );
     }
@@ -79,7 +80,7 @@ final class DataTransformationBiSourceAssetDataArtifactContractTest
         );
 
         self::assertStringContainsString(
-            "->unique(",
+            '->unique(',
             $this->migration
         );
     }
@@ -97,8 +98,7 @@ final class DataTransformationBiSourceAssetDataArtifactContractTest
                 "'reader_configuration'",
                 "'source_structure_snapshot'",
                 "'source_row_count'",
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,
@@ -197,8 +197,7 @@ final class DataTransformationBiSourceAssetDataArtifactContractTest
                 'sqlsrv_connect',
                 'odbc_connect',
                 'raw_rows',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

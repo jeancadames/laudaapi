@@ -47,13 +47,13 @@ test(
 
         expect($source)
             ->toContain(
-                "selectRaw("
+                'selectRaw('
             )
             ->toContain(
                 "'domain_key, COUNT(*) AS aggregate_count'"
             )
             ->toContain(
-                "->groupBy("
+                '->groupBy('
             )
             ->toContain(
                 "'data_transformation_bi_processing_run_id'"

@@ -26,7 +26,7 @@ class IcsFeedController extends Controller
         $now = CarbonImmutable::now($tz);
 
         $from = $now->subDays(30)->toDateString();
-        $to   = $now->addDays(365)->toDateString();
+        $to = $now->addDays(365)->toDateString();
 
         $items = DB::table('obligation_instances as oi')
             ->join('tenant_obligations as to', 'to.id', '=', 'oi.tenant_obligation_id')
@@ -64,7 +64,7 @@ class IcsFeedController extends Controller
         $lines[] = 'PRODID:-//LaudaAPI//Compliance Calendar//ES';
         $lines[] = 'CALSCALE:GREGORIAN';
         $lines[] = 'METHOD:PUBLISH';
-        $lines[] = 'X-WR-CALNAME:' . $this->escape($calName);
+        $lines[] = 'X-WR-CALNAME:'.$this->escape($calName);
 
         $appUrl = config('app.url');
 
@@ -73,22 +73,22 @@ class IcsFeedController extends Controller
             $dtStart = $due->format('Ymd');
             $dtEnd = $due->addDay()->format('Ymd'); // DTEND exclusivo
 
-            $uid = "laudaapi-oi-{$it->id}@" . parse_url($appUrl, PHP_URL_HOST);
+            $uid = "laudaapi-oi-{$it->id}@".parse_url($appUrl, PHP_URL_HOST);
 
             $summary = "[{$it->authority_code}] {$it->template_code} - vence ({$it->period_key})";
             $desc = "{$it->authority_name}\n{$it->template_name}\nPeriodo: {$it->period_key}\nEstado: {$it->status}";
 
             $lines[] = 'BEGIN:VEVENT';
-            $lines[] = 'UID:' . $this->escape($uid);
-            $lines[] = 'DTSTAMP:' . gmdate('Ymd\THis\Z');
-            $lines[] = 'DTSTART;VALUE=DATE:' . $dtStart;
-            $lines[] = 'DTEND;VALUE=DATE:' . $dtEnd;
-            $lines[] = 'SUMMARY:' . $this->escape($summary);
-            $lines[] = 'DESCRIPTION:' . $this->escape($desc);
+            $lines[] = 'UID:'.$this->escape($uid);
+            $lines[] = 'DTSTAMP:'.gmdate('Ymd\THis\Z');
+            $lines[] = 'DTSTART;VALUE=DATE:'.$dtStart;
+            $lines[] = 'DTEND;VALUE=DATE:'.$dtEnd;
+            $lines[] = 'SUMMARY:'.$this->escape($summary);
+            $lines[] = 'DESCRIPTION:'.$this->escape($desc);
 
             if ($appUrl) {
                 // si luego tienes una página de detalle, cámbialo a esa ruta
-                $lines[] = 'URL:' . $this->escape(rtrim($appUrl, '/'));
+                $lines[] = 'URL:'.$this->escape(rtrim($appUrl, '/'));
             }
 
             $lines[] = 'END:VEVENT';
@@ -96,17 +96,18 @@ class IcsFeedController extends Controller
 
         $lines[] = 'END:VCALENDAR';
 
-        return implode("\r\n", $lines) . "\r\n";
+        return implode("\r\n", $lines)."\r\n";
     }
 
     private function escape(string $v): string
     {
         // ICS escaping básico
-        $v = str_replace("\\", "\\\\", $v);
+        $v = str_replace('\\', '\\\\', $v);
         $v = str_replace("\r\n", "\n", $v);
-        $v = str_replace("\n", "\\n", $v);
-        $v = str_replace(",", "\\,", $v);
-        $v = str_replace(";", "\\;", $v);
+        $v = str_replace("\n", '\\n', $v);
+        $v = str_replace(',', '\\,', $v);
+        $v = str_replace(';', '\\;', $v);
+
         return $v;
     }
 }

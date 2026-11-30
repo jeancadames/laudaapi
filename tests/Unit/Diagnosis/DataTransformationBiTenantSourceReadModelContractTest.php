@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourceReadModelContractTest
-    extends TestCase
+final class DataTransformationBiTenantSourceReadModelContractTest extends TestCase
 {
     private string $controller;
 
@@ -67,8 +66,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 '$preparationStatus',
                 '$intakeState',
                 '$sourceReadiness',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -87,7 +85,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
         self::assertStringContainsString(
             "\$sourceWorkspaceState[\n"
             ."                        'source_assets'\n"
-            ."                    ]",
+            .'                    ]',
             $this->controller
         );
 
@@ -113,8 +111,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 "'capability_key'",
                 "'data_transformation_bi'",
                 '->first()',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -127,8 +124,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 "\$request->input('company_id'",
                 "\$request->input('implementation_request_id'",
                 "\$request->input('request_id'",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -153,8 +149,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 "'accesses_validated'",
                 "'source_count'",
                 "'complete_source_count'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -164,7 +159,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
 
         self::assertStringNotContainsString(
             "'source_workspace' =>\n"
-            ."                    \$sourceWorkspaceState",
+            .'                    $sourceWorkspaceState',
             $this->controller
         );
     }
@@ -187,8 +182,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 "\$request->boolean('accesses_validated'",
                 "\$request->input('inputs_validated'",
                 "\$request->input('accesses_validated'",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -209,8 +203,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 "'data_transformation_bi_intake_session_id'",
                 "'company_id'",
                 "'archived_at'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -245,8 +238,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 'password',
                 'connection_string',
                 'access_token',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -272,8 +264,7 @@ final class DataTransformationBiTenantSourceReadModelContractTest
                 'FORMAT_XLSX',
                 'whereNull(',
                 "'archived_at'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

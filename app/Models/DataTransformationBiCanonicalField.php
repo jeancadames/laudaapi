@@ -8,13 +8,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DataTransformationBiCanonicalField extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_ARCHIVED = 'archived';
 
     public const TYPE_TEXT = 'text';
+
     public const TYPE_INTEGER = 'integer';
+
     public const TYPE_DECIMAL = 'decimal';
+
     public const TYPE_BOOLEAN = 'boolean';
+
     public const TYPE_DATE = 'date';
+
     public const TYPE_DATETIME = 'datetime';
 
     protected $table =

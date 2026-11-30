@@ -5,7 +5,7 @@ it('presents implementation request administrative detail without internal stage
 
     $page = file_get_contents(
         $projectRoot
-        . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue'
+        .'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue'
     );
 
     expect($page)

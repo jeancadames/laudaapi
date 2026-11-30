@@ -20,10 +20,9 @@ final class DataTransformationBiMappingProjector
      * transform remains deliberately blocked until a controlled,
      * versioned transformation catalog exists.
      *
-     * @param array<string,mixed> $sourceValues
-     * @param array<int,array<string,mixed>> $canonicalFields
-     * @param array<int,array<string,mixed>> $fieldMappings
-     *
+     * @param  array<string,mixed>  $sourceValues
+     * @param  array<int,array<string,mixed>>  $canonicalFields
+     * @param  array<int,array<string,mixed>>  $fieldMappings
      * @return array{
      *     payload:array<string,mixed>,
      *     projection_meta:array{
@@ -59,8 +58,7 @@ final class DataTransformationBiMappingProjector
         ];
 
         foreach (
-            $canonicalByKey
-            as $fieldKey => $canonicalField
+            $canonicalByKey as $fieldKey => $canonicalField
         ) {
             if (
                 ! array_key_exists(
@@ -86,35 +84,24 @@ final class DataTransformationBiMappingProjector
 
             $rawValue =
                 match ($mappingType) {
-                    DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_DIRECT =>
-                            $this->directValue(
-                                $sourceValues,
-                                $mapping,
-                                $fieldKey
-                            ),
+                    DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT => $this->directValue(
+                        $sourceValues,
+                        $mapping,
+                        $fieldKey
+                    ),
 
-                    DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_DEFAULT =>
-                            $mapping['default_value']
+                    DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT => $mapping['default_value']
                             ?? null,
 
-                    DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_UNMAPPED =>
-                            null,
+                    DataTransformationBiSourceAssetFieldMapping::TYPE_UNMAPPED => null,
 
-                    DataTransformationBiSourceAssetFieldMapping
-                        ::TYPE_TRANSFORM =>
-                            throw ValidationException
-                                ::withMessages([
+                    DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM => throw ValidationException::withMessages([
                                     'mapping' => [
                                         "El campo {$fieldKey} usa una transformación todavía no ejecutable.",
                                     ],
                                 ]),
 
-                    default =>
-                        throw ValidationException
-                            ::withMessages([
+                    default => throw ValidationException::withMessages([
                                 'mapping' => [
                                     "Tipo de mapeo no soportado para {$fieldKey}.",
                                 ],
@@ -135,23 +122,16 @@ final class DataTransformationBiMappingProjector
                 $value;
 
             match ($mappingType) {
-                DataTransformationBiSourceAssetFieldMapping
-                    ::TYPE_DIRECT =>
-                        $meta['mapped_fields'][] =
+                DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT => $meta['mapped_fields'][] =
                             $fieldKey,
 
-                DataTransformationBiSourceAssetFieldMapping
-                    ::TYPE_DEFAULT =>
-                        $meta['defaulted_fields'][] =
+                DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT => $meta['defaulted_fields'][] =
                             $fieldKey,
 
-                DataTransformationBiSourceAssetFieldMapping
-                    ::TYPE_UNMAPPED =>
-                        $meta['unmapped_fields'][] =
+                DataTransformationBiSourceAssetFieldMapping::TYPE_UNMAPPED => $meta['unmapped_fields'][] =
                             $fieldKey,
 
-                default =>
-                    null,
+                default => null,
             };
 
             if ($value === null) {
@@ -161,17 +141,14 @@ final class DataTransformationBiMappingProjector
         }
 
         return [
-            'payload' =>
-                $payload,
+            'payload' => $payload,
 
-            'projection_meta' =>
-                $meta,
+            'projection_meta' => $meta,
         ];
     }
 
     /**
-     * @param array<int,array<string,mixed>> $fields
-     *
+     * @param  array<int,array<string,mixed>>  $fields
      * @return array<string,array<string,mixed>>
      */
     private function canonicalFieldsByKey(
@@ -212,8 +189,7 @@ final class DataTransformationBiMappingProjector
     }
 
     /**
-     * @param array<int,array<string,mixed>> $mappings
-     *
+     * @param  array<int,array<string,mixed>>  $mappings
      * @return array<string,array<string,mixed>>
      */
     private function mappingsByCanonicalField(
@@ -254,8 +230,8 @@ final class DataTransformationBiMappingProjector
     }
 
     /**
-     * @param array<string,mixed> $sourceValues
-     * @param array<string,mixed> $mapping
+     * @param  array<string,mixed>  $sourceValues
+     * @param  array<string,mixed>  $mapping
      */
     private function directValue(
         array $sourceValues,
@@ -312,48 +288,41 @@ final class DataTransformationBiMappingProjector
         }
 
         return match ($type) {
-            DataTransformationBiCanonicalField::TYPE_TEXT =>
-                $this->coerceText(
-                    $value,
-                    $fieldKey
-                ),
+            DataTransformationBiCanonicalField::TYPE_TEXT => $this->coerceText(
+                $value,
+                $fieldKey
+            ),
 
-            DataTransformationBiCanonicalField::TYPE_INTEGER =>
-                $this->coerceInteger(
-                    $value,
-                    $fieldKey
-                ),
+            DataTransformationBiCanonicalField::TYPE_INTEGER => $this->coerceInteger(
+                $value,
+                $fieldKey
+            ),
 
-            DataTransformationBiCanonicalField::TYPE_DECIMAL =>
-                $this->coerceDecimal(
-                    $value,
-                    $fieldKey
-                ),
+            DataTransformationBiCanonicalField::TYPE_DECIMAL => $this->coerceDecimal(
+                $value,
+                $fieldKey
+            ),
 
-            DataTransformationBiCanonicalField::TYPE_BOOLEAN =>
-                $this->coerceBoolean(
-                    $value,
-                    $fieldKey
-                ),
+            DataTransformationBiCanonicalField::TYPE_BOOLEAN => $this->coerceBoolean(
+                $value,
+                $fieldKey
+            ),
 
-            DataTransformationBiCanonicalField::TYPE_DATE =>
-                $this->coerceDate(
-                    $value,
-                    $fieldKey
-                ),
+            DataTransformationBiCanonicalField::TYPE_DATE => $this->coerceDate(
+                $value,
+                $fieldKey
+            ),
 
-            DataTransformationBiCanonicalField::TYPE_DATETIME =>
-                $this->coerceDateTime(
-                    $value,
-                    $fieldKey
-                ),
+            DataTransformationBiCanonicalField::TYPE_DATETIME => $this->coerceDateTime(
+                $value,
+                $fieldKey
+            ),
 
-            default =>
-                throw ValidationException::withMessages([
-                    'canonical_fields' => [
-                        "Tipo canónico no soportado para {$fieldKey}.",
-                    ],
-                ]),
+            default => throw ValidationException::withMessages([
+                'canonical_fields' => [
+                    "Tipo canónico no soportado para {$fieldKey}.",
+                ],
+            ]),
         };
     }
 
@@ -474,20 +443,17 @@ final class DataTransformationBiMappingProjector
                 'yes',
                 'y',
                 'si',
-                'sí' =>
-                    true,
+                'sí' => true,
 
                 '0',
                 'false',
                 'no',
-                'n' =>
-                    false,
+                'n' => false,
 
-                default =>
-                    throw $this->coercionException(
-                        $fieldKey,
-                        'boolean'
-                    ),
+                default => throw $this->coercionException(
+                    $fieldKey,
+                    'boolean'
+                ),
             };
         }
 
@@ -505,13 +471,12 @@ final class DataTransformationBiMappingProjector
             if (
                 $value instanceof \DateTimeInterface
             ) {
-                return CarbonImmutable
-                    ::instance($value)
+                return CarbonImmutable::instance($value)
                     ->format('Y-m-d');
             }
 
             if (! is_scalar($value)) {
-                throw new \RuntimeException();
+                throw new \RuntimeException;
             }
 
             $text =
@@ -530,7 +495,7 @@ final class DataTransformationBiMappingProjector
                 || $date->format('Y-m-d')
                     !== $text
             ) {
-                throw new \RuntimeException();
+                throw new \RuntimeException;
             }
 
             return $text;
@@ -549,8 +514,7 @@ final class DataTransformationBiMappingProjector
         if (
             $value instanceof \DateTimeInterface
         ) {
-            return CarbonImmutable
-                ::instance($value)
+            return CarbonImmutable::instance($value)
                 ->format('Y-m-d H:i:s');
         }
 
@@ -570,8 +534,7 @@ final class DataTransformationBiMappingProjector
             [
                 'Y-m-d H:i:s',
                 'Y-m-d\TH:i:s',
-            ]
-            as $format
+            ] as $format
         ) {
             try {
                 $date =

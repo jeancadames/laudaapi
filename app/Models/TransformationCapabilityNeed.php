@@ -39,7 +39,6 @@ class TransformationCapabilityNeed extends Model
         );
     }
 
-
     public function activation(): BelongsTo
     {
         return $this->belongsTo(

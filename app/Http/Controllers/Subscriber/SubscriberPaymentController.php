@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -14,10 +15,12 @@ class SubscriberPaymentController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         $company = $this->resolveCompany($user);
-        if (!$company) {
+        if (! $company) {
             return redirect()->route('subscriber')
                 ->with('error', 'No tienes compañía asignada.');
         }
@@ -104,14 +107,18 @@ class SubscriberPaymentController extends Controller
     public function show(Request $request, Payment $payment)
     {
         $user = $request->user();
-        if (!$user) abort(403);
+        if (! $user) {
+            abort(403);
+        }
 
         $company = $this->resolveCompany($user);
-        if (!$company) abort(404);
+        if (! $company) {
+            abort(404);
+        }
 
         $payment->load(['invoice:id,company_id,number,status,currency,total']);
 
-        if (!$payment->invoice || (int) $payment->invoice->company_id !== (int) $company->id) {
+        if (! $payment->invoice || (int) $payment->invoice->company_id !== (int) $company->id) {
             abort(404);
         }
 
@@ -144,18 +151,6 @@ class SubscriberPaymentController extends Controller
 
     private function resolveCompany($user): ?Company
     {
-        $company = null;
-
-        if (!empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-        if (!$company) {
-            $company = Company::query()->where('owner_user_id', $user->id)->first();
-        }
-        if (!$company && !empty($user->subscriber_id)) {
-            $company = Company::query()->where('subscriber_id', $user->subscriber_id)->first();
-        }
-
-        return $company;
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

@@ -4,8 +4,7 @@ namespace Tests\Unit\AppHub;
 
 use PHPUnit\Framework\TestCase;
 
-class TenantAppHubTransformation360ControlPanelContractTest
-    extends TestCase
+class TenantAppHubTransformation360ControlPanelContractTest extends TestCase
 {
     private function root(): string
     {
@@ -25,12 +24,12 @@ class TenantAppHubTransformation360ControlPanelContractTest
         );
 
         $this->assertStringContainsString(
-            '$transformation360 = $transformationControlPanelService->forCompany($company);',
+            '$transformationControlPanelService->forCompany($company, $user)',
             $controller
         );
 
         $this->assertStringContainsString(
-            "'transformation360' => \$transformation360",
+            "'transformation360' => \$transformationControlPanelService",
             $controller
         );
     }
@@ -45,8 +44,8 @@ class TenantAppHubTransformation360ControlPanelContractTest
 
         foreach ([
             'diagnosis_access_requests',
-            'diagnosis_detailed_roadmap_orders',
-            'diagnosis_expanded_report_orders',
+            'DiagnosisAssessment::forCompany($company)',
+            'CentralMembership::class',
             'transformation_implementation_plans',
             'transformation_implementation_phases',
             'transformation_implementation_phase_capabilities',

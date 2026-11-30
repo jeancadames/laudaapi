@@ -6,14 +6,13 @@ use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationRequest;
 use App\Services\Diagnosis\TransformationImplementationRequestContract;
 use App\Services\Diagnosis\TransformationImplementationRequestDefinitionTenantDecisionService;
-use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\CompanyContextResolver;
+use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\TenantAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-final class AppHubDataTransformationBiDefinitionReviewController
-    extends Controller
+final class AppHubDataTransformationBiDefinitionReviewController extends Controller
 {
     public function requestChanges(
         Request $request,
@@ -342,5 +341,4 @@ final class AppHubDataTransformationBiDefinitionReviewController
             'La Definition fue acordada por tu empresa.'
         );
     }
-
 }

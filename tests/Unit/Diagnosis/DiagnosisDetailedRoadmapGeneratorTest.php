@@ -5,9 +5,9 @@ namespace Tests\Unit\Diagnosis;
 use App\Models\DiagnosisAssessment;
 use App\Models\DiagnosisExpandedReport;
 use App\Services\Diagnosis\DiagnosisDetailedRoadmapGenerator;
-use PHPUnit\Framework\TestCase;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
+use PHPUnit\Framework\TestCase;
 
 class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
 {
@@ -34,7 +34,7 @@ class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
         string $activity = 'goods',
         string $sector = 'commerce'
     ): DiagnosisAssessment {
-        $assessment = new DiagnosisAssessment();
+        $assessment = new DiagnosisAssessment;
 
         $assessment->id = 10;
         $assessment->organization_name = 'Empresa Demo';
@@ -77,7 +77,7 @@ class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
 
     private function report(): DiagnosisExpandedReport
     {
-        $report = new DiagnosisExpandedReport();
+        $report = new DiagnosisExpandedReport;
 
         $report->id = 7;
         $report->version = 2;
@@ -89,8 +89,7 @@ class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
         $report->published_at = null;
         $report->sections = [
             'executive_summary' => [
-                'body' =>
-                    'El Informe Ampliado identifica brechas operativas y comerciales.',
+                'body' => 'El Informe Ampliado identifica brechas operativas y comerciales.',
             ],
         ];
 
@@ -99,7 +98,7 @@ class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
 
     public function test_generates_four_phases_and_executable_initiatives(): void
     {
-        $result = (new DiagnosisDetailedRoadmapGenerator())
+        $result = (new DiagnosisDetailedRoadmapGenerator)
             ->generate($this->assessment(), $this->report());
 
         $roadmap = $result['roadmap'];
@@ -133,7 +132,7 @@ class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
 
     public function test_logistics_contains_end_to_end_flow(): void
     {
-        $result = (new DiagnosisDetailedRoadmapGenerator())
+        $result = (new DiagnosisDetailedRoadmapGenerator)
             ->generate(
                 $this->assessment('services', 'logistics'),
                 $this->report()
@@ -160,7 +159,7 @@ class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
 
     public function test_source_snapshot_freezes_report_version(): void
     {
-        $result = (new DiagnosisDetailedRoadmapGenerator())
+        $result = (new DiagnosisDetailedRoadmapGenerator)
             ->generate($this->assessment(), $this->report());
 
         $source = $result['source_snapshot']['expanded_report'];
@@ -183,7 +182,7 @@ class DiagnosisDetailedRoadmapGeneratorTest extends TestCase
 
     public function test_execution_is_separate_from_roadmap_deliverable(): void
     {
-        $result = (new DiagnosisDetailedRoadmapGenerator())
+        $result = (new DiagnosisDetailedRoadmapGenerator)
             ->generate($this->assessment(), $this->report());
 
         $body = $result['roadmap']['scope_note']['body'];

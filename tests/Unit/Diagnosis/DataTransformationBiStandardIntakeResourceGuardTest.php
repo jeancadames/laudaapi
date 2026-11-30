@@ -7,10 +7,10 @@ it(
     'accepts official generated xlsx and csv zip packages',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $guard =
-            new DataTransformationBiStandardIntakeResourceGuard();
+            new DataTransformationBiStandardIntakeResourceGuard;
 
         $xlsx =
             $templates
@@ -58,12 +58,12 @@ it(
         }
 
         $zip =
-            new \ZipArchive();
+            new ZipArchive;
 
         if (
             $zip->open(
                 $path,
-                \ZipArchive::OVERWRITE
+                ZipArchive::OVERWRITE
             ) !== true
         ) {
             throw new RuntimeException(
@@ -75,8 +75,7 @@ it(
             for (
                 $i = 0;
                 $i
-                    < DataTransformationBiStandardIntakeResourceGuard
-                        ::MAX_CSV_ZIP_ENTRIES + 1;
+                    < DataTransformationBiStandardIntakeResourceGuard::MAX_CSV_ZIP_ENTRIES + 1;
                 $i++
             ) {
                 $zip->addFromString(
@@ -90,7 +89,7 @@ it(
 
         try {
             $result =
-                (new DataTransformationBiStandardIntakeResourceGuard())
+                (new DataTransformationBiStandardIntakeResourceGuard)
                     ->validate(
                         $path,
                         'too-many.zip'
@@ -129,12 +128,12 @@ it(
         }
 
         $zip =
-            new \ZipArchive();
+            new ZipArchive;
 
         if (
             $zip->open(
                 $path,
-                \ZipArchive::OVERWRITE
+                ZipArchive::OVERWRITE
             ) !== true
         ) {
             throw new RuntimeException(
@@ -156,7 +155,7 @@ it(
 
         try {
             $result =
-                (new DataTransformationBiStandardIntakeResourceGuard())
+                (new DataTransformationBiStandardIntakeResourceGuard)
                     ->validate(
                         $path,
                         'ratio.zip'

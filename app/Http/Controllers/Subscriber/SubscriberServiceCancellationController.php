@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\Models\SubscriptionItem;
 use App\Services\AuditService;
 use App\Services\Billing\SubscriptionTotalsService;
+use App\Services\Subscribers\CompanyContextResolver;
 use Illuminate\Support\Facades\DB;
 
 class SubscriberServiceCancellationController extends Controller
@@ -16,13 +17,13 @@ class SubscriberServiceCancellationController extends Controller
     public function cancel(CancelSubscriptionItemRequest $request)
     {
         $user = $request->user();
-        if (!$user) {
+        if (! $user) {
             abort(403);
         }
 
         $company = $this->resolveCompany($user);
 
-        if (!$company || !$company->subscriber_id) {
+        if (! $company || ! $company->subscriber_id) {
             return back()->with('error', 'No tienes compañía/suscriptor asignado.');
         }
 
@@ -32,18 +33,18 @@ class SubscriberServiceCancellationController extends Controller
             ->with(['subscription:id,subscriber_id'])
             ->find($subscriptionItemId);
 
-        if (!$item) {
+        if (! $item) {
             return back()->with('error', 'El servicio activo (item) no existe.');
         }
 
         // ✅ Ownership: el item debe pertenecer al mismo subscriber de la compañía
         $sub = $item->subscription;
-        if (!$sub || (int) $sub->subscriber_id !== (int) $company->subscriber_id) {
+        if (! $sub || (int) $sub->subscriber_id !== (int) $company->subscriber_id) {
             return back()->with('error', 'Acción no permitida.');
         }
 
         // ✅ Solo cancelar si está activo o en trial
-        if (!in_array($item->status, ['active', 'trialing'], true)) {
+        if (! in_array($item->status, ['active', 'trialing'], true)) {
             return back()->with('error', 'Este servicio no se puede cancelar en su estado actual.');
         }
 
@@ -81,8 +82,7 @@ class SubscriberServiceCancellationController extends Controller
             if (! $item) {
                 return [
                     'ok' => false,
-                    'message' =>
-                        'El servicio activo (item) no existe.',
+                    'message' => 'El servicio activo (item) no existe.',
                 ];
             }
 
@@ -93,8 +93,7 @@ class SubscriberServiceCancellationController extends Controller
             )) {
                 return [
                     'ok' => false,
-                    'message' =>
-                        'Este servicio no se puede cancelar en su estado actual.',
+                    'message' => 'Este servicio no se puede cancelar en su estado actual.',
                 ];
             }
 
@@ -151,18 +150,6 @@ class SubscriberServiceCancellationController extends Controller
 
     private function resolveCompany($user): ?Company
     {
-        $company = null;
-
-        if (!empty($user->company_id)) {
-            $company = Company::query()->find($user->company_id);
-        }
-        if (!$company) {
-            $company = Company::query()->where('owner_user_id', $user->id)->first();
-        }
-        if (!$company && !empty($user->subscriber_id)) {
-            $company = Company::query()->where('subscriber_id', $user->subscriber_id)->first();
-        }
-
-        return $company;
+        return app(CompanyContextResolver::class)->resolve($user);
     }
 }

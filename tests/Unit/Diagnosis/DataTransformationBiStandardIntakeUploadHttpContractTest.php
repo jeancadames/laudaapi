@@ -8,8 +8,9 @@ use App\Services\Diagnosis\DataTransformationBiStandardIntakeValidationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Tests\TestCase;
 
-uses(\Tests\TestCase::class);
+uses(TestCase::class);
 
 function qa2I15D9Request(
     UploadedFile $file,
@@ -22,17 +23,15 @@ function qa2I15D9Request(
             [],
             [],
             [
-                'file' =>
-                    $file,
+                'file' => $file,
             ],
             [
-                'HTTP_ACCEPT' =>
-                    'application/json',
+                'HTTP_ACCEPT' => 'application/json',
             ]
         );
 
     $user =
-        new User();
+        new User;
 
     $user->setAttribute(
         'role',
@@ -40,8 +39,7 @@ function qa2I15D9Request(
     );
 
     $request->setUserResolver(
-        static fn (): User =>
-            $user
+        static fn (): User => $user
     );
 
     return $request;
@@ -50,8 +48,7 @@ function qa2I15D9Request(
 function qa2I15D9BiRequestModel(): TransformationImplementationRequest
 {
     return new TransformationImplementationRequest([
-        'capability_key' =>
-            'data_transformation_bi',
+        'capability_key' => 'data_transformation_bi',
     ]);
 }
 
@@ -59,7 +56,7 @@ it(
     'validates a temporary standard intake xlsx through the admin controller',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $path =
             $templates
@@ -76,13 +73,13 @@ it(
                 );
 
             $response =
-                (new AdminTransformationImplementationRequestController())
+                (new AdminTransformationImplementationRequestController)
                     ->validateStandardIntakeUpload(
                         qa2I15D9Request(
                             $upload
                         ),
                         qa2I15D9BiRequestModel(),
-                        new DataTransformationBiStandardIntakeValidationService()
+                        new DataTransformationBiStandardIntakeValidationService
                     );
 
             $payload =
@@ -98,19 +95,15 @@ it(
                 ->and($payload['ok'])
                 ->toBeTrue()
                 ->and(
-                    $payload['file']
-                        ['extension']
+                    $payload['file']['extension']
                 )
                 ->toBe('xlsx')
                 ->and(
-                    $payload['validation']
-                        ['valid']
+                    $payload['validation']['valid']
                 )
                 ->toBeTrue()
                 ->and(
-                    $payload['validation']
-                        ['content']
-                        ['executed']
+                    $payload['validation']['content']['executed']
                 )
                 ->toBeTrue();
         } finally {
@@ -150,13 +143,13 @@ it(
                 );
 
             $response =
-                (new AdminTransformationImplementationRequestController())
+                (new AdminTransformationImplementationRequestController)
                     ->validateStandardIntakeUpload(
                         qa2I15D9Request(
                             $upload
                         ),
                         qa2I15D9BiRequestModel(),
-                        new DataTransformationBiStandardIntakeValidationService()
+                        new DataTransformationBiStandardIntakeValidationService
                     );
 
             $payload =
@@ -212,13 +205,13 @@ it(
                 );
 
             $response =
-                (new AdminTransformationImplementationRequestController())
+                (new AdminTransformationImplementationRequestController)
                     ->validateStandardIntakeUpload(
                         qa2I15D9Request(
                             $upload
                         ),
                         qa2I15D9BiRequestModel(),
-                        new DataTransformationBiStandardIntakeValidationService()
+                        new DataTransformationBiStandardIntakeValidationService
                     );
 
             $payload =
@@ -277,13 +270,13 @@ it(
                 );
 
             $response =
-                (new AdminTransformationImplementationRequestController())
+                (new AdminTransformationImplementationRequestController)
                     ->validateStandardIntakeUpload(
                         qa2I15D9Request(
                             $upload
                         ),
                         qa2I15D9BiRequestModel(),
-                        new DataTransformationBiStandardIntakeValidationService()
+                        new DataTransformationBiStandardIntakeValidationService
                     );
 
             $payload =
@@ -312,7 +305,7 @@ it(
     'rejects standard intake validation outside data transformation bi',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $path =
             $templates
@@ -330,18 +323,17 @@ it(
 
             $model =
                 new TransformationImplementationRequest([
-                    'capability_key' =>
-                        'branding_identity',
+                    'capability_key' => 'branding_identity',
                 ]);
 
             try {
-                (new AdminTransformationImplementationRequestController())
+                (new AdminTransformationImplementationRequestController)
                     ->validateStandardIntakeUpload(
                         qa2I15D9Request(
                             $upload
                         ),
                         $model,
-                        new DataTransformationBiStandardIntakeValidationService()
+                        new DataTransformationBiStandardIntakeValidationService
                     );
 
                 throw new RuntimeException(
@@ -362,7 +354,7 @@ it(
     'keeps the intake upload endpoint admin only',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $path =
             $templates
@@ -379,14 +371,14 @@ it(
                 );
 
             try {
-                (new AdminTransformationImplementationRequestController())
+                (new AdminTransformationImplementationRequestController)
                     ->validateStandardIntakeUpload(
                         qa2I15D9Request(
                             $upload,
                             'subscriber'
                         ),
                         qa2I15D9BiRequestModel(),
-                        new DataTransformationBiStandardIntakeValidationService()
+                        new DataTransformationBiStandardIntakeValidationService
                     );
 
                 throw new RuntimeException(

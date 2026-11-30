@@ -16,7 +16,11 @@ class WelcomeTransformation360ContractTest extends TestCase
 
     public function test_independent_bi_solution_remains_available(): void
     {
-        $source = $this->source();
+        // El catálogo público comparte sus soluciones desde publicSolutions.ts.
+        $source = file_get_contents(
+            dirname(__DIR__, 3)
+            .'/resources/js/lib/publicSolutions.ts'
+        );
 
         $this->assertStringContainsString(
             "id: 'bi'",

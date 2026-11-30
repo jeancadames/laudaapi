@@ -7,24 +7,27 @@ use App\Models\TransformationImplementationDefinition;
 use App\Models\TransformationImplementationPhaseCapability;
 use App\Models\TransformationImplementationPlan;
 use App\Models\TransformationImplementationRequest;
-use App\Services\Diagnosis\DataTransformationBiPreparationStatusReadModel;
+use App\Services\Diagnosis\DataBiBusinessNeedsCatalog;
 use App\Services\Diagnosis\DataTransformationBiIntakeV2StateService;
+use App\Services\Diagnosis\DataTransformationBiPreparationStatusReadModel;
+use App\Services\Diagnosis\DataTransformationBiProcessingHistoryReadModel;
 use App\Services\Diagnosis\DataTransformationBiSourceReadinessService;
+use App\Services\Diagnosis\DataTransformationBiTenantPublishedEvaluationProjection;
+use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceGate;
+use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceProjection;
+use App\Services\Diagnosis\DataTransformationBiUsableDatasetResolver;
+use App\Services\Diagnosis\TransformationImplementationCommercialProjection;
 use App\Services\Diagnosis\TransformationImplementationRequestContract;
 use App\Services\Diagnosis\TransformationProfessionalCapabilityCatalog;
 use App\Services\Ecosystem\SubscriberTransformation360DashboardService;
 use App\Services\Subscribers\CompanyContextResolver;
 use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\TenantAccessService;
-use App\Services\Diagnosis\DataTransformationBiTenantPublishedEvaluationProjection;
-use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceProjection;
-use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceGate;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-final class AppHubDataTransformationBiController
-    extends Controller
+final class AppHubDataTransformationBiController extends Controller
 {
     public function __invoke(
         Request $request,
@@ -115,69 +118,52 @@ final class AppHubDataTransformationBiController
             );
 
             $capability = [
-                'capability_key' =>
-                    'data_transformation_bi',
+                'capability_key' => 'data_transformation_bi',
 
-                'title' =>
-                    (string) (
-                        $catalog['title']
-                        ?? 'Transformación e Inteligencia de Datos para BI'
-                    ),
+                'title' => (string) (
+                    $catalog['title']
+                    ?? 'Transformación e Inteligencia de Datos para BI'
+                ),
 
-                'kind' =>
-                    'professional_service',
+                'kind' => 'professional_service',
 
-                'recommended' =>
-                    false,
+                'recommended' => false,
 
-                'recommendation_basis' =>
-                    null,
+                'recommendation_basis' => null,
 
-                'data_dimension_score' =>
-                    null,
+                'data_dimension_score' => null,
 
-                'data_priority' =>
-                    null,
+                'data_priority' => null,
 
-                'purpose' =>
-                    $catalog['purpose']
+                'purpose' => $catalog['purpose']
                     ?? null,
 
-                'includes' =>
-                    is_array(
-                        $catalog['includes']
-                        ?? null
-                    )
+                'includes' => is_array(
+                    $catalog['includes']
+                    ?? null
+                )
                         ? $catalog['includes']
                         : [],
 
-                'activation_policy' =>
-                    'implementation_only',
+                'activation_policy' => 'implementation_only',
 
-                'commercial_note' =>
-                    null,
+                'commercial_note' => null,
 
-                'recommended_in_plan' =>
-                    false,
+                'recommended_in_plan' => false,
 
-                'phase_sequence' =>
-                    null,
+                'phase_sequence' => null,
 
-                'phase_name' =>
-                    null,
+                'phase_name' => null,
 
-                'roadmap_url' =>
-                    null,
+                'roadmap_url' => null,
 
-                'plan_url' =>
-                    null,
+                'plan_url' => null,
 
-                'detail_url' =>
-                    route(
-                        'app.transformation.data_bi.show',
-                        [],
-                        false
-                    ),
+                'detail_url' => route(
+                    'app.transformation.data_bi.show',
+                    [],
+                    false
+                ),
             ];
         }
 
@@ -196,13 +182,11 @@ final class AppHubDataTransformationBiController
                         : 'not_evaluated'
                 );
 
-
         $implementationRequest =
             $this->implementationRequestState(
                 $company,
                 $transformation360
             );
-
 
         $sourceWorkspaceAccess =
             app(
@@ -212,13 +196,13 @@ final class AppHubDataTransformationBiController
                 ?? null
             );
 
-$dataPreparation =
-            ($implementationRequest['id'] ?? null)
-                ? $preparationStatus->forRequest(
-                    (int) $company->id,
-                    (int) $implementationRequest['id']
-                )
-                : null;
+        $dataPreparation =
+                    ($implementationRequest['id'] ?? null)
+                        ? $preparationStatus->forRequest(
+                            (int) $company->id,
+                            (int) $implementationRequest['id']
+                        )
+                        : null;
 
         /*
          * Client-owned dynamic source workspace.
@@ -289,73 +273,64 @@ $dataPreparation =
          * configuration here.
          */
         $sourceWorkspace = [
-            'functionally_closed' =>
-                (bool) (
-                    $sourceWorkspaceState['functionally_closed']
-                    ?? false
-                ),
+            'functionally_closed' => (bool) (
+                $sourceWorkspaceState['functionally_closed']
+                ?? false
+            ),
 
-            'access' =>
-                $sourceWorkspaceAccess,
-            'session' =>
-                is_array(
-                    $sourceWorkspaceState['session']
-                    ?? null
-                )
+            'access' => $sourceWorkspaceAccess,
+            'session' => is_array(
+                $sourceWorkspaceState['session']
+                ?? null
+            )
                     ? [
-                        'id' =>
-                            (int) (
-                                $sourceWorkspaceState[
-                                    'session'
-                                ]['id']
-                                ?? 0
-                            ),
+                    'id' => (int) (
+                        $sourceWorkspaceState[
+                            'session'
+                        ]['id']
+                        ?? 0
+                    ),
 
-                        'status' =>
-                            (string) (
-                                $sourceWorkspaceState[
-                                    'session'
-                                ]['status']
-                                ?? ''
-                            ),
+                    'status' => (string) (
+                        $sourceWorkspaceState[
+                            'session'
+                        ]['status']
+                        ?? ''
+                    ),
 
-                        'submitted_at' =>
-                            isset(
-                                $sourceWorkspaceState[
-                                    'session'
-                                ]['submitted_at']
-                            )
-                                ? (string) $sourceWorkspaceState[
-                                    'session'
-                                ]['submitted_at']
-                                : null,
-                    ]
+                    'submitted_at' => isset(
+                        $sourceWorkspaceState[
+                            'session'
+                        ]['submitted_at']
+                    )
+                            ? (string) $sourceWorkspaceState[
+                                'session'
+                            ]['submitted_at']
+                            : null,
+                ]
                     : null,
 
             'actions' => [
-                'can_start_or_resume' =>
-                    (bool) (
-                        $sourceWorkspaceState[
-                            'actions'
-                        ]['can_start_or_resume']
-                        ?? false
-                    ),
+                'can_start_or_resume' => (bool) (
+                    $sourceWorkspaceState[
+                        'actions'
+                    ]['can_start_or_resume']
+                    ?? false
+                ),
 
-                'can_manage_sources' =>
-                    (bool) (
-                        $sourceWorkspaceState[
-                            'actions'
-                        ]['can_manage_sources']
-                        ?? false
-                    ),
+                'can_manage_sources' => (bool) (
+                    $sourceWorkspaceState[
+                        'actions'
+                    ]['can_manage_sources']
+                    ?? false
+                ),
 
-                'can_submit_for_evaluation' =>
-                    (bool) (
-                        $sourceWorkspaceState[
-                            'actions'
-                        ]['can_submit_for_evaluation']
-                        ?? false
-                    ),
+                'can_submit_for_evaluation' => (bool) (
+                    $sourceWorkspaceState[
+                        'actions'
+                    ]['can_submit_for_evaluation']
+                    ?? false
+                ),
             ],
 
             /*
@@ -365,37 +340,33 @@ $dataPreparation =
              * It does NOT represent remote DB access.
              */
             'readiness' => [
-                'inputs_validated' =>
-                    (bool) (
-                        $sourceReadinessState[
-                            'inputs_validated'
-                        ]
-                        ?? false
-                    ),
+                'inputs_validated' => (bool) (
+                    $sourceReadinessState[
+                        'inputs_validated'
+                    ]
+                    ?? false
+                ),
 
-                'accesses_validated' =>
-                    (bool) (
-                        $sourceReadinessState[
-                            'accesses_validated'
-                        ]
-                        ?? false
-                    ),
+                'accesses_validated' => (bool) (
+                    $sourceReadinessState[
+                        'accesses_validated'
+                    ]
+                    ?? false
+                ),
 
-                'source_count' =>
-                    (int) (
-                        $sourceReadinessState[
-                            'source_count'
-                        ]
-                        ?? 0
-                    ),
+                'source_count' => (int) (
+                    $sourceReadinessState[
+                        'source_count'
+                    ]
+                    ?? 0
+                ),
 
-                'complete_source_count' =>
-                    (int) (
-                        $sourceReadinessState[
-                            'complete_source_count'
-                        ]
-                        ?? 0
-                    ),
+                'complete_source_count' => (int) (
+                    $sourceReadinessState[
+                        'complete_source_count'
+                    ]
+                    ?? 0
+                ),
             ],
         ];
 
@@ -409,7 +380,6 @@ $dataPreparation =
                 )
                 : [];
 
-
         /*
          * P12 · Historical processing traceability.
          *
@@ -421,7 +391,7 @@ $dataPreparation =
                 ?? 0
             ) > 0
                 ? app(
-                    \App\Services\Diagnosis\DataTransformationBiProcessingHistoryReadModel::class
+                    DataTransformationBiProcessingHistoryReadModel::class
                 )->forRequest(
                     (int) $company->id,
                     (int) $implementationRequest['id']
@@ -447,15 +417,14 @@ $dataPreparation =
                 ?? 0
             ) > 0
                 ? app(
-                    \App\Services\Diagnosis\DataTransformationBiUsableDatasetResolver::class
+                    DataTransformationBiUsableDatasetResolver::class
                 )->forRequest(
                     (int) $company->id,
                     (int) $implementationRequest['id']
                 )
                 : [
                     'available' => false,
-                    'reason' =>
-                        'no_successful_normalized_dataset',
+                    'reason' => 'no_successful_normalized_dataset',
                     'dataset' => null,
                 ];
 
@@ -476,82 +445,65 @@ $dataPreparation =
         return Inertia::render(
             'App/DataTransformationBi',
             [
-                'modern_commercial' =>
-                    app(\App\Services\Diagnosis\TransformationImplementationCommercialProjection::class)
-                        ->forTenant((int) $company->id),
+                'modern_commercial' => app(TransformationImplementationCommercialProjection::class)
+                    ->forTenant((int) $company->id),
 
                 'company' => [
-                    'id' =>
-                        (int) $company->id,
+                    'id' => (int) $company->id,
 
-                    'name' =>
-                        $company->name
+                    'name' => $company->name
                         ?? $company->business_name
                         ?? 'Mi empresa',
                 ],
 
                 'transformation360' => [
-                    'has_workflow' =>
-                        $hasWorkflow,
+                    'has_workflow' => $hasWorkflow,
 
-                    'assessment_id' =>
-                        $transformation360[
+                    'assessment_id' => $transformation360[
                             'assessment_id'
                         ]
                         ?? null,
 
-                    'current_label' =>
-                        $transformation360[
+                    'current_label' => $transformation360[
                             'current_label'
                         ]
                         ?? null,
 
-                    'plan_public' =>
-                        (bool) (
-                            $transformation360[
-                                'plan_public'
-                            ]
-                            ?? false
-                        ),
+                    'plan_public' => (bool) (
+                        $transformation360[
+                            'plan_public'
+                        ]
+                        ?? false
+                    ),
                 ],
                 // UX01_T2_BUSINESS_NEEDS_V1
-                'request_business_groups' =>
-                    \App\Services\Diagnosis\DataBiBusinessNeedsCatalog::groups(),
-                'implementation_request' =>
-                    $implementationRequest,
+                'request_business_groups' => DataBiBusinessNeedsCatalog::groups(),
+                'implementation_request' => $implementationRequest,
 
-                'data_preparation' =>
-                    $dataPreparation,
+                'data_preparation' => $dataPreparation,
 
-                'source_workspace' =>
-                    $sourceWorkspace,
+                'source_workspace' => $sourceWorkspace,
 
-                'source_assets' =>
-                    app(
-                        DataTransformationBiTenantSourceWorkspaceProjection::class
-                    )->sourceAssetsFromState(
-                        $sourceWorkspaceState
-                    ),
+                'source_assets' => app(
+                    DataTransformationBiTenantSourceWorkspaceProjection::class
+                )->sourceAssetsFromState(
+                    $sourceWorkspaceState
+                ),
 
-                'published_evaluation' =>
-                    $publishedEvaluation,
+                'published_evaluation' => $publishedEvaluation,
 
-                'published_evaluation_history' =>
-                    $publishedEvaluationProjection->forCompanyHistory(
-                        (int) $company->id,
-                        $sourceWorkspaceRequest !== null
-                            ? (int) $sourceWorkspaceRequest->getKey()
-                            : null
-                    ),
+                'published_evaluation_history' => $publishedEvaluationProjection->forCompanyHistory(
+                    (int) $company->id,
+                    $sourceWorkspaceRequest !== null
+                        ? (int) $sourceWorkspaceRequest->getKey()
+                        : null
+                ),
 
-                'processing_history' =>
-                    $processingHistory,
+                'processing_history' => $processingHistory,
 
-                'usable_dataset' =>
-                    $usableDataset,
+                'usable_dataset' => $usableDataset,
 
-                'capability' =>
-                    $capability,
+                'capability' => $capability,
             ]
         );
     }
@@ -574,7 +526,7 @@ $dataPreparation =
             'attempt' => null,
             'can_request' => false,
             'request_endpoint' => null,
-                    'definition_review' => null,
+            'definition_review' => null,
             'changes_request_endpoint' => null,
             'agreement_endpoint' => null,
         ];
@@ -681,33 +633,26 @@ $dataPreparation =
                 === TransformationImplementationRequestContract::STATUS_CANCELLED;
 
         return [
-            'id' =>
-                $latest
+            'id' => $latest
                     ? (int) $latest->id
                     : null,
 
-            'status' =>
-                $latest?->status,
+            'status' => $latest?->status,
 
-            'status_label' =>
-                $this->implementationRequestStatusLabel(
-                    $latest?->status
-                ),
+            'status_label' => $this->implementationRequestStatusLabel(
+                $latest?->status
+            ),
 
-            'requested_at' =>
-                $latest?->requested_at
-                    ?->format('d/m/Y H:i'),
+            'requested_at' => $latest?->requested_at
+                ?->format('d/m/Y H:i'),
 
-            'attempt' =>
-                $latest
+            'attempt' => $latest
                     ? (int) $latest->attempt
                     : null,
 
-            'can_request' =>
-                $canRequest,
+            'can_request' => $canRequest,
 
-            'request_endpoint' =>
-                $canRequest
+            'request_endpoint' => $canRequest
                     ? route(
                         'app.transformation.data_bi.request',
                         [],
@@ -715,8 +660,7 @@ $dataPreparation =
                     )
                     : null,
 
-            'changes_request_endpoint' =>
-                $latest
+            'changes_request_endpoint' => $latest
                 && $latest->status
                     === TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
                 && $this->tenantDefinitionReview(
@@ -727,8 +671,7 @@ $dataPreparation =
                     )
                     : null,
 
-            'agreement_endpoint' =>
-                $latest
+            'agreement_endpoint' => $latest
                 && $latest->status
                     === TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW
                 && $this->tenantDefinitionReview(
@@ -739,8 +682,7 @@ $dataPreparation =
                     )
                     : null,
 
-            'definition_review' =>
-                $latest
+            'definition_review' => $latest
                     ? $this->tenantDefinitionReview(
                         $latest
                     )
@@ -929,47 +871,41 @@ $dataPreparation =
                 : [];
 
         $confirmations = [
-            'scope_confirmed' =>
-                (
-                    $humanValidation[
-                        'scope_confirmed'
-                    ] ?? false
-                ) === true,
+            'scope_confirmed' => (
+                $humanValidation[
+                    'scope_confirmed'
+                ] ?? false
+            ) === true,
 
-            'deliverables_confirmed' =>
-                (
-                    $humanValidation[
-                        'deliverables_confirmed'
-                    ] ?? false
-                ) === true,
+            'deliverables_confirmed' => (
+                $humanValidation[
+                    'deliverables_confirmed'
+                ] ?? false
+            ) === true,
 
-            'dependencies_confirmed' =>
-                (
-                    $humanValidation[
-                        'dependencies_confirmed'
-                    ] ?? false
-                ) === true,
+            'dependencies_confirmed' => (
+                $humanValidation[
+                    'dependencies_confirmed'
+                ] ?? false
+            ) === true,
 
-            'inputs_validated' =>
-                (
-                    $humanValidation[
-                        'inputs_validated'
-                    ] ?? false
-                ) === true,
+            'inputs_validated' => (
+                $humanValidation[
+                    'inputs_validated'
+                ] ?? false
+            ) === true,
 
-            'accesses_validated' =>
-                (
-                    $humanValidation[
-                        'accesses_validated'
-                    ] ?? false
-                ) === true,
+            'accesses_validated' => (
+                $humanValidation[
+                    'accesses_validated'
+                ] ?? false
+            ) === true,
 
-            'responsibilities_confirmed' =>
-                (
-                    $humanValidation[
-                        'responsibilities_confirmed'
-                    ] ?? false
-                ) === true,
+            'responsibilities_confirmed' => (
+                $humanValidation[
+                    'responsibilities_confirmed'
+                ] ?? false
+            ) === true,
         ];
 
         /*
@@ -991,8 +927,7 @@ $dataPreparation =
             ! in_array(
                 false,
                 array_map(
-                    static fn (string $key): bool =>
-                        ($confirmations[$key] ?? false) === true,
+                    static fn (string $key): bool => ($confirmations[$key] ?? false) === true,
                     $functionalConfirmationKeys
                 ),
                 true
@@ -1003,34 +938,28 @@ $dataPreparation =
             ) === 'confirmed';
 
         return [
-            'id' =>
-                (int) $definition->id,
+            'id' => (int) $definition->id,
 
-            'version' =>
-                (int) $definition->version,
+            'version' => (int) $definition->version,
 
-            'status' =>
-                (string) $definition->status,
+            'status' => (string) $definition->status,
 
-            'capability_key' =>
-                (string) $definition->capability_key,
+            'capability_key' => (string) $definition->capability_key,
 
             /*
              * Projection deliberadamente reducida del scope.
              * No se entrega source_snapshot.
              */
             'scope' => [
-                'scope_mode' =>
-                    data_get(
-                        $scope,
-                        'scope_mode'
-                    ),
+                'scope_mode' => data_get(
+                    $scope,
+                    'scope_mode'
+                ),
 
-                'capability_key' =>
-                    data_get(
-                        $scope,
-                        'capability_key'
-                    ),
+                'capability_key' => data_get(
+                    $scope,
+                    'capability_key'
+                ),
 
                 /*
                  * Functional content reviewed by LAUDA.
@@ -1038,19 +967,17 @@ $dataPreparation =
                  * The tenant must review the exact Definition scope,
                  * not the generic objective of the containing Plan phase.
                  */
-                'purpose' =>
+                'purpose' => data_get(
+                    $scope,
+                    'purpose'
+                ),
+
+                'includes' => is_array(
                     data_get(
                         $scope,
-                        'purpose'
-                    ),
-
-                'includes' =>
-                    is_array(
-                        data_get(
-                            $scope,
-                            'includes'
-                        )
+                        'includes'
                     )
+                )
                         ? array_values(
                             data_get(
                                 $scope,
@@ -1059,13 +986,12 @@ $dataPreparation =
                         )
                         : [],
 
-                'excludes' =>
-                    is_array(
-                        data_get(
-                            $scope,
-                            'excludes'
-                        )
+                'excludes' => is_array(
+                    data_get(
+                        $scope,
+                        'excludes'
                     )
+                )
                         ? array_values(
                             data_get(
                                 $scope,
@@ -1074,13 +1000,12 @@ $dataPreparation =
                         )
                         : [],
 
-                'phases' =>
-                    is_array(
-                        data_get(
-                            $scope,
-                            'phases'
-                        )
+                'phases' => is_array(
+                    data_get(
+                        $scope,
+                        'phases'
                     )
+                )
                         ? array_values(
                             data_get(
                                 $scope,
@@ -1090,26 +1015,22 @@ $dataPreparation =
                         : [],
             ],
 
-            'deliverables' =>
-                $deliverables,
+            'deliverables' => $deliverables,
 
-            'dependencies' =>
-                $dependencies,
+            'dependencies' => $dependencies,
 
             'responsibilities' => [
-                'party_assignment_status' =>
+                'party_assignment_status' => data_get(
+                    $responsibilityModel,
+                    'party_assignment_status'
+                ),
+
+                'assignments' => is_array(
                     data_get(
                         $responsibilityModel,
-                        'party_assignment_status'
-                    ),
-
-                'assignments' =>
-                    is_array(
-                        data_get(
-                            $responsibilityModel,
-                            'assignments'
-                        )
+                        'assignments'
                     )
+                )
                         ? array_values(
                             data_get(
                                 $responsibilityModel,
@@ -1120,31 +1041,26 @@ $dataPreparation =
             ],
 
             'human_review' => [
-                'state' =>
-                    data_get(
-                        $readiness,
-                        'state'
-                    ),
+                'state' => data_get(
+                    $readiness,
+                    'state'
+                ),
 
-                'completed' =>
-                    $humanReviewCompleted,
+                'completed' => $humanReviewCompleted,
 
-                'confirmations' =>
-                    $confirmations,
+                'confirmations' => $confirmations,
 
-                'reviewed_at' =>
-                    $definition->reviewed_at
-                        ?->format(
-                            'd/m/Y H:i'
-                        ),
-            ],
-
-            'submitted_at' =>
-                $implementationRequest
-                    ->tenant_review_requested_at
+                'reviewed_at' => $definition->reviewed_at
                     ?->format(
                         'd/m/Y H:i'
                     ),
+            ],
+
+            'submitted_at' => $implementationRequest
+                ->tenant_review_requested_at
+                ?->format(
+                    'd/m/Y H:i'
+                ),
         ];
     }
 
@@ -1152,33 +1068,23 @@ $dataPreparation =
         ?string $status
     ): string {
         return match ($status) {
-            TransformationImplementationRequestContract::STATUS_REQUESTED =>
-                'Solicitud enviada',
+            TransformationImplementationRequestContract::STATUS_REQUESTED => 'Solicitud enviada',
 
-            TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW =>
-                'En revisión por LAUDA',
+            TransformationImplementationRequestContract::STATUS_UNDER_LAUDA_REVIEW => 'En revisión por LAUDA',
 
-            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION =>
-                'Definición en preparación',
+            TransformationImplementationRequestContract::STATUS_DEFINITION_PREPARATION => 'Definición en preparación',
 
-            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW =>
-                'Pendiente de revisión de tu empresa',
+            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW => 'Pendiente de revisión de tu empresa',
 
-            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED =>
-                'Ajustes solicitados',
+            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED => 'Ajustes solicitados',
 
-            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED =>
-                'Definición acordada',
+            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED => 'Definición acordada',
 
-            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL =>
-                'Definición completada',
+            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL => 'Definición completada',
 
-            TransformationImplementationRequestContract::STATUS_CANCELLED =>
-                'Solicitud cancelada',
+            TransformationImplementationRequestContract::STATUS_CANCELLED => 'Solicitud cancelada',
 
-            default =>
-                'No solicitada',
+            default => 'No solicitada',
         };
     }
-
 }

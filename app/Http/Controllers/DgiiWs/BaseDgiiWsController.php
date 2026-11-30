@@ -51,7 +51,7 @@ abstract class BaseDgiiWsController extends Controller
 
     protected function errorXml(int $status, string $message)
     {
-        $xml = '<?xml version="1.0" encoding="UTF-8"?><error>' . e($message) . '</error>';
+        $xml = '<?xml version="1.0" encoding="UTF-8"?><error>'.e($message).'</error>';
 
         return $this->respondXml($status, $xml);
     }
@@ -122,10 +122,10 @@ abstract class BaseDgiiWsController extends Controller
      */
     protected function issueWsToken(Company $company, int $ttlSeconds = 3600): array
     {
-        $issuedAt  = CarbonImmutable::now('UTC');
+        $issuedAt = CarbonImmutable::now('UTC');
         $expiresAt = $issuedAt->addSeconds($ttlSeconds);
 
-        $token = hash('sha256', $company->id . '|' . $issuedAt->timestamp . '|' . Str::random(32));
+        $token = hash('sha256', $company->id.'|'.$issuedAt->timestamp.'|'.Str::random(32));
 
         $payloadArr = [
             'token' => $token,
@@ -284,6 +284,7 @@ abstract class BaseDgiiWsController extends Controller
 
         if (is_string($meta) && trim($meta) !== '') {
             $decoded = json_decode($meta, true);
+
             return is_array($decoded) ? $decoded : [];
         }
 
@@ -327,7 +328,7 @@ abstract class BaseDgiiWsController extends Controller
         $doc->preserveWhiteSpace = false;
         $doc->formatOutput = false;
 
-        $dsig = new XMLSecurityDSig();
+        $dsig = new XMLSecurityDSig;
         $dsig->setCanonicalMethod(XMLSecurityDSig::C14N);
 
         $dsig->addReference(
@@ -362,7 +363,7 @@ abstract class BaseDgiiWsController extends Controller
             ->whereIn('type', ['p12', 'pfx'])
             ->when(
                 Schema::hasColumn('dgii_certificates', 'status'),
-                fn($q) => $q->where('status', 'active')
+                fn ($q) => $q->where('status', 'active')
             )
             ->orderByDesc('is_default')
             ->orderByDesc('id')

@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourceWorkspaceUiContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourceWorkspaceUiContractTest extends TestCase
 {
     private string $source;
 
@@ -125,8 +124,7 @@ final class DataTransformationBiDynamicSourceWorkspaceUiContractTest
                 '/source-assets',
                 '/archive',
                 '/reorder',
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,

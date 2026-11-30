@@ -14,8 +14,8 @@ class DgiiEndpointCatalogSeeder extends Seeder
 
         $envs = ['precert', 'cert', 'prod'];
 
-        $EcfBase    = 'https://ecf.dgii.gov.do';
-        $FcBase     = 'https://fc.dgii.gov.do';
+        $EcfBase = 'https://ecf.dgii.gov.do';
+        $FcBase = 'https://fc.dgii.gov.do';
         $StatusBase = 'https://statusecf.dgii.gov.do';
 
         $make = function (
@@ -31,19 +31,19 @@ class DgiiEndpointCatalogSeeder extends Seeder
             $isTemplated = str_contains($path, '{');
 
             return [
-                'key'          => $key,
-                'name'         => $name,
-                'description'  => null,
-                'base_url'     => $baseUrl,
-                'path'         => $path,
-                'method'       => strtoupper($method),
+                'key' => $key,
+                'name' => $name,
+                'description' => null,
+                'base_url' => $baseUrl,
+                'path' => $path,
+                'method' => strtoupper($method),
                 'is_templated' => $isTemplated,
-                'is_default'   => $isDefault,
-                'is_active'    => $isActive,
+                'is_default' => $isDefault,
+                'is_active' => $isActive,
                 // JSON column: usa json_encode para evitar inconsistencias entre drivers
-                'meta'         => empty($meta) ? null : json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'created_at'   => $now,
-                'updated_at'   => $now,
+                'meta' => empty($meta) ? null : json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
         };
 
@@ -149,7 +149,7 @@ class DgiiEndpointCatalogSeeder extends Seeder
                 foreach ($all as $row) {
                     $rows[] = array_merge($row, [
                         'environment' => $env,
-                        'updated_at'  => $now,
+                        'updated_at' => $now,
                     ]);
                 }
             }

@@ -31,7 +31,7 @@ class DeployCommand extends Command
         ];
 
         foreach ($commands as $command) {
-            $this->line('➜ ' . implode(' ', $command));
+            $this->line('➜ '.implode(' ', $command));
 
             $process = new Process($command, base_path());
             $process->setTimeout(600);
@@ -40,7 +40,8 @@ class DeployCommand extends Command
             });
 
             if (! $process->isSuccessful()) {
-                $this->error('❌ Falló el comando: ' . implode(' ', $command));
+                $this->error('❌ Falló el comando: '.implode(' ', $command));
+
                 return self::FAILURE;
             }
 

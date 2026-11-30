@@ -28,9 +28,13 @@ use RuntimeException;
 final class DiagnosisConclusionQualityTest extends TestCase
 {
     private Container $previous;
+
     private mixed $resolver;
+
     private Container $app;
+
     private array $facades;
+
     private array $modelState;
 
     protected function setUp(): void
@@ -181,7 +185,9 @@ final class DiagnosisConclusionQualityTest extends TestCase
         self::assertSame($before, $assessment->getAttributes());
         $assessment->notes = ['STR-01' => 'Otra declaración'];
         self::assertNotSame($assessment->notes['STR-01'], $report['source_snapshot']['declared_evidence'][0]['note']);
-        foreach ($initial['priorities'] as $priority) self::assertLessThanOrEqual(500, mb_strlen($priority));
+        foreach ($initial['priorities'] as $priority) {
+            self::assertLessThanOrEqual(500, mb_strlen($priority));
+        }
     }
 
     public function test_missing_answers_are_explicitly_unavailable_not_technically_verified(): void
@@ -219,9 +225,15 @@ final class DiagnosisConclusionQualityTest extends TestCase
     {
         $scoring = new Lauda360ScoringService;
         $answers = array_fill_keys($scoring->allQuestionIds(), 1);
-        foreach (config('lauda360_diagnosis.dimensions.operations.questions') as $id) $answers[$id] = 5;
-        foreach (config('lauda360_diagnosis.capacity_questions') as $id) $answers[$id] = 5;
-        foreach (config('lauda360_diagnosis.urgency_questions') as $id) $answers[$id] = 5;
+        foreach (config('lauda360_diagnosis.dimensions.operations.questions') as $id) {
+            $answers[$id] = 5;
+        }
+        foreach (config('lauda360_diagnosis.capacity_questions') as $id) {
+            $answers[$id] = 5;
+        }
+        foreach (config('lauda360_diagnosis.urgency_questions') as $id) {
+            $answers[$id] = 5;
+        }
         $before = $scoring->calculate($answers);
         self::assertCount(51, $answers);
         self::assertSame(20, $before['maturity_score']);

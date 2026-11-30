@@ -16,6 +16,14 @@ Claude reportó capturas de la segunda corrida en móvil y escritorio. Las rutas
 
 Las rutas corresponden al entorno de Claude. La verificación de Codex en este seguimiento cubre el código y las pruebas automatizadas. Los hallazgos siguientes documentan la revisión original de `66ea69f`.
 
+## Zona horaria contractual disponible en la compra
+
+`GET /v1/purchases/{id}` y `POST /v1/purchases` devuelven `timezone` en el objeto de compra. Es un identificador IANA, por ejemplo `Asia/Tokyo`. Laravel usa la zona del contrato activado o la que guardó en la aceptación cuando la compra todavía espera activación. Una compra sin zona guardada devuelve `null`. La interfaz puede usar `America/Santo_Domingo` también cuando el campo falte en una respuesta anterior.
+
+En «Ver mi paquete» usa `purchase.timezone` para el aviso y el resumen del reemplazo, el cambio programado y «Acceso pagado hasta». «Administrar mi paquete» sigue usando `plan.timezone`. Los instantes conservan su formato ISO 8601. El precio vigente, la cobertura pagada y el cambio programado ya están disponibles en `current_period` y `scheduled_change`.
+
+La prueba de Laravel confirmó la zona antes y después de activar un reemplazo y en las respuestas de compra y administración. Usó un vencimiento que cae en días distintos en Tokio y Santo Domingo. Claude reportó 31 comprobaciones aprobadas en móvil y escritorio con la interfaz de `0e5e5b8` y el backend de la copia principal. Las suites de compra y gestión pasaron 57 pruebas tras integrar la interfaz. La validación final de Claude sobre `351b603` reportó 37 de 37 comprobaciones en móvil y escritorio contra Laravel. Ambas pantallas mostraron el 1 de enero de 2027 en `Asia/Tokyo` y la compra usó Santo Domingo con `timezone: null`. Claude registró las capturas en `/home/laudaerp/laravel/capturas/paquete-zona-contractual-2026-11-29/validacion-351b603/`. [Contrato de compra](contrato-v1.ts)
+
 ## Cambios para Claude
 
 ### 1. Mostrar el estado real de un paquete vencido

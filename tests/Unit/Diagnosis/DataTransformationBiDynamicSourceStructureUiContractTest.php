@@ -4,10 +4,10 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourceStructureUiContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourceStructureUiContractTest extends TestCase
 {
     private string $source;
+
     private string $workspace;
 
     private string $tenant;
@@ -80,8 +80,7 @@ final class DataTransformationBiDynamicSourceStructureUiContractTest
                 'Archivo recibido',
                 'Análisis',
                 'Mapeo al modelo LAUDA',
-            ]
-            as $label
+            ] as $label
         ) {
             self::assertStringContainsString(
                 $label,

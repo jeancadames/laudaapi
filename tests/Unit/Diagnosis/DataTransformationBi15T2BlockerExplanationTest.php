@@ -7,7 +7,7 @@ final class DataTransformationBi15T2BlockerExplanationTest extends TestCase
     public function test_explains_real_blockers_without_changing_server_gates(): void
     {
         $root = dirname(__DIR__, 3);
-        $path = $root . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue';
+        $path = $root.'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue';
         $source = file_get_contents($path);
         self::assertIsString($source);
 
@@ -15,7 +15,7 @@ final class DataTransformationBi15T2BlockerExplanationTest extends TestCase
         self::assertSame(1, substr_count($source, $marker));
         self::assertLessThan(strpos($source, $marker), strpos($source, 'BI15_T1_PRESENTATION_PREPARATION'));
 
-        $start = strpos($source, '<!-- ' . $marker);
+        $start = strpos($source, '<!-- '.$marker);
         self::assertNotFalse($start);
         $end = strpos($source, '</section>', $start);
         self::assertNotFalse($end);

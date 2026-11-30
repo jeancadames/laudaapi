@@ -5,14 +5,12 @@ namespace Tests\Unit\Diagnosis;
 use App\Services\Diagnosis\DataTransformationBiDomainCoverageReadModel;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDomainCoverageReadModelTest
-    extends TestCase
+final class DataTransformationBiDomainCoverageReadModelTest extends TestCase
 {
     public function test_empty_delivery_keeps_three_groups_without_business_absence_claim(): void
     {
         $result =
-            DataTransformationBiDomainCoverageReadModel
-                ::fromSources([]);
+            DataTransformationBiDomainCoverageReadModel::fromSources([]);
 
         self::assertSame(
             'declared_delivery_evidence',
@@ -43,16 +41,13 @@ final class DataTransformationBiDomainCoverageReadModelTest
     public function test_domain_aggregates_supporting_sources_and_structural_signals(): void
     {
         $result =
-            DataTransformationBiDomainCoverageReadModel
-                ::fromSources([
+            DataTransformationBiDomainCoverageReadModel::fromSources([
                     $this->source(
                         10,
                         [
                             [
-                                'domain' =>
-                                    'Clientes',
-                                'group' =>
-                                    'gestion',
+                                'domain' => 'Clientes',
+                                'group' => 'gestion',
                             ],
                         ],
                         [
@@ -77,10 +72,8 @@ final class DataTransformationBiDomainCoverageReadModelTest
                         20,
                         [
                             [
-                                'domain' =>
-                                    'Clientes',
-                                'group' =>
-                                    'gestion',
+                                'domain' => 'Clientes',
+                                'group' => 'gestion',
                             ],
                         ],
                         [
@@ -196,22 +189,17 @@ final class DataTransformationBiDomainCoverageReadModelTest
     public function test_one_source_with_multiple_domains_does_not_become_field_to_domain_mapping(): void
     {
         $result =
-            DataTransformationBiDomainCoverageReadModel
-                ::fromSources([
+            DataTransformationBiDomainCoverageReadModel::fromSources([
                     $this->source(
                         30,
                         [
                             [
-                                'domain' =>
-                                    'Clientes',
-                                'group' =>
-                                    'gestion',
+                                'domain' => 'Clientes',
+                                'group' => 'gestion',
                             ],
                             [
-                                'domain' =>
-                                    'Crédito',
-                                'group' =>
-                                    'finanzas',
+                                'domain' => 'Crédito',
+                                'group' => 'finanzas',
                             ],
                         ],
                         [
@@ -279,8 +267,7 @@ final class DataTransformationBiDomainCoverageReadModelTest
     public function test_unclassified_source_does_not_create_a_domain(): void
     {
         $result =
-            DataTransformationBiDomainCoverageReadModel
-                ::fromSources([
+            DataTransformationBiDomainCoverageReadModel::fromSources([
                     $this->source(
                         40,
                         [],
@@ -305,8 +292,7 @@ final class DataTransformationBiDomainCoverageReadModelTest
 
         self::assertSame(
             0,
-            $result['classification']
-                ['unique_domain_count']
+            $result['classification']['unique_domain_count']
         );
 
         foreach ($result['groups'] as $group) {
@@ -320,16 +306,13 @@ final class DataTransformationBiDomainCoverageReadModelTest
     public function test_group_conflict_is_preserved_not_resolved(): void
     {
         $result =
-            DataTransformationBiDomainCoverageReadModel
-                ::fromSources([
+            DataTransformationBiDomainCoverageReadModel::fromSources([
                     $this->source(
                         50,
                         [
                             [
-                                'domain' =>
-                                    'Clientes',
-                                'group' =>
-                                    'gestion',
+                                'domain' => 'Clientes',
+                                'group' => 'gestion',
                             ],
                         ],
                         []
@@ -338,10 +321,8 @@ final class DataTransformationBiDomainCoverageReadModelTest
                         60,
                         [
                             [
-                                'domain' =>
-                                    'clientes',
-                                'group' =>
-                                    'operaciones',
+                                'domain' => 'clientes',
+                                'group' => 'operaciones',
                             ],
                         ],
                         []
@@ -350,8 +331,7 @@ final class DataTransformationBiDomainCoverageReadModelTest
 
         self::assertSame(
             1,
-            $result['classification']
-                ['group_conflict_count']
+            $result['classification']['group_conflict_count']
         );
 
         self::assertCount(
@@ -407,9 +387,8 @@ final class DataTransformationBiDomainCoverageReadModelTest
     }
 
     /**
-     * @param list<array{domain:string,group:string}> $domains
-     * @param list<array<string,mixed>> $signals
-     *
+     * @param  list<array{domain:string,group:string}>  $domains
+     * @param  list<array<string,mixed>>  $signals
      * @return array<string,mixed>
      */
     private function source(
@@ -428,56 +407,42 @@ final class DataTransformationBiDomainCoverageReadModelTest
         }
 
         return [
-            'id' =>
-                $id,
+            'id' => $id,
 
-            'display_name' =>
-                'Source '.$id,
+            'display_name' => 'Source '.$id,
 
-            'source_object_name' =>
-                'source_'.$id,
+            'source_object_name' => 'source_'.$id,
 
-            'business_domains' =>
-                $domains,
+            'business_domains' => $domains,
 
             'diagnostic_summary' => [
-                'available' =>
-                    true,
+                'available' => true,
             ],
 
             'structural_semantic_signals' => [
-                'kind' =>
-                    'data_bi_structural_semantic_signals',
+                'kind' => 'data_bi_structural_semantic_signals',
 
-                'schema_version' =>
-                    1,
+                'schema_version' => 1,
 
-                'available' =>
-                    true,
+                'available' => true,
 
-                'signal_count' =>
-                    count(
-                        $signals
-                    ),
+                'signal_count' => count(
+                    $signals
+                ),
 
-                'matched_column_count' =>
-                    $matchedColumnCount,
+                'matched_column_count' => $matchedColumnCount,
 
-                'unmatched_column_count' =>
-                    0,
+                'unmatched_column_count' => 0,
 
-                'signals' =>
-                    $signals,
+                'signals' => $signals,
 
-                'matched_columns' =>
-                    [],
+                'matched_columns' => [],
             ],
         ];
     }
 
     /**
-     * @param list<string> $families
-     *
+     * @param  list<string>  $families
      * @return array<string,mixed>
      */
     private function signal(
@@ -488,59 +453,46 @@ final class DataTransformationBiDomainCoverageReadModelTest
         array $families
     ): array {
         return [
-            'key' =>
-                $key,
+            'key' => $key,
 
-            'label' =>
-                $label,
+            'label' => $label,
 
-            'column_count' =>
-                1,
+            'column_count' => 1,
 
             'columns' => [
                 [
-                    'sheet_index' =>
-                        0,
+                    'sheet_index' => 0,
 
-                    'sheet_name' =>
-                        'Sheet 1',
+                    'sheet_name' => 'Sheet 1',
 
-                    'column_key' =>
-                        strtolower(
-                            str_replace(
-                                ' ',
-                                '_',
-                                $header
-                            )
-                        ),
+                    'column_key' => strtolower(
+                        str_replace(
+                            ' ',
+                            '_',
+                            $header
+                        )
+                    ),
 
-                    'column_index' =>
-                        0,
+                    'column_index' => 0,
 
-                    'header' =>
-                        $header,
+                    'header' => $header,
 
-                    'matched_term' =>
-                        $key,
+                    'matched_term' => $key,
 
-                    'coverage_status' =>
-                        $coverageStatus,
+                    'coverage_status' => $coverageStatus,
 
-                    'non_empty_percent' =>
-                        $coverageStatus === 'complete'
+                    'non_empty_percent' => $coverageStatus === 'complete'
                             ? 100.0
                             : 80.0,
 
-                    'observed_type_families' =>
-                        $families,
+                    'observed_type_families' => $families,
                 ],
             ],
         ];
     }
 
     /**
-     * @param array<string,mixed> $result
-     *
+     * @param  array<string,mixed>  $result
      * @return array<string,mixed>
      */
     private function group(
@@ -562,8 +514,7 @@ final class DataTransformationBiDomainCoverageReadModelTest
     }
 
     /**
-     * @param list<array<string,mixed>> $signals
-     *
+     * @param  list<array<string,mixed>>  $signals
      * @return array<string,mixed>
      */
     private function signalByKey(

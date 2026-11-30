@@ -3,7 +3,7 @@
 use PHPUnit\Framework\Assert;
 
 it('shows preparation as informational and preserves backend transitions', function (): void {
-    $vue = file_get_contents(dirname(__DIR__, 3) . '/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue');
+    $vue = file_get_contents(dirname(__DIR__, 3).'/resources/js/pages/Admin/Transformation360/ImplementationRequests/Show.vue');
     Assert::assertIsString($vue);
     Assert::assertSame(1, substr_count($vue, 'BI15_T1_PRESENTATION_PREPARATION'));
     Assert::assertSame(1, substr_count($vue, 'function bi15T1OpenSection('));

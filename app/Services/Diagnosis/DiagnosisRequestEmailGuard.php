@@ -22,7 +22,7 @@ class DiagnosisRequestEmailGuard
 
         if (
             $user
-            && !in_array((string) $user->role, ['user', 'subscriber'], true)
+            && ! in_array((string) $user->role, ['user', 'subscriber'], true)
         ) {
             return 'Este correo no está disponible para una nueva solicitud de Diagnóstico LAUDA 360.';
         }
@@ -62,7 +62,7 @@ class DiagnosisRequestEmailGuard
                 'dar.status as workflow_status',
             ]);
 
-        if (!$existing) {
+        if (! $existing) {
             return null;
         }
 
@@ -78,18 +78,14 @@ class DiagnosisRequestEmailGuard
         return match ($status) {
             DiagnosisAccessRequest::STATUS_PENDING,
             DiagnosisAccessRequest::STATUS_UNDER_REVIEW,
-            DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED
-                => 'Ya existe una solicitud de Diagnóstico LAUDA 360 asociada a este correo. No es necesario enviarla nuevamente.',
+            DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED => 'Ya existe una solicitud de Diagnóstico LAUDA 360 asociada a este correo. No es necesario enviarla nuevamente.',
 
             DiagnosisAccessRequest::STATUS_APPROVED,
-            DiagnosisAccessRequest::STATUS_INVITED
-                => 'Este correo ya tiene una solicitud de Diagnóstico LAUDA 360 aprobada o invitada. Revise su correo para continuar. Si el enlace expiró, LAUDA puede reenviar una nueva invitación válida por 72 horas.',
+            DiagnosisAccessRequest::STATUS_INVITED => 'Este correo ya tiene una solicitud de Diagnóstico LAUDA 360 aprobada o invitada. Revise su correo para continuar. Si el enlace expiró, LAUDA puede reenviar una nueva invitación válida por 72 horas.',
 
-            DiagnosisAccessRequest::STATUS_ACTIVE
-                => 'Este correo ya tiene acceso al Diagnóstico LAUDA 360. Utilice Iniciar sesión o el enlace de acceso recibido para continuar.',
+            DiagnosisAccessRequest::STATUS_ACTIVE => 'Este correo ya tiene acceso al Diagnóstico LAUDA 360. Utilice Iniciar sesión o el enlace de acceso recibido para continuar.',
 
-            default
-                => 'Ya existe una solicitud o acceso de Diagnóstico LAUDA 360 asociado a este correo.',
+            default => 'Ya existe una solicitud o acceso de Diagnóstico LAUDA 360 asociado a este correo.',
         };
     }
 

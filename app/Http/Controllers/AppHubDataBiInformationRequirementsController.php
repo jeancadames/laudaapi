@@ -146,8 +146,7 @@ final class AppHubDataBiInformationRequirementsController extends Controller
         }
 
         return response()->json([
-            'implementation_request_id'
-                => (int) $implementationRequest->getKey(),
+            'implementation_request_id' => (int) $implementationRequest->getKey(),
             'version' => (int) $sent->version,
             'sent_at' => $sent->sent_at?->toISOString(),
             'objectives' => $needs,

@@ -48,13 +48,16 @@ final class SchemaIndex
         $this->ensureBuilt();
 
         $name = trim($name);
-        if ($name === '') return [];
+        if ($name === '') {
+            return [];
+        }
 
         if (isset($this->leafPathsByName[$name])) {
             return $this->leafPathsByName[$name];
         }
 
         $lower = mb_strtolower($name);
+
         return $this->leafPathsByNameLower[$lower] ?? [];
     }
 
@@ -81,13 +84,13 @@ final class SchemaIndex
         }
 
         $lower = mb_strtolower($name);
+
         return $this->leafCandidatesByNameLower[$lower] ?? [];
     }
 
-
     private function ensureBuilt(): void
     {
-        if (!empty($this->leafPathsByName) && !empty($this->leafCandidatesByName)) {
+        if (! empty($this->leafPathsByName) && ! empty($this->leafCandidatesByName)) {
             return;
         }
 
@@ -105,12 +108,14 @@ final class SchemaIndex
     }
 
     /**
-     * @param string[] $path
-     * @param string[] $repeatableAncestors
+     * @param  string[]  $path
+     * @param  string[]  $repeatableAncestors
      */
     private function walk(XsdNode $node, array $path, array $repeatableAncestors): void
     {
-        if ($node->isAny) return;
+        if ($node->isAny) {
+            return;
+        }
 
         $path[] = $node->name;
 
@@ -134,7 +139,7 @@ final class SchemaIndex
                 'leaf' => $node->name,
                 'repeatable_depth' => count($repeatableAncestors),
                 'repeatable_ancestors' => array_values($repeatableAncestors),
-                'nearest_repeatable_ancestor' => !empty($repeatableAncestors)
+                'nearest_repeatable_ancestor' => ! empty($repeatableAncestors)
                     ? $repeatableAncestors[array_key_last($repeatableAncestors)]
                     : null,
             ];
@@ -144,6 +149,7 @@ final class SchemaIndex
 
             $this->leafCandidatesByNameLower[$lower] ??= [];
             $this->leafCandidatesByNameLower[$lower][] = $candidate;
+
             return;
         }
 

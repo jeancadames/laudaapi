@@ -9,8 +9,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceValueProfilerTest
-    extends TestCase
+final class DataTransformationBiSourceValueProfilerTest extends TestCase
 {
     public function test_csv_profiles_native_values_without_persisting_raw_samples(): void
     {
@@ -39,7 +38,7 @@ final class DataTransformationBiSourceValueProfilerTest
 
         try {
             $guard =
-                new DataTransformationBiStandardIntakeResourceGuard();
+                new DataTransformationBiStandardIntakeResourceGuard;
 
             $reader =
                 new DataTransformationBiSourceFileReader(
@@ -63,8 +62,7 @@ final class DataTransformationBiSourceValueProfilerTest
                     'clientes.csv',
                     $inspection['reader_configuration'],
                     [
-                        'sheets' =>
-                            $inspection['sheets'],
+                        'sheets' => $inspection['sheets'],
                     ]
                 );
 
@@ -164,7 +162,7 @@ final class DataTransformationBiSourceValueProfilerTest
         );
 
         $spreadsheet =
-            new Spreadsheet();
+            new Spreadsheet;
 
         $sheet =
             $spreadsheet->getActiveSheet();
@@ -226,7 +224,7 @@ final class DataTransformationBiSourceValueProfilerTest
 
         try {
             $guard =
-                new DataTransformationBiStandardIntakeResourceGuard();
+                new DataTransformationBiStandardIntakeResourceGuard;
 
             $reader =
                 new DataTransformationBiSourceFileReader(
@@ -250,8 +248,7 @@ final class DataTransformationBiSourceValueProfilerTest
                     'clientes.xlsx',
                     $inspection['reader_configuration'],
                     [
-                        'sheets' =>
-                            $inspection['sheets'],
+                        'sheets' => $inspection['sheets'],
                     ]
                 );
 
@@ -332,7 +329,7 @@ final class DataTransformationBiSourceValueProfilerTest
         );
 
         $spreadsheet =
-            new Spreadsheet();
+            new Spreadsheet;
 
         $clientes =
             $spreadsheet->getActiveSheet();
@@ -392,7 +389,7 @@ final class DataTransformationBiSourceValueProfilerTest
 
         try {
             $guard =
-                new DataTransformationBiStandardIntakeResourceGuard();
+                new DataTransformationBiStandardIntakeResourceGuard;
 
             $reader =
                 new DataTransformationBiSourceFileReader(
@@ -416,8 +413,7 @@ final class DataTransformationBiSourceValueProfilerTest
                     'empresa.xlsx',
                     $inspection['reader_configuration'],
                     [
-                        'sheets' =>
-                            $inspection['sheets'],
+                        'sheets' => $inspection['sheets'],
                     ]
                 );
 
@@ -448,9 +444,7 @@ final class DataTransformationBiSourceValueProfilerTest
 
             self::assertSame(
                 3,
-                $profile['sheets'][1]
-                    ['columns'][1]
-                    ['non_empty_count']
+                $profile['sheets'][1]['columns'][1]['non_empty_count']
             );
         } finally {
             @unlink(
@@ -485,7 +479,7 @@ final class DataTransformationBiSourceValueProfilerTest
 
         try {
             $guard =
-                new DataTransformationBiStandardIntakeResourceGuard();
+                new DataTransformationBiStandardIntakeResourceGuard;
 
             $reader =
                 new DataTransformationBiSourceFileReader(
@@ -509,8 +503,7 @@ final class DataTransformationBiSourceValueProfilerTest
                     'legacy.csv',
                     $inspection['reader_configuration'],
                     [
-                        'sheets' =>
-                            $inspection['sheets'],
+                        'sheets' => $inspection['sheets'],
                     ]
                 );
 
@@ -611,7 +604,7 @@ final class DataTransformationBiSourceValueProfilerTest
 
         try {
             $guard =
-                new DataTransformationBiStandardIntakeResourceGuard();
+                new DataTransformationBiStandardIntakeResourceGuard;
 
             $reader =
                 new DataTransformationBiSourceFileReader(
@@ -635,8 +628,7 @@ final class DataTransformationBiSourceValueProfilerTest
                     'clientes-grande.csv',
                     $inspection['reader_configuration'],
                     [
-                        'sheets' =>
-                            $inspection['sheets'],
+                        'sheets' => $inspection['sheets'],
                     ]
                 );
 
@@ -655,8 +647,7 @@ final class DataTransformationBiSourceValueProfilerTest
             );
 
             self::assertLessThanOrEqual(
-                DataTransformationBiSourceValueProfiler
-                    ::MAX_PROFILE_ROWS_PER_SHEET,
+                DataTransformationBiSourceValueProfiler::MAX_PROFILE_ROWS_PER_SHEET,
                 $profile['profiled_row_count']
             );
 
@@ -683,11 +674,10 @@ final class DataTransformationBiSourceValueProfilerTest
         }
     }
 
-
     public function test_xlsx_chunk_size_is_bounded_by_source_width(): void
     {
         $guard =
-            new DataTransformationBiStandardIntakeResourceGuard();
+            new DataTransformationBiStandardIntakeResourceGuard;
 
         $profiler =
             new DataTransformationBiSourceValueProfiler(
@@ -768,5 +758,4 @@ final class DataTransformationBiSourceValueProfilerTest
             $narrowChunk
         );
     }
-
 }

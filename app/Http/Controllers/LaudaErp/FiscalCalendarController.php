@@ -51,7 +51,7 @@ class FiscalCalendarController extends Controller
         if ($hasCore) {
             // Ventana típica (ajusta si quieres)
             $from = $now->subDays(15)->toDateString();
-            $to   = $now->addDays(120)->toDateString();
+            $to = $now->addDays(120)->toDateString();
 
             $q = DB::table('obligation_instances as oi')
                 ->join('tenant_obligations as tob', 'tob.id', '=', 'oi.tenant_obligation_id')
@@ -97,14 +97,14 @@ class FiscalCalendarController extends Controller
                 $priority = $this->derivePriority($status, $today, $due);
 
                 return [
-                    'id'        => (int) $r->id,
-                    'due_date'  => $due,
-                    'name'      => (string) $r->name,
+                    'id' => (int) $r->id,
+                    'due_date' => $due,
+                    'name' => (string) $r->name,
                     'authority' => (string) ($r->authority ?? '—'),
-                    'code'      => $r->code !== null ? (string) $r->code : null, // ✅ string|null
+                    'code' => $r->code !== null ? (string) $r->code : null, // ✅ string|null
                     'period_key' => (string) ($r->period_key ?? '—'),
-                    'status'    => $status,
-                    'priority'  => $priority,
+                    'status' => $status,
+                    'priority' => $priority,
                 ];
             })->values()->all();
         }
@@ -130,9 +130,9 @@ class FiscalCalendarController extends Controller
                 $icsUrl = is_array($meta) ? ($meta['public_url'] ?? null) : null;
 
                 $feed = [
-                    'ics_url'         => is_string($icsUrl) ? $icsUrl : null,
-                    'enabled'         => (bool) $feedRow->enabled,
-                    'expires_at'      => $feedRow->expires_at ? (string) $feedRow->expires_at : null,
+                    'ics_url' => is_string($icsUrl) ? $icsUrl : null,
+                    'enabled' => (bool) $feedRow->enabled,
+                    'expires_at' => $feedRow->expires_at ? (string) $feedRow->expires_at : null,
                     'last_rotated_at' => $feedRow->last_rotated_at ? (string) $feedRow->last_rotated_at : null,
                 ];
             }
@@ -143,20 +143,20 @@ class FiscalCalendarController extends Controller
 
         return Inertia::render('LaudaERP/Services/CalendarioFiscal/Index', [
             'company' => [
-                'id'       => $company->id,
-                'name'     => $company->name,
-                'slug'     => $company->slug,
+                'id' => $company->id,
+                'name' => $company->name,
+                'slug' => $company->slug,
                 'timezone' => $tz,
             ],
             'today' => $today,
 
             // ✅ nuevo shape
             'instances' => $items,
-            'stats'     => $stats,
-            'feed'      => $feed,
+            'stats' => $stats,
+            'feed' => $feed,
 
             // ✅ viejo shape (no rompes nada)
-            'items'   => $items,
+            'items' => $items,
             'ics_url' => $icsUrlCompat,
         ]);
     }
@@ -164,7 +164,7 @@ class FiscalCalendarController extends Controller
     private function normalizeStatus(string $dbStatus, string $todayYmd, string $dueYmd): string
     {
         $allowed = ['pending', 'due_soon', 'overdue', 'filed', 'paid', 'not_applicable'];
-        if (!in_array($dbStatus, $allowed, true)) {
+        if (! in_array($dbStatus, $allowed, true)) {
             $dbStatus = 'pending';
         }
 
@@ -178,22 +178,36 @@ class FiscalCalendarController extends Controller
         $due = CarbonImmutable::createFromFormat('Y-m-d', $dueYmd)->startOfDay();
         $diff = (int) $today->diffInDays($due, false);
 
-        if ($diff < 0) return 'overdue';
-        if ($diff <= 7) return 'due_soon';
+        if ($diff < 0) {
+            return 'overdue';
+        }
+        if ($diff <= 7) {
+            return 'due_soon';
+        }
+
         return 'pending';
     }
 
     private function derivePriority(string $status, string $todayYmd, string $dueYmd): string
     {
-        if ($status === 'overdue') return 'high';
-        if ($status === 'filed' || $status === 'paid' || $status === 'not_applicable') return 'low';
+        if ($status === 'overdue') {
+            return 'high';
+        }
+        if ($status === 'filed' || $status === 'paid' || $status === 'not_applicable') {
+            return 'low';
+        }
 
         $today = CarbonImmutable::createFromFormat('Y-m-d', $todayYmd)->startOfDay();
         $due = CarbonImmutable::createFromFormat('Y-m-d', $dueYmd)->startOfDay();
         $diff = (int) $today->diffInDays($due, false);
 
-        if ($diff >= 0 && $diff <= 3) return 'high';
-        if ($diff >= 0 && $diff <= 10) return 'medium';
+        if ($diff >= 0 && $diff <= 3) {
+            return 'high';
+        }
+        if ($diff >= 0 && $diff <= 10) {
+            return 'medium';
+        }
+
         return 'low';
     }
 
@@ -208,38 +222,53 @@ class FiscalCalendarController extends Controller
 
         foreach ($items as $it) {
             $status = (string) ($it['status'] ?? 'pending');
-            if ($status === 'not_applicable') continue;
+            if ($status === 'not_applicable') {
+                continue;
+            }
 
             $total++;
 
-            if ($status === 'filed' || $status === 'paid') $done++;
-            if ($status === 'overdue') $overdue++;
+            if ($status === 'filed' || $status === 'paid') {
+                $done++;
+            }
+            if ($status === 'overdue') {
+                $overdue++;
+            }
 
             if ($status === 'pending' || $status === 'due_soon') {
                 $due = CarbonImmutable::createFromFormat('Y-m-d', (string) $it['due_date'])->startOfDay();
                 $diff = (int) $today->diffInDays($due, false);
-                if ($diff >= 0 && $diff <= 7) $upcoming7++;
+                if ($diff >= 0 && $diff <= 7) {
+                    $upcoming7++;
+                }
             }
         }
 
         $completion = $total > 0 ? ($done / $total) * 100 : 0;
 
         return [
-            'total'           => $total,
-            'upcoming7'       => $upcoming7,
-            'overdue'         => $overdue,
-            'done'            => $done,
+            'total' => $total,
+            'upcoming7' => $upcoming7,
+            'overdue' => $overdue,
+            'done' => $done,
             'completion_rate' => $completion,
         ];
     }
 
     private function safeJson($value)
     {
-        if ($value === null) return null;
-        if (is_array($value)) return $value;
-        if (is_object($value)) return (array) $value;
+        if ($value === null) {
+            return null;
+        }
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_object($value)) {
+            return (array) $value;
+        }
 
         $decoded = json_decode((string) $value, true);
+
         return json_last_error() === JSON_ERROR_NONE ? $decoded : null;
     }
 }

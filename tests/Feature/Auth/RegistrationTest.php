@@ -1,6 +1,8 @@
 <?php
 
-uses(\Tests\Support\RefreshAccountDatabase::class);
+use Tests\Support\RefreshAccountDatabase;
+
+uses(RefreshAccountDatabase::class);
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));

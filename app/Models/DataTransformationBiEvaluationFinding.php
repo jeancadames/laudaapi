@@ -55,23 +55,17 @@ final class DataTransformationBiEvaluationFinding extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_evaluation_id' =>
-                'integer',
+            'data_transformation_bi_evaluation_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'evidence_version' =>
-                'integer',
+            'evidence_version' => 'integer',
 
-            'sort_order' =>
-                'integer',
+            'sort_order' => 'integer',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'updated_by_user_id' =>
-                'integer',
+            'updated_by_user_id' => 'integer',
         ];
     }
 

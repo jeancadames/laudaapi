@@ -1,8 +1,15 @@
 <?php
 
 use App\Models\TransformationImplementationRequest;
+use App\Models\User;
 use App\Services\Diagnosis\TransformationImplementationCommercialProjection;
+use App\Services\Subscribers\CompanyContextResolver;
+use App\Services\Subscribers\SubscriberResolver;
+use App\Services\Subscribers\TenantAccessService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 
 function r116AssertMySql(): void
 {
@@ -105,11 +112,9 @@ function r116Engagement(
         'transformation_implementation_commercial_engagements'
     )->insertGetId([
         'transformation_implementation_request_id' => $request->id,
-        'transformation_implementation_definition_id'
-            => r116DefinitionId(),
+        'transformation_implementation_definition_id' => r116DefinitionId(),
         'company_id' => $request->company_id,
-        'transformation_implementation_phase_capability_id'
-            => $request->transformation_implementation_phase_capability_id,
+        'transformation_implementation_phase_capability_id' => $request->transformation_implementation_phase_capability_id,
         'capability_key' => 'data_transformation_bi',
         'version' => $version,
         'status' => $status,
@@ -148,13 +153,11 @@ function r116Authorization(
     DB::table(
         'transformation_implementation_authorizations'
     )->insert([
-        'transformation_implementation_commercial_engagement_id'
-            => $engagementId,
+        'transformation_implementation_commercial_engagement_id' => $engagementId,
         'transformation_implementation_request_id' => $request->id,
         'transformation_implementation_definition_id' => $definitionId,
         'company_id' => $request->company_id,
-        'transformation_implementation_phase_capability_id'
-            => $request->transformation_implementation_phase_capability_id,
+        'transformation_implementation_phase_capability_id' => $request->transformation_implementation_phase_capability_id,
         'capability_key' => 'data_transformation_bi',
         'status' => $revoked ? 'revoked' : 'authorized',
         'authorization_snapshot' => json_encode([
@@ -345,7 +348,6 @@ test('R116 projections do not mutate commercial records', function () {
     expect($after)->toEqual($before);
 });
 
-
 // R116_E4G_LATEST_ATTEMPT_REGRESSION
 test('R116 newer request prevents stale commercial offer', function () {
     r116AssertMySql();
@@ -410,11 +412,11 @@ test('R116 HTTP rejects acceptance from an older request', function () {
     $subscriberId = (int) $company->subscriber_id;
 
     // New user and membership exist only inside this test transaction.
-    $user = \App\Models\User::factory()->create([
+    $user = User::factory()->create([
         'name' => 'R116 HTTP Tenant QA',
         'email' => 'r116-http-'
-            .\Illuminate\Support\Str::lower(
-                \Illuminate\Support\Str::random(20)
+            .Str::lower(
+                Str::random(20)
             )
             .'@example.test',
         'role' => 'subscriber',
@@ -430,14 +432,14 @@ test('R116 HTTP rejects acceptance from an older request', function () {
 
     $userContext = [];
 
-    if (\Illuminate\Support\Facades\Schema::hasColumn(
+    if (Schema::hasColumn(
         'users',
         'subscriber_id'
     )) {
         $userContext['subscriber_id'] = $subscriberId;
     }
 
-    if (\Illuminate\Support\Facades\Schema::hasColumn(
+    if (Schema::hasColumn(
         'users',
         'company_id'
     )) {
@@ -454,24 +456,24 @@ test('R116 HTTP rejects acceptance from an older request', function () {
 
     // Verify the real production resolvers before issuing the HTTP call.
     $resolvedSubscriber = app(
-        \App\Services\Subscribers\SubscriberResolver::class
+        SubscriberResolver::class
     )->resolve($user);
 
     expect((int) $resolvedSubscriber)->toBe($subscriberId);
 
     $tenantAccess = app(
-        \App\Services\Subscribers\TenantAccessService::class
+        TenantAccessService::class
     )->resolve($user, $subscriberId);
 
     expect($tenantAccess['mode'] ?? null)
         ->toBe(
-            \App\Services\Subscribers\TenantAccessService::SUBSCRIBER_ADMIN
+            TenantAccessService::SUBSCRIBER_ADMIN
         )
         ->and($tenantAccess['tenant_admin'] ?? false)
         ->toBeTrue();
 
     $resolvedCompany = app(
-        \App\Services\Subscribers\CompanyContextResolver::class
+        CompanyContextResolver::class
     )->resolve($user, $subscriberId);
 
     expect($resolvedCompany)->not->toBeNull()
@@ -537,7 +539,6 @@ test('R116 HTTP rejects acceptance from an older request', function () {
     )->toBe('requested');
 });
 
-
 // R116_E4L1_HISTORY_TESTS
 
 test('R116 admin retains prior authorized version in history', function () {
@@ -594,9 +595,9 @@ test('R116 admin history preserves revoked authorization', function () {
     expect($admin['engagement']['id'])->toBe($current)
         ->and($admin['history'])->toHaveCount(1)
         ->and($admin['history'][0]['authorization']['status'])
-            ->toBe('revoked')
+        ->toBe('revoked')
         ->and($admin['history'][0]['authorization']['active'])
-            ->toBeFalse();
+        ->toBeFalse();
 
     expect(array_key_exists(
         'actions',
@@ -625,11 +626,11 @@ test('R116 Admin GET exposes exact commercial history and authorization', functi
 
     $current = r116Engagement($request, 'draft', 2);
 
-    $admin = \App\Models\User::factory()->create([
+    $admin = User::factory()->create([
         'name' => 'R116 Inertia Admin QA',
         'email' => 'r116-admin-'
-            .\Illuminate\Support\Str::lower(
-                \Illuminate\Support\Str::random(16)
+            .Str::lower(
+                Str::random(16)
             )
             .'@example.test',
         'role' => 'admin',
@@ -645,29 +646,28 @@ test('R116 Admin GET exposes exact commercial history and authorization', functi
         ))
         ->assertOk()
         ->assertInertia(
-            fn (\Inertia\Testing\AssertableInertia $page) =>
-                $page
-                    ->component(
-                        'Admin/Transformation360/ImplementationRequests/Show'
-                    )
-                    ->where('modern_commercial.engagement.id', $current)
-                    ->where('modern_commercial.engagement.version', 2)
-                    ->where('modern_commercial.authorization', null)
-                    ->has('modern_commercial.history', 1)
-                    ->where(
-                        'modern_commercial.history.0.engagement.id',
-                        $previous
-                    )
-                    ->where(
-                        'modern_commercial.history.0.authorization.status',
-                        'revoked'
-                    )
-                    ->where(
-                        'modern_commercial.history.0.authorization.active',
-                        false
-                    )
-                    ->missing('modern_commercial.history.0.actions')
-                    ->etc()
+            fn (AssertableInertia $page) => $page
+                ->component(
+                    'Admin/Transformation360/ImplementationRequests/Show'
+                )
+                ->where('modern_commercial.engagement.id', $current)
+                ->where('modern_commercial.engagement.version', 2)
+                ->where('modern_commercial.authorization', null)
+                ->has('modern_commercial.history', 1)
+                ->where(
+                    'modern_commercial.history.0.engagement.id',
+                    $previous
+                )
+                ->where(
+                    'modern_commercial.history.0.authorization.status',
+                    'revoked'
+                )
+                ->where(
+                    'modern_commercial.history.0.authorization.active',
+                    false
+                )
+                ->missing('modern_commercial.history.0.actions')
+                ->etc()
         );
 
     expect(
@@ -693,11 +693,11 @@ test('R116 Tenant GET excludes internal commercial data', function () {
 
     expect($subscriberId)->toBeGreaterThan(0);
 
-    $user = \App\Models\User::factory()->create([
+    $user = User::factory()->create([
         'name' => 'R116 Inertia Tenant QA',
         'email' => 'r116-tenant-'
-            .\Illuminate\Support\Str::lower(
-                \Illuminate\Support\Str::random(16)
+            .Str::lower(
+                Str::random(16)
             )
             .'@example.test',
         'role' => 'subscriber',
@@ -713,14 +713,14 @@ test('R116 Tenant GET excludes internal commercial data', function () {
 
     $updates = [];
 
-    if (\Illuminate\Support\Facades\Schema::hasColumn(
+    if (Schema::hasColumn(
         'users',
         'subscriber_id'
     )) {
         $updates['subscriber_id'] = $subscriberId;
     }
 
-    if (\Illuminate\Support\Facades\Schema::hasColumn(
+    if (Schema::hasColumn(
         'users',
         'company_id'
     )) {
@@ -736,13 +736,13 @@ test('R116 Tenant GET excludes internal commercial data', function () {
     $user->refresh();
 
     $resolvedSubscriber = app(
-        \App\Services\Subscribers\SubscriberResolver::class
+        SubscriberResolver::class
     )->resolve($user);
 
     expect((int) $resolvedSubscriber)->toBe($subscriberId);
 
     $resolvedCompany = app(
-        \App\Services\Subscribers\CompanyContextResolver::class
+        CompanyContextResolver::class
     )->resolve($user, $subscriberId);
 
     expect($resolvedCompany)->not->toBeNull()
@@ -755,26 +755,25 @@ test('R116 Tenant GET excludes internal commercial data', function () {
         ->get(route('app.transformation.data_bi.show'))
         ->assertOk()
         ->assertInertia(
-            fn (\Inertia\Testing\AssertableInertia $page) =>
-                $page
-                    ->component('App/DataTransformationBi')
-                    ->where('company.id', (int) $company->id)
-                    ->where(
-                        'modern_commercial.engagement.id',
-                        $engagementId
-                    )
-                    ->where(
-                        'modern_commercial.engagement.status',
-                        'presented'
-                    )
-                    ->where(
-                        'modern_commercial.actions.can_accept',
-                        true
-                    )
-                    ->missing('modern_commercial.history')
-                    ->missing('modern_commercial.engagement.internal_notes')
-                    ->missing('modern_commercial.engagement.definition_id')
-                    ->etc()
+            fn (AssertableInertia $page) => $page
+                ->component('App/DataTransformationBi')
+                ->where('company.id', (int) $company->id)
+                ->where(
+                    'modern_commercial.engagement.id',
+                    $engagementId
+                )
+                ->where(
+                    'modern_commercial.engagement.status',
+                    'presented'
+                )
+                ->where(
+                    'modern_commercial.actions.can_accept',
+                    true
+                )
+                ->missing('modern_commercial.history')
+                ->missing('modern_commercial.engagement.internal_notes')
+                ->missing('modern_commercial.engagement.definition_id')
+                ->etc()
         );
 
     expect(

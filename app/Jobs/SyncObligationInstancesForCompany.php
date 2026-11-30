@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Models\Company;
 use App\Services\Compliance\DueDateCalculator;
-use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -57,14 +56,16 @@ class SyncObligationInstancesForCompany implements ShouldQueue
                 'tpl.due_rule',
             ]);
 
-        if ($rows->isEmpty()) return;
+        if ($rows->isEmpty()) {
+            return;
+        }
 
         DB::transaction(function () use ($rows, $due, $company, $companyCtx, $today, $tz) {
             foreach ($rows as $row) {
                 $tenantOblId = (int) $row->tenant_obligation_id;
 
                 // Si está disabled, marca FUTUROS como not_applicable y sigue
-                if (!(bool) $row->enabled) {
+                if (! (bool) $row->enabled) {
                     DB::table('obligation_instances')
                         ->where('tenant_obligation_id', $tenantOblId)
                         ->whereIn('status', ['pending', 'due_soon'])
@@ -74,14 +75,17 @@ class SyncObligationInstancesForCompany implements ShouldQueue
                             'status_reason' => 'disabled_by_company',
                             'updated_at' => now(),
                         ]);
+
                     continue;
                 }
 
                 $freq = strtolower((string) $row->frequency);
-                if (!in_array($freq, ['monthly', 'annual'], true)) continue;
+                if (! in_array($freq, ['monthly', 'annual'], true)) {
+                    continue;
+                }
 
                 $startsOn = $row->starts_on ? CarbonImmutable::parse($row->starts_on, $tz)->startOfDay() : null;
-                $endsOn   = $row->ends_on ? CarbonImmutable::parse($row->ends_on, $tz)->startOfDay() : null;
+                $endsOn = $row->ends_on ? CarbonImmutable::parse($row->ends_on, $tz)->startOfDay() : null;
 
                 $template = [
                     'id' => (int) $row->template_id2,
@@ -142,15 +146,19 @@ class SyncObligationInstancesForCompany implements ShouldQueue
         ?CarbonImmutable $endsOn
     ): void {
         $start = $today->startOfMonth()->subMonths($backMonths);
-        $end   = $today->startOfMonth()->addMonths($monthsAhead);
+        $end = $today->startOfMonth()->addMonths($monthsAhead);
 
         for ($cursor = $start; $cursor <= $end; $cursor = $cursor->addMonth()) {
             $periodStart = $cursor->startOfMonth();
-            $periodEnd   = $cursor->endOfMonth();
-            $periodKey   = $cursor->format('Y-m');
+            $periodEnd = $cursor->endOfMonth();
+            $periodKey = $cursor->format('Y-m');
 
-            if ($startsOn && $periodEnd->lt($startsOn)) continue;
-            if ($endsOn && $periodStart->gt($endsOn)) continue;
+            if ($startsOn && $periodEnd->lt($startsOn)) {
+                continue;
+            }
+            if ($endsOn && $periodStart->gt($endsOn)) {
+                continue;
+            }
 
             $dueDate = $due->computeDueDate($template, $companyCtx, $periodKey, $periodStart)->setTimezone($tz)->startOfDay();
             $dueAt = $dueDate->endOfDay(); // ✅ recomendado en MySQL para “vence hoy”
@@ -210,7 +218,7 @@ class SyncObligationInstancesForCompany implements ShouldQueue
         ?CarbonImmutable $endsOn
     ): void {
         $yearStart = $today->year - 1;
-        $yearEnd   = $today->year + $yearsAhead;
+        $yearEnd = $today->year + $yearsAhead;
 
         for ($y = $yearStart; $y <= $yearEnd; $y++) {
             $periodKey = (string) $y;
@@ -219,8 +227,12 @@ class SyncObligationInstancesForCompany implements ShouldQueue
             $dueDate = $due->computeDueDate($template, $companyCtx, $periodKey, $periodStart)->startOfDay();
             $dueAt = $dueDate->endOfDay();
 
-            if ($startsOn && $dueDate->lt($startsOn)) continue;
-            if ($endsOn && $dueDate->gt($endsOn)) continue;
+            if ($startsOn && $dueDate->lt($startsOn)) {
+                continue;
+            }
+            if ($endsOn && $dueDate->gt($endsOn)) {
+                continue;
+            }
 
             [$status, $reason] = $this->computeStatus($dueDate, $today, $soonDays);
 
@@ -264,10 +276,14 @@ class SyncObligationInstancesForCompany implements ShouldQueue
 
     private function computeStatus(CarbonImmutable $due, CarbonImmutable $today, int $soonDays): array
     {
-        if ($due->lt($today)) return ['overdue', 'auto:past_due'];
+        if ($due->lt($today)) {
+            return ['overdue', 'auto:past_due'];
+        }
 
         $diff = $today->diffInDays($due, false);
-        if ($diff >= 0 && $diff <= $soonDays) return ['due_soon', "auto:due_within_{$soonDays}d"];
+        if ($diff >= 0 && $diff <= $soonDays) {
+            return ['due_soon', "auto:due_within_{$soonDays}d"];
+        }
 
         return ['pending', null];
     }

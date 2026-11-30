@@ -126,6 +126,7 @@ final class BusinessCatalogService
     public function preview(ServiceCatalogVersion $version, array $selection, ?Company $company): array
     {
         $quote = $this->calculator->calculate($version->payload, $selection, CarbonImmutable::now('UTC'), $company?->id);
+
         return $this->withCommercialContext($quote, $version, $company);
     }
 

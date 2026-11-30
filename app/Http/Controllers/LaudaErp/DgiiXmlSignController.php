@@ -22,7 +22,6 @@ use Throwable;
 
 final class DgiiXmlSignController extends Controller
 {
-
     private function companyFromErp(Request $request): Company
     {
         $user = $request->user();
@@ -46,9 +45,9 @@ final class DgiiXmlSignController extends Controller
                 'name' => ['required', 'string', 'max:255'],
             ]);
 
-            $company   = $this->companyFromErp($request);
+            $company = $this->companyFromErp($request);
             $companyId = (int) $company->id;
-            $kind      = (string) $data['kind'];
+            $kind = (string) $data['kind'];
 
             $name = basename($data['name']);
             abort_unless($name === $data['name'], 422, 'Nombre de archivo inválido.');
@@ -115,7 +114,7 @@ final class DgiiXmlSignController extends Controller
 
     private function xmlRelPathForKind(string $kind, int $companyId, string $name): string
     {
-        return $this->xmlBaseDirForKind($kind, $companyId) . '/' . ltrim($name, '/');
+        return $this->xmlBaseDirForKind($kind, $companyId).'/'.ltrim($name, '/');
     }
 
     private function xmlRelPathForKindWithFallback($disk, string $kind, int $companyId, string $name): string
@@ -144,9 +143,9 @@ final class DgiiXmlSignController extends Controller
                 'name' => ['required', 'string', 'max:255'],
             ]);
 
-            $company   = $this->companyFromErp($request);
+            $company = $this->companyFromErp($request);
             $companyId = (int) $company->id;
-            $kind      = (string) $data['kind'];
+            $kind = (string) $data['kind'];
 
             $name = basename($data['name']);
             abort_unless($name === $data['name'], 422, 'Nombre de archivo inválido.');
@@ -247,7 +246,7 @@ final class DgiiXmlSignController extends Controller
 
     private function extractSignatureValue(string $xml): string
     {
-        $dom = new DOMDocument();
+        $dom = new DOMDocument;
         $dom->preserveWhiteSpace = false;
 
         if (! @$dom->loadXML($xml)) {
@@ -313,6 +312,7 @@ final class DgiiXmlSignController extends Controller
         }
 
         $items = $decoded['items'] ?? [];
+
         return is_array($items) ? $items : [];
     }
 
@@ -370,7 +370,7 @@ final class DgiiXmlSignController extends Controller
             ->whereIn('type', ['p12', 'pfx'])
             ->when(
                 Schema::hasColumn('dgii_certificates', 'status'),
-                fn($q) => $q->where('status', 'active')
+                fn ($q) => $q->where('status', 'active')
             )
             ->orderByDesc('is_default')
             ->orderByDesc('id')
@@ -412,7 +412,7 @@ final class DgiiXmlSignController extends Controller
 
         if (($info['status'] ?? null) !== 'active') {
             $hint = data_get($info, 'meta.hint') ?: 'Certificado no válido.';
-            $src  = data_get($info, 'meta.parse_source') ?: 'unknown';
+            $src = data_get($info, 'meta.parse_source') ?: 'unknown';
             throw new RuntimeException("No se pudo leer el P12/PFX (cert_id={$cert->id}): {$hint} [parse_source={$src}]");
         }
 
@@ -426,7 +426,7 @@ final class DgiiXmlSignController extends Controller
                 if (now()->greaterThan(Carbon::parse($validTo))) {
                     throw new RuntimeException("Certificado expirado (cert_id={$cert->id}, valid_to={$validTo}).");
                 }
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // no romper si parse falla
             }
         }
@@ -442,6 +442,7 @@ final class DgiiXmlSignController extends Controller
 
         if (is_string($meta) && trim($meta) !== '') {
             $decoded = json_decode($meta, true);
+
             return is_array($decoded) ? $decoded : [];
         }
 

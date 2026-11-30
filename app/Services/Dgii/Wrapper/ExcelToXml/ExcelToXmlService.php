@@ -17,10 +17,10 @@ use ZipArchive;
 final class ExcelToXmlService
 {
     public function __construct(
-        private readonly XsdInlineParser $xsdParser = new XsdInlineParser(),
-        private readonly RowBagBuilder $bagBuilder = new RowBagBuilder(),
-        private readonly XmlFromXsdBuilder $xmlBuilder = new XmlFromXsdBuilder(),
-        private readonly XsdBagValidator $bagValidator = new XsdBagValidator(),
+        private readonly XsdInlineParser $xsdParser = new XsdInlineParser,
+        private readonly RowBagBuilder $bagBuilder = new RowBagBuilder,
+        private readonly XmlFromXsdBuilder $xmlBuilder = new XmlFromXsdBuilder,
+        private readonly XsdBagValidator $bagValidator = new XsdBagValidator,
     ) {}
 
     private const FORCE_EMPTY_XML_ELEMENT = '__FORCE_EMPTY_ELEMENT__';
@@ -75,7 +75,7 @@ final class ExcelToXmlService
         usort($items, fn (array $a, array $b) => $this->compareItems($a, $b));
 
         $ts = now()->format('Ymd_His');
-        $zipRel = "output/xml_{$ts}_" . bin2hex(random_bytes(4)) . ".zip";
+        $zipRel = "output/xml_{$ts}_".bin2hex(random_bytes(4)).'.zip';
 
         $disk->makeDirectory('output');
         $disk->makeDirectory('tmp');
@@ -84,7 +84,7 @@ final class ExcelToXmlService
 
         $this->forceZipTempDir($disk->path('tmp'));
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($zipFull, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException("No se pudo crear ZIP: {$zipFull}");
         }
@@ -107,11 +107,11 @@ final class ExcelToXmlService
             } else {
                 $zipName = $this->makeUniqueZipFilename(
                     $usedZipNames,
-                    $this->sanitizeFilename($item['file_base']) . '.xml'
+                    $this->sanitizeFilename($item['file_base']).'.xml'
                 );
             }
 
-            $zip->addFromString($item['subdir'] . '/' . $zipName, $item['xml']);
+            $zip->addFromString($item['subdir'].'/'.$zipName, $item['xml']);
 
             $manifest[] = [
                 'order' => $position + 1,
@@ -176,7 +176,7 @@ final class ExcelToXmlService
                 $tipo = '31';
             }
 
-            if (!isset($schemaCache[$tipo])) {
+            if (! isset($schemaCache[$tipo])) {
                 $schemaCache[$tipo] = $this->loadSchemaIndexForTipo($tipo);
             }
 
@@ -235,8 +235,8 @@ final class ExcelToXmlService
                 'has_security_code_placeholder' => false,
             ];
 
-            if (!empty($warnings)) {
-                logger()->warning("ExcelToXml ECF warnings (row {$row}, CasoPrueba={$fileBase}): " . implode(' || ', $warnings));
+            if (! empty($warnings)) {
+                logger()->warning("ExcelToXml ECF warnings (row {$row}, CasoPrueba={$fileBase}): ".implode(' || ', $warnings));
             }
         }
 
@@ -311,8 +311,8 @@ final class ExcelToXmlService
                 'has_security_code_placeholder' => $hasSecurityCodePlaceholder,
             ];
 
-            if (!empty($warnings)) {
-                logger()->warning("ExcelToXml RFCE warnings (row {$row}, CasoPrueba={$fileBase}): " . implode(' || ', $warnings));
+            if (! empty($warnings)) {
+                logger()->warning("ExcelToXml RFCE warnings (row {$row}, CasoPrueba={$fileBase}): ".implode(' || ', $warnings));
             }
         }
 
@@ -330,8 +330,9 @@ final class ExcelToXmlService
         if ($current !== null && $current !== '' && $current !== '#e') {
             return false;
         }
-            $bag[$path] ??= [];
-            $bag[$path]['1'] = self::FORCE_EMPTY_XML_ELEMENT;
+        $bag[$path] ??= [];
+        $bag[$path]['1'] = self::FORCE_EMPTY_XML_ELEMENT;
+
         return true;
     }
 
@@ -342,7 +343,7 @@ final class ExcelToXmlService
      * No exigimos aquí campos obligatorios del XSD que se completan después
      * (por ejemplo FechaHoraFirma o la firma XML).
      *
-     * @param string[] $warnings
+     * @param  string[]  $warnings
      */
     private function assertBagValid(
         SchemaIndex $schemaIndex,
@@ -374,8 +375,8 @@ final class ExcelToXmlService
             implode(' || ', $errors)
         );
 
-        if (!empty($warnings)) {
-            $message .= ' || warnings=' . implode(' || ', $warnings);
+        if (! empty($warnings)) {
+            $message .= ' || warnings='.implode(' || ', $warnings);
         }
 
         throw new RuntimeException($message);
@@ -623,7 +624,7 @@ final class ExcelToXmlService
         }
 
         throw new RuntimeException(
-            "No se encontró la hoja requerida '{$wanted}'. Hojas disponibles: " .
+            "No se encontró la hoja requerida '{$wanted}'. Hojas disponibles: ".
             implode(', ', array_map(
                 fn ($s) => (string) $s->getTitle(),
                 $spreadsheet->getAllSheets()
@@ -649,6 +650,7 @@ final class ExcelToXmlService
     {
         $name = trim($name);
         $name = preg_replace('/\s+/u', ' ', $name) ?? $name;
+
         return mb_strtolower($name);
     }
 
@@ -669,7 +671,7 @@ final class ExcelToXmlService
 
         $xsdRel = "xsd/{$tipo}.xsd";
 
-        if (!$disk->exists($xsdRel)) {
+        if (! $disk->exists($xsdRel)) {
             throw new RuntimeException("No existe XSD para TipoeCF={$tipo} en storage/app/public/{$xsdRel}");
         }
 
@@ -680,6 +682,7 @@ final class ExcelToXmlService
 
         return Cache::remember($cacheKey, now()->addDays(30), function () use ($content) {
             $root = $this->xsdParser->parseRootFromString($content);
+
             return new SchemaIndex($root);
         });
     }
@@ -690,7 +693,7 @@ final class ExcelToXmlService
 
         $xsdRel = 'xsd/rfce.xsd';
 
-        if (!$disk->exists($xsdRel)) {
+        if (! $disk->exists($xsdRel)) {
             throw new RuntimeException("No existe XSD RFCE en storage/app/public/{$xsdRel}");
         }
 
@@ -701,6 +704,7 @@ final class ExcelToXmlService
 
         return Cache::remember($cacheKey, now()->addDays(30), function () use ($content) {
             $root = $this->xsdParser->parseRootFromString($content);
+
             return new SchemaIndex($root);
         });
     }
@@ -710,7 +714,7 @@ final class ExcelToXmlService
         $headers = [];
 
         $rowObj = $sheet->getRowIterator($row, $row)->current();
-        if (!$rowObj) {
+        if (! $rowObj) {
             return $headers;
         }
 
@@ -731,7 +735,7 @@ final class ExcelToXmlService
         $values = [];
 
         $rowObj = $sheet->getRowIterator($row, $row)->current();
-        if (!$rowObj) {
+        if (! $rowObj) {
             return $values;
         }
 
@@ -755,9 +759,9 @@ final class ExcelToXmlService
 
             if (
                 $headerNorm === $target ||
-                str_ends_with($headerNorm, '.' . $target)
+                str_ends_with($headerNorm, '.'.$target)
             ) {
-                if (!array_key_exists($colIndex, $rowValuesByColIndex)) {
+                if (! array_key_exists($colIndex, $rowValuesByColIndex)) {
                     continue;
                 }
 

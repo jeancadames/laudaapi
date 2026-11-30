@@ -7,14 +7,18 @@ use App\Services\Diagnosis\DataTransformationBiSourceAssetStructureService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiSourceAssetStructureContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetStructureContractTest extends TestCase
 {
     private string $migration;
+
     private string $model;
+
     private string $service;
+
     private string $controller;
+
     private string $routes;
+
     private string $state;
 
     protected function setUp(): void
@@ -77,7 +81,7 @@ final class DataTransformationBiSourceAssetStructureContractTest
         self::assertContains(
             'structure_text',
             (
-                new DataTransformationBiSourceAsset()
+                new DataTransformationBiSourceAsset
             )->getFillable()
         );
     }
@@ -86,20 +90,17 @@ final class DataTransformationBiSourceAssetStructureContractTest
     {
         self::assertSame(
             'field_type_list',
-            DataTransformationBiSourceAsset
-                ::STRUCTURE_FORMAT_FIELD_TYPE_LIST
+            DataTransformationBiSourceAsset::STRUCTURE_FORMAT_FIELD_TYPE_LIST
         );
 
         self::assertSame(
             'sql_server_ddl',
-            DataTransformationBiSourceAsset
-                ::STRUCTURE_FORMAT_SQL_SERVER_DDL
+            DataTransformationBiSourceAsset::STRUCTURE_FORMAT_SQL_SERVER_DDL
         );
 
         self::assertSame(
             'other',
-            DataTransformationBiSourceAsset
-                ::STRUCTURE_FORMAT_OTHER
+            DataTransformationBiSourceAsset::STRUCTURE_FORMAT_OTHER
         );
 
         self::assertStringNotContainsString(

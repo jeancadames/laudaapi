@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationDefinitionRequestScopeFoundationContractTest
-    extends TestCase
+final class TransformationImplementationDefinitionRequestScopeFoundationContractTest extends TestCase
 {
     private function project(
         string $path

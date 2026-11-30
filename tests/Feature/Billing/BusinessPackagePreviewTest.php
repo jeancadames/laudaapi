@@ -2,22 +2,27 @@
 
 namespace Tests\Feature\Billing;
 
+use App\Models\BusinessContract;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\ServiceCatalogVersion;
 use App\Models\ServiceCommercialQuote;
 use App\Models\User;
 use App\Services\Billing\BusinessCatalogService;
+use App\Services\Billing\BusinessPackageChanges;
+use App\Services\Billing\BusinessQuoteAcceptanceService;
+use App\Services\Billing\BusinessRenewalService;
+use App\Services\Billing\BusinessRenewalTerms;
+use App\Services\Entitlements\BusinessContractCoverage;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Tests\Support\BusinessIdentityApplication;
 use Tests\Support\BusinessContractFixtures;
-use App\Services\Billing\BusinessQuoteAcceptanceService;
+use Tests\Support\BusinessIdentityApplication;
 use Tests\Support\BusinessQuoteCheckoutFixtures;
 use Tests\Support\BusinessQuoteFixtures;
 
@@ -135,6 +140,7 @@ final class BusinessPackagePreviewTest extends TestCase
     private function purchasePayload(array $products): array
     {
         config(['business_commercial.checkout_enabled' => true]);
+
         return ['accepted' => true, 'idempotency_key' => (string) Str::uuid(),
             'proposal_ref' => $this->preview($products)->assertOk()->json('proposal_ref')];
     }
@@ -145,7 +151,7 @@ final class BusinessPackagePreviewTest extends TestCase
         $url = self::BASE.'/v1/purchases';
         $result = $this->postJson($url, $payload)->assertCreated()
             ->assertJsonPath('summary.due_today_cents', 300000)->assertJsonPath('balance_cents', 300000)
-            ->assertJsonPath('payment.status', 'preparing')->json();
+            ->assertJsonPath('payment.status', 'preparing')->assertJsonPath('timezone', 'America/Santo_Domingo')->json();
         $id = $result['purchase_id'];
         $quote = ServiceCommercialQuote::where('public_id', $id)->sole();
         $this->assertEqualsCanonicalizing(['ecf', 'bys', 'cumplimiento'], array_keys($quote->snapshot['products']));
@@ -392,11 +398,11 @@ final class BusinessPackagePreviewTest extends TestCase
         $this->assertDatabaseCount('business_package_changes', 1);
         $item = DB::table('business_contract_items')->value('subscription_item_id');
         CarbonImmutable::setTestNow(CarbonImmutable::parse($review['effective_at'])->subSecond());
-        $this->assertTrue(\App\Services\Entitlements\BusinessContractCoverage::itemIsCovered($item));
+        $this->assertTrue(BusinessContractCoverage::itemIsCovered($item));
         CarbonImmutable::setTestNow(CarbonImmutable::parse($review['effective_at']));
-        $this->assertFalse(\App\Services\Entitlements\BusinessContractCoverage::itemIsCovered($item));
-        \App\Services\Billing\BusinessPackageChanges::finishDue();
-        \App\Services\Billing\BusinessPackageChanges::finishDue();
+        $this->assertFalse(BusinessContractCoverage::itemIsCovered($item));
+        BusinessPackageChanges::finishDue();
+        BusinessPackageChanges::finishDue();
         $this->assertDatabaseHas('subscriptions', ['status' => 'expired']);
         $this->assertDatabaseHas('subscription_items', ['id' => $item, 'status' => 'cancelled']);
     }
@@ -425,14 +431,14 @@ final class BusinessPackagePreviewTest extends TestCase
         [$url, $id] = $this->activeManagedPackage();
         (require base_path('database/migrations/2026_11_06_000008_create_business_renewals.php'))->up();
         config(['business_commercial.renewal_enabled' => true]);
-        $contract = \App\Models\BusinessContract::sole();
-        $service = app(\App\Services\Billing\BusinessRenewalService::class);
+        $contract = BusinessContract::sole();
+        $service = app(BusinessRenewalService::class);
         $admin = User::findOrFail(4);
         $owner = User::findOrFail(1);
         $offer = $service->propose($admin, $id, ['confirmed' => true, 'idempotency_key' => (string) Str::uuid(),
             'period_number' => 2, 'expected_revision' => 0, 'valid_until' => $contract->period_ends_at->subDay()->toIso8601String(),
             'base_cents' => 240000, 'discount_cents' => 0, 'tax_bps' => 0, 'commercial_note' => 'Renovación de prueba de un período.',
-            ...\App\Services\Billing\BusinessRenewalTerms::POLICIES]);
+            ...BusinessRenewalTerms::POLICIES]);
         $consent = ['offer_id' => $offer->id, 'terms_hash' => $offer->terms_hash, 'confirmed' => true, 'idempotency_key' => (string) Str::uuid()];
         $service->accept($owner, $id, $consent);
         $this->postJson($url.'/preview', ['products' => []])->assertConflict();
@@ -456,16 +462,25 @@ final class BusinessPackagePreviewTest extends TestCase
         $this->get($url)->assertInertia(fn ($page) => $page->where('plan.current.total_cents', 240000)
             ->where('plan.current.access_until', $period->period_ends_at->toIso8601String()));
         $item = DB::table('business_contract_items')->value('subscription_item_id');
-        $this->assertTrue(\App\Services\Entitlements\BusinessContractCoverage::itemIsCovered($item));
+        $this->assertTrue(BusinessContractCoverage::itemIsCovered($item));
         CarbonImmutable::setTestNow($period->period_ends_at);
         $this->getJson($detailUrl)->assertOk()->assertJsonPath('current_period.total_cents', null)
             ->assertJsonPath('current_period.access_until', $review['effective_at'])->assertJsonPath('scheduled_change', null);
-        $this->assertFalse(\App\Services\Entitlements\BusinessContractCoverage::itemIsCovered($item));
+        $this->assertFalse(BusinessContractCoverage::itemIsCovered($item));
     }
 
     public function test_replacement_prices_selected_products_and_uses_the_new_invoice_only_after_consent(): void
     {
+        CarbonImmutable::setTestNow(CarbonImmutable::now('UTC')->addDay()->setTime(15, 5));
+        $catalog = app(BusinessCatalogService::class);
+        $version = $catalog->current();
+        $draft = $catalog->revise($version, $version->lock_version, 4)->refresh();
+        $payload = array_replace($draft->payload, ['timezone' => 'Asia/Tokyo']);
+        $draft = $catalog->save($draft, $draft->lock_version, $payload, 4);
+        $catalog->publish($draft, $draft->lock_version, null, 4);
+
         [$url, $oldId] = $this->activeManagedPackage();
+        $this->get($url)->assertInertia(fn ($page) => $page->where('plan.timezone', 'Asia/Tokyo'));
         $review = $this->postJson($url.'/preview', ['products' => ['ecf', 'pos']])->assertOk()->assertJsonPath('total_cents', 250000)->json();
         $this->assertDatabaseCount('invoices', 1);
         $params = ['products' => ['pos', 'ecf'], 'accepted' => true, 'terms_hash' => $review['terms_hash']];
@@ -473,11 +488,17 @@ final class BusinessPackagePreviewTest extends TestCase
         $this->postJson($url.'/confirm', $params)->assertOk()->assertJsonPath('purchase_url', $next);
         $this->assertDatabaseCount('invoices', 2);
         $id = Str::after($next, '?compra=');
+        $boundary = CarbonImmutable::parse($review['effective_at']);
+        $this->assertNotSame($boundary->setTimezone('Asia/Tokyo')->toDateString(),
+            $boundary->setTimezone('America/Santo_Domingo')->toDateString());
         $this->getJson(self::BASE.'/v1/purchases/'.$oldId)->assertOk()
+            ->assertJsonPath('timezone', 'Asia/Tokyo')
+            ->assertJsonPath('current_period.access_until', $review['effective_at'])
             ->assertJsonPath('scheduled_change.products', ['ecf', 'pos'])->assertJsonPath('scheduled_change.effective_at', $review['effective_at'])
             ->assertJsonPath('scheduled_change.manage_url', $url);
-        $this->getJson(self::BASE.'/v1/purchases/'.$id)->assertOk()->assertJsonPath('scheduled_change', null)
-            ->assertJsonPath('current_period', null);
+        $this->getJson(self::BASE.'/v1/purchases/'.$id)->assertOk()
+            ->assertJsonPath('timezone', 'Asia/Tokyo')->assertJsonPath('summary.effective_at', $review['effective_at'])
+            ->assertJsonPath('scheduled_change', null)->assertJsonPath('current_period', null);
         $quote = ServiceCommercialQuote::where('public_id', $id)->sole();
         $invoice = Invoice::latest('id')->firstOrFail();
         $this->assertEquals(2500, $invoice->total);
@@ -496,7 +517,9 @@ final class BusinessPackagePreviewTest extends TestCase
         $this->assertDatabaseCount('business_contracts', 2);
         $this->assertDatabaseCount('invoices', 2);
         $this->assertDatabaseHas('subscriptions', ['status' => 'expired']);
-        $this->getJson(self::BASE.'/v1/purchases/'.$id)->assertJsonPath('access.0.status', 'ready')->assertJsonPath('access.1.status', 'ready');
+        $this->getJson(self::BASE.'/v1/purchases/'.$id)->assertJsonPath('timezone', 'Asia/Tokyo')
+            ->assertJsonPath('access.0.status', 'ready')->assertJsonPath('access.1.status', 'ready');
+        $this->get(self::BASE.'/'.$id.'/manage')->assertInertia(fn ($page) => $page->where('plan.timezone', 'Asia/Tokyo'));
         $this->getJson(self::BASE.'/v1/purchases/'.$oldId)->assertJsonPath('access.0.status', 'unavailable');
     }
 

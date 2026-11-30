@@ -57,14 +57,12 @@ class DiagnosisAssessmentReconciliationService
             'official_published_at' => $official->published_at,
             'official_is_active' => (bool) $official->is_active,
             'official_inactivated_at' => $official->inactivated_at,
-            'official_superseded_by' =>
-                $official->superseded_by_assessment_id,
+            'official_superseded_by' => $official->superseded_by_assessment_id,
 
             'working_assessment_id' => $working?->id,
             'working_status' => $working?->status,
             'working_published_at' => $working?->published_at,
-            'working_is_active' =>
-                $working === null
+            'working_is_active' => $working === null
                     ? null
                     : (bool) $working->is_active,
 

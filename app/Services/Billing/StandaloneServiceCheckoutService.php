@@ -107,8 +107,7 @@ class StandaloneServiceCheckoutService
                 'amount_due' => $amountDue,
                 'subscription_locked' => false,
                 'subscription_cycle_locked' => false,
-                'active_subscription_id' =>
-                    $activeSubscription?->id,
+                'active_subscription_id' => $activeSubscription?->id,
                 'service_plan_id' => (int) $servicePlan->id,
                 'quote' => $quote,
             ];
@@ -177,12 +176,9 @@ class StandaloneServiceCheckoutService
             'billing_cycle' => $billingCycle,
             'currency' => $currency,
             'amount_due' => $amountDue,
-            'subscription_locked' =>
-                $activeSubscription !== null,
-            'subscription_cycle_locked' =>
-                $activeSubscription !== null,
-            'active_subscription_id' =>
-                $activeSubscription?->id,
+            'subscription_locked' => $activeSubscription !== null,
+            'subscription_cycle_locked' => $activeSubscription !== null,
+            'active_subscription_id' => $activeSubscription?->id,
             'service_plan_id' => null,
             'quote' => $quote,
         ];
@@ -254,8 +250,7 @@ class StandaloneServiceCheckoutService
 
             if ((int) $lockedRequest->service_id !== (int) $service->id) {
                 throw ValidationException::withMessages([
-                    'service' =>
-                        'La solicitud cambió de Service durante el checkout.',
+                    'service' => 'La solicitud cambió de Service durante el checkout.',
                 ]);
             }
 
@@ -267,8 +262,7 @@ class StandaloneServiceCheckoutService
                 true
             )) {
                 throw ValidationException::withMessages([
-                    'status' =>
-                        'La solicitud debe estar pending o pending_payment.',
+                    'status' => 'La solicitud debe estar pending o pending_payment.',
                 ]);
             }
 
@@ -306,8 +300,7 @@ class StandaloneServiceCheckoutService
 
             if (Invoice::query()->where('number', $invoiceNumber)->exists()) {
                 throw ValidationException::withMessages([
-                    'invoice' =>
-                        'Existe una factura standalone sin ledger '
+                    'invoice' => 'Existe una factura standalone sin ledger '
                         .'asociado para esta solicitud.',
                 ]);
             }
@@ -339,10 +332,8 @@ class StandaloneServiceCheckoutService
                 'amount_paid' => 0,
                 'billing_snapshot' => [
                     'source' => 'standalone_service_checkout',
-                    'activation_request_id' =>
-                        (int) $lockedRequest->activation_request_id,
-                    'activation_request_service_id' =>
-                        (int) $lockedRequest->id,
+                    'activation_request_id' => (int) $lockedRequest->activation_request_id,
+                    'activation_request_service_id' => (int) $lockedRequest->id,
                     'subscriber_id' => (int) $subscriber->id,
                     'company_id' => (int) $company->id,
                     'service_id' => (int) $service->id,
@@ -381,10 +372,8 @@ class StandaloneServiceCheckoutService
                 'line_total' => $amountDue,
                 'meta' => [
                     'source' => 'standalone_service_checkout',
-                    'activation_request_id' =>
-                        (int) $lockedRequest->activation_request_id,
-                    'activation_request_service_id' =>
-                        (int) $lockedRequest->id,
+                    'activation_request_id' => (int) $lockedRequest->activation_request_id,
+                    'activation_request_service_id' => (int) $lockedRequest->id,
                     'subscriber_id' => (int) $subscriber->id,
                     'company_id' => (int) $company->id,
                     'service_id' => (int) $service->id,
@@ -422,17 +411,14 @@ class StandaloneServiceCheckoutService
                             [
                                 'activation_mode' => 'billed',
                                 'payment_required' => true,
-                                'requested_at' =>
-                                    $requestMeta['requested_at']
+                                'requested_at' => $requestMeta['requested_at']
                                     ?? $now->toISOString(),
-                                'checkout_prepared_at' =>
-                                    $now->toISOString(),
+                                'checkout_prepared_at' => $now->toISOString(),
                                 'billing_cycle' => $billingCycle,
                                 'price_snapshot' => $priceSnapshot,
                                 'invoice_id' => (int) $invoice->id,
                                 'invoice_item_id' => (int) $invoiceItem->id,
-                                'standalone_service_settlement_id' =>
-                                    (int) $settlement->id,
+                                'standalone_service_settlement_id' => (int) $settlement->id,
                                 'entitlement_granted' => false,
                                 'standalone_checkout' => true,
                             ]
@@ -446,10 +432,8 @@ class StandaloneServiceCheckoutService
                 'standalone_service_checkout_created',
                 $service,
                 [
-                    'activation_request_id' =>
-                        (int) $lockedRequest->activation_request_id,
-                    'activation_request_service_id' =>
-                        (int) $lockedRequest->id,
+                    'activation_request_id' => (int) $lockedRequest->activation_request_id,
+                    'activation_request_service_id' => (int) $lockedRequest->id,
                     'subscriber_id' => (int) $subscriber->id,
                     'company_id' => (int) $company->id,
                     'service_id' => (int) $service->id,
@@ -486,8 +470,7 @@ class StandaloneServiceCheckoutService
 
         if ((int) $company->subscriber_id !== (int) $subscriber->id) {
             throw ValidationException::withMessages([
-                'company' =>
-                    'La Company debe pertenecer al mismo Subscriber.',
+                'company' => 'La Company debe pertenecer al mismo Subscriber.',
             ]);
         }
     }
@@ -502,8 +485,7 @@ class StandaloneServiceCheckoutService
 
         if (! $service->billable) {
             throw ValidationException::withMessages([
-                'service' =>
-                    'El Service todavía no está habilitado '
+                'service' => 'El Service todavía no está habilitado '
                     .'para checkout comercial standalone.',
             ]);
         }
@@ -535,8 +517,7 @@ class StandaloneServiceCheckoutService
         ] as $field => $currency) {
             if (! preg_match('/^[A-Z]{3}$/', $currency)) {
                 throw ValidationException::withMessages([
-                    'currency' =>
-                        "La moneda {$field} debe usar "
+                    'currency' => "La moneda {$field} debe usar "
                         .'un código ISO de tres letras.',
                 ]);
             }
@@ -544,8 +525,7 @@ class StandaloneServiceCheckoutService
 
         if ($companyCurrency !== $serviceCurrency) {
             throw ValidationException::withMessages([
-                'currency' =>
-                    'La moneda de Company/Subscriber debe coincidir '
+                'currency' => 'La moneda de Company/Subscriber debe coincidir '
                     .'con la moneda del Service. No se permite FX implícito.',
             ]);
         }
@@ -653,8 +633,7 @@ class StandaloneServiceCheckoutService
         foreach ($checks as $field => [$actual, $expected]) {
             if ($actual !== $expected) {
                 throw ValidationException::withMessages([
-                    'settlement' =>
-                        "El checkout existente no coincide en {$field}.",
+                    'settlement' => "El checkout existente no coincide en {$field}.",
                 ]);
             }
         }

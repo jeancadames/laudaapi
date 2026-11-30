@@ -10,26 +10,39 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class DataTransformationBiSourceAsset extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_FAILED = 'failed';
+
     public const STATUS_ARCHIVED = 'archived';
 
     public const STRUCTURE_PENDING = 'pending';
+
     public const STRUCTURE_PROVIDED = 'provided';
+
     public const STRUCTURE_ANALYZED = 'analyzed';
 
     public const DATA_PENDING = 'pending';
+
     public const DATA_RECEIVED = 'received';
+
     public const DATA_ANALYZED = 'analyzed';
 
     public const PROFILING_IDLE = 'idle';
+
     public const PROFILING_QUEUED = 'queued';
+
     public const PROFILING_PROCESSING = 'processing';
+
     public const PROFILING_COMPLETED = 'completed';
+
     public const PROFILING_FAILED = 'failed';
 
     public const DELIVERY_CSV = 'csv';
+
     public const DELIVERY_XLSX = 'xlsx';
 
     public const BUSINESS_GROUP_OPERATIONS =
@@ -95,50 +108,35 @@ class DataTransformationBiSourceAsset extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_intake_session_id' =>
-                'integer',
+            'data_transformation_bi_intake_session_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'business_domains' =>
-                'array',
+            'business_domains' => 'array',
 
-            'structure_snapshot' =>
-                'array',
+            'structure_snapshot' => 'array',
 
-            'profiling_snapshot' =>
-                'array',
+            'profiling_snapshot' => 'array',
 
-            'profiling_queued_at' =>
-                'datetime',
+            'profiling_queued_at' => 'datetime',
 
-            'profiling_started_at' =>
-                'datetime',
+            'profiling_started_at' => 'datetime',
 
-            'profiling_finished_at' =>
-                'datetime',
+            'profiling_finished_at' => 'datetime',
 
-            'sort_order' =>
-                'integer',
+            'sort_order' => 'integer',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'updated_by_user_id' =>
-                'integer',
+            'updated_by_user_id' => 'integer',
 
-            'structure_analyzed_at' =>
-                'datetime',
+            'structure_analyzed_at' => 'datetime',
 
-            'data_received_at' =>
-                'datetime',
+            'data_received_at' => 'datetime',
 
-            'profiled_at' =>
-                'datetime',
+            'profiled_at' => 'datetime',
 
-            'archived_at' =>
-                'datetime',
+            'archived_at' => 'datetime',
         ];
     }
 
@@ -188,5 +186,4 @@ class DataTransformationBiSourceAsset extends Model
             'data_transformation_bi_source_asset_id'
         );
     }
-
 }

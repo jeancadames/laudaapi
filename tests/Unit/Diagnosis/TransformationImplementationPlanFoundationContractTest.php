@@ -12,7 +12,7 @@ class TransformationImplementationPlanFoundationContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/database/migrations/2026_08_24_150000_create_transformation_implementation_plans_table.php'
+            .'/database/migrations/2026_08_24_150000_create_transformation_implementation_plans_table.php'
         );
 
         foreach ([
@@ -50,7 +50,7 @@ class TransformationImplementationPlanFoundationContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Models/TransformationImplementationPlan.php'
+            .'/app/Models/TransformationImplementationPlan.php'
         );
 
         foreach ([
@@ -86,7 +86,7 @@ class TransformationImplementationPlanFoundationContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/TransformationImplementationPlanService.php'
+            .'/app/Services/Diagnosis/TransformationImplementationPlanService.php'
         );
 
         foreach ([
@@ -108,7 +108,7 @@ class TransformationImplementationPlanFoundationContractTest extends TestCase
 
         $model = file_get_contents(
             $root
-            . '/app/Models/TransformationImplementationPlan.php'
+            .'/app/Models/TransformationImplementationPlan.php'
         );
 
         foreach ([

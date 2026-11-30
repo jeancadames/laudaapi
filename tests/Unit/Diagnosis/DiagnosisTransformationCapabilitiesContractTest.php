@@ -12,7 +12,7 @@ class DiagnosisTransformationCapabilitiesContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapGenerator.php'
+            .'/app/Services/Diagnosis/DiagnosisDetailedRoadmapGenerator.php'
         );
 
         foreach ([
@@ -43,7 +43,7 @@ class DiagnosisTransformationCapabilitiesContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapGenerator.php'
+            .'/app/Services/Diagnosis/DiagnosisDetailedRoadmapGenerator.php'
         );
 
         foreach ([
@@ -68,7 +68,7 @@ class DiagnosisTransformationCapabilitiesContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapService.php'
+            .'/app/Services/Diagnosis/DiagnosisDetailedRoadmapService.php'
         );
 
         foreach ([
@@ -89,7 +89,7 @@ class DiagnosisTransformationCapabilitiesContractTest extends TestCase
 
         $component = file_get_contents(
             $root
-            . '/resources/js/components/diagnosis/DetailedRoadmapTransformationCapabilities.vue'
+            .'/resources/js/components/diagnosis/DetailedRoadmapTransformationCapabilities.vue'
         );
 
         foreach ([
@@ -112,7 +112,7 @@ class DiagnosisTransformationCapabilitiesContractTest extends TestCase
         ] as $file) {
             $source =
                 file_get_contents(
-                    $root . $file
+                    $root.$file
                 );
 
             $this->assertStringContainsString(

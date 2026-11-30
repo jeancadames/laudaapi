@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationMaterializationUiContractTest
-    extends TestCase
+class DataTransformationBiImplementationMaterializationUiContractTest extends TestCase
 {
     public function test_ui_exposes_session_wide_materialization_boundary(): void
     {
@@ -23,8 +22,7 @@ class DataTransformationBiImplementationMaterializationUiContractTest
                 'selected_mapping_count',
                 'materialized_dataset_count',
                 'reused_dataset_count',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -51,8 +49,7 @@ class DataTransformationBiImplementationMaterializationUiContractTest
                 'pollImplementationMaterialization(',
                 'resumeImplementationMaterializationFromStorage',
                 'window.sessionStorage',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -168,8 +165,7 @@ class DataTransformationBiImplementationMaterializationUiContractTest
                 'source_row_number',
                 'source_row_sha256',
                 'canonical_payload_sha256',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

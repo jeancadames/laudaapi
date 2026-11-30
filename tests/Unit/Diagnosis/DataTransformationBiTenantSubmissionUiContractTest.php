@@ -4,12 +4,14 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSubmissionUiContractTest
-    extends TestCase
+final class DataTransformationBiTenantSubmissionUiContractTest extends TestCase
 {
     private string $controller;
+
     private string $page;
+
     private string $projection;
+
     private string $routes;
 
     protected function setUp(): void
@@ -195,5 +197,4 @@ final class DataTransformationBiTenantSubmissionUiContractTest
             $vue
         );
     }
-
 }

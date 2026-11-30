@@ -11,11 +11,9 @@ final class TransformationCapabilityNeedCatalog
         string $capabilityKey
     ): array {
         return match (trim($capabilityKey)) {
-            'branding_identity' =>
-                self::branding(),
+            'branding_identity' => self::branding(),
 
-            default =>
-                [],
+            default => [],
         };
     }
 
@@ -23,11 +21,9 @@ final class TransformationCapabilityNeedCatalog
         string $capabilityKey
     ): ?string {
         return match (trim($capabilityKey)) {
-            'branding_identity' =>
-                self::BRANDING_VERSION,
+            'branding_identity' => self::BRANDING_VERSION,
 
-            default =>
-                null,
+            default => null,
         };
     }
 
@@ -35,52 +31,34 @@ final class TransformationCapabilityNeedCatalog
     {
         return [
             [
-                'need_key' =>
-                    'positioning_refinement',
-                'title' =>
-                    'Refinamiento de posicionamiento',
-                'description' =>
-                    'Revisar y afinar el posicionamiento y la propuesta de valor para que la marca comunique con mayor claridad su diferenciación.',
+                'need_key' => 'positioning_refinement',
+                'title' => 'Refinamiento de posicionamiento',
+                'description' => 'Revisar y afinar el posicionamiento y la propuesta de valor para que la marca comunique con mayor claridad su diferenciación.',
             ],
             [
-                'need_key' =>
-                    'visual_identity_update',
-                'title' =>
-                    'Actualización de identidad visual',
-                'description' =>
-                    'Actualizar la identidad visual y sus lineamientos cuando la presentación actual no acompañe el posicionamiento definido.',
+                'need_key' => 'visual_identity_update',
+                'title' => 'Actualización de identidad visual',
+                'description' => 'Actualizar la identidad visual y sus lineamientos cuando la presentación actual no acompañe el posicionamiento definido.',
             ],
             [
-                'need_key' =>
-                    'brand_kit',
-                'title' =>
-                    'Creación de Brand Kit',
-                'description' =>
-                    'Consolidar los elementos visuales, criterios y lineamientos de uso en un Brand Kit Digital reutilizable.',
+                'need_key' => 'brand_kit',
+                'title' => 'Creación de Brand Kit',
+                'description' => 'Consolidar los elementos visuales, criterios y lineamientos de uso en un Brand Kit Digital reutilizable.',
             ],
             [
-                'need_key' =>
-                    'social_normalization',
-                'title' =>
-                    'Normalización de redes sociales',
-                'description' =>
-                    'Alinear perfiles, elementos visuales y criterios de presentación para lograr consistencia entre redes sociales.',
+                'need_key' => 'social_normalization',
+                'title' => 'Normalización de redes sociales',
+                'description' => 'Alinear perfiles, elementos visuales y criterios de presentación para lograr consistencia entre redes sociales.',
             ],
             [
-                'need_key' =>
-                    'commercial_documents',
-                'title' =>
-                    'Adaptación de documentos comerciales',
-                'description' =>
-                    'Aplicar la identidad y los lineamientos de marca a los documentos comerciales prioritarios.',
+                'need_key' => 'commercial_documents',
+                'title' => 'Adaptación de documentos comerciales',
+                'description' => 'Aplicar la identidad y los lineamientos de marca a los documentos comerciales prioritarios.',
             ],
             [
-                'need_key' =>
-                    'web_application',
-                'title' =>
-                    'Aplicación en presencia web',
-                'description' =>
-                    'Aplicar la identidad definida a la presencia web y a los puntos de contacto digitales relacionados.',
+                'need_key' => 'web_application',
+                'title' => 'Aplicación en presencia web',
+                'description' => 'Aplicar la identidad definida a la presencia web y a los puntos de contacto digitales relacionados.',
             ],
         ];
     }

@@ -1,8 +1,9 @@
 <?php
 
 use App\Models\User;
+use Tests\Support\RefreshAccountDatabase;
 
-uses(\Tests\Support\RefreshAccountDatabase::class);
+uses(RefreshAccountDatabase::class);
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();

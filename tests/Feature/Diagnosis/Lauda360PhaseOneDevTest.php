@@ -17,10 +17,9 @@ use App\Models\Subscription;
 use App\Models\TransformationImplementationPlan;
 use App\Models\User;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
-use App\Services\Diagnosis\DiagnosisDeliverableValidationService;
 use App\Services\Diagnosis\DiagnosisDraftRevision;
-use App\Services\Diagnosis\DiagnosisRoadmapDependencies;
 use App\Services\Diagnosis\Lauda360ScoringService;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -45,27 +44,42 @@ use Tests\TestCase;
 final class Lauda360PhaseOneDevTest extends TestCase
 {
     private const DATABASE = 'laudaapi_dev';
+
     // Trusted DEV identity recorded in F1-P2A-Q2-R4; never inferred from the connection under test.
     private const SERVER_UUID = '59fbd6ae-a5d5-11ee-9572-227890cb77b1';
 
     private Connection $connection;
+
     private ?PDO $pdo = null;
+
     private int $sessionId = 0;
+
     private array $created = [];
+
     private array $checkedTables = [];
+
     private string $csrf;
 
     public function createApplication()
     {
-        if (getenv('LAUDA360_F1_P3_QA') !== 'rollback-only') {
+        $base = dirname(__DIR__, 3);
+        $mode = getenv('LAUDA360_F1_P3_QA');
+        if ($mode === 'disposable') {
+            $root = realpath((string) getenv('LAUDA360_QA_ROOT'));
+            self::assertIsString($root);
+            self::assertSame(realpath(sys_get_temp_dir()), dirname($root));
+            self::assertStringStartsWith('lauda360-qa-', basename($root));
+            $base = $root.'/site';
+            self::assertSame($base, realpath($base));
+        } elseif ($mode !== 'rollback-only') {
             self::markTestSkipped('MYSQL_HTTP_QA=PENDING: run the explicit SSH command; no application/configuration was loaded.');
         }
 
         // Standard kernel/bootstrap, with DEV checks before provider boot can perform effects.
-        $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
-        $this->traitsUsedByTest = array_flip(class_uses_recursive(static::class));
+        $app = require $base.'/bootstrap/app.php';
+        $this->traitsUsedByTest = array_flip(class_uses_recursive(self::class));
         $app->booting(fn () => $this->prepareDevRuntime());
-        $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        $app->make(Kernel::class)->bootstrap();
 
         return $app;
     }
@@ -86,11 +100,34 @@ final class Lauda360PhaseOneDevTest extends TestCase
 
         $this->connection->beginTransaction();
         try {
+            $phaseTwo = getenv('LAUDA360_F2_QA') === '1';
+            if ($phaseTwo && $this->connection->getDriverName() === 'sqlite') {
+                // Only in the explicitly isolated existing F1 fixture, rolled back with the scenario.
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('diagnosis_assessments', 'adoption_context')) {
+                    (require database_path('migrations/2026_11_30_000001_add_adoption_context_to_diagnosis_assessments.php'))->up();
+                }
+                if (!\Illuminate\Support\Facades\Schema::hasTable('service_catalogs')) {
+                    DB::statement('CREATE TABLE service_catalogs (id integer primary key, code text)');
+                    DB::statement('CREATE TABLE service_catalog_versions (id integer primary key, service_catalog_id integer, published_at text, effective_at text, status text, version integer, payload text)');
+                    $pos = \App\Models\Service::forceCreate(['title'=>'POS sintético','slug'=>'qa-pos','service_key'=>'pos','active'=>true,'billable'=>true]);
+                    DB::table('service_catalogs')->insert(['id'=>1,'code'=>'business']);
+                    $payload = \Database\Seeders\BusinessCatalogSeeder::initialPayload();
+                    $payload['products']['pos']['service_id'] = $pos->id;
+                    DB::table('service_catalog_versions')->insert(['service_catalog_id'=>1,'status'=>'published','version'=>1,
+                        'published_at'=>'2020-01-01','effective_at'=>'2020-01-01','payload'=>json_encode($payload)]);
+                }
+            }
             $tenant = $this->newUser($run.'-owner', 'user');
             $admin = $this->newUser($run.'-admin', 'admin');
             $outsider = $this->newUser($run.'-other', 'subscriber');
             $invited = $this->newUser($run.'-invited', 'user');
 
+            $intakeContact = ContactRequest::create(['name' => $tenant->name, 'email' => $tenant->email,
+                'company' => $run, 'topic' => 'Solicitud de acceso al Diagnóstico LAUDA 360', 'terms' => true,
+                'metadata' => ['request_type' => 'digital_diagnosis_access_request']]);
+            $intake = DiagnosisAccessRequest::create(['contact_request_id' => $intakeContact->id, 'user_id' => $tenant->id,
+                'status' => 'pending', 'meta' => ['source' => \App\Services\Diagnosis\InitialDiagnosisCommercialService::SOURCE,
+                    'intake' => ['source' => 'welcome']]]);
             $this->requestAs($tenant, 'POST', route('app.onboarding.store', absolute: false), [
                 'name' => $tenant->name, 'company_name' => $run, 'legal_name' => null, 'tax_id' => null,
                 'country_code' => 'DO', 'currency' => 'DOP', 'timezone' => 'America/Santo_Domingo',
@@ -100,13 +137,17 @@ final class Lauda360PhaseOneDevTest extends TestCase
             self::assertNull(CompanyTaxProfile::query()->where('company_id', $company->id)->sole()->legal_name);
             $this->assertFree($company);
 
-            $this->requestAs($tenant, 'POST', route('app.diagnosis.request', absolute: false))->assertRedirect();
-            $workflow = DiagnosisAccessRequest::query()->where('user_id', $tenant->id)->sole();
-            self::assertNull($workflow->diagnosis_assessment_id);
-            $contact = $workflow->contactRequest;
-            $this->requestAs($admin, 'POST', route('admin.diagnosis_requests.approve', $contact, false))->assertRedirect();
-            $workflow->refresh();
+            self::assertSame($company->id, $intake->fresh()->assessment->organization_id);
+            $startUrl = route('app.diagnosis.request', absolute: false);
+            $this->requestAs($tenant, 'POST', $startUrl, ['company_id' => $company->id])->assertRedirect();
+            $workflow = DiagnosisAccessRequest::where('user_id', $tenant->id)->sole();
             $assessment = $workflow->assessment;
+            $contact = $workflow->contactRequest;
+            self::assertNull($workflow->approved_at);
+            self::assertSame('self_service', data_get($workflow->meta, 'initial_diagnosis.confirmation_status'));
+            $this->requestAs($tenant, 'POST', $startUrl, ['company_id' => $company->id])
+                ->assertRedirect(route('diagnosis.show', $assessment));
+            self::assertSame(1, DiagnosisAssessment::where('organization_id', $company->id)->count());
             self::assertNotNull($assessment);
             self::assertTrue($assessment->is_active);
             $this->assertFree($company);
@@ -140,12 +181,18 @@ final class Lauda360PhaseOneDevTest extends TestCase
             $this->requestAs($tenant, 'GET', $url)->assertForbidden();
             DB::table('subscriber_user')->where('subscriber_id', $company->subscriber_id)->where('user_id', $tenant->id)->update(['active' => true]);
 
-            $this->requestAs($tenant, 'POST', route('diagnosis.submit', $assessment, false), [
-                'answers' => array_fill_keys($ids, 5), 'notes' => ['STR-01' => 'Declaración final de QA'],
-                'expected_revision' => app(DiagnosisDraftRevision::class)->forAssessment($assessment->fresh()), ...$profile,
-            ])->assertRedirect();
+            $submit = ['answers' => array_fill_keys($ids, 5), 'notes' => ['STR-01' => 'Declaración final de QA'],
+                'expected_revision' => app(DiagnosisDraftRevision::class)->forAssessment($assessment->fresh()), ...$profile];
+            $submitUrl = route('diagnosis.submit', $assessment, false);
+            $this->requestAs($tenant, 'POST', $submitUrl, $submit)->assertRedirect();
             $assessment->refresh();
-            self::assertSame('submitted', $assessment->status);
+            self::assertSame('reviewed', $assessment->status);
+            self::assertNotNull($assessment->published_at);
+            self::assertNull($assessment->reviewed_by_user_id);
+            $history = $assessment->getAttributes();
+            $this->requestAs($tenant, 'POST', $submitUrl, $submit)->assertRedirect();
+            $this->requestAs($tenant, 'POST', $submitUrl, [...$submit, 'notes' => []])->assertUnprocessable();
+            self::assertSame($history, $assessment->fresh()->getAttributes());
             self::assertSame(100, $assessment->maturity_score);
             self::assertSame('Crítica', $assessment->urgency_level);
             self::assertStringContainsString('STR-01=5/5', implode(' ', $assessment->review_priorities));
@@ -161,32 +208,112 @@ final class Lauda360PhaseOneDevTest extends TestCase
             $this->requestAs($tenant, 'POST', $publishUrl, $publish)->assertForbidden();
             $this->requestAs($admin, 'POST', $publishUrl, $publish)->assertRedirect();
 
-            $report = DiagnosisExpandedReport::query()->where('diagnosis_assessment_id', $assessment->id)->where('status', 'published')->sole();
-            $roadmap = DiagnosisDetailedRoadmap::query()->where('diagnosis_assessment_id', $assessment->id)->where('status', 'published')->sole();
-            $plan = TransformationImplementationPlan::query()->where('diagnosis_assessment_id', $assessment->id)->sole();
-            self::assertSame([], $report->sections['critical_gaps']['items']);
-            self::assertCount(8, $report->sections['relative_strengths']['items']);
-            self::assertSame('Declaración final de QA', $report->source_snapshot['declared_evidence'][0]['note']);
-            app(DiagnosisRoadmapDependencies::class)->assertValid($roadmap->roadmap);
-            foreach ($roadmap->roadmap['initiatives'] as $initiative) {
-                if ($initiative['source_score'] !== null) self::assertSame('strength', $initiative['classification']);
+            $this->requestAs($tenant, 'GET', $url)->assertOk()->assertJsonPath('props.result.maturity_score', 100)
+                ->assertJsonPath('props.endpoints.transformation', route('app.transformation.show', [], false));
+            $this->requestAs($tenant, 'GET', route('app.transformation.show', [], false))->assertOk();
+            foreach ([DiagnosisExpandedReport::class, DiagnosisDetailedRoadmap::class, TransformationImplementationPlan::class] as $model) {
+                self::assertFalse($model::where('diagnosis_assessment_id', $assessment->id)->exists());
             }
-            $this->requestAs($tenant, 'GET', route('diagnosis.expanded_report.show', $assessment, false))->assertOk();
-            $this->requestAs($tenant, 'GET', route('diagnosis.detailed_roadmap.show', $assessment, false))->assertOk();
-            $this->assertFree($company);
 
-            $validation = app(DiagnosisDeliverableValidationService::class)->validate($report, $tenant);
-            $history = [$assessment->fresh()->getAttributes(), $report->getAttributes(), $roadmap->getAttributes(), $plan->getAttributes(), $validation->getAttributes()];
-            $this->requestAs($admin, 'POST', $publishUrl, [...$publish, 'review_summary' => $publish['review_summary'].' Cambio bloqueado.'])
-                ->assertUnprocessable()->assertJsonStructure(['errors' => ['assessment']]);
-            self::assertSame($history, [$assessment->fresh()->getAttributes(), $report->fresh()->getAttributes(), $roadmap->fresh()->getAttributes(), $plan->fresh()->getAttributes(), $validation->fresh()->getAttributes()]);
+            $snapshot = ['historical' => true, 'score' => 100];
+            $version = ['diagnosis_assessment_id' => $assessment->id, 'version' => 2,
+                'source_snapshot' => $snapshot, 'status' => 'published', 'published_at' => now()];
+            $report = DiagnosisExpandedReport::forceCreate([...$version, 'sections' => $snapshot]);
+            $roadmap = DiagnosisDetailedRoadmap::forceCreate([...$version, 'roadmap' => $snapshot, 'source_expanded_report_id' => $report->id]);
+            $plan = TransformationImplementationPlan::forceCreate(['diagnosis_assessment_id' => $assessment->id,
+                'diagnosis_detailed_roadmap_id' => $roadmap->id, 'version' => 2, 'source_snapshot' => $snapshot,
+                'status' => 'presented', 'presented_at' => now()]);
+            $documents = [$report->fresh()->getAttributes(), $roadmap->fresh()->getAttributes(), $plan->fresh()->getAttributes()];
+            $this->requestAs($admin, 'POST', $publishUrl, [...$publish, 'review_summary' => $publish['review_summary'].' Cambio.'])
+                ->assertUnprocessable();
+
+            if ($phaseTwo) {
+                $this->assertVoluntaryAdoption($tenant,$outsider,$assessment);
+                $afterAdoption = $assessment->fresh()->getAttributes();
+                $changed = array_keys(array_diff_assoc($afterAdoption,$history));
+                self::assertSame([],array_diff($changed,['adoption_context','updated_at']));
+                $history = $afterAdoption;
+            }
+            $sister = Company::create(['name' => $run.' B', 'slug' => $run.'-b', 'subscriber_id' => $company->subscriber_id,
+                'owner_user_id' => $tenant->id, 'active' => true]);
+            $selection = \App\Services\Subscribers\PortalCompanySelection::sessionKey($tenant);
+            $this->requestAs($tenant, 'POST', route('app.company.select', [], false), ['company_id' => $sister->id])
+                ->assertRedirect()->assertSessionHas($selection, $sister->id);
+            if ($phaseTwo) {
+                $this->requestAs($tenant,'GET',$url.'/ruta')->assertForbidden();
+                $this->requestAs($tenant,'POST',$url.'/ruta')->assertForbidden();
+                foreach (['diagnostico'=>1,'ampliado'=>3,'roadmap'=>3,'plan'=>3] as $type=>$v) {
+                    $this->requestAs($tenant,'GET',"$url/documentos/$type/$v/pdf")->assertForbidden();
+                }
+            }
+            $this->requestAs($tenant, 'POST', $startUrl, ['company_id' => $company->id])->assertStatus(409);
+            $this->requestAs($tenant, 'GET', $url)->assertForbidden();
+            $this->requestAs($tenant, 'PATCH', route('diagnosis.update', $assessment, false), $draft)->assertForbidden();
+            $this->requestAs($tenant, 'POST', $submitUrl, $submit)->assertForbidden();
+            $this->requestAs($tenant, 'GET', route('app.diagnosis.show', [], false))->assertOk()
+                ->assertJsonPath('props.company.id', $sister->id)->assertJsonPath('props.state.assessment', null);
+            foreach (['diagnosis.expanded_report.show', 'diagnosis.detailed_roadmap.show', 'diagnosis.implementation_plan.show'] as $name) {
+                $this->requestAs($tenant, 'GET', route($name, $assessment, false))->assertForbidden();
+            }
+            $this->requestAs($tenant, 'GET', route('app.transformation.show', [], false))->assertOk()
+                ->assertJsonPath('props.transformation360.assessment_id', null);
+            $panel = app(\App\Services\Ecosystem\TransformationControlPanelService::class);
+            self::assertSame(0, $panel->forCompany($sister, $tenant->fresh())['summary']['plan_count']);
+            self::assertSame($phaseTwo ? 2 : 1, $panel->forCompany($company, $tenant->fresh())['summary']['plan_count']);
+            self::assertSame(0, $panel->forCompany($company, $outsider)['summary']['plan_count']);
+            $hold = \App\Models\CompanyDiagnosisSetting::forceCreate(['company_id' => $sister->id,
+                'new_requests_blocked' => true, 'block_reason' => 'Excepción de QA']);
+            $this->requestAs($tenant, 'POST', $startUrl, ['company_id' => $sister->id])->assertUnprocessable();
+            self::assertSame(0, DiagnosisAssessment::where('organization_id', $sister->id)->count());
+            $hold->update(['new_requests_blocked' => false]);
+            $this->requestAs($tenant, 'POST', $startUrl, ['company_id' => $sister->id])->assertRedirect();
+            $siblingCycle = DiagnosisAssessment::where('organization_id', $sister->id)->sole();
+            $this->requestAs($tenant, 'POST', route('diagnosis.submit', $siblingCycle, false), [
+                ...$submit, 'expected_revision' => app(DiagnosisDraftRevision::class)->forAssessment($siblingCycle),
+            ])->assertRedirect();
+            self::assertSame($history, $assessment->fresh()->getAttributes());
+            $this->withSession([$selection => $company->id]);
+            $this->requestAs($tenant, 'GET', route('diagnosis.show', $siblingCycle, false))->assertForbidden();
+            $this->requestAs($tenant, 'GET', $url)->assertOk()->assertJsonPath('props.result.maturity_score', 100);
+            self::assertSame($documents, [$report->fresh()->getAttributes(), $roadmap->fresh()->getAttributes(), $plan->fresh()->getAttributes()]);
+
+            // A migrated submitted cycle uses its stored score, even when present-day calculation differs.
+            $legacyUser = $this->newUser($run.'-legacy', 'user');
+            $legacy = $assessment->replicate()->forceFill(['user_id' => $legacyUser->id, 'organization_id' => null,
+                'status' => 'submitted', 'published_at' => null, 'maturity_score' => 73]);
+            $legacy->save();
+            $this->requestAs($legacyUser, 'POST', route('diagnosis.submit', $legacy, false), [
+                ...$submit, 'expected_revision' => app(DiagnosisDraftRevision::class)->forAssessment($legacy->fresh()),
+            ])->assertRedirect();
+            self::assertSame(73, $legacy->fresh()->maturity_score);
+            self::assertSame($assessment->methodology_version, $legacy->fresh()->methodology_version);
+
+            // A conflict in historical native ownership must stay out of both company portals.
+            $ambiguous = $siblingCycle->replicate()->forceFill(['organization_id' => $company->id]);
+            $ambiguous->save();
+            $conflict = $workflow->replicate()->forceFill(['public_id' => (string) Str::ulid(),
+                'contact_request_id' => ContactRequest::create(['name' => $run, 'email' => $tenant->email,
+                    'topic' => 'Diagnóstico QA', 'terms' => true])->id,
+                'diagnosis_assessment_id' => $ambiguous->id, 'meta' => [
+                    'source' => \App\Services\Diagnosis\InitialDiagnosisCommercialService::SOURCE,
+                    'company_id' => $sister->id, 'subscriber_id' => $sister->subscriber_id,
+                ]]);
+            $conflict->save();
+            $this->requestAs($tenant, 'GET', route('diagnosis.show', $ambiguous, false))->assertForbidden();
+            $this->withSession([$selection => $sister->id]);
+            $this->requestAs($tenant, 'GET', route('diagnosis.show', $ambiguous, false))->assertForbidden();
+            self::assertSame($company->id, $ambiguous->fresh()->organization_id);
             self::assertNull(CompanyTaxProfile::query()->where('company_id', $company->id)->sole()->legal_name);
             $this->assertFree($company);
             self::assertSame(1, $this->connection->transactionLevel());
         } finally {
             // Always roll back the outer transaction, including HTTP/service savepoints.
-            if ($this->connection->transactionLevel() > 0) $this->connection->rollBack(0);
-            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            if ($this->connection->transactionLevel() > 0) {
+                $this->connection->rollBack(0);
+            }
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
             self::assertFalse($this->pdo->inTransaction());
             self::assertSame(0, $this->connection->transactionLevel());
             foreach ($this->created as $table => $ids) {
@@ -195,26 +322,91 @@ final class Lauda360PhaseOneDevTest extends TestCase
         }
     }
 
+    private function assertVoluntaryAdoption(User $owner,User $outsider,DiagnosisAssessment $assessment): void
+    {
+        $base = route('diagnosis.show',$assessment,false);
+        $url = $base.'/ruta';
+        $data = ['goals'=>['Vender en línea'],'systems'=>[['area'=>'shop','state'=>'manual','intent'=>'explore','goal'=>'Vender en línea','need'=>'Pedidos por teléfono']],
+            'information'=>'Ventas por canal','indicators'=>'Pedidos confirmados','revision'=>0,'finish'=>false];
+        $this->requestAs($outsider,'POST',$url,$data)->assertForbidden();
+        $this->requestAs($owner,'GET',$url)->assertOk()->assertJsonPath('props.activity',$assessment->business_activity_description);
+        $this->requestAs($owner,'POST',$url,$data)->assertRedirect();
+        $this->requestAs($owner,'GET',$url)->assertOk()->assertJsonPath('props.context.input.goals.0','Vender en línea')
+            ->assertJsonPath('props.context.input.systems.0.area','shop')->assertJsonPath('props.context.revision',1);
+        $this->requestAs($owner,'POST',$url,$data)->assertUnprocessable();
+        $this->requestAs($owner,'GET',$base.'/documentos/plan/3/pdf')->assertNotFound();
+        $finish = [...$data,'finish'=>true,'revision'=>1];
+        $this->requestAs($owner,'POST',$url,[...$finish,'goals'=>[]])->assertUnprocessable();
+        $this->requestAs($owner,'POST',$url,$finish)->assertRedirect();
+        $this->requestAs($owner,'POST',$url,$finish)->assertRedirect();
+        $assessment->refresh();
+        self::assertSame(2,$assessment->adoption_context['revision']);
+        self::assertSame(100,$assessment->maturity_score);
+        if ($this->connection->getDriverName()==='sqlite') {
+            self::assertSame('POS con e-commerce',$assessment->adoption_context['recommendations'][0]['solution']);
+        }
+        $routeData = $assessment->detailedRoadmaps()->where('version',3)->sole()->roadmap;
+        self::assertArrayHasKey('branding_identity',$routeData['transformation_capabilities']);
+        self::assertArrayHasKey('data_transformation_bi',$routeData['transformation_capabilities']);
+        foreach (['diagnosis.expanded_report.show','diagnosis.detailed_roadmap.show','diagnosis.implementation_plan.show'] as $route) {
+            $this->requestAs($owner,'GET',route($route,$assessment,false))->assertOk()->assertJsonPath('component','Diagnosis/AdoptionDocument');
+        }
+        foreach (['diagnostico'=>1,'ampliado'=>3,'roadmap'=>3,'plan'=>3] as $type=>$v) {
+            $pdf = $this->requestAs($owner,'GET',"$base/documentos/$type/$v/pdf")->assertOk()->assertHeader('content-type','application/pdf');
+            self::assertStringStartsWith('%PDF-1.4',$pdf->getContent());
+            self::assertStringContainsString('LAUDA 360',$pdf->getContent());
+            if ($this->connection->getDriverName()==='sqlite' && getenv('LAUDA360_F2_PDF_EXAMPLES') === '1') {
+                $path = realpath(getenv('LAUDA360_QA_ROOT')).'/f2-'.$type.'.pdf';
+                self::assertSame(strlen($pdf->getContent()),file_put_contents($path,$pdf->getContent()));
+            }
+            $this->requestAs($outsider,'GET',"$base/documentos/$type/$v/pdf")->assertForbidden();
+            $this->requestAs($owner,'GET',"$base/documentos/$type/4/pdf")->assertNotFound();
+        }
+        foreach ([DiagnosisExpandedReport::class,DiagnosisDetailedRoadmap::class,TransformationImplementationPlan::class] as $model) {
+            self::assertSame([2,3],$model::where('diagnosis_assessment_id',$assessment->id)->orderBy('version')->pluck('version')->map(fn($v)=>(int)$v)->all());
+        }
+    }
+
     private function prepareDevRuntime(): void
     {
         // These checks precede PDO acquisition and every fixture mutation.
         self::assertSame('local', config('app.env'), 'QA is limited to the existing local DEV application.');
         self::assertSame('local', app()->environment());
-        self::assertSame('mysql', config('database.default'));
-        $this->connection = DB::connection();
-        self::assertSame('mysql', $this->connection->getName());
-        self::assertSame('mysql', $this->connection->getDriverName());
-        self::assertSame(self::DATABASE, $this->connection->getDatabaseName());
-        self::assertEmpty($this->connection->getConfig('read'), 'Use the single existing DEV session.');
-        self::assertEmpty($this->connection->getConfig('write'));
-        self::assertSame(0, $this->connection->transactionLevel());
-        $this->installRollbackGuards();
-        $this->assertDevIdentity();
+        if (getenv('LAUDA360_F1_P3_QA') === 'disposable') {
+            $root = realpath(getenv('LAUDA360_QA_ROOT'));
+            $this->connection = DB::connection();
+            if ($this->connection->getDriverName() === 'sqlite') {
+                self::assertSame($root.'/isolated.sqlite', realpath($this->connection->getDatabaseName()));
+            } else {
+                self::assertSame('mysql', $this->connection->getDriverName());
+                self::assertSame('lauda360_test', $this->connection->getDatabaseName());
+                self::assertSame($root, dirname($this->connection->getConfig('unix_socket')));
+                $server = $this->connection->selectOne('SELECT DATABASE() db, @@datadir dir, @@skip_networking isolated');
+                self::assertSame('lauda360_test', $server->db);
+                self::assertSame(1, (int) $server->isolated);
+                self::assertSame($root, dirname(realpath($server->dir)));
+            }
+            $this->pdo = $this->connection->getPdo();
+        } else {
+            self::assertSame('mysql', config('database.default'));
+            $this->connection = DB::connection();
+            self::assertSame('mysql', $this->connection->getName());
+            self::assertSame('mysql', $this->connection->getDriverName());
+            self::assertSame(self::DATABASE, $this->connection->getDatabaseName());
+            self::assertEmpty($this->connection->getConfig('read'), 'Use the single existing DEV session.');
+            self::assertEmpty($this->connection->getConfig('write'));
+            self::assertSame(0, $this->connection->transactionLevel());
+            $this->installRollbackGuards();
+            $this->assertDevIdentity();
+        }
         self::assertFalse($this->pdo->inTransaction());
 
         config(['cache.default' => 'array', 'session.driver' => 'array', 'queue.default' => 'sync',
             'mail.default' => 'array', 'telescope.enabled' => false, 'pulse.enabled' => false, 'nightwatch.enabled' => false]);
-        Mail::fake(); Notification::fake(); Bus::fake(); Http::preventStrayRequests();
+        Mail::fake();
+        Notification::fake();
+        Bus::fake();
+        Http::preventStrayRequests();
         foreach (DB::getConnections() as $connection) {
             self::assertSame($this->connection, $connection, 'Only the existing DEV connection is permitted.');
         }
@@ -252,7 +444,9 @@ final class Lauda360PhaseOneDevTest extends TestCase
         });
         Event::listen('eloquent.created: *', function (string $event, array $models): void {
             $model = $models[0];
-            if ($model instanceof Model && $model->getKey() !== null) $this->created[$model->getTable()][$model->getKey()] = true;
+            if ($model instanceof Model && $model->getKey() !== null) {
+                $this->created[$model->getTable()][$model->getKey()] = true;
+            }
         });
         Event::listen('eloquent.updating: *', function (string $event, array $models): void {
             $model = $models[0];
@@ -262,7 +456,9 @@ final class Lauda360PhaseOneDevTest extends TestCase
             if (preg_match('/^\s*(?:alter|create|drop|truncate|rename|grant|revoke|commit|use)\b/i', $sql)) {
                 throw new RuntimeException('Schema/administrative/commit SQL is forbidden in this QA.');
             }
-            if (! preg_match('/^\s*(?:insert(?:\s+ignore)?\s+into|update|delete\s+from)\s+`?([a-z0-9_]+)`?/i', $sql, $match)) return;
+            if (! preg_match('/^\s*(?:insert(?:\s+ignore)?\s+into|update|delete\s+from)\s+`?([a-z0-9_]+)`?/i', $sql, $match)) {
+                return;
+            }
             self::assertNotNull($this->pdo, 'DEV identity must be verified before any mutation.');
             $this->assertDevIdentity();
             self::assertGreaterThanOrEqual(1, $this->connection->transactionLevel());

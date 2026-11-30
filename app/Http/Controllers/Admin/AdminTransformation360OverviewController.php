@@ -3,7 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\TransformationImplementationDefinition;
+use App\Models\TransformationImplementationRequest;
+use App\Models\TransformationImplementationRequestEvent;
 use App\Services\Diagnosis\DataTransformationBiPreparationStatusReadModel;
+use App\Services\Diagnosis\DataTransformationBiProcessingHistoryReadModel;
+use App\Services\Diagnosis\DataTransformationBiUsableDatasetResolver;
 use App\Services\Diagnosis\TransformationProfessionalCapabilityCatalog;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -26,25 +31,22 @@ final class AdminTransformation360OverviewController extends Controller
 
                     'with_plan' => $rows
                         ->filter(
-                            fn (array $row): bool =>
-                                $row['plan'] !== null
+                            fn (array $row): bool => $row['plan'] !== null
                         )
                         ->count(),
 
                     'with_definition' => $rows
                         ->filter(
-                            fn (array $row): bool =>
-                                $row['definition'] !== null
+                            fn (array $row): bool => $row['definition'] !== null
                         )
                         ->count(),
 
                     'definitions_ready' => $rows
                         ->filter(
-                            fn (array $row): bool =>
-                                data_get(
-                                    $row,
-                                    'definition.status'
-                                ) === 'ready'
+                            fn (array $row): bool => data_get(
+                                $row,
+                                'definition.status'
+                            ) === 'ready'
                         )
                         ->count(),
 
@@ -76,8 +78,7 @@ final class AdminTransformation360OverviewController extends Controller
             $this
                 ->buildRows()
                 ->filter(
-                    fn (array $row): bool =>
-                        $row['bi_present'] === true
+                    fn (array $row): bool => $row['bi_present'] === true
                 )
                 ->values();
 
@@ -85,8 +86,7 @@ final class AdminTransformation360OverviewController extends Controller
             $baseRows
                 ->pluck('assessment_id')
                 ->map(
-                    fn ($value): int =>
-                        (int) $value
+                    fn ($value): int => (int) $value
                 )
                 ->filter()
                 ->unique()
@@ -96,12 +96,10 @@ final class AdminTransformation360OverviewController extends Controller
             $baseRows
                 ->pluck('plan.id')
                 ->filter(
-                    fn ($value): bool =>
-                        $value !== null
+                    fn ($value): bool => $value !== null
                 )
                 ->map(
-                    fn ($value): int =>
-                        (int) $value
+                    fn ($value): int => (int) $value
                 )
                 ->filter()
                 ->unique()
@@ -115,7 +113,7 @@ final class AdminTransformation360OverviewController extends Controller
             && $planIds->isNotEmpty()
         ) {
             $requestsByScope =
-                \App\Models\TransformationImplementationRequest::query()
+                TransformationImplementationRequest::query()
                     ->where(
                         'capability_key',
                         'data_transformation_bi'
@@ -133,17 +131,15 @@ final class AdminTransformation360OverviewController extends Controller
                     ->get()
                     ->groupBy(
                         fn (
-                            \App\Models\TransformationImplementationRequest $implementationRequest
-                        ): string =>
-                            (int) $implementationRequest
-                                ->diagnosis_assessment_id
+                            TransformationImplementationRequest $implementationRequest
+                        ): string => (int) $implementationRequest
+                            ->diagnosis_assessment_id
                             .':'
                             .(int) $implementationRequest
                                 ->transformation_implementation_plan_id
                     )
                     ->map(
-                        fn ($group) =>
-                            $group->first()
+                        fn ($group) => $group->first()
                     );
         }
 
@@ -151,9 +147,8 @@ final class AdminTransformation360OverviewController extends Controller
             $requestsByScope
                 ->map(
                     fn (
-                        \App\Models\TransformationImplementationRequest $implementationRequest
-                    ): int =>
-                        (int) $implementationRequest->id
+                        TransformationImplementationRequest $implementationRequest
+                    ): int => (int) $implementationRequest->id
                 )
                 ->filter()
                 ->values();
@@ -170,7 +165,7 @@ final class AdminTransformation360OverviewController extends Controller
              * capacidad concreta de la solicitud.
              */
             $definitionsByRequest =
-                \App\Models\TransformationImplementationDefinition::query()
+                TransformationImplementationDefinition::query()
                     ->whereIn(
                         'transformation_implementation_request_id',
                         $requestIds
@@ -180,12 +175,11 @@ final class AdminTransformation360OverviewController extends Controller
                     ->get()
                     ->filter(
                         fn (
-                            \App\Models\TransformationImplementationDefinition $definition
-                        ): bool =>
-                            data_get(
-                                $definition->source_snapshot,
-                                'source_type'
-                            ) === 'implementation_request'
+                            TransformationImplementationDefinition $definition
+                        ): bool => data_get(
+                            $definition->source_snapshot,
+                            'source_type'
+                        ) === 'implementation_request'
                             && data_get(
                                 $definition->implementation_scope,
                                 'scope_mode'
@@ -204,7 +198,7 @@ final class AdminTransformation360OverviewController extends Controller
              * específico es la fuente de verdad; no "latest wins".
              */
             $eventsByRequest =
-                \App\Models\TransformationImplementationRequestEvent::query()
+                TransformationImplementationRequestEvent::query()
                     ->whereIn(
                         'transformation_implementation_request_id',
                         $requestIds
@@ -226,32 +220,23 @@ final class AdminTransformation360OverviewController extends Controller
         $requestStatusLabel =
             static function (?string $status): string {
                 return match ($status) {
-                    'requested' =>
-                        'Solicitud recibida',
+                    'requested' => 'Solicitud recibida',
 
-                    'under_lauda_review' =>
-                        'En revisión por LAUDA',
+                    'under_lauda_review' => 'En revisión por LAUDA',
 
-                    'definition_preparation' =>
-                        'Definición en preparación',
+                    'definition_preparation' => 'Definición en preparación',
 
-                    'awaiting_tenant_review' =>
-                        'Esperando revisión de la empresa',
+                    'awaiting_tenant_review' => 'Esperando revisión de la empresa',
 
-                    'changes_requested' =>
-                        'Ajustes solicitados',
+                    'changes_requested' => 'Ajustes solicitados',
 
-                    'definition_agreed' =>
-                        'Definición acordada',
+                    'definition_agreed' => 'Definición acordada',
 
-                    'ready_for_commercial' =>
-                        'Lista para etapa comercial',
+                    'ready_for_commercial' => 'Lista para etapa comercial',
 
-                    'cancelled' =>
-                        'Solicitud cancelada',
+                    'cancelled' => 'Solicitud cancelada',
 
-                    default =>
-                        'Sin solicitud',
+                    default => 'Sin solicitud',
                 };
             };
 
@@ -262,7 +247,7 @@ final class AdminTransformation360OverviewController extends Controller
 
         $usableDatasetResolver =
             app(
-                \App\Services\Diagnosis\DataTransformationBiUsableDatasetResolver::class
+                DataTransformationBiUsableDatasetResolver::class
             );
 
         $rows =
@@ -294,7 +279,7 @@ final class AdminTransformation360OverviewController extends Controller
                             .':'
                             .$planId;
 
-                        /** @var \App\Models\TransformationImplementationRequest|null $implementationRequest */
+                        /** @var TransformationImplementationRequest|null $implementationRequest */
                         $implementationRequest =
                             $requestsByScope->get(
                                 $scopeKey
@@ -338,9 +323,8 @@ final class AdminTransformation360OverviewController extends Controller
                                         )
                                     )->first(
                                         fn (
-                                            \App\Models\TransformationImplementationRequestEvent $event
-                                        ): bool =>
-                                            $event->event_type
+                                            TransformationImplementationRequestEvent $event
+                                        ): bool => $event->event_type
                                             === $eventType
                                     );
 
@@ -374,9 +358,8 @@ final class AdminTransformation360OverviewController extends Controller
                                         $definitionCandidates
                                             ->first(
                                                 fn (
-                                                    \App\Models\TransformationImplementationDefinition $candidate
-                                                ): bool =>
-                                                    (int) $candidate->id
+                                                    TransformationImplementationDefinition $candidate
+                                                ): bool => (int) $candidate->id
                                                         === $definitionId
                                                     && (int) $candidate->version
                                                         === $definitionVersion
@@ -396,26 +379,21 @@ final class AdminTransformation360OverviewController extends Controller
                         $row['implementation_request'] =
                             $implementationRequest
                                 ? [
-                                    'id' =>
-                                        (int) $implementationRequest->id,
+                                    'id' => (int) $implementationRequest->id,
 
-                                    'status' =>
-                                        (string) $implementationRequest->status,
+                                    'status' => (string) $implementationRequest->status,
 
-                                    'status_label' =>
-                                        $requestStatusLabel(
-                                            (string) $implementationRequest->status
-                                        ),
+                                    'status_label' => $requestStatusLabel(
+                                        (string) $implementationRequest->status
+                                    ),
 
-                                    'detail_url' =>
-                                        route(
-                                            'admin.transformation360.implementation_requests.show',
-                                            [
-                                                'implementationRequest' =>
-                                                    $implementationRequest->id,
-                                            ],
-                                            false
-                                        ),
+                                    'detail_url' => route(
+                                        'admin.transformation360.implementation_requests.show',
+                                        [
+                                            'implementationRequest' => $implementationRequest->id,
+                                        ],
+                                        false
+                                    ),
                                 ]
                                 : null;
 
@@ -436,7 +414,7 @@ final class AdminTransformation360OverviewController extends Controller
                         $row['processing_history'] =
                             $implementationRequest
                                 ? app(
-                                    \App\Services\Diagnosis\DataTransformationBiProcessingHistoryReadModel::class
+                                    DataTransformationBiProcessingHistoryReadModel::class
                                 )->forRequest(
                                     (int) $implementationRequest->company_id,
                                     (int) $implementationRequest->id
@@ -465,22 +443,18 @@ final class AdminTransformation360OverviewController extends Controller
                                 )
                                 : [
                                     'available' => false,
-                                    'reason' =>
-                                        'no_successful_normalized_dataset',
+                                    'reason' => 'no_successful_normalized_dataset',
                                     'dataset' => null,
                                 ];
 
                         $row['definition'] =
                             $definition
                                 ? [
-                                    'id' =>
-                                        (int) $definition->id,
+                                    'id' => (int) $definition->id,
 
-                                    'version' =>
-                                        (int) $definition->version,
+                                    'version' => (int) $definition->version,
 
-                                    'status' =>
-                                        (string) $definition->status,
+                                    'status' => (string) $definition->status,
                                 ]
                                 : null;
 
@@ -503,61 +477,51 @@ final class AdminTransformation360OverviewController extends Controller
         return Inertia::render(
             'Admin/Transformation360/DataBi',
             [
-                'rows' =>
-                    $rows,
+                'rows' => $rows,
 
                 'stats' => [
-                    'total' =>
-                        $rows->count(),
+                    'total' => $rows->count(),
 
-                    'active_requests' =>
-                        $rows
-                            ->filter(
-                                fn (array $row): bool =>
+                    'active_requests' => $rows
+                        ->filter(
+                            fn (array $row): bool => data_get(
+                                $row,
+                                'implementation_request.id'
+                            ) !== null
+                                && ! in_array(
                                     data_get(
                                         $row,
-                                        'implementation_request.id'
-                                    ) !== null
-                                    && ! in_array(
-                                        data_get(
-                                            $row,
-                                            'implementation_request.status'
-                                        ),
-                                        [
-                                            'ready_for_commercial',
-                                            'cancelled',
-                                        ],
-                                        true
-                                    )
-                            )
-                            ->count(),
+                                        'implementation_request.status'
+                                    ),
+                                    [
+                                        'ready_for_commercial',
+                                        'cancelled',
+                                    ],
+                                    true
+                                )
+                        )
+                        ->count(),
 
-                    'ready' =>
-                        $rows
-                            ->filter(
-                                fn (array $row): bool =>
-                                    data_get(
-                                        $row,
-                                        'definition.status'
-                                    ) === 'ready'
-                            )
-                            ->count(),
+                    'ready' => $rows
+                        ->filter(
+                            fn (array $row): bool => data_get(
+                                $row,
+                                'definition.status'
+                            ) === 'ready'
+                        )
+                        ->count(),
                 ],
 
                 'capability' => [
-                    'key' =>
-                        'data_transformation_bi',
+                    'key' => 'data_transformation_bi',
 
-                    'title' =>
-                        $catalog['title']
+                    'title' => $catalog['title']
                         ?? 'Transformación e Inteligencia de Datos para BI',
 
-                    'purpose' =>
-                        $catalog['purpose']
+                    'purpose' => $catalog['purpose']
                         ?? null,
 
-                    'scope_items' =>
-                        $catalog['scope_items']
+                    'scope_items' => $catalog['scope_items']
                         ?? $catalog['includes']
                         ?? [],
                 ],
@@ -606,8 +570,7 @@ final class AdminTransformation360OverviewController extends Controller
                 ->orderByDesc('access.id')
                 ->get()
                 ->unique(
-                    fn (object $row): int =>
-                        (int) $row->diagnosis_assessment_id
+                    fn (object $row): int => (int) $row->diagnosis_assessment_id
                 )
                 ->values();
 
@@ -640,96 +603,73 @@ final class AdminTransformation360OverviewController extends Controller
 
                 $biPresent =
                     $capabilities->contains(
-                        fn (array $capability): bool =>
-                            $capability['key']
+                        fn (array $capability): bool => $capability['key']
                                 === 'data_transformation_bi'
                     );
 
                 return [
-                    'contact_id' =>
-                        $contactId,
+                    'contact_id' => $contactId,
 
-                    'assessment_id' =>
-                        $assessmentId,
+                    'assessment_id' => $assessmentId,
 
-                    'company' =>
-                        $row->company_name
+                    'company' => $row->company_name
                         ?: $row->contact_name
                         ?: 'Empresa por definir',
 
                     'contact' => [
-                        'name' =>
-                            $row->contact_name,
+                        'name' => $row->contact_name,
 
-                        'email' =>
-                            $row->contact_email,
+                        'email' => $row->contact_email,
                     ],
 
-                    'assessment_status' =>
+                    'assessment_status' => $row->assessment_status,
+
+                    'plan' => $plan
+                            ? [
+                                'id' => (int) $plan->id,
+
+                                'version' => (int) $plan->version,
+
+                                'status' => $plan->status,
+                            ]
+                            : null,
+
+                    'definition' => $definition
+                            ? [
+                                'id' => (int) $definition->id,
+
+                                'version' => (int) $definition->version,
+
+                                'status' => $definition->status,
+                            ]
+                            : null,
+
+                    'capabilities' => $capabilities->values(),
+
+                    'bi_present' => $biPresent,
+
+                    'current_stage' => $this->currentStage(
                         $row->assessment_status,
-
-                    'plan' =>
-                        $plan
-                            ? [
-                                'id' =>
-                                    (int) $plan->id,
-
-                                'version' =>
-                                    (int) $plan->version,
-
-                                'status' =>
-                                    $plan->status,
-                            ]
-                            : null,
-
-                    'definition' =>
-                        $definition
-                            ? [
-                                'id' =>
-                                    (int) $definition->id,
-
-                                'version' =>
-                                    (int) $definition->version,
-
-                                'status' =>
-                                    $definition->status,
-                            ]
-                            : null,
-
-                    'capabilities' =>
-                        $capabilities->values(),
-
-                    'bi_present' =>
-                        $biPresent,
-
-                    'current_stage' =>
-                        $this->currentStage(
-                            $row->assessment_status,
-                            $plan?->status,
-                            $definition?->status,
-                        ),
+                        $plan?->status,
+                        $definition?->status,
+                    ),
 
                     'urls' => [
-                        'diagnosis' =>
-                            "/admin/diagnosis-requests/{$contactId}",
+                    'diagnosis' => "/admin/diagnosis-requests/{$contactId}",
 
-                        'expanded_report' =>
-                            "/admin/diagnosis-requests/{$contactId}/expanded-report",
+                    'expanded_report' => "/admin/diagnosis-requests/{$contactId}/expanded-report",
 
-                        'detailed_roadmap' =>
-                            "/admin/diagnosis-requests/{$contactId}/detailed-roadmap",
+                    'detailed_roadmap' => "/admin/diagnosis-requests/{$contactId}/detailed-roadmap",
 
-                        'implementation_plan' =>
-                            "/admin/diagnosis-requests/{$contactId}/implementation-plan",
+                    'implementation_plan' => "/admin/diagnosis-requests/{$contactId}/implementation-plan",
 
-                        'definition' =>
-                            $plan
-                            && $plan->status === 'presented'
-                                ? "/admin/diagnosis-requests/{$contactId}"
-                                    ."/implementation-plan/"
-                                    .$plan->id
-                                    ."/definition"
-                                : null,
+                    'definition' => $plan
+                        && $plan->status === 'presented'
+                            ? "/admin/diagnosis-requests/{$contactId}"
+                                .'/implementation-plan/'
+                                .$plan->id
+                                .'/definition'
+                            : null,
                     ],
                 ];
             }
@@ -841,11 +781,9 @@ final class AdminTransformation360OverviewController extends Controller
             ])
             ->map(
                 fn (object $capability): array => [
-                    'key' =>
-                        $capability->capability_key,
+                    'key' => $capability->capability_key,
 
-                    'label' =>
-                        $capability->capability_label,
+                    'label' => $capability->capability_label,
                 ]
             )
             ->unique('key')
@@ -882,17 +820,13 @@ final class AdminTransformation360OverviewController extends Controller
         }
 
         return match ($assessmentStatus) {
-            'submitted' =>
-                'Diagnóstico pendiente de revisión',
+            'submitted' => 'Diagnóstico pendiente de revisión',
 
-            'in_progress' =>
-                'Diagnóstico en progreso',
+            'in_progress' => 'Diagnóstico en progreso',
 
-            'draft' =>
-                'Diagnóstico no iniciado',
+            'draft' => 'Diagnóstico no iniciado',
 
-            default =>
-                $assessmentStatus
+            default => $assessmentStatus
                     ?: 'Workflow disponible',
         };
     }

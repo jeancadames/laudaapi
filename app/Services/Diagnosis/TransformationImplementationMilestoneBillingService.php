@@ -4,7 +4,6 @@ namespace App\Services\Diagnosis;
 
 use App\Models\TransformationImplementationMilestone;
 use App\Models\TransformationImplementationPhase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class TransformationImplementationMilestoneBillingService
@@ -12,8 +11,7 @@ class TransformationImplementationMilestoneBillingService
     public function __construct(
         private readonly TransformationImplementationPricingService $pricing,
         private readonly TransformationImplementationModalityCatalog $catalog
-    ) {
-    }
+    ) {}
 
     public function upsertMilestone(
         TransformationImplementationPhase $phase,
@@ -22,34 +20,31 @@ class TransformationImplementationMilestoneBillingService
     ): TransformationImplementationMilestone {
         $phase->loadMissing('plan');
 
-        if (!$phase->plan) {
+        if (! $phase->plan) {
             throw ValidationException::withMessages([
                 'phase' => 'La fase no pertenece a un Plan de Implementación válido.',
             ]);
         }
 
-        if (!in_array($phase->plan->status, ['draft', 'presented'], true)) {
+        if (! in_array($phase->plan->status, ['draft', 'presented'], true)) {
             throw ValidationException::withMessages([
-                'milestone' =>
-                    'Los hitos solo pueden definirse antes de aceptar el Plan de Implementación.',
+                'milestone' => 'Los hitos solo pueden definirse antes de aceptar el Plan de Implementación.',
             ]);
         }
 
         $selectedModality = $phase->plan->selected_modality;
 
-        if (!$selectedModality || !$this->catalog->exists($selectedModality)) {
+        if (! $selectedModality || ! $this->catalog->exists($selectedModality)) {
             throw ValidationException::withMessages([
-                'selected_modality' =>
-                    'Seleccione una modalidad válida antes de definir los hitos de la fase.',
+                'selected_modality' => 'Seleccione una modalidad válida antes de definir los hitos de la fase.',
             ]);
         }
 
         $estimate = $this->pricing->forSelectedModality($phase);
 
-        if (!$estimate) {
+        if (! $estimate) {
             throw ValidationException::withMessages([
-                'estimate' =>
-                    'La fase no tiene precio/tiempo definido para la modalidad seleccionada.',
+                'estimate' => 'La fase no tiene precio/tiempo definido para la modalidad seleccionada.',
             ]);
         }
 
@@ -69,7 +64,7 @@ class TransformationImplementationMilestoneBillingService
             ]);
         }
 
-        if (!is_numeric($amount) || (float) $amount < 0) {
+        if (! is_numeric($amount) || (float) $amount < 0) {
             throw ValidationException::withMessages([
                 'billing_amount' => 'El monto del hito debe ser mayor o igual a cero.',
             ]);
@@ -80,8 +75,7 @@ class TransformationImplementationMilestoneBillingService
 
         if ($amount > $estimateAmount) {
             throw ValidationException::withMessages([
-                'billing_amount' =>
-                    'Un hito individual no puede superar el precio total de la fase.',
+                'billing_amount' => 'Un hito individual no puede superar el precio total de la fase.',
             ]);
         }
 
@@ -142,10 +136,9 @@ class TransformationImplementationMilestoneBillingService
 
         $estimate = $this->pricing->forSelectedModality($phase);
 
-        if (!$estimate) {
+        if (! $estimate) {
             throw ValidationException::withMessages([
-                'estimate' =>
-                    'La fase no tiene una estimación para la modalidad seleccionada.',
+                'estimate' => 'La fase no tiene una estimación para la modalidad seleccionada.',
             ]);
         }
 
@@ -157,8 +150,7 @@ class TransformationImplementationMilestoneBillingService
             ->get();
 
         $allocated = round((float) $milestones->sum(
-            fn (TransformationImplementationMilestone $milestone) =>
-                (float) $milestone->billing_amount
+            fn (TransformationImplementationMilestone $milestone) => (float) $milestone->billing_amount
         ), 2);
 
         $estimateAmount = round((float) $estimate->price_amount, 2);
@@ -178,10 +170,9 @@ class TransformationImplementationMilestoneBillingService
     ): array {
         $summary = $this->allocationSummary($phase);
 
-        if (!$summary['is_complete']) {
+        if (! $summary['is_complete']) {
             throw ValidationException::withMessages([
-                'milestones' =>
-                    'La suma de los hitos debe coincidir exactamente con el precio de la fase.',
+                'milestones' => 'La suma de los hitos debe coincidir exactamente con el precio de la fase.',
             ]);
         }
 
@@ -196,17 +187,15 @@ class TransformationImplementationMilestoneBillingService
 
         $plan = $milestone->phase?->plan;
 
-        if (!$plan || $plan->status !== 'accepted' || !$plan->accepted_at) {
+        if (! $plan || $plan->status !== 'accepted' || ! $plan->accepted_at) {
             throw ValidationException::withMessages([
-                'billing' =>
-                    'La implementación solo puede facturarse después de aceptar el Plan de Implementación.',
+                'billing' => 'La implementación solo puede facturarse después de aceptar el Plan de Implementación.',
             ]);
         }
 
         if ($milestone->modality !== $plan->selected_modality) {
             throw ValidationException::withMessages([
-                'billing' =>
-                    'El hito no corresponde a la modalidad seleccionada del plan aceptado.',
+                'billing' => 'El hito no corresponde a la modalidad seleccionada del plan aceptado.',
             ]);
         }
 
@@ -234,7 +223,7 @@ class TransformationImplementationMilestoneBillingService
             ]);
         }
 
-        if (!in_array(
+        if (! in_array(
             $milestone->billing_status,
             [
                 TransformationImplementationMilestone::STATUS_READY,
@@ -243,8 +232,7 @@ class TransformationImplementationMilestoneBillingService
             true
         )) {
             throw ValidationException::withMessages([
-                'billing_status' =>
-                    'El hito debe estar listo para facturar antes de registrar la factura.',
+                'billing_status' => 'El hito debe estar listo para facturar antes de registrar la factura.',
             ]);
         }
 
@@ -265,10 +253,9 @@ class TransformationImplementationMilestoneBillingService
     ): TransformationImplementationMilestone {
         $paymentReference = trim($paymentReference);
 
-        if (!$milestone->invoice_reference) {
+        if (! $milestone->invoice_reference) {
             throw ValidationException::withMessages([
-                'invoice_reference' =>
-                    'No se puede registrar un pago sin una factura asociada al hito.',
+                'invoice_reference' => 'No se puede registrar un pago sin una factura asociada al hito.',
             ]);
         }
 
@@ -295,8 +282,7 @@ class TransformationImplementationMilestoneBillingService
 
         if ($summary['remaining_amount'] < -0.005) {
             throw ValidationException::withMessages([
-                'milestones' =>
-                    'La suma de hitos no puede superar el precio de la fase.',
+                'milestones' => 'La suma de hitos no puede superar el precio de la fase.',
             ]);
         }
     }

@@ -10,8 +10,7 @@ class CompanyContextResolver
 {
     public function __construct(
         private readonly SubscriberResolver $subscriberResolver,
-    ) {
-    }
+    ) {}
 
     public function resolve(
         User $user,
@@ -23,6 +22,17 @@ class CompanyContextResolver
             ?: $this->subscriberResolver->resolve($user)
             ?: 0
         );
+
+        if (app()->bound('request') && request()->attributes->get('portal_company_user') === (int) $user->id) {
+            $selected = (int) request()->attributes->get('portal_company_id');
+            if ($selected > 0) {
+                if ($preferredCompanyId && $preferredCompanyId !== $selected) {
+                    return null;
+                }
+
+                return $this->baseQuery($subscriberId)->whereKey($selected)->first();
+            }
+        }
 
         $preferredCompanyId = (int) ($preferredCompanyId ?: 0);
 

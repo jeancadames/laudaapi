@@ -59,7 +59,7 @@ class StandaloneServicePostReconciliationContractTest extends TestCase
     {
         $payment = $this->read('app/Models/Payment.php');
         $this->assertStringContainsString('InvoiceReconciliationService::class', $payment);
-        foreach (['StandaloneServiceSettlementService','CentralEntitlementActivationService','Subscription::','SubscriptionItem::'] as $forbidden) {
+        foreach (['StandaloneServiceSettlementService', 'CentralEntitlementActivationService', 'Subscription::', 'SubscriptionItem::'] as $forbidden) {
             $this->assertStringNotContainsString($forbidden, $payment);
         }
     }
@@ -67,7 +67,7 @@ class StandaloneServicePostReconciliationContractTest extends TestCase
     public function test_reconciliation_does_not_become_economic_owner(): void
     {
         $source = $this->read('app/Services/Billing/InvoiceReconciliationService.php');
-        foreach (['CentralEntitlementActivationService','Subscription::query()->create','SubscriptionItem::query()->create'] as $forbidden) {
+        foreach (['CentralEntitlementActivationService', 'Subscription::query()->create', 'SubscriptionItem::query()->create'] as $forbidden) {
             $this->assertStringNotContainsString($forbidden, $source);
         }
     }
@@ -91,7 +91,6 @@ class StandaloneServicePostReconciliationContractTest extends TestCase
         }
     }
 
-
     public function test_activation_request_query_builder_uses_real_id_column(): void
     {
         foreach ([
@@ -103,7 +102,7 @@ class StandaloneServicePostReconciliationContractTest extends TestCase
 
             $this->assertDoesNotMatchRegularExpression(
                 "/DB::table\\(\\s*'activation_request_service'\\s*\\)"
-                ."\\s*->whereKey\\(/",
+                .'\\s*->whereKey\\(/',
                 $normalized
             );
         }

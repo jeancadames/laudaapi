@@ -5,14 +5,12 @@ namespace Tests\Unit\Diagnosis;
 use App\Services\Diagnosis\DataTransformationBiCrossSourceRelationshipCandidatesReadModel;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
-    extends TestCase
+final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest extends TestCase
 {
     public function test_empty_or_single_source_has_no_cross_source_candidate(): void
     {
         $empty =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources([]);
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources([]);
 
         self::assertSame(
             0,
@@ -20,8 +18,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
         );
 
         $single =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources([
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources([
                     $this->source(
                         10,
                         [
@@ -41,8 +38,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
     public function test_qualified_identifier_creates_structural_candidate_only(): void
     {
         $result =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources([
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources([
                     $this->source(
                         10,
                         [
@@ -53,10 +49,8 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
                         ],
                         [
                             [
-                                'domain' =>
-                                    'Clientes',
-                                'group' =>
-                                    'gestion',
+                                'domain' => 'Clientes',
+                                'group' => 'gestion',
                             ],
                         ]
                     ),
@@ -71,10 +65,8 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
                         ],
                         [
                             [
-                                'domain' =>
-                                    'Ventas',
-                                'group' =>
-                                    'operaciones',
+                                'domain' => 'Ventas',
+                                'group' => 'operaciones',
                             ],
                         ]
                     ),
@@ -128,24 +120,19 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
          */
         self::assertSame(
             ['numeric'],
-            $candidate['sources'][0]
-                ['identifier_columns'][0]
-                ['observed_type_families']
+            $candidate['sources'][0]['identifier_columns'][0]['observed_type_families']
         );
 
         self::assertSame(
             ['text'],
-            $candidate['sources'][1]
-                ['identifier_columns'][0]
-                ['observed_type_families']
+            $candidate['sources'][1]['identifier_columns'][0]['observed_type_families']
         );
     }
 
     public function test_generic_identifier_names_are_insufficient(): void
     {
         $result =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources([
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources([
                     $this->source(
                         10,
                         [
@@ -185,8 +172,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
     public function test_different_qualified_identifiers_do_not_create_candidate(): void
     {
         $result =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources([
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources([
                     $this->source(
                         10,
                         [
@@ -215,8 +201,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
     public function test_multiple_matching_columns_are_grouped_in_one_source_pair_candidate(): void
     {
         $result =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources([
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources([
                     $this->source(
                         10,
                         [
@@ -246,16 +231,12 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
 
         self::assertSame(
             2,
-            $result['candidates'][0]
-                ['sources'][0]
-                ['identifier_column_count']
+            $result['candidates'][0]['sources'][0]['identifier_column_count']
         );
 
         self::assertSame(
             1,
-            $result['candidates'][0]
-                ['sources'][1]
-                ['identifier_column_count']
+            $result['candidates'][0]['sources'][1]['identifier_column_count']
         );
     }
 
@@ -274,8 +255,7 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
         ];
 
         $result =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources([
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources([
                     $this->source(
                         10,
                         [$left]
@@ -357,9 +337,8 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
     }
 
     /**
-     * @param list<array<string,mixed>> $columns
-     * @param list<array{domain:string,group:string}> $domains
-     *
+     * @param  list<array<string,mixed>>  $columns
+     * @param  list<array{domain:string,group:string}>  $domains
      * @return array<string,mixed>
      */
     private function source(
@@ -368,66 +347,50 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
         array $domains = []
     ): array {
         return [
-            'id' =>
-                $id,
+            'id' => $id,
 
-            'display_name' =>
-                'Source '.$id,
+            'display_name' => 'Source '.$id,
 
-            'source_object_name' =>
-                'source_'.$id,
+            'source_object_name' => 'source_'.$id,
 
-            'business_domains' =>
-                $domains,
+            'business_domains' => $domains,
 
             'structural_semantic_signals' => [
-                'kind' =>
-                    'data_bi_structural_semantic_signals',
+                'kind' => 'data_bi_structural_semantic_signals',
 
-                'schema_version' =>
-                    1,
+                'schema_version' => 1,
 
-                'available' =>
-                    true,
+                'available' => true,
 
-                'signal_count' =>
-                    1,
+                'signal_count' => 1,
 
-                'matched_column_count' =>
-                    count(
+                'matched_column_count' => count(
+                    $columns
+                ),
+
+                'unmatched_column_count' => 0,
+
+                'signals' => [
+                [
+                    'key' => 'identifier',
+
+                    'label' => 'Identificación',
+
+                    'column_count' => count(
                         $columns
                     ),
 
-                'unmatched_column_count' =>
-                    0,
-
-                'signals' => [
-                    [
-                        'key' =>
-                            'identifier',
-
-                        'label' =>
-                            'Identificación',
-
-                        'column_count' =>
-                            count(
-                                $columns
-                            ),
-
-                        'columns' =>
-                            $columns,
-                    ],
+                    'columns' => $columns,
+                ],
                 ],
 
-                'matched_columns' =>
-                    [],
+                'matched_columns' => [],
             ],
         ];
     }
 
     /**
-     * @param list<string> $families
-     *
+     * @param  list<string>  $families
      * @return array<string,mixed>
      */
     private function identifierColumn(
@@ -435,41 +398,32 @@ final class DataTransformationBiCrossSourceRelationshipCandidatesReadModelTest
         array $families = ['text']
     ): array {
         return [
-            'sheet_index' =>
-                0,
+            'sheet_index' => 0,
 
-            'sheet_name' =>
-                'Sheet 1',
+            'sheet_name' => 'Sheet 1',
 
-            'column_key' =>
-                strtolower(
-                    str_replace(
-                        [
-                            ' ',
-                            '-',
-                        ],
-                        '_',
-                        $header
-                    )
-                ),
+            'column_key' => strtolower(
+                str_replace(
+                    [
+                        ' ',
+                        '-',
+                    ],
+                    '_',
+                    $header
+                )
+            ),
 
-            'column_index' =>
-                0,
+            'column_index' => 0,
 
-            'header' =>
-                $header,
+            'header' => $header,
 
-            'matched_term' =>
-                'id',
+            'matched_term' => 'id',
 
-            'coverage_status' =>
-                'complete',
+            'coverage_status' => 'complete',
 
-            'non_empty_percent' =>
-                100.0,
+            'non_empty_percent' => 100.0,
 
-            'observed_type_families' =>
-                $families,
+            'observed_type_families' => $families,
         ];
     }
 }

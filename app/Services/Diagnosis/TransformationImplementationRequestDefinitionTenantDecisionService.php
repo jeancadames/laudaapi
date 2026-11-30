@@ -21,8 +21,7 @@ final class TransformationImplementationRequestDefinitionTenantDecisionService
         private readonly SubscriberResolver $subscriberResolver,
         private readonly CompanyContextResolver $companyResolver,
         private readonly TenantAccessService $tenantAccessService
-    ) {
-    }
+    ) {}
 
     /**
      * El Tenant Admin solicita cambios sobre la versión exacta
@@ -123,54 +122,38 @@ final class TransformationImplementationRequestDefinitionTenantDecisionService
                     'transformation_implementation_definition_changes_requested_by_tenant',
                     $lockedDefinition,
                     [
-                        'request_id' =>
-                            $lockedRequest->id,
+                        'request_id' => $lockedRequest->id,
 
-                        'definition_id' =>
-                            $lockedDefinition->id,
+                        'definition_id' => $lockedDefinition->id,
 
-                        'definition_version' =>
-                            $lockedDefinition->version,
+                        'definition_version' => $lockedDefinition->version,
 
-                        'definition_status' =>
-                            $lockedDefinition->status,
+                        'definition_status' => $lockedDefinition->status,
 
-                        'company_id' =>
-                            $lockedRequest->company_id,
+                        'company_id' => $lockedRequest->company_id,
 
-                        'phase_capability_id' =>
-                            $lockedDefinition
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => $lockedDefinition
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            $lockedDefinition->capability_key,
+                        'capability_key' => $lockedDefinition->capability_key,
 
-                        'request_from_status' =>
-                            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
+                        'request_from_status' => TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
 
-                        'request_to_status' =>
-                            TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED,
+                        'request_to_status' => TransformationImplementationRequestContract::STATUS_CHANGES_REQUESTED,
 
-                        'tenant_reason' =>
-                            $normalizedReason,
+                        'tenant_reason' => $normalizedReason,
 
-                        'definition_modified' =>
-                            false,
+                        'definition_modified' => false,
 
-                        'new_definition_version_created' =>
-                            false,
+                        'new_definition_version_created' => false,
 
-                        'definition_ready' =>
-                            false,
+                        'definition_ready' => false,
 
-                        'commercial_stage_started' =>
-                            false,
+                        'commercial_stage_started' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
                     ]
                 );
 
@@ -278,95 +261,66 @@ final class TransformationImplementationRequestDefinitionTenantDecisionService
                  */
                 TransformationImplementationRequestEvent::query()
                     ->create([
-                        'transformation_implementation_request_id' =>
-                            $lockedRequest->id,
+                        'transformation_implementation_request_id' => $lockedRequest->id,
 
-                        'event_type' =>
-                            'definition_agreed_by_tenant',
+                        'event_type' => 'definition_agreed_by_tenant',
 
-                        'from_status' =>
-                            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
+                        'from_status' => TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
 
-                        'to_status' =>
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                        'to_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                        'actor_type' =>
-                            'tenant_admin',
+                        'actor_type' => 'tenant_admin',
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'notes' =>
-                            $agreementNote,
+                        'notes' => $agreementNote,
 
                         'metadata' => [
-                            'request_id' =>
-                                (int) $lockedRequest->id,
+                            'request_id' => (int) $lockedRequest->id,
 
-                            'definition_id' =>
-                                (int) $lockedDefinition->id,
+                            'definition_id' => (int) $lockedDefinition->id,
 
-                            'definition_version' =>
-                                (int) $lockedDefinition->version,
+                            'definition_version' => (int) $lockedDefinition->version,
 
-                            'definition_status' =>
-                                (string) $lockedDefinition->status,
+                            'definition_status' => (string) $lockedDefinition->status,
 
-                            'company_id' =>
-                                (int) $lockedRequest->company_id,
+                            'company_id' => (int) $lockedRequest->company_id,
 
-                            'phase_capability_id' =>
-                                (int) $lockedDefinition
-                                    ->transformation_implementation_phase_capability_id,
+                            'phase_capability_id' => (int) $lockedDefinition
+                                ->transformation_implementation_phase_capability_id,
 
-                            'capability_key' =>
-                                (string) $lockedDefinition->capability_key,
+                            'capability_key' => (string) $lockedDefinition->capability_key,
 
-                            'request_from_status' =>
-                                TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
+                            'request_from_status' => TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
 
-                            'request_to_status' =>
-                                TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                            'request_to_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                            'tenant_agreed' =>
-                                true,
+                            'tenant_agreed' => true,
 
-                            'definition_modified' =>
-                                false,
+                            'definition_modified' => false,
 
-                            'new_definition_version_created' =>
-                                false,
+                            'new_definition_version_created' => false,
 
-                            'definition_ready' =>
-                                false,
+                            'definition_ready' => false,
 
-                            'mark_ready_used' =>
-                                false,
+                            'mark_ready_used' => false,
 
-                            'commercial_acceptance' =>
-                                false,
+                            'commercial_acceptance' => false,
 
-                            'commercial_stage_started' =>
-                                false,
+                            'commercial_stage_started' => false,
 
-                            'ready_for_commercial' =>
-                                false,
+                            'ready_for_commercial' => false,
 
-                            'activation_started' =>
-                                false,
+                            'activation_started' => false,
 
-                            'execution_started' =>
-                                false,
+                            'execution_started' => false,
 
-                            'subscription_created' =>
-                                false,
+                            'subscription_created' => false,
 
-                            'actor_user_id' =>
-                                (int) $actor->id,
+                            'actor_user_id' => (int) $actor->id,
                         ],
 
-                        'occurred_at' =>
-                            now(),
+                        'occurred_at' => now(),
                     ]);
 
                 /*
@@ -379,69 +333,48 @@ final class TransformationImplementationRequestDefinitionTenantDecisionService
                     'transformation_implementation_definition_agreed_by_tenant',
                     $lockedDefinition,
                     [
-                        'request_id' =>
-                            (int) $lockedRequest->id,
+                        'request_id' => (int) $lockedRequest->id,
 
-                        'definition_id' =>
-                            (int) $lockedDefinition->id,
+                        'definition_id' => (int) $lockedDefinition->id,
 
-                        'definition_version' =>
-                            (int) $lockedDefinition->version,
+                        'definition_version' => (int) $lockedDefinition->version,
 
-                        'definition_status' =>
-                            (string) $lockedDefinition->status,
+                        'definition_status' => (string) $lockedDefinition->status,
 
-                        'company_id' =>
-                            (int) $lockedRequest->company_id,
+                        'company_id' => (int) $lockedRequest->company_id,
 
-                        'phase_capability_id' =>
-                            (int) $lockedDefinition
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => (int) $lockedDefinition
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            (string) $lockedDefinition->capability_key,
+                        'capability_key' => (string) $lockedDefinition->capability_key,
 
-                        'request_from_status' =>
-                            TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
+                        'request_from_status' => TransformationImplementationRequestContract::STATUS_AWAITING_TENANT_REVIEW,
 
-                        'request_to_status' =>
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                        'request_to_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                        'tenant_agreed' =>
-                            true,
+                        'tenant_agreed' => true,
 
-                        'definition_modified' =>
-                            false,
+                        'definition_modified' => false,
 
-                        'new_definition_version_created' =>
-                            false,
+                        'new_definition_version_created' => false,
 
-                        'definition_ready' =>
-                            false,
+                        'definition_ready' => false,
 
-                        'mark_ready_used' =>
-                            false,
+                        'mark_ready_used' => false,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
 
-                        'commercial_stage_started' =>
-                            false,
+                        'commercial_stage_started' => false,
 
-                        'ready_for_commercial' =>
-                            false,
+                        'ready_for_commercial' => false,
 
-                        'activation_started' =>
-                            false,
+                        'activation_started' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'subscription_created' =>
-                            false,
+                        'subscription_created' => false,
 
-                        'actor_user_id' =>
-                            (int) $actor->id,
+                        'actor_user_id' => (int) $actor->id,
                     ]
                 );
 
@@ -452,7 +385,6 @@ final class TransformationImplementationRequestDefinitionTenantDecisionService
             3
         );
     }
-
 
     private function assertTenantActor(
         TransformationImplementationRequest $request,
@@ -720,8 +652,7 @@ final class TransformationImplementationRequestDefinitionTenantDecisionService
         foreach (
             $this->requiredAgreementConfirmations(
                 $definition
-            )
-            as $confirmation
+            ) as $confirmation
         ) {
             if (
                 data_get(
@@ -767,7 +698,6 @@ final class TransformationImplementationRequestDefinitionTenantDecisionService
             ]);
         }
     }
-
 
     /**
      * Confirmaciones requeridas para que el tenant acuerde

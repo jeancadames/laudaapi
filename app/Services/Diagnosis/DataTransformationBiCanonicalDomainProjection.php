@@ -8,8 +8,7 @@ final class DataTransformationBiCanonicalDomainProjection
 {
     public function __construct(
         private readonly DataTransformationBiCanonicalNormalizer $normalizer
-    ) {
-    }
+    ) {}
 
     /**
      * Project one already-normalized canonical payload into the stable
@@ -17,8 +16,7 @@ final class DataTransformationBiCanonicalDomainProjection
      *
      * Storage metadata deliberately does not cross this boundary.
      *
-     * @param array<string,mixed> $payload
-     *
+     * @param  array<string,mixed>  $payload
      * @return array{
      *     domain:string,
      *     identity:array<string,mixed>,
@@ -49,8 +47,7 @@ final class DataTransformationBiCanonicalDomainProjection
         $declaredLookup = [];
 
         foreach (
-            $fieldDefinitions
-            as $field
+            $fieldDefinitions as $field
         ) {
             if (! is_array($field)) {
                 throw new RuntimeException(
@@ -103,14 +100,11 @@ final class DataTransformationBiCanonicalDomainProjection
             }
 
             $declaredFields[] = [
-                'name' =>
-                    $name,
+                'name' => $name,
 
-                'type' =>
-                    $type,
+                'type' => $type,
 
-                'required' =>
-                    $required,
+                'required' => $required,
             ];
 
             $declaredLookup[$name] =
@@ -118,8 +112,7 @@ final class DataTransformationBiCanonicalDomainProjection
         }
 
         foreach (
-            array_keys($payload)
-            as $payloadField
+            array_keys($payload) as $payloadField
         ) {
             if (
                 ! is_string($payloadField)
@@ -138,8 +131,7 @@ final class DataTransformationBiCanonicalDomainProjection
         $fields = [];
 
         foreach (
-            $declaredFields
-            as $field
+            $declaredFields as $field
         ) {
             $name =
                 $field['name'];
@@ -210,8 +202,7 @@ final class DataTransformationBiCanonicalDomainProjection
         }
 
         $identityKeys =
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys()[$domain]
+            DataTransformationBiStandardIntakeSchema::identityKeys()[$domain]
             ?? null;
 
         if (
@@ -227,8 +218,7 @@ final class DataTransformationBiCanonicalDomainProjection
         $identity = [];
 
         foreach (
-            $identityKeys
-            as $identityKey
+            $identityKeys as $identityKey
         ) {
             if (
                 ! is_string($identityKey)
@@ -249,14 +239,11 @@ final class DataTransformationBiCanonicalDomainProjection
         }
 
         return [
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'identity' =>
-                $identity,
+            'identity' => $identity,
 
-            'fields' =>
-                $fields,
+            'fields' => $fields,
         ];
     }
 
@@ -272,8 +259,7 @@ final class DataTransformationBiCanonicalDomainProjection
             );
 
         $domains =
-            DataTransformationBiStandardIntakeSchema
-                ::domains();
+            DataTransformationBiStandardIntakeSchema::domains();
 
         if (
             $domain === ''

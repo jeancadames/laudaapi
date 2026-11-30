@@ -41,8 +41,9 @@ final class TransformationImplementationDefinitionAutogenerator
                 $source
             );
             if (trim((string) $definition->capability_key) === 'data_transformation_bi') {
-                return (new DataBiDiagnosticDraftComposer())->enrich($generated, $source);
+                return (new DataBiDiagnosticDraftComposer)->enrich($generated, $source);
             }
+
             return $generated;
         }
 
@@ -52,8 +53,7 @@ final class TransformationImplementationDefinitionAutogenerator
                 ?? []
             )
                 ->filter(
-                    fn ($phase): bool =>
-                        is_array($phase)
+                    fn ($phase): bool => is_array($phase)
                 )
                 ->values();
 
@@ -65,8 +65,7 @@ final class TransformationImplementationDefinitionAutogenerator
         $unresolvedResponsibilities = [];
 
         foreach (
-            $sourcePhases
-            as $phase
+            $sourcePhases as $phase
         ) {
             $phaseId =
                 (int) (
@@ -106,10 +105,9 @@ final class TransformationImplementationDefinitionAutogenerator
                     ] ?? []
                 )
                     ->filter(
-                        fn ($initiative): bool =>
-                            is_array(
-                                $initiative
-                            )
+                        fn ($initiative): bool => is_array(
+                            $initiative
+                        )
                     )
                     ->map(
                         function (
@@ -148,90 +146,74 @@ final class TransformationImplementationDefinitionAutogenerator
                                 );
 
                             $normalized = [
-                                'id' =>
-                                    $initiativeId,
+                                'id' => $initiativeId,
 
-                                'title' =>
-                                    $title,
+                                'title' => $title,
 
-                                'objective' =>
-                                    $initiative[
+                                'objective' => $initiative[
                                         'objective'
                                     ] ?? null,
 
-                                'priority' =>
-                                    $initiative[
+                                'priority' => $initiative[
                                         'priority'
                                     ] ?? null,
 
-                                'effort' =>
-                                    $initiative[
+                                'effort' => $initiative[
                                         'effort'
                                     ] ?? null,
 
-                                'actions' =>
-                                    array_values(
-                                        array_filter(
-                                            $initiative[
-                                                'actions'
-                                            ] ?? [],
-                                            'is_string'
-                                        )
-                                    ),
+                                'actions' => array_values(
+                                    array_filter(
+                                        $initiative[
+                                            'actions'
+                                        ] ?? [],
+                                        'is_string'
+                                    )
+                                ),
 
-                                'dependencies' =>
-                                    array_values(
-                                        array_filter(
-                                            $initiative[
-                                                'dependencies'
-                                            ] ?? [],
-                                            'is_string'
-                                        )
-                                    ),
+                                'dependencies' => array_values(
+                                    array_filter(
+                                        $initiative[
+                                            'dependencies'
+                                        ] ?? [],
+                                        'is_string'
+                                    )
+                                ),
 
-                                'success_metrics' =>
-                                    array_values(
-                                        array_filter(
-                                            $initiative[
-                                                'success_metrics'
-                                            ] ?? [],
-                                            'is_string'
-                                        )
-                                    ),
+                                'success_metrics' => array_values(
+                                    array_filter(
+                                        $initiative[
+                                            'success_metrics'
+                                        ] ?? [],
+                                        'is_string'
+                                    )
+                                ),
 
                                 /*
                                  * Es una sugerencia heredada del Roadmap.
                                  * NO equivale a responsabilidad acordada.
                                  */
-                                'suggested_owner_role' =>
-                                    $ownerRole !== ''
+                                'suggested_owner_role' => $ownerRole !== ''
                                         ? $ownerRole
                                         : null,
                             ];
 
                             $responsibility = [
-                                'phase_id' =>
-                                    $phaseId,
+                                'phase_id' => $phaseId,
 
-                                'phase_sequence' =>
-                                    $phaseSequence,
+                                'phase_sequence' => $phaseSequence,
 
-                                'phase_name' =>
-                                    $phaseName,
+                                'phase_name' => $phaseName,
 
-                                'initiative_id' =>
-                                    $initiativeId,
+                                'initiative_id' => $initiativeId,
 
-                                'initiative_title' =>
-                                    $title,
+                                'initiative_title' => $title,
 
-                                'suggested_owner_role' =>
-                                    $ownerRole !== ''
+                                'suggested_owner_role' => $ownerRole !== ''
                                         ? $ownerRole
                                         : null,
 
-                                'confirmation_status' =>
-                                    'pending',
+                                'confirmation_status' => 'pending',
                             ];
 
                             if ($ownerRole !== '') {
@@ -255,10 +237,9 @@ final class TransformationImplementationDefinitionAutogenerator
                     ] ?? []
                 )
                     ->filter(
-                        fn ($capability): bool =>
-                            is_array(
-                                $capability
-                            )
+                        fn ($capability): bool => is_array(
+                            $capability
+                        )
                     )
                     ->map(
                         function (
@@ -281,11 +262,9 @@ final class TransformationImplementationDefinitionAutogenerator
                                     : null;
 
                             return [
-                                'capability_key' =>
-                                    $key,
+                                'capability_key' => $key,
 
-                                'capability_label' =>
-                                    $capability[
+                                'capability_label' => $capability[
                                         'capability_label'
                                     ]
                                     ?? $catalog[
@@ -293,8 +272,7 @@ final class TransformationImplementationDefinitionAutogenerator
                                     ]
                                     ?? $key,
 
-                                'kind' =>
-                                    $catalog[
+                                'kind' => $catalog[
                                         'kind'
                                     ]
                                     ?? data_get(
@@ -302,8 +280,7 @@ final class TransformationImplementationDefinitionAutogenerator
                                         'source_snapshot.kind'
                                     ),
 
-                                'purpose' =>
-                                    $catalog[
+                                'purpose' => $catalog[
                                         'purpose'
                                     ]
                                     ?? data_get(
@@ -315,46 +292,42 @@ final class TransformationImplementationDefinitionAutogenerator
                                  * Incluye el alcance funcional del
                                  * catálogo, NO entregables comerciales.
                                  */
-                                'scope_items' =>
-                                    array_values(
-                                        array_filter(
-                                            $catalog[
-                                                'includes'
-                                            ]
-                                            ?? data_get(
-                                                $capability,
-                                                'source_snapshot.includes',
-                                                []
-                                            ),
-                                            'is_string'
-                                        )
-                                    ),
+                                'scope_items' => array_values(
+                                    array_filter(
+                                        $catalog[
+                                            'includes'
+                                        ]
+                                        ?? data_get(
+                                            $capability,
+                                            'source_snapshot.includes',
+                                            []
+                                        ),
+                                        'is_string'
+                                    )
+                                ),
 
-                                'linked_initiative_keys' =>
-                                    array_values(
-                                        array_filter(
-                                            $catalog[
-                                                'linked_initiative_keys'
-                                            ]
-                                            ?? data_get(
-                                                $capability,
-                                                'source_snapshot.linked_initiative_keys',
-                                                []
-                                            ),
-                                            'is_string'
-                                        )
-                                    ),
+                                'linked_initiative_keys' => array_values(
+                                    array_filter(
+                                        $catalog[
+                                            'linked_initiative_keys'
+                                        ]
+                                        ?? data_get(
+                                            $capability,
+                                            'source_snapshot.linked_initiative_keys',
+                                            []
+                                        ),
+                                        'is_string'
+                                    )
+                                ),
 
-                                'source_snapshot' =>
-                                    $capability[
+                                'source_snapshot' => $capability[
                                         'source_snapshot'
                                     ] ?? [],
                             ];
                         }
                     )
                     ->filter(
-                        fn (array $capability): bool =>
-                            $capability[
+                        fn (array $capability): bool => $capability[
                                 'capability_key'
                             ] !== ''
                     )
@@ -374,55 +347,41 @@ final class TransformationImplementationDefinitionAutogenerator
                 );
 
             foreach (
-                $phaseDependencies
-                as $dependency
+                $phaseDependencies as $dependency
             ) {
                 $dependencies[] = [
-                    'phase_id' =>
-                        $phaseId,
+                    'phase_id' => $phaseId,
 
-                    'phase_sequence' =>
-                        $phaseSequence,
+                    'phase_sequence' => $phaseSequence,
 
-                    'phase_name' =>
-                        $phaseName,
+                    'phase_name' => $phaseName,
 
-                    'dependency' =>
-                        $dependency,
+                    'dependency' => $dependency,
 
-                    'source' =>
-                        'plan_phase',
+                    'source' => 'plan_phase',
                 ];
             }
 
             foreach (
-                $initiatives
-                as $initiative
+                $initiatives as $initiative
             ) {
                 foreach (
                     $initiative[
                         'dependencies'
-                    ] ?? []
-                    as $dependency
+                    ] ?? [] as $dependency
                 ) {
                     $dependencies[] = [
-                        'phase_id' =>
-                            $phaseId,
+                        'phase_id' => $phaseId,
 
-                        'phase_sequence' =>
-                            $phaseSequence,
+                        'phase_sequence' => $phaseSequence,
 
-                        'phase_name' =>
-                            $phaseName,
+                        'phase_name' => $phaseName,
 
-                        'initiative_id' =>
-                            $initiative['id'],
+                        'initiative_id' => $initiative['id'],
 
-                        'dependency' =>
-                            $dependency,
+                        'dependency' => $dependency,
 
-                        'source' =>
-                            'roadmap_initiative',
+                        'source' => 'roadmap_initiative',
                     ];
                 }
             }
@@ -440,62 +399,47 @@ final class TransformationImplementationDefinitionAutogenerator
                 );
 
             foreach (
-                $phaseDeliverables
-                as $deliverable
+                $phaseDeliverables as $deliverable
             ) {
                 $deliverables[] = [
-                    'phase_id' =>
-                        $phaseId,
+                    'phase_id' => $phaseId,
 
-                    'phase_sequence' =>
-                        $phaseSequence,
+                    'phase_sequence' => $phaseSequence,
 
-                    'phase_name' =>
-                        $phaseName,
+                    'phase_name' => $phaseName,
 
-                    'deliverable' =>
-                        $deliverable,
+                    'deliverable' => $deliverable,
 
-                    'source' =>
-                        'implementation_plan',
+                    'source' => 'implementation_plan',
                 ];
             }
 
             $scopePhases[] = [
-                'id' =>
-                    $phaseId,
+                'id' => $phaseId,
 
-                'sequence' =>
-                    $phaseSequence,
+                'sequence' => $phaseSequence,
 
-                'name' =>
-                    $phaseName,
+                'name' => $phaseName,
 
-                'objective' =>
-                    $phase['objective']
+                'objective' => $phase['objective']
                     ?? $phaseSource[
                         'objective'
                     ]
                     ?? null,
 
-                'horizon' =>
-                    $phase['horizon']
+                'horizon' => $phase['horizon']
                     ?? $phaseSource[
                         'horizon'
                     ]
                     ?? null,
 
-                'initiatives' =>
-                    $initiatives,
+                'initiatives' => $initiatives,
 
-                'capabilities' =>
-                    $capabilities,
+                'capabilities' => $capabilities,
 
-                'dependencies' =>
-                    $phaseDependencies,
+                'dependencies' => $phaseDependencies,
 
-                'deliverables' =>
-                    $phaseDeliverables,
+                'deliverables' => $phaseDeliverables,
             ];
         }
 
@@ -504,24 +448,23 @@ final class TransformationImplementationDefinitionAutogenerator
                 $dependencies
             )
                 ->unique(
-                    fn (array $item): string =>
-                        implode(
-                            '|',
-                            [
-                                $item[
-                                    'phase_id'
-                                ] ?? 0,
-                                $item[
-                                    'initiative_id'
-                                ] ?? '',
-                                $item[
-                                    'dependency'
-                                ] ?? '',
-                                $item[
-                                    'source'
-                                ] ?? '',
-                            ]
-                        )
+                    fn (array $item): string => implode(
+                        '|',
+                        [
+                            $item[
+                                'phase_id'
+                            ] ?? 0,
+                            $item[
+                                'initiative_id'
+                            ] ?? '',
+                            $item[
+                                'dependency'
+                            ] ?? '',
+                            $item[
+                                'source'
+                            ] ?? '',
+                        ]
+                    )
                 )
                 ->values()
                 ->all();
@@ -531,18 +474,17 @@ final class TransformationImplementationDefinitionAutogenerator
                 $deliverables
             )
                 ->unique(
-                    fn (array $item): string =>
-                        implode(
-                            '|',
-                            [
-                                $item[
-                                    'phase_id'
-                                ] ?? 0,
-                                $item[
-                                    'deliverable'
-                                ] ?? '',
-                            ]
-                        )
+                    fn (array $item): string => implode(
+                        '|',
+                        [
+                            $item[
+                                'phase_id'
+                            ] ?? 0,
+                            $item[
+                                'deliverable'
+                            ] ?? '',
+                        ]
+                    )
                 )
                 ->values()
                 ->all();
@@ -562,62 +504,47 @@ final class TransformationImplementationDefinitionAutogenerator
          */
         $blockers = [
             [
-                'key' =>
-                    'human_scope_review',
+                'key' => 'human_scope_review',
 
-                'message' =>
-                    'Confirmar que el alcance preparado corresponde a lo que realmente se implementará.',
+                'message' => 'Confirmar que el alcance preparado corresponde a lo que realmente se implementará.',
 
-                'resolution' =>
-                    'Revisión humana de la Definición de Implementación.',
+                'resolution' => 'Revisión humana de la Definición de Implementación.',
             ],
 
             [
-                'key' =>
-                    'inputs_validation',
+                'key' => 'inputs_validation',
 
-                'message' =>
-                    'Validar insumos, fuentes, documentos y accesos requeridos antes de ejecutar.',
+                'message' => 'Validar insumos, fuentes, documentos y accesos requeridos antes de ejecutar.',
 
-                'resolution' =>
-                    'Registrar disponibilidad y responsables de cada insumo requerido.',
+                'resolution' => 'Registrar disponibilidad y responsables de cada insumo requerido.',
             ],
 
             [
-                'key' =>
-                    'responsibility_confirmation',
+                'key' => 'responsibility_confirmation',
 
-                'message' =>
-                    'Confirmar responsables reales; los responsables heredados del Roadmap son solo sugeridos.',
+                'message' => 'Confirmar responsables reales; los responsables heredados del Roadmap son solo sugeridos.',
 
-                'resolution' =>
-                    'Asignar y confirmar responsables durante la revisión de implementación.',
+                'resolution' => 'Asignar y confirmar responsables durante la revisión de implementación.',
             ],
         ];
 
         if (! $scopeDefined) {
             $blockers[] = [
-                'key' =>
-                    'scope_missing',
+                'key' => 'scope_missing',
 
-                'message' =>
-                    'No existe alcance suficiente para preparar la implementación.',
+                'message' => 'No existe alcance suficiente para preparar la implementación.',
 
-                'resolution' =>
-                    'Completar las fases e iniciativas del Plan.',
+                'resolution' => 'Completar las fases e iniciativas del Plan.',
             ];
         }
 
         if (! $deliverablesPrepared) {
             $blockers[] = [
-                'key' =>
-                    'deliverables_missing',
+                'key' => 'deliverables_missing',
 
-                'message' =>
-                    'No existen entregables identificados en el Plan.',
+                'message' => 'No existen entregables identificados en el Plan.',
 
-                'resolution' =>
-                    'Definir los entregables técnicos o funcionales de la implementación.',
+                'resolution' => 'Definir los entregables técnicos o funcionales de la implementación.',
             ];
         }
 
@@ -626,92 +553,69 @@ final class TransformationImplementationDefinitionAutogenerator
             !== []
         ) {
             $blockers[] = [
-                'key' =>
-                    'owner_suggestions_missing',
+                'key' => 'owner_suggestions_missing',
 
-                'message' =>
-                    'Existen iniciativas sin responsable sugerido.',
+                'message' => 'Existen iniciativas sin responsable sugerido.',
 
-                'resolution' =>
-                    'Definir responsable sugerido y posteriormente confirmar el responsable real.',
+                'resolution' => 'Definir responsable sugerido y posteriormente confirmar el responsable real.',
             ];
         }
 
         return [
             'implementation_scope' => [
-                'source' =>
-                    'presented_implementation_plan',
+                'source' => 'presented_implementation_plan',
 
-                'phases' =>
-                    $scopePhases,
+                'phases' => $scopePhases,
             ],
 
-            'deliverables' =>
-                $deliverables,
+            'deliverables' => $deliverables,
 
-            'dependencies' =>
-                $dependencies,
+            'dependencies' => $dependencies,
 
             'responsibility_model' => [
-                'source' =>
-                    'roadmap_owner_role_suggestions',
+                'source' => 'roadmap_owner_role_suggestions',
 
-                'assignments' =>
-                    $assignments,
+                'assignments' => $assignments,
 
-                'unresolved' =>
-                    $unresolvedResponsibilities,
+                'unresolved' => $unresolvedResponsibilities,
 
-                'confirmation_required' =>
-                    true,
+                'confirmation_required' => true,
 
                 /*
                  * No se infiere automáticamente
                  * LAUDA / cliente / compartido.
                  */
-                'party_assignment_status' =>
-                    'to_be_defined',
+                'party_assignment_status' => 'to_be_defined',
             ],
 
             'readiness' => [
-                'state' =>
-                    'prepared_for_review',
+                'state' => 'prepared_for_review',
 
-                'ready_for_execution' =>
-                    false,
+                'ready_for_execution' => false,
 
-                'human_review_required' =>
-                    true,
+                'human_review_required' => true,
 
                 'checks' => [
-                    'scope_prepared' =>
-                        $scopeDefined,
+                    'scope_prepared' => $scopeDefined,
 
-                    'deliverables_prepared' =>
-                        $deliverablesPrepared,
+                    'deliverables_prepared' => $deliverablesPrepared,
 
-                    'dependencies_extracted' =>
-                        true,
+                    'dependencies_extracted' => true,
 
-                    'responsibility_suggestions_available' =>
-                        $responsibilitySuggestionsAvailable,
+                    'responsibility_suggestions_available' => $responsibilitySuggestionsAvailable,
 
                     /*
                      * null = todavía no evaluado.
                      * No equivale a false.
                      */
-                    'inputs_validated' =>
-                        null,
+                    'inputs_validated' => null,
 
-                    'accesses_validated' =>
-                        null,
+                    'accesses_validated' => null,
 
-                    'responsibilities_confirmed' =>
-                        null,
+                    'responsibilities_confirmed' => null,
                 ],
 
-                'blockers' =>
-                    $blockers,
+                'blockers' => $blockers,
             ],
         ];
     }
@@ -1010,8 +914,7 @@ final class TransformationImplementationDefinitionAutogenerator
                     ->map(
                         fn (
                             string $dependency
-                        ): string =>
-                            $dependency === $legacyDependency
+                        ): string => $dependency === $legacyDependency
                                 ? $currentDependency
                                 : $dependency
                     )
@@ -1090,29 +993,21 @@ final class TransformationImplementationDefinitionAutogenerator
          */
 
         $scopeCapability = [
-            'id' =>
-                $phaseCapabilityId,
+            'id' => $phaseCapabilityId,
 
-            'capability_key' =>
-                $capabilityKey,
+            'capability_key' => $capabilityKey,
 
-            'capability_label' =>
-                $capabilityLabel,
+            'capability_label' => $capabilityLabel,
 
-            'kind' =>
-                'professional_service',
+            'kind' => 'professional_service',
 
-            'activation_policy' =>
-                'implementation_only',
+            'activation_policy' => 'implementation_only',
 
-            'purpose' =>
-                $purpose,
+            'purpose' => $purpose,
 
-            'scope_items' =>
-                $scopeItems,
+            'scope_items' => $scopeItems,
 
-            'source' =>
-                'implementation_request',
+            'source' => 'implementation_request',
         ];
 
         $deliverables =
@@ -1124,26 +1019,19 @@ final class TransformationImplementationDefinitionAutogenerator
                     fn (
                         string $deliverable
                     ): array => [
-                        'phase_id' =>
-                            $phaseId,
+                        'phase_id' => $phaseId,
 
-                        'phase_sequence' =>
-                            $phaseSequence,
+                        'phase_sequence' => $phaseSequence,
 
-                        'phase_name' =>
-                            $phaseName,
+                        'phase_name' => $phaseName,
 
-                        'phase_capability_id' =>
-                            $phaseCapabilityId,
+                        'phase_capability_id' => $phaseCapabilityId,
 
-                        'capability_key' =>
-                            $capabilityKey,
+                        'capability_key' => $capabilityKey,
 
-                        'deliverable' =>
-                            $deliverable,
+                        'deliverable' => $deliverable,
 
-                        'source' =>
-                            'professional_capability',
+                        'source' => 'professional_capability',
                     ]
                 )
                 ->all();
@@ -1157,26 +1045,19 @@ final class TransformationImplementationDefinitionAutogenerator
                     fn (
                         string $dependency
                     ): array => [
-                        'phase_id' =>
-                            $phaseId,
+                        'phase_id' => $phaseId,
 
-                        'phase_sequence' =>
-                            $phaseSequence,
+                        'phase_sequence' => $phaseSequence,
 
-                        'phase_name' =>
-                            $phaseName,
+                        'phase_name' => $phaseName,
 
-                        'phase_capability_id' =>
-                            $phaseCapabilityId,
+                        'phase_capability_id' => $phaseCapabilityId,
 
-                        'capability_key' =>
-                            $capabilityKey,
+                        'capability_key' => $capabilityKey,
 
-                        'dependency' =>
-                            $dependency,
+                        'dependency' => $dependency,
 
-                        'source' =>
-                            'professional_capability',
+                        'source' => 'professional_capability',
                     ]
                 )
                 ->all();
@@ -1200,75 +1081,55 @@ final class TransformationImplementationDefinitionAutogenerator
         ) {
             $assignments = [
                 [
-                    'phase_id' =>
-                        $phaseId,
+                    'phase_id' => $phaseId,
 
-                    'phase_sequence' =>
-                        $phaseSequence,
+                    'phase_sequence' => $phaseSequence,
 
-                    'phase_name' =>
-                        $phaseName,
+                    'phase_name' => $phaseName,
 
-                    'phase_capability_id' =>
-                        $phaseCapabilityId,
+                    'phase_capability_id' => $phaseCapabilityId,
 
-                    'capability_key' =>
-                        $capabilityKey,
+                    'capability_key' => $capabilityKey,
 
-                    'initiative_id' =>
-                        'data_transformation_bi:client_source_delivery',
+                    'initiative_id' => 'data_transformation_bi:client_source_delivery',
 
-                    'initiative_title' =>
-                        'Empresa · identificación y entrega de fuentes',
+                    'initiative_title' => 'Empresa · identificación y entrega de fuentes',
 
-                    'suggested_owner_role' =>
-                        null,
+                    'suggested_owner_role' => null,
 
-                    'responsible_party' =>
-                        'client',
+                    'responsible_party' => 'client',
 
                     /*
                      * El rol general ya está definido por contrato,
                      * pero todavía requiere confirmación humana.
                      */
-                    'confirmation_status' =>
-                        'pending',
+                    'confirmation_status' => 'pending',
                 ],
 
                 [
-                    'phase_id' =>
-                        $phaseId,
+                    'phase_id' => $phaseId,
 
-                    'phase_sequence' =>
-                        $phaseSequence,
+                    'phase_sequence' => $phaseSequence,
 
-                    'phase_name' =>
-                        $phaseName,
+                    'phase_name' => $phaseName,
 
-                    'phase_capability_id' =>
-                        $phaseCapabilityId,
+                    'phase_capability_id' => $phaseCapabilityId,
 
-                    'capability_key' =>
-                        $capabilityKey,
+                    'capability_key' => $capabilityKey,
 
-                    'initiative_id' =>
-                        'data_transformation_bi:lauda_transformation',
+                    'initiative_id' => 'data_transformation_bi:lauda_transformation',
 
-                    'initiative_title' =>
-                        'LAUDA · transformación y preparación analítica',
+                    'initiative_title' => 'LAUDA · transformación y preparación analítica',
 
-                    'suggested_owner_role' =>
-                        null,
+                    'suggested_owner_role' => null,
 
-                    'responsible_party' =>
-                        'lauda',
+                    'responsible_party' => 'lauda',
 
                     /*
                      * El rol general ya está definido por contrato,
                      * pero todavía requiere confirmación humana.
                      */
-                    'confirmation_status' =>
-                        'pending',
+                    'confirmation_status' => 'pending',
                 ],
             ];
 
@@ -1313,33 +1174,25 @@ final class TransformationImplementationDefinitionAutogenerator
                             $suggestedOwnerRole
                         ): array {
                             return [
-                                'phase_id' =>
-                                    $phaseId,
+                                'phase_id' => $phaseId,
 
-                                'phase_sequence' =>
-                                    $phaseSequence,
+                                'phase_sequence' => $phaseSequence,
 
-                                'phase_name' =>
-                                    $phaseName,
+                                'phase_name' => $phaseName,
 
-                                'phase_capability_id' =>
-                                    $phaseCapabilityId,
+                                'phase_capability_id' => $phaseCapabilityId,
 
-                                'capability_key' =>
-                                    $capabilityKey,
+                                'capability_key' => $capabilityKey,
 
-                                'initiative_id' =>
-                                    $capabilityKey
+                                'initiative_id' => $capabilityKey
                                     .':deliverable:'
                                     .($index + 1),
 
-                                'initiative_title' =>
-                                    $deliverable,
+                                'initiative_title' => $deliverable,
 
-                                'suggested_owner_role' =>
-                                    is_string(
-                                        $suggestedOwnerRole
-                                    )
+                                'suggested_owner_role' => is_string(
+                                    $suggestedOwnerRole
+                                )
                                         && trim(
                                             $suggestedOwnerRole
                                         ) !== ''
@@ -1348,11 +1201,9 @@ final class TransformationImplementationDefinitionAutogenerator
                                             )
                                             : null,
 
-                                'responsible_party' =>
-                                    null,
+                                'responsible_party' => null,
 
-                                'confirmation_status' =>
-                                    'pending',
+                                'confirmation_status' => 'pending',
                             ];
                         }
                     )
@@ -1365,12 +1216,11 @@ final class TransformationImplementationDefinitionAutogenerator
                     ->filter(
                         fn (
                             array $assignment
-                        ): bool =>
-                            (
-                                $assignment[
-                                    'suggested_owner_role'
-                                ] ?? null
-                            ) === null
+                        ): bool => (
+                            $assignment[
+                                'suggested_owner_role'
+                            ] ?? null
+                        ) === null
                     )
                     ->values()
                     ->all();
@@ -1382,12 +1232,11 @@ final class TransformationImplementationDefinitionAutogenerator
                     ->contains(
                         fn (
                             array $assignment
-                        ): bool =>
-                            (
-                                $assignment[
-                                    'suggested_owner_role'
-                                ] ?? null
-                            ) !== null
+                        ): bool => (
+                            $assignment[
+                                'suggested_owner_role'
+                            ] ?? null
+                        ) !== null
                     );
         }
 
@@ -1399,36 +1248,27 @@ final class TransformationImplementationDefinitionAutogenerator
 
         $blockers = [
             [
-                'key' =>
-                    'human_scope_review',
+                'key' => 'human_scope_review',
 
-                'message' =>
-                    'El alcance funcional debe ser confirmado por LAUDA.',
+                'message' => 'El alcance funcional debe ser confirmado por LAUDA.',
 
-                'resolution' =>
-                    'Revisar y confirmar el alcance de la capacidad solicitada.',
+                'resolution' => 'Revisar y confirmar el alcance de la capacidad solicitada.',
             ],
 
             [
-                'key' =>
-                    'inputs_accesses_validation',
+                'key' => 'inputs_accesses_validation',
 
-                'message' =>
-                    'Los insumos y accesos todavía no han sido validados.',
+                'message' => 'Los insumos y accesos todavía no han sido validados.',
 
-                'resolution' =>
-                    'Validar los insumos y accesos necesarios para esta capacidad.',
+                'resolution' => 'Validar los insumos y accesos necesarios para esta capacidad.',
             ],
 
             [
-                'key' =>
-                    'responsibility_confirmation',
+                'key' => 'responsibility_confirmation',
 
-                'message' =>
-                    'Las responsabilidades todavía no han sido confirmadas.',
+                'message' => 'Las responsabilidades todavía no han sido confirmadas.',
 
-                'resolution' =>
-                    'Asignar y confirmar LAUDA, cliente o responsabilidad compartida.',
+                'resolution' => 'Asignar y confirmar LAUDA, cliente o responsabilidad compartida.',
             ],
         ];
 
@@ -1436,14 +1276,11 @@ final class TransformationImplementationDefinitionAutogenerator
             ! $scopeDefined
         ) {
             $blockers[] = [
-                'key' =>
-                    'scope_missing',
+                'key' => 'scope_missing',
 
-                'message' =>
-                    'La capacidad solicitada no tiene alcance funcional suficiente.',
+                'message' => 'La capacidad solicitada no tiene alcance funcional suficiente.',
 
-                'resolution' =>
-                    'Completar el alcance funcional de la capacidad solicitada.',
+                'resolution' => 'Completar el alcance funcional de la capacidad solicitada.',
             ];
         }
 
@@ -1451,182 +1288,134 @@ final class TransformationImplementationDefinitionAutogenerator
             ! $deliverablesPrepared
         ) {
             $blockers[] = [
-                'key' =>
-                    'deliverables_missing',
+                'key' => 'deliverables_missing',
 
-                'message' =>
-                    'La capacidad solicitada no tiene entregables funcionales preparados.',
+                'message' => 'La capacidad solicitada no tiene entregables funcionales preparados.',
 
-                'resolution' =>
-                    'Definir los entregables técnicos o funcionales de esta capacidad.',
+                'resolution' => 'Definir los entregables técnicos o funcionales de esta capacidad.',
             ];
         }
 
         return [
-            'implementation_scope' =>
-                array_merge(
-                    $initialScope,
-                    [
-                        'source' =>
-                            'implementation_request',
+            'implementation_scope' => array_merge(
+                $initialScope,
+                [
+                    'source' => 'implementation_request',
 
-                        'scope_mode' =>
-                            TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+                    'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
-                        'request_id' =>
-                            $requestId,
+                    'request_id' => $requestId,
 
-                        'phase_capability_id' =>
-                            $phaseCapabilityId,
+                    'phase_capability_id' => $phaseCapabilityId,
 
-                        'capability_key' =>
-                            $capabilityKey,
+                    'capability_key' => $capabilityKey,
 
-                        'definition_scope_locked_to_request' =>
-                            true,
+                    'definition_scope_locked_to_request' => true,
 
-                        /*
-                         * Se conserva la estructura phases para
-                         * compatibilidad con la revisión humana,
-                         * pero solo contiene la fase/capability
-                         * exactas de esta solicitud.
-                         */
-                        'phases' => [
-                            [
-                                'id' =>
-                                    $phaseId,
+                    /*
+                     * Se conserva la estructura phases para
+                     * compatibilidad con la revisión humana,
+                     * pero solo contiene la fase/capability
+                     * exactas de esta solicitud.
+                     */
+                    'phases' => [
+                        [
+                            'id' => $phaseId,
 
-                                'sequence' =>
-                                    $phaseSequence,
+                            'sequence' => $phaseSequence,
 
-                                'name' =>
-                                    $phaseName,
+                            'name' => $phaseName,
 
-                                'objective' =>
-                                    $sourcePhase[
-                                        'objective'
-                                    ]
-                                    ?? null,
+                            'objective' => $sourcePhase[
+                                    'objective'
+                                ]
+                                ?? null,
 
-                                'capabilities' => [
-                                    $scopeCapability,
-                                ],
-
-                                'dependencies' =>
-                                    $dependencyStrings,
-
-                                'deliverables' =>
-                                    $deliverableStrings,
+                            'capabilities' => [
+                                $scopeCapability,
                             ],
+
+                            'dependencies' => $dependencyStrings,
+
+                            'deliverables' => $deliverableStrings,
                         ],
-                    ]
-                ),
+                    ],
+                ]
+            ),
 
-            'deliverables' =>
-                $deliverables,
+            'deliverables' => $deliverables,
 
-            'dependencies' =>
-                $dependencies,
+            'dependencies' => $dependencies,
 
             'responsibility_model' => [
-                'source' =>
-                    'implementation_request_capability',
+            'source' => 'implementation_request_capability',
 
-                'scope_mode' =>
-                    TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
+            'scope_mode' => TransformationImplementationDefinitionRequestScopeContract::SCOPE_MODE,
 
-                'capability_key' =>
-                    $capabilityKey,
+            'capability_key' => $capabilityKey,
 
-                'assignments' =>
-                    $assignments,
+            'assignments' => $assignments,
 
-                'unresolved' =>
-                    $unresolved,
+            'unresolved' => $unresolved,
 
-                'confirmation_required' =>
-                    true,
+            'confirmation_required' => true,
 
-                'party_assignment_status' =>
-                    'to_be_defined',
+            'party_assignment_status' => 'to_be_defined',
             ],
 
             'readiness' => [
-                'state' =>
-                    'prepared_for_review',
+            'state' => 'prepared_for_review',
 
-                'definition_ready' =>
-                    false,
+            'definition_ready' => false,
 
-                'technical_readiness' =>
-                    false,
+            'technical_readiness' => false,
 
-                'ready_for_execution' =>
-                    false,
+            'ready_for_execution' => false,
 
-                'execution_started' =>
-                    false,
+            'execution_started' => false,
 
-                'commercial_stage_started' =>
-                    false,
+            'commercial_stage_started' => false,
 
-                'human_review_required' =>
-                    true,
+            'human_review_required' => true,
 
-                'human_review_completed' =>
-                    false,
+            'human_review_completed' => false,
 
-                'checks' => [
-                    'scope_prepared' =>
-                        $scopeDefined,
+            'checks' => [
+                'scope_prepared' => $scopeDefined,
 
-                    'deliverables_prepared' =>
-                        $deliverablesPrepared,
+                'deliverables_prepared' => $deliverablesPrepared,
 
-                    'dependencies_extracted' =>
-                        true,
+                'dependencies_extracted' => true,
 
-                    'responsibility_suggestions_available' =>
-                        $responsibilitySuggestionsAvailable,
+                'responsibility_suggestions_available' => $responsibilitySuggestionsAvailable,
 
-                    /*
-                     * null = revisión todavía no realizada.
-                     */
-                    'inputs_validated' =>
-                        null,
+                /*
+                 * null = revisión todavía no realizada.
+                 */
+                'inputs_validated' => null,
 
-                    'accesses_validated' =>
-                        null,
+                'accesses_validated' => null,
 
-                    'responsibilities_confirmed' =>
-                        null,
-                ],
+                'responsibilities_confirmed' => null,
+            ],
 
-                'human_validation' => [
-                    'scope_confirmed' =>
-                        null,
+            'human_validation' => [
+                'scope_confirmed' => null,
 
-                    'deliverables_confirmed' =>
-                        null,
+                'deliverables_confirmed' => null,
 
-                    'dependencies_confirmed' =>
-                        null,
+                'dependencies_confirmed' => null,
 
-                    'inputs_validated' =>
-                        null,
+                'inputs_validated' => null,
 
-                    'accesses_validated' =>
-                        null,
+                'accesses_validated' => null,
 
-                    'responsibilities_confirmed' =>
-                        null,
-                ],
+                'responsibilities_confirmed' => null,
+            ],
 
-                'validation_evidence' =>
-                    TransformationImplementationDefinitionValidationEvidence::empty(),
+            'validation_evidence' => TransformationImplementationDefinitionValidationEvidence::empty(),
 
-                'blockers' =>
-                    $blockers,
+            'blockers' => $blockers,
             ],
         ];
     }
@@ -1643,34 +1432,30 @@ final class TransformationImplementationDefinitionAutogenerator
             ->flatMap(
                 fn (
                     mixed $items
-                ): array =>
-                    is_array(
-                        $items
-                    )
+                ): array => is_array(
+                    $items
+                )
                         ? $items
                         : []
             )
             ->filter(
                 fn (
                     mixed $item
-                ): bool =>
-                    is_string(
-                        $item
-                    )
+                ): bool => is_string(
+                    $item
+                )
             )
             ->map(
                 fn (
                     string $item
-                ): string =>
-                    trim(
-                        $item
-                    )
+                ): string => trim(
+                    $item
+                )
             )
             ->filter(
                 fn (
                     string $item
-                ): bool =>
-                    $item !== ''
+                ): bool => $item !== ''
             )
             ->unique()
             ->values()
@@ -1711,89 +1496,71 @@ final class TransformationImplementationDefinitionAutogenerator
                     );
 
                 $locked->forceFill([
-                    'implementation_scope' =>
-                        $generated[
+                    'implementation_scope' => $generated[
                             'implementation_scope'
                         ],
 
-                    'deliverables' =>
-                        $generated[
+                    'deliverables' => $generated[
                             'deliverables'
                         ],
 
-                    'dependencies' =>
-                        $generated[
+                    'dependencies' => $generated[
                             'dependencies'
                         ],
 
-                    'responsibility_model' =>
-                        $generated[
+                    'responsibility_model' => $generated[
                             'responsibility_model'
                         ],
 
-                    'readiness' =>
-                        $generated[
+                    'readiness' => $generated[
                             'readiness'
                         ],
 
-                    'updated_by_user_id' =>
-                        $userId,
+                    'updated_by_user_id' => $userId,
                 ])->save();
 
                 AuditService::log(
                     'transformation_implementation_definition_autogenerated',
                     $locked,
                     [
-                        'definition_id' =>
-                            $locked->id,
+                        'definition_id' => $locked->id,
 
-                        'definition_version' =>
-                            $locked->version,
+                        'definition_version' => $locked->version,
 
-                        'plan_id' =>
-                            $locked
-                                ->transformation_implementation_plan_id,
+                        'plan_id' => $locked
+                            ->transformation_implementation_plan_id,
 
-                        'phase_count' =>
-                            count(
-                                data_get(
-                                    $generated,
-                                    'implementation_scope.phases',
-                                    []
-                                )
-                            ),
+                        'phase_count' => count(
+                            data_get(
+                                $generated,
+                                'implementation_scope.phases',
+                                []
+                            )
+                        ),
 
-                        'deliverable_count' =>
-                            count(
-                                $generated[
-                                    'deliverables'
-                                ]
-                            ),
+                        'deliverable_count' => count(
+                            $generated[
+                                'deliverables'
+                            ]
+                        ),
 
-                        'dependency_count' =>
-                            count(
-                                $generated[
-                                    'dependencies'
-                                ]
-                            ),
+                        'dependency_count' => count(
+                            $generated[
+                                'dependencies'
+                            ]
+                        ),
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'commercial_context_attached' =>
-                            false,
+                        'commercial_context_attached' => false,
 
-                        'pricing_attached' =>
-                            false,
+                        'pricing_attached' => false,
 
-                        'billing_created' =>
-                            false,
+                        'billing_created' => false,
 
-                        'subscription_created' =>
-                            false,
+                        'subscription_created' => false,
 
-                        'actor_user_id' =>
-                            $userId,
+                        'actor_user_id' => $userId,
                     ]
                 );
 

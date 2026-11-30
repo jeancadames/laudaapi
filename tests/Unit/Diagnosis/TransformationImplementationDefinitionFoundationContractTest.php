@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationDefinitionFoundationContractTest
-    extends TestCase
+final class TransformationImplementationDefinitionFoundationContractTest extends TestCase
 {
     private function root(): string
     {
@@ -34,9 +33,9 @@ final class TransformationImplementationDefinitionFoundationContractTest
             "'dependencies'",
             "'responsibility_model'",
             "'readiness'",
-            "STATUS_DRAFT",
-            "STATUS_UNDER_REVIEW",
-            "STATUS_READY",
+            'STATUS_DRAFT',
+            'STATUS_UNDER_REVIEW',
+            'STATUS_READY',
         ] as $token) {
             $this->assertStringContainsString(
                 $token,

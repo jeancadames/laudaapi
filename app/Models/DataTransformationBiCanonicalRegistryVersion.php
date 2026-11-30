@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DataTransformationBiCanonicalRegistryVersion extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_PUBLISHED = 'published';
+
     public const STATUS_RETIRED = 'retired';
 
     protected $table =
@@ -30,8 +32,7 @@ class DataTransformationBiCanonicalRegistryVersion extends Model
     {
         return [
             'company_id' => 'integer',
-            'source_transformation_implementation_request_id' =>
-                'integer',
+            'source_transformation_implementation_request_id' => 'integer',
             'version' => 'integer',
             'created_by_user_id' => 'integer',
             'updated_by_user_id' => 'integer',

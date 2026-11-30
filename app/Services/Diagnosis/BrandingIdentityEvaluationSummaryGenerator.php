@@ -46,8 +46,7 @@ final class BrandingIdentityEvaluationSummaryGenerator
             $needs->filter(
                 fn (
                     TransformationCapabilityNeed $need
-                ): bool =>
-                    $need->evaluation?->status
+                ): bool => $need->evaluation?->status
                         !== TransformationCapabilityNeedEvaluation::STATUS_EVALUATED
             );
 
@@ -71,48 +70,38 @@ final class BrandingIdentityEvaluationSummaryGenerator
                     fn (
                         TransformationCapabilityNeed $need
                     ): array => [
-                        'need_id' =>
-                            (int) $need->id,
+                        'need_id' => (int) $need->id,
 
-                        'sequence' =>
-                            (int) $need->sequence,
+                        'sequence' => (int) $need->sequence,
 
-                        'need_key' =>
-                            (string) $need->need_key,
+                        'need_key' => (string) $need->need_key,
 
-                        'title' =>
-                            (string) $need->title,
+                        'title' => (string) $need->title,
 
-                        'result' =>
-                            (string) $need
-                                ->evaluation
-                                ->result,
+                        'result' => (string) $need
+                            ->evaluation
+                            ->result,
 
-                        'findings' =>
-                            $need
-                                ->evaluation
-                                ->findings,
+                        'findings' => $need
+                            ->evaluation
+                            ->findings,
 
-                        'recommendation' =>
-                            $need
-                                ->evaluation
-                                ->recommendation,
+                        'recommendation' => $need
+                            ->evaluation
+                            ->recommendation,
 
-                        'priority' =>
-                            $need
-                                ->evaluation
-                                ->priority,
+                        'priority' => $need
+                            ->evaluation
+                            ->priority,
 
-                        'evaluated_by_user_id' =>
-                            $need
-                                ->evaluation
-                                ->evaluated_by_user_id,
+                        'evaluated_by_user_id' => $need
+                            ->evaluation
+                            ->evaluated_by_user_id,
 
-                        'evaluated_at' =>
-                            $need
-                                ->evaluation
-                                ->evaluated_at
-                                ?->toISOString(),
+                        'evaluated_at' => $need
+                            ->evaluation
+                            ->evaluated_at
+                            ?->toISOString(),
                     ]
                 )
                 ->values();
@@ -120,8 +109,7 @@ final class BrandingIdentityEvaluationSummaryGenerator
         $attention =
             $confirmed
                 ->filter(
-                    fn (array $area): bool =>
-                        $area['result']
+                    fn (array $area): bool => $area['result']
                             === TransformationCapabilityNeedEvaluation::RESULT_REQUIRES_ATTENTION
                 )
                 ->values();
@@ -129,8 +117,7 @@ final class BrandingIdentityEvaluationSummaryGenerator
         $adequate =
             $confirmed
                 ->filter(
-                    fn (array $area): bool =>
-                        $area['result']
+                    fn (array $area): bool => $area['result']
                             === TransformationCapabilityNeedEvaluation::RESULT_ADEQUATE
                 )
                 ->values();
@@ -138,8 +125,7 @@ final class BrandingIdentityEvaluationSummaryGenerator
         $notApplicable =
             $confirmed
                 ->filter(
-                    fn (array $area): bool =>
-                        $area['result']
+                    fn (array $area): bool => $area['result']
                             === TransformationCapabilityNeedEvaluation::RESULT_NOT_APPLICABLE
                 )
                 ->values();
@@ -173,17 +159,13 @@ final class BrandingIdentityEvaluationSummaryGenerator
                 ->values()
                 ->map(
                     fn (array $area): array => [
-                        'need_key' =>
-                            $area['need_key'],
+                        'need_key' => $area['need_key'],
 
-                        'title' =>
-                            $area['title'],
+                        'title' => $area['title'],
 
-                        'priority' =>
-                            $area['priority'],
+                        'priority' => $area['priority'],
 
-                        'recommendation' =>
-                            $area['recommendation'],
+                        'recommendation' => $area['recommendation'],
                     ]
                 )
                 ->all();
@@ -200,65 +182,50 @@ final class BrandingIdentityEvaluationSummaryGenerator
             );
 
         return [
-            'executive_summary' =>
-                $this->executiveSummary(
-                    $confirmed->count(),
-                    $attention->count(),
-                    $adequate->count(),
-                    $notApplicable->count(),
-                    $priorityOrder
-                ),
+            'executive_summary' => $this->executiveSummary(
+                $confirmed->count(),
+                $attention->count(),
+                $adequate->count(),
+                $notApplicable->count(),
+                $priorityOrder
+            ),
 
             'counts' => [
-                'total' =>
-                    $confirmed->count(),
+            'total' => $confirmed->count(),
 
-                'requires_attention' =>
-                    $attention->count(),
+            'requires_attention' => $attention->count(),
 
-                'adequate' =>
-                    $adequate->count(),
+            'adequate' => $adequate->count(),
 
-                'not_applicable' =>
-                    $notApplicable->count(),
+            'not_applicable' => $notApplicable->count(),
             ],
 
-            'priority_order' =>
-                $priorityOrder,
+            'priority_order' => $priorityOrder,
 
-            'dependencies' =>
-                $dependencies,
+            'dependencies' => $dependencies,
 
-            'overall_recommendation' =>
-                $this->overallRecommendation(
-                    $attention->all()
-                ),
+            'overall_recommendation' => $this->overallRecommendation(
+                $attention->all()
+            ),
 
-            'confirmed_areas' =>
-                $confirmed->all(),
+            'confirmed_areas' => $confirmed->all(),
 
             'generation_context' => [
-                'generation_mode' =>
-                    self::GENERATION_MODE,
+            'generation_mode' => self::GENERATION_MODE,
 
-                'activation_id' =>
-                    (int) $activation->id,
+            'activation_id' => (int) $activation->id,
 
-                'company_id' =>
-                    (int) $activation->company_id,
+            'company_id' => (int) $activation->company_id,
 
-                'human_evaluations_only' =>
-                    true,
+            'human_evaluations_only' => true,
 
-                'evaluated_need_ids' =>
-                    $confirmed
-                        ->pluck(
-                            'need_id'
-                        )
-                        ->all(),
+            'evaluated_need_ids' => $confirmed
+                ->pluck(
+                    'need_id'
+                )
+                ->all(),
 
-                'area_count' =>
-                    $confirmed->count(),
+            'area_count' => $confirmed->count(),
             ],
         ];
     }
@@ -319,8 +286,7 @@ final class BrandingIdentityEvaluationSummaryGenerator
         array $attention
     ): string {
         if ($attention === []) {
-            return
-                'Mantener los lineamientos actuales y revisar nuevamente estas áreas cuando cambien el posicionamiento, la identidad o los principales puntos de contacto de la marca.';
+            return 'Mantener los lineamientos actuales y revisar nuevamente estas áreas cuando cambien el posicionamiento, la identidad o los principales puntos de contacto de la marca.';
         }
 
         $recommendations =
@@ -331,20 +297,17 @@ final class BrandingIdentityEvaluationSummaryGenerator
                     'recommendation'
                 )
                 ->filter(
-                    fn ($value): bool =>
-                        is_string($value)
+                    fn ($value): bool => is_string($value)
                         && trim($value) !== ''
                 )
                 ->map(
-                    fn (string $value): string =>
-                        trim($value)
+                    fn (string $value): string => trim($value)
                 )
                 ->unique()
                 ->values();
 
         if ($recommendations->isEmpty()) {
-            return
-                'Atender las áreas confirmadas según su prioridad y documentar el alcance específico antes de iniciar cualquier trabajo posterior.';
+            return 'Atender las áreas confirmadas según su prioridad y documentar el alcance específico antes de iniciar cualquier trabajo posterior.';
         }
 
         return
@@ -353,8 +316,7 @@ final class BrandingIdentityEvaluationSummaryGenerator
                     fn (
                         string $recommendation,
                         int $index
-                    ): string =>
-                        ($index + 1)
+                    ): string => ($index + 1)
                         .'. '
                         .$recommendation
                 )
@@ -368,54 +330,39 @@ final class BrandingIdentityEvaluationSummaryGenerator
     ): array {
         $rules = [
             [
-                'before' =>
-                    'positioning_refinement',
+                'before' => 'positioning_refinement',
 
-                'after' =>
-                    'visual_identity_update',
+                'after' => 'visual_identity_update',
 
-                'reason' =>
-                    'El posicionamiento debe orientar las decisiones de identidad visual.',
+                'reason' => 'El posicionamiento debe orientar las decisiones de identidad visual.',
             ],
             [
-                'before' =>
-                    'visual_identity_update',
+                'before' => 'visual_identity_update',
 
-                'after' =>
-                    'brand_kit',
+                'after' => 'brand_kit',
 
-                'reason' =>
-                    'El Brand Kit debe consolidar una identidad visual previamente definida.',
+                'reason' => 'El Brand Kit debe consolidar una identidad visual previamente definida.',
             ],
             [
-                'before' =>
-                    'brand_kit',
+                'before' => 'brand_kit',
 
-                'after' =>
-                    'social_normalization',
+                'after' => 'social_normalization',
 
-                'reason' =>
-                    'La normalización de redes debe apoyarse en lineamientos de marca consistentes.',
+                'reason' => 'La normalización de redes debe apoyarse en lineamientos de marca consistentes.',
             ],
             [
-                'before' =>
-                    'brand_kit',
+                'before' => 'brand_kit',
 
-                'after' =>
-                    'commercial_documents',
+                'after' => 'commercial_documents',
 
-                'reason' =>
-                    'Los documentos comerciales deben aplicar los lineamientos de marca aprobados.',
+                'reason' => 'Los documentos comerciales deben aplicar los lineamientos de marca aprobados.',
             ],
             [
-                'before' =>
-                    'brand_kit',
+                'before' => 'brand_kit',
 
-                'after' =>
-                    'web_application',
+                'after' => 'web_application',
 
-                'reason' =>
-                    'La presencia web debe aplicar los lineamientos de identidad aprobados.',
+                'reason' => 'La presencia web debe aplicar los lineamientos de identidad aprobados.',
             ],
         ];
 
@@ -439,20 +386,15 @@ final class BrandingIdentityEvaluationSummaryGenerator
             }
 
             $result[] = [
-                'before_key' =>
-                    $rule['before'],
+                'before_key' => $rule['before'],
 
-                'before_title' =>
-                    $before['title'],
+                'before_title' => $before['title'],
 
-                'after_key' =>
-                    $rule['after'],
+                'after_key' => $rule['after'],
 
-                'after_title' =>
-                    $after['title'],
+                'after_title' => $after['title'],
 
-                'reason' =>
-                    $rule['reason'],
+                'reason' => $rule['reason'],
             ];
         }
 
@@ -463,17 +405,13 @@ final class BrandingIdentityEvaluationSummaryGenerator
         ?string $priority
     ): int {
         return match ($priority) {
-            TransformationCapabilityNeedEvaluation::PRIORITY_HIGH =>
-                1,
+            TransformationCapabilityNeedEvaluation::PRIORITY_HIGH => 1,
 
-            TransformationCapabilityNeedEvaluation::PRIORITY_MEDIUM =>
-                2,
+            TransformationCapabilityNeedEvaluation::PRIORITY_MEDIUM => 2,
 
-            TransformationCapabilityNeedEvaluation::PRIORITY_LOW =>
-                3,
+            TransformationCapabilityNeedEvaluation::PRIORITY_LOW => 3,
 
-            default =>
-                4,
+            default => 4,
         };
     }
 }

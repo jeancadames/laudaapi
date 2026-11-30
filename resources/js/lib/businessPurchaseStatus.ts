@@ -1,6 +1,10 @@
 import { paidAccess } from '@/lib/businessPackageAccess';
 import { formatMoney } from '@/lib/businessPackageCopy';
-import { changeDate, replacementStart } from '@/lib/businessPackageManage';
+import {
+    changeDate,
+    contractTimeZone,
+    replacementStart,
+} from '@/lib/businessPackageManage';
 import type { Access, Product, Purchase } from '@/types/businessSelfService';
 
 /**
@@ -88,7 +92,7 @@ export function purchaseView(
     // Compra de reemplazo: el paquete nuevo empieza cuando termina el actual.
     const start = replacementStart(purchase);
     const startDay = start
-        ? changeDate(start, 'America/Santo_Domingo', false)
+        ? changeDate(start, contractTimeZone(purchase), false)
         : null;
 
     switch (payment.status) {

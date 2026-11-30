@@ -13,14 +13,11 @@ return new class extends Migration
 
             $this->insertStagedExternalService([
                 'title' => 'Social',
-                'short_description' =>
-                    'Contenido, interacciones, inbox, leads y analítica social.',
-                'description' =>
-                    'Solución Social independiente del ecosistema LAUDAAPI.',
+                'short_description' => 'Contenido, interacciones, inbox, leads y analítica social.',
+                'description' => 'Solución Social independiente del ecosistema LAUDAAPI.',
                 'slug' => 'social',
                 'service_key' => 'social',
-                'external_url' =>
-                    'https://social.laudaapi.com',
+                'external_url' => 'https://social.laudaapi.com',
                 'launch_path' => '/launch',
                 'icon' => 'message-circle',
                 'sort_order' => 20,
@@ -28,14 +25,11 @@ return new class extends Migration
 
             $this->insertStagedExternalService([
                 'title' => 'CRM',
-                'short_description' =>
-                    'Clientes, leads, oportunidades y seguimiento comercial.',
-                'description' =>
-                    'Solución CRM independiente del ecosistema LAUDAAPI.',
+                'short_description' => 'Clientes, leads, oportunidades y seguimiento comercial.',
+                'description' => 'Solución CRM independiente del ecosistema LAUDAAPI.',
                 'slug' => 'crm',
                 'service_key' => 'crm',
-                'external_url' =>
-                    'https://crm.laudaapi.com',
+                'external_url' => 'https://crm.laudaapi.com',
                 'launch_path' => '/launch',
                 'icon' => 'users',
                 'sort_order' => 30,
@@ -76,7 +70,7 @@ return new class extends Migration
                 ) {
                     throw new RuntimeException(
                         "No se puede revertir {$serviceKey}: "
-                        ."ya tiene SubscriptionItems."
+                        .'ya tiene SubscriptionItems.'
                     );
                 }
 
@@ -135,21 +129,16 @@ return new class extends Migration
 
         DB::table('services')->insert([
             'title' => $data['title'],
-            'short_description' =>
-                $data['short_description'],
-            'description' =>
-                $data['description'],
+            'short_description' => $data['short_description'],
+            'description' => $data['description'],
 
             'slug' => $data['slug'],
-            'service_key' =>
-                $data['service_key'],
+            'service_key' => $data['service_key'],
 
             'href' => null,
             'launch_mode' => 'external',
-            'external_url' =>
-                $data['external_url'],
-            'launch_path' =>
-                $data['launch_path'],
+            'external_url' => $data['external_url'],
+            'launch_path' => $data['launch_path'],
             'integration_mode' => 'sso',
             'is_standalone' => true,
 
@@ -185,14 +174,10 @@ return new class extends Migration
             'config' => json_encode([
                 'ecosystem_hub_stage' => true,
                 'operational_ready' => false,
-                'commercial_readiness' =>
-                    'pricing_and_sso_validation_required',
-                'activation_authority' =>
-                    'laudaapi_central',
-                'individual_activation_supported' =>
-                    true,
-                'transformation_360_supported' =>
-                    true,
+                'commercial_readiness' => 'pricing_and_sso_validation_required',
+                'activation_authority' => 'laudaapi_central',
+                'individual_activation_supported' => true,
+                'transformation_360_supported' => true,
             ], JSON_UNESCAPED_SLASHES),
 
             /*
@@ -200,8 +185,7 @@ return new class extends Migration
              * estén implementados y probados.
              */
             'active' => false,
-            'sort_order' =>
-                (int) $data['sort_order'],
+            'sort_order' => (int) $data['sort_order'],
 
             'created_at' => $now,
             'updated_at' => $now,

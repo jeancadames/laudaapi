@@ -23,23 +23,23 @@ class AdminAuditLogController extends Controller
             ->with(['user:id,name,email'])
             ->latest('id');
 
-        if (!empty($filters['event'])) {
+        if (! empty($filters['event'])) {
             $q->where('event', $filters['event']);
         }
 
-        if (!empty($filters['model_type'])) {
+        if (! empty($filters['model_type'])) {
             $q->where('model_type', $filters['model_type']);
         }
 
-        if (!empty($filters['user_id'])) {
+        if (! empty($filters['user_id'])) {
             $q->where('user_id', $filters['user_id']);
         }
 
-        if (!empty($filters['ip'])) {
+        if (! empty($filters['ip'])) {
             $q->where('ip', $filters['ip']);
         }
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $s = trim($filters['search']);
 
             $q->where(function ($w) use ($s) {

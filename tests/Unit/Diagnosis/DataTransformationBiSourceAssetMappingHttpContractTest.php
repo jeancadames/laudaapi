@@ -4,11 +4,12 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetMappingHttpContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetMappingHttpContractTest extends TestCase
 {
     private string $controller;
+
     private string $routes;
+
     private string $service;
 
     protected function setUp(): void
@@ -67,8 +68,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 'source_assets.mapping.workspace',
                 'source_assets.mappings.start',
                 'source_assets.mappings.fields.replace',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -107,8 +107,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 "'validateSourceAssetMapping'",
                 'source_assets.mappings.ready',
                 'source_assets.mappings.validate',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -134,8 +133,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 '$service->workspace(',
                 "'mapping_id'",
                 "'status'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -163,8 +161,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 "'status'",
                 "'validated_at'",
                 "'validated_by_user_id'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -177,8 +174,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 'replaceFieldMappings(',
                 'startDraft(',
                 'TransformationImplementationExecutionService',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -208,8 +204,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 '$this->scopedSession(',
                 '$this->scopedSourceAsset(',
                 '$service->workspace(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -241,8 +236,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 '->create(',
                 'startDraft(',
                 'replaceFieldMappings(',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -271,8 +265,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 '$this->canonicalModelService',
                 'currentProfileContext(',
                 'DataTransformationBiSourceAssetMapping::query()',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -288,8 +281,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 "'profiling_snapshot'",
                 "'contains_raw_values'",
                 "'contains_sample_values'",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -318,8 +310,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 '$service->startDraft(',
                 '$service->workspace(',
                 "'mapping_id'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -354,8 +345,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 "'decisions.*.configuration_snapshot'",
                 '$service->replaceFieldMappings(',
                 '$service->workspace(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -382,8 +372,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 "'data_transformation_bi_source_asset_id'",
                 'abort_unless(',
                 '404',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -429,8 +418,7 @@ final class DataTransformationBiSourceAssetMappingHttpContractTest
                 'DataTransformationBiIntakeDomainDelivery',
                 'DataTransformationBiSourceDomainFile',
                 'DataTransformationBiStandardIntakeSchema',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

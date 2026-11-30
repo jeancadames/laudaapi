@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TransformationImplementationPhase extends Model
 {
@@ -49,7 +50,7 @@ class TransformationImplementationPhase extends Model
         return $this->belongsTo(User::class, 'updated_by_user_id');
     }
 
-    public function estimates(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function estimates(): HasMany
     {
         return $this->hasMany(
             TransformationImplementationPhaseEstimate::class,
@@ -57,8 +58,7 @@ class TransformationImplementationPhase extends Model
         )->orderBy('modality');
     }
 
-
-    public function milestones(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function milestones(): HasMany
     {
         return $this->hasMany(
             TransformationImplementationMilestone::class,
@@ -66,13 +66,11 @@ class TransformationImplementationPhase extends Model
         )->orderBy('sequence')->orderBy('id');
     }
 
-
-    public function execution(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function execution(): HasOne
     {
         return $this->hasOne(
             TransformationImplementationPhaseExecution::class,
             'transformation_implementation_phase_id'
         );
     }
-
 }

@@ -32,19 +32,15 @@ final class DataTransformationBiDomainCoverageReadModel
      * @var array<string,string>
      */
     private const GROUP_LABELS = [
-        DataTransformationBiSourceAsset::BUSINESS_GROUP_OPERATIONS =>
-            'Operaciones',
+        DataTransformationBiSourceAsset::BUSINESS_GROUP_OPERATIONS => 'Operaciones',
 
-        DataTransformationBiSourceAsset::BUSINESS_GROUP_MANAGEMENT =>
-            'Gestión',
+        DataTransformationBiSourceAsset::BUSINESS_GROUP_MANAGEMENT => 'Gestión',
 
-        DataTransformationBiSourceAsset::BUSINESS_GROUP_FINANCE =>
-            'Finanzas',
+        DataTransformationBiSourceAsset::BUSINESS_GROUP_FINANCE => 'Finanzas',
     ];
 
     /**
-     * @param iterable<int,array<string,mixed>> $sources
-     *
+     * @param  iterable<int,array<string,mixed>>  $sources
      * @return array<string,mixed>
      */
     public static function fromSources(
@@ -71,10 +67,9 @@ final class DataTransformationBiDomainCoverageReadModel
         }
 
         $semantic =
-            DataTransformationBiSemanticDiagnosticReadModel
-                ::fromSources(
-                    $sourcePayloads
-                );
+            DataTransformationBiSemanticDiagnosticReadModel::fromSources(
+                $sourcePayloads
+            );
 
         $sourceIndex = [];
 
@@ -91,8 +86,7 @@ final class DataTransformationBiDomainCoverageReadModel
         $groups = [];
 
         foreach (
-            DataTransformationBiSourceAsset::BUSINESS_GROUPS
-            as $groupKey
+            DataTransformationBiSourceAsset::BUSINESS_GROUPS as $groupKey
         ) {
             $semanticGroup =
                 self::semanticGroup(
@@ -103,8 +97,7 @@ final class DataTransformationBiDomainCoverageReadModel
             $domains = [];
 
             foreach (
-                $semanticGroup['domains'] ?? []
-                as $domain
+                $semanticGroup['domains'] ?? [] as $domain
             ) {
                 if (! is_array($domain)) {
                     continue;
@@ -150,45 +143,38 @@ final class DataTransformationBiDomainCoverageReadModel
                     static fn (
                         array $left,
                         array $right
-                    ): int =>
-                        ((int) $left['source_id'])
+                    ): int => ((int) $left['source_id'])
                         <=>
                         ((int) $right['source_id'])
                 );
 
                 $domains[] = [
-                    'domain' =>
-                        (string) (
-                            $domain['domain']
-                            ?? ''
-                        ),
+                    'domain' => (string) (
+                        $domain['domain']
+                        ?? ''
+                    ),
 
-                    'group' =>
-                        $groupKey,
+                    'group' => $groupKey,
 
-                    'source_ids' =>
-                        $sourceIds,
+                    'source_ids' => $sourceIds,
 
-                    'source_count' =>
-                        count(
-                            $sourceIds
-                        ),
+                    'source_count' => count(
+                        $sourceIds
+                    ),
 
-                    'profiled_source_count' =>
-                        (int) (
-                            $domain[
-                                'profiled_source_count'
-                            ]
-                            ?? 0
-                        ),
+                    'profiled_source_count' => (int) (
+                        $domain[
+                            'profiled_source_count'
+                        ]
+                        ?? 0
+                    ),
 
-                    'technical_evidence_status' =>
-                        (string) (
-                            $domain[
-                                'technical_evidence_status'
-                            ]
-                            ?? 'declared_only'
-                        ),
+                    'technical_evidence_status' => (string) (
+                        $domain[
+                            'technical_evidence_status'
+                        ]
+                        ?? 'declared_only'
+                    ),
 
                     /*
                      * Signals are observed across the sources that
@@ -196,16 +182,13 @@ final class DataTransformationBiDomainCoverageReadModel
                      *
                      * They are not field-to-domain assignments.
                      */
-                    'signal_scope' =>
-                        'supporting_sources_not_domain_field_assignment',
+                    'signal_scope' => 'supporting_sources_not_domain_field_assignment',
 
-                    'supporting_sources' =>
-                        $supportingSources,
+                    'supporting_sources' => $supportingSources,
 
-                    'observed_structural_signals' =>
-                        self::aggregateSignals(
-                            $supportingSources
-                        ),
+                    'observed_structural_signals' => self::aggregateSignals(
+                        $supportingSources
+                    ),
                 ];
             }
 
@@ -214,19 +197,16 @@ final class DataTransformationBiDomainCoverageReadModel
                 static fn (
                     array $left,
                     array $right
-                ): int =>
-                    strnatcasecmp(
-                        (string) $left['domain'],
-                        (string) $right['domain']
-                    )
+                ): int => strnatcasecmp(
+                    (string) $left['domain'],
+                    (string) $right['domain']
+                )
             );
 
             $groups[] = [
-                'key' =>
-                    $groupKey,
+                'key' => $groupKey,
 
-                'label' =>
-                    self::GROUP_LABELS[
+                'label' => self::GROUP_LABELS[
                         $groupKey
                     ],
 
@@ -234,98 +214,78 @@ final class DataTransformationBiDomainCoverageReadModel
                  * Empty means only that the evaluated delivery did
                  * not declare evidence in this group.
                  */
-                'has_declared_evidence' =>
-                    $domains !== [],
+                'has_declared_evidence' => $domains !== [],
 
-                'domain_count' =>
-                    count(
-                        $domains
-                    ),
+                'domain_count' => count(
+                    $domains
+                ),
 
-                'domains' =>
-                    $domains,
+                'domains' => $domains,
             ];
         }
 
         return [
-            'kind' =>
-                'data_bi_domain_coverage',
+            'kind' => 'data_bi_domain_coverage',
 
-            'schema_version' =>
-                self::SCHEMA_VERSION,
+            'schema_version' => self::SCHEMA_VERSION,
 
-            'scope' =>
-                'declared_delivery_evidence',
+            'scope' => 'declared_delivery_evidence',
 
             /*
              * Explicitly documents the interpretation boundary.
              */
-            'signal_scope' =>
-                'supporting_sources_not_domain_field_assignment',
+            'signal_scope' => 'supporting_sources_not_domain_field_assignment',
 
             'classification' => [
-                'source_count' =>
-                    (int) (
-                        $semantic['classification']
-                            ['source_count']
-                        ?? 0
-                    ),
+                'source_count' => (int) (
+                    $semantic['classification']['source_count']
+                    ?? 0
+                ),
 
-                'declared_source_count' =>
-                    (int) (
-                        $semantic['classification']
-                            ['declared_source_count']
-                        ?? 0
-                    ),
+                'declared_source_count' => (int) (
+                    $semantic['classification']['declared_source_count']
+                    ?? 0
+                ),
 
-                'unclassified_source_count' =>
-                    (int) (
-                        $semantic['classification']
-                            ['unclassified_source_count']
-                        ?? 0
-                    ),
+                'unclassified_source_count' => (int) (
+                    $semantic['classification']['unclassified_source_count']
+                    ?? 0
+                ),
 
-                'unique_domain_count' =>
-                    (int) (
-                        $semantic['classification']
-                            ['unique_domain_count']
-                        ?? 0
-                    ),
+                'unique_domain_count' => (int) (
+                    $semantic['classification']['unique_domain_count']
+                    ?? 0
+                ),
 
-                'group_conflict_count' =>
-                    (int) (
-                        $semantic['classification']
-                            ['group_conflict_count']
-                        ?? 0
-                    ),
+                'group_conflict_count' => (int) (
+                    $semantic['classification']['group_conflict_count']
+                    ?? 0
+                ),
             ],
 
-            'groups' =>
-                $groups,
+            'groups' => $groups,
 
             /*
              * Classification conflicts remain descriptive and are
              * inherited from the B1 semantic inventory.
              */
-            'classification_conflicts' =>
-                is_array(
-                    $semantic[
-                        'classification_conflicts'
-                    ]
-                    ?? null
-                )
+            'classification_conflicts' => is_array(
+                $semantic[
+                    'classification_conflicts'
+                ]
+                ?? null
+            )
                     ? $semantic[
                         'classification_conflicts'
                     ]
                     : [],
 
-            'unclassified_source_ids' =>
-                is_array(
-                    $semantic[
-                        'unclassified_source_ids'
-                    ]
-                    ?? null
-                )
+            'unclassified_source_ids' => is_array(
+                $semantic[
+                    'unclassified_source_ids'
+                ]
+                ?? null
+            )
                     ? $semantic[
                         'unclassified_source_ids'
                     ]
@@ -334,8 +294,7 @@ final class DataTransformationBiDomainCoverageReadModel
     }
 
     /**
-     * @param array<string,mixed> $source
-     *
+     * @param  array<string,mixed>  $source
      * @return array<string,mixed>
      */
     private static function supportingSource(
@@ -412,78 +371,68 @@ final class DataTransformationBiDomainCoverageReadModel
         );
 
         return [
-            'source_id' =>
-                $sourceId,
+            'source_id' => $sourceId,
 
-            'display_name' =>
-                isset(
-                    $source['display_name']
-                )
+            'display_name' => isset(
+                $source['display_name']
+            )
                     ? (string) $source[
                         'display_name'
                     ]
                     : null,
 
-            'source_object_name' =>
-                isset(
-                    $source[
-                        'source_object_name'
-                    ]
-                )
+            'source_object_name' => isset(
+                $source[
+                    'source_object_name'
+                ]
+            )
                     ? (string) $source[
                         'source_object_name'
                     ]
                     : null,
 
-            'technical_evidence_available' =>
-                (
-                    $diagnostic['available']
-                    ?? false
-                ) === true,
+            'technical_evidence_available' => (
+                $diagnostic['available']
+                ?? false
+            ) === true,
 
-            'structural_signals_available' =>
-                (
-                    $structural['available']
-                    ?? false
-                ) === true,
+            'structural_signals_available' => (
+                $structural['available']
+                ?? false
+            ) === true,
 
-            'matched_column_count' =>
-                max(
-                    0,
-                    (int) (
-                        $structural[
-                            'matched_column_count'
-                        ]
-                        ?? 0
-                    )
-                ),
+            'matched_column_count' => max(
+                0,
+                (int) (
+                    $structural[
+                        'matched_column_count'
+                    ]
+                    ?? 0
+                )
+            ),
 
-            'unmatched_column_count' =>
-                max(
-                    0,
-                    (int) (
-                        $structural[
-                            'unmatched_column_count'
-                        ]
-                        ?? 0
-                    )
-                ),
+            'unmatched_column_count' => max(
+                0,
+                (int) (
+                    $structural[
+                        'unmatched_column_count'
+                    ]
+                    ?? 0
+                )
+            ),
 
-            'signal_keys' =>
-                $signalKeys,
+            'signal_keys' => $signalKeys,
 
             /*
              * Keep the safe B2 signal payload for explainability.
              * No raw source values exist in this projection.
              */
-            'signals' =>
-                $signals,
+            'signals' => $signals,
         ];
     }
 
     /**
-     * @param list<array<string,mixed>> $supportingSources
-     *
+     * @param  list<array<string,mixed>>  $supportingSources
      * @return list<array<string,mixed>>
      */
     private static function aggregateSignals(
@@ -492,8 +441,7 @@ final class DataTransformationBiDomainCoverageReadModel
         $index = [];
 
         foreach (
-            $supportingSources
-            as $source
+            $supportingSources as $source
         ) {
             $sourceId =
                 (int) (
@@ -502,8 +450,7 @@ final class DataTransformationBiDomainCoverageReadModel
                 );
 
             foreach (
-                $source['signals'] ?? []
-                as $signal
+                $source['signals'] ?? [] as $signal
             ) {
                 if (
                     ! is_array($signal)
@@ -525,33 +472,28 @@ final class DataTransformationBiDomainCoverageReadModel
 
                 if (! isset($index[$key])) {
                     $index[$key] = [
-                        'key' =>
-                            $key,
+                        'key' => $key,
 
-                        'label' =>
-                            isset(
-                                $signal['label']
-                            )
+                        'label' => isset(
+                            $signal['label']
+                        )
                                 ? (string) $signal[
                                     'label'
                                 ]
                                 : $key,
 
-                        'source_ids' =>
-                            [],
+                        'source_ids' => [],
 
-                        'column_count' =>
-                            0,
+                        'column_count' => 0,
 
                         'coverage_counts' => [
-                            'complete' => 0,
-                            'partial' => 0,
-                            'empty' => 0,
-                            'unprofiled' => 0,
+                        'complete' => 0,
+                        'partial' => 0,
+                        'empty' => 0,
+                        'unprofiled' => 0,
                         ],
 
-                        'observed_type_families' =>
-                            [],
+                        'observed_type_families' => [],
                     ];
                 }
 
@@ -597,9 +539,7 @@ final class DataTransformationBiDomainCoverageReadModel
                             ]
                         )
                     ) {
-                        $index[$key]
-                            ['coverage_counts']
-                            [$coverage]++;
+                        $index[$key]['coverage_counts'][$coverage]++;
                     }
 
                     $families =
@@ -615,8 +555,7 @@ final class DataTransformationBiDomainCoverageReadModel
                             : [];
 
                     foreach (
-                        $families
-                        as $family
+                        $families as $family
                     ) {
                         $family =
                             trim(
@@ -624,9 +563,7 @@ final class DataTransformationBiDomainCoverageReadModel
                             );
 
                         if ($family !== '') {
-                            $index[$key]
-                                ['observed_type_families']
-                                [$family] =
+                            $index[$key]['observed_type_families'][$family] =
                                 true;
                         }
                     }
@@ -663,32 +600,25 @@ final class DataTransformationBiDomainCoverageReadModel
             );
 
             $signals[] = [
-                'key' =>
-                    $item['key'],
+                'key' => $item['key'],
 
-                'label' =>
-                    $item['label'],
+                'label' => $item['label'],
 
-                'source_ids' =>
-                    $sourceIds,
+                'source_ids' => $sourceIds,
 
-                'source_count' =>
-                    count(
-                        $sourceIds
-                    ),
+                'source_count' => count(
+                    $sourceIds
+                ),
 
-                'column_count' =>
-                    (int) $item[
+                'column_count' => (int) $item[
                         'column_count'
                     ],
 
-                'coverage_counts' =>
-                    $item[
+                'coverage_counts' => $item[
                         'coverage_counts'
                     ],
 
-                'observed_type_families' =>
-                    $families,
+                'observed_type_families' => $families,
             ];
         }
 
@@ -697,19 +627,17 @@ final class DataTransformationBiDomainCoverageReadModel
             static fn (
                 array $left,
                 array $right
-            ): int =>
-                strcmp(
-                    (string) $left['key'],
-                    (string) $right['key']
-                )
+            ): int => strcmp(
+                (string) $left['key'],
+                (string) $right['key']
+            )
         );
 
         return $signals;
     }
 
     /**
-     * @param array<string,mixed> $semantic
-     *
+     * @param  array<string,mixed>  $semantic
      * @return array<string,mixed>
      */
     private static function semanticGroup(
@@ -717,8 +645,7 @@ final class DataTransformationBiDomainCoverageReadModel
         string $groupKey
     ): array {
         foreach (
-            $semantic['groups'] ?? []
-            as $group
+            $semantic['groups'] ?? [] as $group
         ) {
             if (
                 is_array($group)
@@ -730,16 +657,14 @@ final class DataTransformationBiDomainCoverageReadModel
         }
 
         return [
-            'key' =>
-                $groupKey,
+            'key' => $groupKey,
 
-            'domains' =>
-                [],
+            'domains' => [],
         ];
     }
 
     /**
-     * @param array<string,mixed> $source
+     * @param  array<string,mixed>  $source
      */
     private static function sourceId(
         array $source

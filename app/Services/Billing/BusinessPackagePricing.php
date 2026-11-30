@@ -135,6 +135,7 @@ final class BusinessPackagePricing
         $claims = ['purpose' => 'business_package_v1', 'version_id' => $version->id, 'company_id' => $company->id,
             'subscriber_id' => $company->subscriber_id, 'selection' => $selection, 'expires_at' => $expires->timestamp,
             'summary_hash' => BusinessRenewalTerms::hash($summary)];
+
         return $summary + ['proposal_ref' => Crypt::encryptString(json_encode($claims, JSON_THROW_ON_ERROR)),
             'expires_at' => $expires->toIso8601String()];
     }

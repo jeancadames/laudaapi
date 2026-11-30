@@ -39,12 +39,12 @@ final class HttpDgiiXmlSender
             ->orderByDesc('id')
             ->first();
 
-        if (!$row) {
+        if (! $row) {
             throw new RuntimeException("DGII endpoint no encontrado: key={$endpointKey}, env={$environment}.");
         }
 
         $baseUrl = (string) $row->base_url;
-        $path    = (string) $row->path;
+        $path = (string) $row->path;
 
         if (trim($baseUrl) === '' || trim($path) === '') {
             throw new RuntimeException("DGII endpoint inválido: key={$endpointKey}, env={$environment}.");
@@ -53,9 +53,9 @@ final class HttpDgiiXmlSender
         // 2) Mapear env real DGII
         $cfPrefix = match ($environment) {
             'precert' => 'testecf',
-            'cert'    => 'certecf',
-            'prod'    => 'ecf',
-            default   => 'testecf',
+            'cert' => 'certecf',
+            'prod' => 'ecf',
+            default => 'testecf',
         };
 
         // 3) URL final
@@ -86,7 +86,7 @@ final class HttpDgiiXmlSender
         $this->validateXmlBeforeSend($payloadXml, $finalFilename);
 
         // 7) Crear transmisión antes de enviar
-        $tx = new DgiiTransmission();
+        $tx = new DgiiTransmission;
         $tx->company_id = $companyId;
         $tx->fiscal_document_id = $fiscalDocumentId;
         $tx->endpoint_key = $endpointKey;
@@ -113,7 +113,7 @@ final class HttpDgiiXmlSender
         $tx->save();
 
         // 8) Obtener token
-        $setting = new DgiiCompanySetting();
+        $setting = new DgiiCompanySetting;
         $setting->company_id = $companyId;
         $setting->environment = $environment;
         $setting->cf_prefix = $environment;
@@ -199,7 +199,7 @@ final class HttpDgiiXmlSender
             $durationMs = (int) round((microtime(true) - $t0) * 1000);
 
             $body = (string) $response->body();
-            $ct   = (string) ($response->header('Content-Type') ?? '');
+            $ct = (string) ($response->header('Content-Type') ?? '');
 
             $tx->duration_ms = $durationMs;
             $tx->http_status = $response->status();
@@ -212,8 +212,8 @@ final class HttpDgiiXmlSender
 
             $parsed = $this->parseDgiiResponse($body, $ct);
 
-            $tx->dgii_codigo   = $parsed['codigo'];
-            $tx->dgii_estado   = $parsed['estado'];
+            $tx->dgii_codigo = $parsed['codigo'];
+            $tx->dgii_estado = $parsed['estado'];
             $tx->dgii_track_id = $parsed['track_id'];
             $tx->dgii_mensajes = $this->toJsonString($parsed['mensajes']);
 
@@ -249,7 +249,7 @@ final class HttpDgiiXmlSender
             ]);
 
             throw new RuntimeException(
-                "DGII envío falló ({$response->status()}): " . mb_substr(trim($body), 0, 1500)
+                "DGII envío falló ({$response->status()}): ".mb_substr(trim($body), 0, 1500)
             );
         } catch (Throwable $e) {
             $tx->status = 'failed';
@@ -272,7 +272,7 @@ final class HttpDgiiXmlSender
             $candidate = basename($signedXmlPath);
         }
 
-        if (!is_string($candidate) || trim($candidate) === '') {
+        if (! is_string($candidate) || trim($candidate) === '') {
             throw new RuntimeException(
                 'No se pudo resolver el nombre original del XML para enviar a DGII.'
             );
@@ -286,7 +286,7 @@ final class HttpDgiiXmlSender
 
     private function resolveReadableSignedXmlAbsolutePath(?string $signedXmlPath): ?string
     {
-        if (!is_string($signedXmlPath) || trim($signedXmlPath) === '') {
+        if (! is_string($signedXmlPath) || trim($signedXmlPath) === '') {
             return null;
         }
 
@@ -296,7 +296,7 @@ final class HttpDgiiXmlSender
             return $signedXmlPath;
         }
 
-        $storageAppPath = storage_path('app/' . ltrim($signedXmlPath, '/'));
+        $storageAppPath = storage_path('app/'.ltrim($signedXmlPath, '/'));
         if (is_file($storageAppPath)) {
             return $storageAppPath;
         }
@@ -319,18 +319,18 @@ final class HttpDgiiXmlSender
 
         libxml_use_internal_errors(true);
 
-        $dom = new \DOMDocument();
+        $dom = new \DOMDocument;
         $loaded = $dom->loadXML($xml, LIBXML_NONET);
 
-        if (!$loaded) {
+        if (! $loaded) {
             $msgs = array_map(
-                fn($e) => trim($e->message) . " (line {$e->line})",
+                fn ($e) => trim($e->message)." (line {$e->line})",
                 libxml_get_errors()
             );
             libxml_clear_errors();
 
             throw new RuntimeException(
-                'XML no parseable localmente: ' . implode(' | ', $msgs)
+                'XML no parseable localmente: '.implode(' | ', $msgs)
             );
         }
 
@@ -345,17 +345,17 @@ final class HttpDgiiXmlSender
         if (strcasecmp($rootName, 'ECF') === 0) {
             if ($fechaHoraFirma === '') {
                 $errors[] = 'Falta FechaHoraFirma.';
-            } elseif (!preg_match('/^\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}$/', $fechaHoraFirma)) {
+            } elseif (! preg_match('/^\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}$/', $fechaHoraFirma)) {
                 $errors[] = 'FechaHoraFirma no cumple formato dd-MM-AAAA HH:mm:ss.';
             }
         }
 
-        if (!$hasSignature) {
+        if (! $hasSignature) {
             $errors[] = 'Falta Signature.';
         }
 
         $encf = trim((string) $xp->evaluate('string(//*[local-name()="eNCF"][1])'));
-        $rnc  = trim((string) $xp->evaluate('string(//*[local-name()="RNCEmisor"][1])'));
+        $rnc = trim((string) $xp->evaluate('string(//*[local-name()="RNCEmisor"][1])'));
 
         if ($encf !== '' && $rnc !== '') {
             $expected = "{$rnc}{$encf}.xml";
@@ -366,20 +366,20 @@ final class HttpDgiiXmlSender
 
         if (in_array($tipoeCF, ['33', '34'], true)) {
             $hasInfoRef = (int) $xp->evaluate('count(//*[local-name()="InformacionReferencia"])') > 0;
-            if (!$hasInfoRef) {
+            if (! $hasInfoRef) {
                 $errors[] = "TipoeCF {$tipoeCF} requiere InformacionReferencia.";
             }
         }
 
         if ($errors) {
-            throw new RuntimeException('Validación local DGII falló: ' . implode(' | ', $errors));
+            throw new RuntimeException('Validación local DGII falló: '.implode(' | ', $errors));
         }
     }
 
     private function parseDgiiResponse(string $body, ?string $contentType): array
     {
         $trim = ltrim($body);
-        $ct   = strtolower((string) $contentType);
+        $ct = strtolower((string) $contentType);
 
         $out = [
             'codigo' => null,
@@ -409,8 +409,8 @@ final class HttpDgiiXmlSender
 
         if ($trim !== '' && str_contains($trim, '<')) {
             $out['track_id'] = $this->extractXmlTag($body, ['trackId', 'TrackId', 'TRACKID', 'trackID', 'TrackID']);
-            $out['codigo']   = $this->extractXmlTag($body, ['codigo', 'Codigo', 'code', 'Code', 'error', 'Error']);
-            $out['estado']   = $this->extractXmlTag($body, ['estado', 'Estado', 'status', 'Status']);
+            $out['codigo'] = $this->extractXmlTag($body, ['codigo', 'Codigo', 'code', 'Code', 'error', 'Error']);
+            $out['estado'] = $this->extractXmlTag($body, ['estado', 'Estado', 'status', 'Status']);
 
             if (preg_match_all('/<\s*(mensaje|Mensaje|error|Error)\s*>\s*([^<]+)\s*<\s*\/\s*\1\s*>/i', $body, $mm)) {
                 $msgs = [];
@@ -458,7 +458,7 @@ final class HttpDgiiXmlSender
     {
         foreach ($tags as $t) {
             $m = [];
-            $pattern = '/<\s*' . preg_quote($t, '/') . '\s*>\s*([^<]+)\s*<\s*\/\s*' . preg_quote($t, '/') . '\s*>/i';
+            $pattern = '/<\s*'.preg_quote($t, '/').'\s*>\s*([^<]+)\s*<\s*\/\s*'.preg_quote($t, '/').'\s*>/i';
 
             if (preg_match($pattern, $xml, $m) === 1 && isset($m[1])) {
                 return trim((string) $m[1]);

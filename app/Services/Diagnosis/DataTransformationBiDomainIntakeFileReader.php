@@ -45,23 +45,20 @@ final class DataTransformationBiDomainIntakeFileReader
             );
 
         return match ($extension) {
-            'xlsx' =>
-                $this->readXlsx(
-                    $domain,
-                    $path
-                ),
+            'xlsx' => $this->readXlsx(
+                $domain,
+                $path
+            ),
 
-            'csv' =>
-                $this->readCsv(
-                    $domain,
-                    $path
-                ),
+            'csv' => $this->readCsv(
+                $domain,
+                $path
+            ),
 
-            default =>
-                throw new RuntimeException(
-                    'Formato de dominio no soportado. '
-                    .'Use XLSX o CSV.'
-                ),
+            default => throw new RuntimeException(
+                'Formato de dominio no soportado. '
+                .'Use XLSX o CSV.'
+            ),
         };
     }
 
@@ -132,17 +129,13 @@ final class DataTransformationBiDomainIntakeFileReader
                 );
 
             return [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'format' =>
-                    'xlsx',
+                'format' => 'xlsx',
 
-                'headers' =>
-                    $headers,
+                'headers' => $headers,
 
-                'rows' =>
-                    $rows,
+                'rows' => $rows,
             ];
         } finally {
             $spreadsheet
@@ -263,11 +256,9 @@ final class DataTransformationBiDomainIntakeFileReader
         }
 
         return [
-            'headers' =>
-                $headers,
+            'headers' => $headers,
 
-            'rows' =>
-                $rows,
+            'rows' => $rows,
         ];
     }
 
@@ -405,8 +396,7 @@ final class DataTransformationBiDomainIntakeFileReader
                         array_slice(
                             $values,
                             count($headers)
-                        )
-                        as $extraIndex => $extraValue
+                        ) as $extraIndex => $extraValue
                     ) {
                         $row[
                             '__extra_column_'
@@ -421,17 +411,13 @@ final class DataTransformationBiDomainIntakeFileReader
             }
 
             return [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'format' =>
-                    'csv',
+                'format' => 'csv',
 
-                'headers' =>
-                    $headers,
+                'headers' => $headers,
 
-                'rows' =>
-                    $rows,
+                'rows' => $rows,
             ];
         } finally {
             fclose(
@@ -507,8 +493,7 @@ final class DataTransformationBiDomainIntakeFileReader
         string $domain
     ): array {
         $definition =
-            DataTransformationBiStandardIntakeSchema
-                ::domains()[$domain]
+            DataTransformationBiStandardIntakeSchema::domains()[$domain]
             ?? null;
 
         if (! is_array($definition)) {
@@ -519,8 +504,7 @@ final class DataTransformationBiDomainIntakeFileReader
 
         foreach (
             $definition['fields']
-            ?? []
-            as $field
+            ?? [] as $field
         ) {
             $name =
                 trim(
@@ -554,8 +538,7 @@ final class DataTransformationBiDomainIntakeFileReader
         if (
             ! in_array(
                 $domain,
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             )
         ) {

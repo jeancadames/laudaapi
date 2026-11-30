@@ -7,8 +7,7 @@ use App\Services\Diagnosis\TransformationImplementationRequestDefinitionTenantRe
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiDefinitionTenantReviewGateSeparationTest
-    extends TestCase
+final class DataTransformationBiDefinitionTenantReviewGateSeparationTest extends TestCase
 {
     public function test_data_bi_definition_review_does_not_require_source_delivery_readiness(): void
     {
@@ -28,7 +27,7 @@ final class DataTransformationBiDefinitionTenantReviewGateSeparationTest
                 );
 
         $definition =
-            new TransformationImplementationDefinition();
+            new TransformationImplementationDefinition;
 
         $definition->capability_key =
             'data_transformation_bi';
@@ -78,7 +77,7 @@ final class DataTransformationBiDefinitionTenantReviewGateSeparationTest
                 );
 
         $definition =
-            new TransformationImplementationDefinition();
+            new TransformationImplementationDefinition;
 
         $definition->capability_key =
             'other_professional_service';

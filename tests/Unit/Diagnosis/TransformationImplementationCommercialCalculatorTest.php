@@ -5,23 +5,19 @@ namespace Tests\Unit\Diagnosis;
 use App\Services\Diagnosis\TransformationImplementationCommercialCalculator;
 use PHPUnit\Framework\TestCase;
 
-class TransformationImplementationCommercialCalculatorTest
-    extends TestCase
+class TransformationImplementationCommercialCalculatorTest extends TestCase
 {
-    private function calculator():
-        TransformationImplementationCommercialCalculator
+    private function calculator(): TransformationImplementationCommercialCalculator
     {
-        return new TransformationImplementationCommercialCalculator();
+        return new TransformationImplementationCommercialCalculator;
     }
 
     private function configuredMatrix(): array
     {
         return [
-            'version' =>
-                'test_matrix',
+            'version' => 'test_matrix',
 
-            'currency' =>
-                'DOP',
+            'currency' => 'DOP',
 
             'modalities' => [
                 'guided' => [
@@ -91,11 +87,9 @@ class TransformationImplementationCommercialCalculatorTest
 
             'professional_capabilities' => [
                 [
-                    'key' =>
-                        'procedures_guide',
+                    'key' => 'procedures_guide',
 
-                    'label' =>
-                        'Guía de Procesos y Procedimientos',
+                    'label' => 'Guía de Procesos y Procedimientos',
                 ],
             ],
         ];
@@ -120,44 +114,32 @@ class TransformationImplementationCommercialCalculatorTest
 
         $this->assertSame(
             120.0,
-            $quote['modalities']
-                ['guided']
-                ['price_amount']
+            $quote['modalities']['guided']['price_amount']
         );
 
         $this->assertSame(
             3,
-            $quote['modalities']
-                ['guided']
-                ['duration_days']
+            $quote['modalities']['guided']['duration_days']
         );
 
         $this->assertSame(
             240.0,
-            $quote['modalities']
-                ['assisted']
-                ['price_amount']
+            $quote['modalities']['assisted']['price_amount']
         );
 
         $this->assertSame(
             5,
-            $quote['modalities']
-                ['assisted']
-                ['duration_days']
+            $quote['modalities']['assisted']['duration_days']
         );
 
         $this->assertSame(
             360.0,
-            $quote['modalities']
-                ['managed']
-                ['price_amount']
+            $quote['modalities']['managed']['price_amount']
         );
 
         $this->assertSame(
             7,
-            $quote['modalities']
-                ['managed']
-                ['duration_days']
+            $quote['modalities']['managed']['duration_days']
         );
     }
 
@@ -166,11 +148,7 @@ class TransformationImplementationCommercialCalculatorTest
         $matrix =
             $this->configuredMatrix();
 
-        $matrix['modalities']
-            ['guided']
-            ['initiative_effort']
-            ['medium']
-            ['price_amount'] = null;
+        $matrix['modalities']['guided']['initiative_effort']['medium']['price_amount'] = null;
 
         $quote =
             $this->calculator()->quotePlan(
@@ -188,9 +166,7 @@ class TransformationImplementationCommercialCalculatorTest
         );
 
         $this->assertFalse(
-            $quote['modalities']
-                ['guided']
-                ['complete']
+            $quote['modalities']['guided']['complete']
         );
 
         $this->assertContains(
@@ -219,29 +195,17 @@ class TransformationImplementationCommercialCalculatorTest
 
         $this->assertSame(
             100.0,
-            $quote['modalities']
-                ['guided']
-                ['price_amount']
+            $quote['modalities']['guided']['price_amount']
         );
 
         $this->assertCount(
             1,
-            $quote['modalities']
-                ['guided']
-                ['phases']
-                [0]
-                ['breakdown']
+            $quote['modalities']['guided']['phases'][0]['breakdown']
         );
 
         $this->assertSame(
             'initiative',
-            $quote['modalities']
-                ['guided']
-                ['phases']
-                [0]
-                ['breakdown']
-                [0]
-                ['type']
+            $quote['modalities']['guided']['phases'][0]['breakdown'][0]['type']
         );
     }
 

@@ -8,115 +8,81 @@ use App\Services\Diagnosis\DataTransformationBiMappingProjector;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-class DataTransformationBiMappingProjectorContractTest
-    extends TestCase
+class DataTransformationBiMappingProjectorContractTest extends TestCase
 {
     public function test_projects_direct_default_and_unmapped_fields(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $result =
             $projector->project(
                 [
-                    'column_1' =>
-                        ' C-001 ',
+                    'column_1' => ' C-001 ',
 
-                    'column_2' =>
-                        ' Cliente Uno ',
+                    'column_2' => ' Cliente Uno ',
                 ],
                 [
                     [
-                        'field_key' =>
-                            'customer_id',
+                        'field_key' => 'customer_id',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_TEXT,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                     ],
                     [
-                        'field_key' =>
-                            'name',
+                        'field_key' => 'name',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_TEXT,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                     ],
                     [
-                        'field_key' =>
-                            'country',
+                        'field_key' => 'country',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_TEXT,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                     ],
                     [
-                        'field_key' =>
-                            'notes',
+                        'field_key' => 'notes',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_TEXT,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                     ],
                 ],
                 [
                     [
-                        'canonical_field_key' =>
-                            'customer_id',
+                        'canonical_field_key' => 'customer_id',
 
-                        'mapping_type' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::TYPE_DIRECT,
+                        'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                        'source_column_key' =>
-                            'column_1',
+                        'source_column_key' => 'column_1',
                     ],
                     [
-                        'canonical_field_key' =>
-                            'name',
+                        'canonical_field_key' => 'name',
 
-                        'mapping_type' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::TYPE_DIRECT,
+                        'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                        'source_column_key' =>
-                            'column_2',
+                        'source_column_key' => 'column_2',
                     ],
                     [
-                        'canonical_field_key' =>
-                            'country',
+                        'canonical_field_key' => 'country',
 
-                        'mapping_type' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::TYPE_DEFAULT,
+                        'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT,
 
-                        'default_value' =>
-                            'DO',
+                        'default_value' => 'DO',
                     ],
                     [
-                        'canonical_field_key' =>
-                            'notes',
+                        'canonical_field_key' => 'notes',
 
-                        'mapping_type' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::TYPE_UNMAPPED,
+                        'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_UNMAPPED,
                     ],
                 ]
             );
 
         $this->assertSame(
             [
-                'customer_id' =>
-                    'C-001',
+                'customer_id' => 'C-001',
 
-                'name' =>
-                    'Cliente Uno',
+                'name' => 'Cliente Uno',
 
-                'country' =>
-                    'DO',
+                'country' => 'DO',
 
-                'notes' =>
-                    null,
+                'notes' => null,
             ],
             $result['payload']
         );
@@ -162,77 +128,53 @@ class DataTransformationBiMappingProjectorContractTest
     public function test_coerces_all_supported_canonical_types(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $result =
             $projector->project(
                 [
-                    'column_1' =>
-                        '  Texto  ',
+                    'column_1' => '  Texto  ',
 
-                    'column_2' =>
-                        '42',
+                    'column_2' => '42',
 
-                    'column_3' =>
-                        '0012.3400',
+                    'column_3' => '0012.3400',
 
-                    'column_4' =>
-                        'sí',
+                    'column_4' => 'sí',
 
-                    'column_5' =>
-                        '2026-10-07',
+                    'column_5' => '2026-10-07',
 
-                    'column_6' =>
-                        '2026-10-07T19:30:45',
+                    'column_6' => '2026-10-07T19:30:45',
                 ],
                 [
                     [
-                        'field_key' =>
-                            'text_value',
+                        'field_key' => 'text_value',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_TEXT,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                     ],
                     [
-                        'field_key' =>
-                            'integer_value',
+                        'field_key' => 'integer_value',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_INTEGER,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_INTEGER,
                     ],
                     [
-                        'field_key' =>
-                            'decimal_value',
+                        'field_key' => 'decimal_value',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_DECIMAL,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_DECIMAL,
                     ],
                     [
-                        'field_key' =>
-                            'boolean_value',
+                        'field_key' => 'boolean_value',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_BOOLEAN,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_BOOLEAN,
                     ],
                     [
-                        'field_key' =>
-                            'date_value',
+                        'field_key' => 'date_value',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_DATE,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_DATE,
                     ],
                     [
-                        'field_key' =>
-                            'datetime_value',
+                        'field_key' => 'datetime_value',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_DATETIME,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_DATETIME,
                     ],
                 ],
                 array_map(
@@ -240,15 +182,11 @@ class DataTransformationBiMappingProjectorContractTest
                         int $index,
                         string $fieldKey
                     ): array => [
-                        'canonical_field_key' =>
-                            $fieldKey,
+                        'canonical_field_key' => $fieldKey,
 
-                        'mapping_type' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::TYPE_DIRECT,
+                        'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                        'source_column_key' =>
-                            'column_'.$index,
+                        'source_column_key' => 'column_'.$index,
                     ],
                     [
                         1,
@@ -302,35 +240,27 @@ class DataTransformationBiMappingProjectorContractTest
     public function test_empty_values_become_null_before_type_coercion(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $result =
             $projector->project(
                 [
-                    'column_1' =>
-                        '   ',
+                    'column_1' => '   ',
                 ],
                 [
                     [
-                        'field_key' =>
-                            'amount',
+                        'field_key' => 'amount',
 
-                        'data_type' =>
-                            DataTransformationBiCanonicalField
-                                ::TYPE_DECIMAL,
+                        'data_type' => DataTransformationBiCanonicalField::TYPE_DECIMAL,
                     ],
                 ],
                 [
                     [
-                        'canonical_field_key' =>
-                            'amount',
+                        'canonical_field_key' => 'amount',
 
-                        'mapping_type' =>
-                            DataTransformationBiSourceAssetFieldMapping
-                                ::TYPE_DIRECT,
+                        'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                        'source_column_key' =>
-                            'column_1',
+                        'source_column_key' => 'column_1',
                     ],
                 ]
             );
@@ -343,7 +273,7 @@ class DataTransformationBiMappingProjectorContractTest
     public function test_missing_direct_source_column_is_rejected(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $this->expectException(
             ValidationException::class
@@ -351,30 +281,22 @@ class DataTransformationBiMappingProjectorContractTest
 
         $projector->project(
             [
-                'column_1' =>
-                    'X',
+                'column_1' => 'X',
             ],
             [
                 [
-                    'field_key' =>
-                        'customer_id',
+                    'field_key' => 'customer_id',
 
-                    'data_type' =>
-                        DataTransformationBiCanonicalField
-                            ::TYPE_TEXT,
+                    'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                 ],
             ],
             [
                 [
-                    'canonical_field_key' =>
-                        'customer_id',
+                    'canonical_field_key' => 'customer_id',
 
-                    'mapping_type' =>
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DIRECT,
+                    'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                    'source_column_key' =>
-                        'column_99',
+                    'source_column_key' => 'column_99',
                 ],
             ]
         );
@@ -383,7 +305,7 @@ class DataTransformationBiMappingProjectorContractTest
     public function test_transform_mapping_is_explicitly_blocked(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $this->expectException(
             ValidationException::class
@@ -391,33 +313,24 @@ class DataTransformationBiMappingProjectorContractTest
 
         $projector->project(
             [
-                'column_1' =>
-                    'ABC',
+                'column_1' => 'ABC',
             ],
             [
                 [
-                    'field_key' =>
-                        'customer_id',
+                    'field_key' => 'customer_id',
 
-                    'data_type' =>
-                        DataTransformationBiCanonicalField
-                            ::TYPE_TEXT,
+                    'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                 ],
             ],
             [
                 [
-                    'canonical_field_key' =>
-                        'customer_id',
+                    'canonical_field_key' => 'customer_id',
 
-                    'mapping_type' =>
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_TRANSFORM,
+                    'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_TRANSFORM,
 
-                    'source_column_key' =>
-                        'column_1',
+                    'source_column_key' => 'column_1',
 
-                    'transformation_key' =>
-                        'trim_text',
+                    'transformation_key' => 'trim_text',
                 ],
             ]
         );
@@ -426,7 +339,7 @@ class DataTransformationBiMappingProjectorContractTest
     public function test_missing_mapping_decision_is_rejected(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $this->expectException(
             ValidationException::class
@@ -436,12 +349,9 @@ class DataTransformationBiMappingProjectorContractTest
             [],
             [
                 [
-                    'field_key' =>
-                        'customer_id',
+                    'field_key' => 'customer_id',
 
-                    'data_type' =>
-                        DataTransformationBiCanonicalField
-                            ::TYPE_TEXT,
+                    'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                 ],
             ],
             []
@@ -451,7 +361,7 @@ class DataTransformationBiMappingProjectorContractTest
     public function test_duplicate_mapping_decisions_are_rejected(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $this->expectException(
             ValidationException::class
@@ -459,41 +369,29 @@ class DataTransformationBiMappingProjectorContractTest
 
         $projector->project(
             [
-                'column_1' =>
-                    'C-1',
+                'column_1' => 'C-1',
             ],
             [
                 [
-                    'field_key' =>
-                        'customer_id',
+                    'field_key' => 'customer_id',
 
-                    'data_type' =>
-                        DataTransformationBiCanonicalField
-                            ::TYPE_TEXT,
+                    'data_type' => DataTransformationBiCanonicalField::TYPE_TEXT,
                 ],
             ],
             [
                 [
-                    'canonical_field_key' =>
-                        'customer_id',
+                    'canonical_field_key' => 'customer_id',
 
-                    'mapping_type' =>
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DIRECT,
+                    'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                    'source_column_key' =>
-                        'column_1',
+                    'source_column_key' => 'column_1',
                 ],
                 [
-                    'canonical_field_key' =>
-                        'customer_id',
+                    'canonical_field_key' => 'customer_id',
 
-                    'mapping_type' =>
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DEFAULT,
+                    'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DEFAULT,
 
-                    'default_value' =>
-                        'C-2',
+                    'default_value' => 'C-2',
                 ],
             ]
         );
@@ -502,7 +400,7 @@ class DataTransformationBiMappingProjectorContractTest
     public function test_invalid_type_coercion_is_rejected(): void
     {
         $projector =
-            new DataTransformationBiMappingProjector();
+            new DataTransformationBiMappingProjector;
 
         $this->expectException(
             ValidationException::class
@@ -510,30 +408,22 @@ class DataTransformationBiMappingProjectorContractTest
 
         $projector->project(
             [
-                'column_1' =>
-                    '12.5',
+                'column_1' => '12.5',
             ],
             [
                 [
-                    'field_key' =>
-                        'quantity',
+                    'field_key' => 'quantity',
 
-                    'data_type' =>
-                        DataTransformationBiCanonicalField
-                            ::TYPE_INTEGER,
+                    'data_type' => DataTransformationBiCanonicalField::TYPE_INTEGER,
                 ],
             ],
             [
                 [
-                    'canonical_field_key' =>
-                        'quantity',
+                    'canonical_field_key' => 'quantity',
 
-                    'mapping_type' =>
-                        DataTransformationBiSourceAssetFieldMapping
-                            ::TYPE_DIRECT,
+                    'mapping_type' => DataTransformationBiSourceAssetFieldMapping::TYPE_DIRECT,
 
-                    'source_column_key' =>
-                        'column_1',
+                    'source_column_key' => 'column_1',
                 ],
             ]
         );

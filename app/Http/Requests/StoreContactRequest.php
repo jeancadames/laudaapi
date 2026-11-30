@@ -8,9 +8,11 @@ use Illuminate\Validation\Rule;
 class StoreContactRequest extends FormRequest
 {
     private const CURRENT_DIAGNOSIS_REQUEST_TYPE = 'digital_diagnosis_access_request';
+
     private const LEGACY_DIAGNOSIS_REQUEST_TYPE = 'digital_transformation_diagnosis';
 
     private const CURRENT_DIAGNOSIS_TOPIC = 'Solicitud de acceso al Diagnóstico LAUDA 360';
+
     private const LEGACY_DIAGNOSIS_TOPIC = 'Solicitud de Diagnóstico Digital 360';
 
     private const COMPANY_SIZES = [
@@ -140,7 +142,7 @@ class StoreContactRequest extends FormRequest
             ],
 
             'metadata.assistance_level' => [
-                Rule::requiredIf($isDiagnosis),
+                Rule::requiredIf($isDiagnosis && ! $isCurrentDiagnosis),
                 'nullable',
                 'string',
                 Rule::in(self::ASSISTANCE_LEVELS),

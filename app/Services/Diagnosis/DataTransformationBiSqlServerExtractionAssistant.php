@@ -72,43 +72,34 @@ final class DataTransformationBiSqlServerExtractionAssistant
         }
 
         return [
-            'source_type' =>
-                'sql_server',
+            'source_type' => 'sql_server',
 
-            'schema_name' =>
+            'schema_name' => $schemaName,
+
+            'table_name' => $tableName,
+
+            'field_count' => count(
+                $fields
+            ),
+
+            'fields' => array_map(
+                fn (string $field): array => [
+                    'name' => $field,
+
+                    'quoted' => $this->quoteIdentifier(
+                        $field
+                    ),
+                ],
+                $fields
+            ),
+
+            'query' => $this->buildSelect(
                 $schemaName,
-
-            'table_name' =>
                 $tableName,
+                $fields
+            ),
 
-            'field_count' =>
-                count(
-                    $fields
-                ),
-
-            'fields' =>
-                array_map(
-                    fn (string $field): array => [
-                        'name' =>
-                            $field,
-
-                        'quoted' =>
-                            $this->quoteIdentifier(
-                                $field
-                            ),
-                    ],
-                    $fields
-                ),
-
-            'query' =>
-                $this->buildSelect(
-                    $schemaName,
-                    $tableName,
-                    $fields
-                ),
-
-            'export' =>
-                $this->exportInstructions(),
+            'export' => $this->exportInstructions(),
         ];
     }
 
@@ -310,7 +301,7 @@ final class DataTransformationBiSqlServerExtractionAssistant
                 );
 
             if (
-                !array_key_exists(
+                ! array_key_exists(
                     $key,
                     $fields
                 )
@@ -461,7 +452,7 @@ final class DataTransformationBiSqlServerExtractionAssistant
     }
 
     /**
-     * @param array<int,string> $fields
+     * @param  array<int,string>  $fields
      */
     private function buildSelect(
         string $schema,
@@ -472,8 +463,7 @@ final class DataTransformationBiSqlServerExtractionAssistant
             implode(
                 ",\n",
                 array_map(
-                    fn (string $field): string =>
-                        '    '
+                    fn (string $field): string => '    '
                         .$this->quoteIdentifier(
                             $field
                         ),
@@ -516,11 +506,9 @@ final class DataTransformationBiSqlServerExtractionAssistant
     {
         return [
             'csv' => [
-                'label' =>
-                    'CSV',
+                'label' => 'CSV',
 
-                'extension' =>
-                    '.csv',
+                'extension' => '.csv',
 
                 'instructions' => [
                     'Ejecuta el SELECT en SQL Server Management Studio o en la herramienta habitual del cliente.',
@@ -531,11 +519,9 @@ final class DataTransformationBiSqlServerExtractionAssistant
             ],
 
             'xlsx' => [
-                'label' =>
-                    'Excel XLSX',
+                'label' => 'Excel XLSX',
 
-                'extension' =>
-                    '.xlsx',
+                'extension' => '.xlsx',
 
                 'instructions' => [
                     'Ejecuta el SELECT en SQL Server Management Studio o en la herramienta habitual del cliente.',

@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class TransformationImplementationCommercialEngagementFoundationContractTest
-    extends TestCase
+final class TransformationImplementationCommercialEngagementFoundationContractTest extends TestCase
 {
     public function test_commercial_engagement_foundation_is_request_scoped_and_separate_from_execution(): void
     {
@@ -42,8 +41,7 @@ final class TransformationImplementationCommercialEngagementFoundationContractTe
                 'scope_snapshot',
                 'commercial_terms_snapshot',
                 'authorization_snapshot',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -69,8 +67,7 @@ final class TransformationImplementationCommercialEngagementFoundationContractTe
                 "STATUS_REJECTED = 'rejected'",
                 "STATUS_SUPERSEDED = 'superseded'",
                 "STATUS_CANCELLED = 'cancelled'",
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -85,8 +82,7 @@ final class TransformationImplementationCommercialEngagementFoundationContractTe
                 'authorization_snapshot',
                 'authorized_at',
                 'revoked_at',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -140,8 +136,7 @@ final class TransformationImplementationCommercialEngagementFoundationContractTe
                 'Subscription::',
                 'Invoice::',
                 'Payment::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

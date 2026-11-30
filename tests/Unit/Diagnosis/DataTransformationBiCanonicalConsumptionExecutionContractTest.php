@@ -17,32 +17,23 @@ function p25Dataset(
     int $processingRunId
 ): array {
     return [
-        'processing_run_id' =>
-            $processingRunId,
+        'processing_run_id' => $processingRunId,
 
-        'intake_batch_id' =>
-            $processingRunId + 200000,
+        'intake_batch_id' => $processingRunId + 200000,
 
-        'definition_version' =>
-            1,
+        'definition_version' => 1,
 
-        'schema_version' =>
-            '1',
+        'schema_version' => '1',
 
-        'profiling_version' =>
-            '1',
+        'profiling_version' => '1',
 
-        'normalization_version' =>
-            '1',
+        'normalization_version' => '1',
 
-        'normalized_row_count' =>
-            0,
+        'normalized_row_count' => 0,
 
-        'has_rows' =>
-            false,
+        'has_rows' => false,
 
-        'completed_at' =>
-            '2026-09-16 01:00:00',
+        'completed_at' => '2026-09-16 01:00:00',
     ];
 }
 
@@ -57,60 +48,46 @@ function p25Side(
         );
 
     $context =
-        DataTransformationBiCanonicalDatasetContext
-            ::fromResolved(
-                $companyId,
-                $implementationRequestId,
-                $dataset
-            );
+        DataTransformationBiCanonicalDatasetContext::fromResolved(
+            $companyId,
+            $implementationRequestId,
+            $dataset
+        );
 
     $domains = [];
 
     foreach (
-        DataTransformationBiCanonicalDatasetContext
-            ::domains()
-        as $domain
+        DataTransformationBiCanonicalDatasetContext::domains() as $domain
     ) {
         $domains[] =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDomain(
-                    $domain,
-                    []
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDomain(
+                $domain,
+                []
+            );
     }
 
     return [
-        'context' =>
-            $context,
+        'context' => $context,
 
         'manifest' => [
-            'fingerprint_version' =>
-                1,
+            'fingerprint_version' => 1,
 
-            'fingerprint_algorithm' =>
-                'sha256',
+            'fingerprint_algorithm' => 'sha256',
 
-            'company_id' =>
-                $companyId,
+            'company_id' => $companyId,
 
-            'implementation_request_id' =>
-                $implementationRequestId,
+            'implementation_request_id' => $implementationRequestId,
 
-            'dataset' =>
+            'dataset' => $dataset,
+
+            'total_rows' => 0,
+
+            'domains' => $domains,
+
+            'dataset_fingerprint' => DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
                 $dataset,
-
-            'total_rows' =>
-                0,
-
-            'domains' =>
-                $domains,
-
-            'dataset_fingerprint' =>
-                DataTransformationBiCanonicalDatasetManifest
-                    ::fingerprintDataset(
-                        $dataset,
-                        $domains
-                    ),
+                $domains
+            ),
         ],
     ];
 }
@@ -124,26 +101,19 @@ function p25Plan(
     string $reason
 ): array {
     return [
-        'available' =>
-            true,
+        'available' => true,
 
-        'mode' =>
-            $mode,
+        'mode' => $mode,
 
-        'reason' =>
-            $reason,
+        'reason' => $reason,
 
-        'target' =>
-            $target,
+        'target' => $target,
 
-        'base' =>
-            $base,
+        'base' => $base,
 
-        'compatibility' =>
-            $compatibility,
+        'compatibility' => $compatibility,
 
-        'same_content' =>
-            $sameContent,
+        'same_content' => $sameContent,
     ];
 }
 
@@ -258,17 +228,13 @@ test(
 
         expect($snapshot)
             ->toBe([
-                'available' =>
-                    true,
+                'available' => true,
 
-                'reason' =>
-                    'baseline_not_provided',
+                'reason' => 'baseline_not_provided',
 
-                'context' =>
-                    $target['context'],
+                'context' => $target['context'],
 
-                'manifest' =>
-                    $target['manifest'],
+                'manifest' => $target['manifest'],
             ]);
     }
 );
@@ -292,11 +258,9 @@ test(
             );
 
         $compatibility = [
-            'schema_version' =>
-                1,
+            'schema_version' => 1,
 
-            'normalization_version' =>
-                1,
+            'normalization_version' => 1,
         ];
 
         $plan =
@@ -335,23 +299,17 @@ test(
 
         expect($pair)
             ->toBe([
-                'available' =>
-                    true,
+                'available' => true,
 
-                'reason' =>
-                    'compatible_versioned_dataset_pair',
+                'reason' => 'compatible_versioned_dataset_pair',
 
-                'base' =>
-                    $base,
+                'base' => $base,
 
-                'target' =>
-                    $target,
+                'target' => $target,
 
-                'compatibility' =>
-                    $compatibility,
+                'compatibility' => $compatibility,
 
-                'same_content' =>
-                    false,
+                'same_content' => false,
             ]);
     }
 );
@@ -417,11 +375,9 @@ test(
                 $target,
                 $base,
                 [
-                    'schema_version' =>
-                        1,
+                    'schema_version' => 1,
 
-                    'normalization_version' =>
-                        1,
+                    'normalization_version' => 1,
                 ],
                 true,
                 'baseline_content_matches_current_target'
@@ -450,39 +406,31 @@ test(
             );
 
         $plan = [
-            'available' =>
-                false,
+            'available' => false,
 
-            'mode' =>
-                null,
+            'mode' => null,
 
-            'reason' =>
-                'no_successful_normalized_dataset',
+            'reason' => 'no_successful_normalized_dataset',
 
-            'target' =>
-                null,
+            'target' => null,
 
-            'base' =>
-                null,
+            'base' => null,
 
-            'compatibility' =>
-                null,
+            'compatibility' => null,
 
-            'same_content' =>
-                null,
+            'same_content' => null,
         ];
 
         expect(
-            fn () =>
-                iterator_to_array(
-                    $service->iteratePlan(
-                        $plan,
-                        500
-                    ),
-                    false
-                )
+            fn () => iterator_to_array(
+                $service->iteratePlan(
+                    $plan,
+                    500
+                ),
+                false
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );
@@ -511,16 +459,15 @@ test(
             );
 
         expect(
-            fn () =>
-                iterator_to_array(
-                    $service->iteratePlan(
-                        $invalidIncremental,
-                        500
-                    ),
-                    false
-                )
+            fn () => iterator_to_array(
+                $service->iteratePlan(
+                    $invalidIncremental,
+                    500
+                ),
+                false
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );
@@ -553,27 +500,24 @@ test(
                 $target,
                 $base,
                 [
-                    'schema_version' =>
-                        1,
+                    'schema_version' => 1,
 
-                    'normalization_version' =>
-                        1,
+                    'normalization_version' => 1,
                 ],
                 false,
                 'compatible_versioned_dataset_pair'
             );
 
         expect(
-            fn () =>
-                iterator_to_array(
-                    $service->iteratePlan(
-                        $plan,
-                        500
-                    ),
-                    false
-                )
+            fn () => iterator_to_array(
+                $service->iteratePlan(
+                    $plan,
+                    500
+                ),
+                false
+            )
         )->toThrow(
-            \RuntimeException::class
+            RuntimeException::class
         );
     }
 );
@@ -603,16 +547,15 @@ test(
 
         foreach ([0, 501] as $pageSize) {
             expect(
-                fn () =>
-                    iterator_to_array(
-                        $service->iteratePlan(
-                            $plan,
-                            $pageSize
-                        ),
-                        false
-                    )
+                fn () => iterator_to_array(
+                    $service->iteratePlan(
+                        $plan,
+                        $pageSize
+                    ),
+                    false
+                )
             )->toThrow(
-                \InvalidArgumentException::class
+                InvalidArgumentException::class
             );
         }
     }

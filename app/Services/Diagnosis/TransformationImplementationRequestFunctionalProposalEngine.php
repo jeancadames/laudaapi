@@ -78,10 +78,10 @@ final class TransformationImplementationRequestFunctionalProposalEngine
 
         $catalog = [];
         foreach ($deliverables as $item) {
-            if (!is_array($item)
+            if (! is_array($item)
                 || ($item['source'] ?? null) !== ($diagnosticMode ? 'basic_diagnostic_scope' : 'professional_capability')
                 || ($item['capability_key'] ?? null) !== 'data_transformation_bi'
-                || !is_string($item['deliverable'] ?? null)) {
+                || ! is_string($item['deliverable'] ?? null)) {
                 continue;
             }
             $description = trim($item['deliverable']);
@@ -98,12 +98,13 @@ final class TransformationImplementationRequestFunctionalProposalEngine
             } elseif (isset($linked[$key])) {
                 $reason = 'existing_human_link';
             } elseif ($diagnosticMode
-                ? !isset(self::DIAGNOSTIC_REQUIREMENT_NAMES[$key])
-                : !isset(self::RULES[$key])) {
+                ? ! isset(self::DIAGNOSTIC_REQUIREMENT_NAMES[$key])
+                : ! isset(self::RULES[$key])) {
                 $reason = 'no_verified_rule';
             }
             if ($reason !== null) {
                 $skipped[] = ['need_key' => $key, 'reason' => $reason];
+
                 continue;
             }
 
@@ -119,20 +120,23 @@ final class TransformationImplementationRequestFunctionalProposalEngine
                     'need_key' => $key,
                     'reason' => $matches === [] ? 'deliverable_missing' : 'deliverable_ambiguous',
                 ];
+
                 continue;
             }
 
             $matchesExisting = $byName[mb_strtolower($name)] ?? [];
             if (count($matchesExisting) > 1) {
                 $skipped[] = ['need_key' => $key, 'reason' => 'existing_requirement_ambiguous'];
+
                 continue;
             }
             $reuse = $matchesExisting !== [];
             $sourceKey = $reuse
                 ? $matchesExisting[0]
                 : 'src_bi13_'.substr(hash('sha256', $key.'|'.$name), 0, 20);
-            if (!$reuse && isset($usedKeys[$sourceKey])) {
+            if (! $reuse && isset($usedKeys[$sourceKey])) {
                 $skipped[] = ['need_key' => $key, 'reason' => 'generated_key_collision'];
+
                 continue;
             }
             $source = $reuse ? null : [
@@ -145,7 +149,7 @@ final class TransformationImplementationRequestFunctionalProposalEngine
                     ? 'Requisito preliminar para diagnóstico básico. Fuente, origen, disponibilidad, cobertura y autorización aún por confirmar.'
                     : 'Propuesta funcional. Origen, disponibilidad y cobertura pendientes de confirmar con el cliente.',
             ];
-            if (!$reuse) {
+            if (! $reuse) {
                 $byName[mb_strtolower($name)] = [$sourceKey];
                 $usedKeys[$sourceKey] = true;
             }
@@ -167,6 +171,7 @@ final class TransformationImplementationRequestFunctionalProposalEngine
                 'source_verified' => false,
             ];
         }
+
         return [
             'schema_version' => 1,
             'rules_version' => 1,

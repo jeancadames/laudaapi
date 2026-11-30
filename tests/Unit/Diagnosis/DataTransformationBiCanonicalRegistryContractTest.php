@@ -8,8 +8,7 @@ use App\Services\Diagnosis\DataTransformationBiSourceAssetMappingService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiCanonicalRegistryContractTest
-    extends TestCase
+final class DataTransformationBiCanonicalRegistryContractTest extends TestCase
 {
     private function sourceFor(
         string $class
@@ -41,7 +40,7 @@ final class DataTransformationBiCanonicalRegistryContractTest
     public function test_registry_v1_exposes_current_base_entities_without_seven_entity_gate(): void
     {
         $registry =
-            new DataTransformationBiCanonicalRegistry();
+            new DataTransformationBiCanonicalRegistry;
 
         self::assertSame(
             1,
@@ -60,8 +59,7 @@ final class DataTransformationBiCanonicalRegistryContractTest
                 'accounts_receivable',
                 'suppliers',
                 'accounts_payable',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertContains(
                 $required,
@@ -80,7 +78,7 @@ final class DataTransformationBiCanonicalRegistryContractTest
     public function test_registry_exposes_normalized_entity_and_field_metadata(): void
     {
         $registry =
-            new DataTransformationBiCanonicalRegistry();
+            new DataTransformationBiCanonicalRegistry;
 
         $customers =
             $registry->entity(
@@ -133,7 +131,7 @@ final class DataTransformationBiCanonicalRegistryContractTest
     public function test_registry_exposes_canonical_identity_and_relationship_metadata(): void
     {
         $registry =
-            new DataTransformationBiCanonicalRegistry();
+            new DataTransformationBiCanonicalRegistry;
 
         self::assertSame(
             [
@@ -149,20 +147,15 @@ final class DataTransformationBiCanonicalRegistryContractTest
 
         self::assertContains(
             [
-                'from_entity_key' =>
-                    'sales',
+                'from_entity_key' => 'sales',
 
-                'from_field_key' =>
-                    'customer_id',
+                'from_field_key' => 'customer_id',
 
-                'to_entity_key' =>
-                    'customers',
+                'to_entity_key' => 'customers',
 
-                'to_field_key' =>
-                    'customer_id',
+                'to_field_key' => 'customer_id',
 
-                'source' =>
-                    'standard_intake_schema_v1',
+                'source' => 'standard_intake_schema_v1',
             ],
             $relationships
         );
@@ -247,7 +240,7 @@ final class DataTransformationBiCanonicalRegistryContractTest
     public function test_mapping_model_persists_registry_version(): void
     {
         $mapping =
-            new DataTransformationBiSourceAssetMapping();
+            new DataTransformationBiSourceAssetMapping;
 
         self::assertContains(
             'canonical_registry_version',

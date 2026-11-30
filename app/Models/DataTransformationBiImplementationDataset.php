@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DataTransformationBiImplementationDataset extends Model
 {
     public const STATUS_BUILDING = 'building';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_FAILED = 'failed';
 
     protected $table =
@@ -20,26 +22,19 @@ class DataTransformationBiImplementationDataset extends Model
     protected function casts(): array
     {
         return [
-            'canonical_registry_version' =>
-                'integer',
+            'canonical_registry_version' => 'integer',
 
-            'mapping_version' =>
-                'integer',
+            'mapping_version' => 'integer',
 
-            'source_profile_version' =>
-                'integer',
+            'source_profile_version' => 'integer',
 
-            'source_sheet_index' =>
-                'integer',
+            'source_sheet_index' => 'integer',
 
-            'row_count' =>
-                'integer',
+            'row_count' => 'integer',
 
-            'materialized_by_user_id' =>
-                'integer',
+            'materialized_by_user_id' => 'integer',
 
-            'materialized_at' =>
-                'datetime',
+            'materialized_at' => 'datetime',
         ];
     }
 

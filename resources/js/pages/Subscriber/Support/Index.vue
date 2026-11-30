@@ -7,6 +7,7 @@ import PortalSection from '@/components/portal/PortalSection.vue';
 import Textarea from '@/components/ui/textarea/Textarea.vue';
 import { useToast } from '@/components/ui/toast/use-toast';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { SUPPORT_PATH } from '@/lib/portalApps';
 import { formatDay } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
 
@@ -51,9 +52,10 @@ const props = defineProps<{
 /**
  * Breadcrumbs
  */
+
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Inicio', href: '/app' },
-    { title: 'Soporte', href: '/subscriber/support' },
+    { title: 'Soporte', href: SUPPORT_PATH },
 ];
 
 /**
@@ -116,7 +118,7 @@ const filteredTickets = computed(() => {
 function applyFilters() {
     // ✅ Si quieres que el backend filtre y la URL mantenga estado:
     router.get(
-        '/subscriber/support',
+        SUPPORT_PATH,
         {
             q: q.value?.trim() || null,
             status: status.value === 'all' ? null : status.value,
@@ -127,7 +129,6 @@ function applyFilters() {
 
 /**
  * Nuevo ticket (creación)
- * Ajusta la ruta a tu controlador real: POST /subscriber/support/tickets por ejemplo.
  */
 const showNew = ref(false);
 
@@ -150,8 +151,7 @@ function createTicket() {
         return;
     }
 
-    // ✅ Ruta sugerida (ajústala a la tuya)
-    form.post('/subscriber/support/tickets', {
+    form.post(`${SUPPORT_PATH}/tickets`, {
         preserveScroll: true,
         onSuccess: () => {
             showNew.value = false;
@@ -364,7 +364,7 @@ function createTicket() {
                             :class="portalButton.secondary"
                             @click="
                                 router.get(
-                                    `/subscriber/support/tickets/${t.id}`,
+                                    `${SUPPORT_PATH}/tickets/${t.id}`,
                                 )
                             "
                         >

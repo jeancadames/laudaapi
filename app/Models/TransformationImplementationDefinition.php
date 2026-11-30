@@ -5,8 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-final class TransformationImplementationDefinition
-    extends Model
+final class TransformationImplementationDefinition extends Model
 {
     public const STATUS_DRAFT =
         'draft';
@@ -49,35 +48,25 @@ final class TransformationImplementationDefinition
     protected function casts(): array
     {
         return [
-            'version' =>
-                'integer',
+            'version' => 'integer',
 
-            'source_snapshot' =>
-                'array',
+            'source_snapshot' => 'array',
 
-            'implementation_scope' =>
-                'array',
+            'implementation_scope' => 'array',
 
-            'deliverables' =>
-                'array',
+            'deliverables' => 'array',
 
-            'dependencies' =>
-                'array',
+            'dependencies' => 'array',
 
-            'responsibility_model' =>
-                'array',
+            'responsibility_model' => 'array',
 
-            'readiness' =>
-                'array',
+            'readiness' => 'array',
 
-            'reviewed_at' =>
-                'datetime',
+            'reviewed_at' => 'datetime',
 
-            'ready_at' =>
-                'datetime',
+            'ready_at' => 'datetime',
         ];
     }
-
 
     public function implementationRequest(): BelongsTo
     {

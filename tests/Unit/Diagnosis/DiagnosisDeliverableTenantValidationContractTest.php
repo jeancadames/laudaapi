@@ -80,7 +80,7 @@ class DiagnosisDeliverableTenantValidationContractTest extends TestCase
         foreach ([
             'acceptPlan(',
             'accepted_at',
-            "STATUS_ACCEPTED]",
+            'STATUS_ACCEPTED]',
             'Invoice::',
             'Payment::',
             'Subscription::',

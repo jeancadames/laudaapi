@@ -34,12 +34,10 @@ class DataTransformationBiStandardIntakeRowValidator
         $acceptedRows = [];
 
         $schemaDomains =
-            DataTransformationBiStandardIntakeSchema
-                ::domains();
+            DataTransformationBiStandardIntakeSchema::domains();
 
         foreach (
-            array_keys($rowsByDomain)
-            as $domain
+            array_keys($rowsByDomain) as $domain
         ) {
             if (
                 ! array_key_exists(
@@ -53,9 +51,7 @@ class DataTransformationBiStandardIntakeRowValidator
         }
 
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             $rows =
                 $rowsByDomain[$domain]
@@ -100,8 +96,7 @@ class DataTransformationBiStandardIntakeRowValidator
                 $domainRows;
 
             foreach (
-                $summary['errors']
-                as $message
+                $summary['errors'] as $message
             ) {
                 $errors[] =
                     $message;
@@ -115,8 +110,7 @@ class DataTransformationBiStandardIntakeRowValidator
         );
 
         foreach (
-            $domains
-            as &$summary
+            $domains as &$summary
         ) {
             $summary['valid'] =
                 $summary['errors'] === []
@@ -127,9 +121,7 @@ class DataTransformationBiStandardIntakeRowValidator
 
         return [
             'valid' => $errors === [],
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema
-                    ::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
             'errors' => $errors,
             'warnings' => $warnings,
             'domains' => $domains,
@@ -149,8 +141,7 @@ class DataTransformationBiStandardIntakeRowValidator
         array $rows
     ): array {
         $schemaDomains =
-            DataTransformationBiStandardIntakeSchema
-                ::domains();
+            DataTransformationBiStandardIntakeSchema::domains();
 
         if (
             ! array_key_exists(
@@ -162,39 +153,30 @@ class DataTransformationBiStandardIntakeRowValidator
                 "Dominio canónico no soportado: {$domain}.";
 
             return [
-                'valid' =>
-                    false,
+                'valid' => false,
 
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
                 'errors' => [
                     $message,
                 ],
 
-                'warnings' =>
-                    [],
+                'warnings' => [],
 
                 'domain_report' => [
-                    'valid' =>
-                        false,
+                    'valid' => false,
 
-                    'row_count' =>
-                        0,
+                    'row_count' => 0,
 
                     'errors' => [
                         $message,
                     ],
 
-                    'duplicate_keys' =>
-                        [],
+                    'duplicate_keys' => [],
 
-                    'relation_errors' =>
-                        [],
+                    'relation_errors' => [],
                 ],
             ];
         }
@@ -209,24 +191,17 @@ class DataTransformationBiStandardIntakeRowValidator
             );
 
         return [
-            'valid' =>
-                $summary['errors'] === [],
+            'valid' => $summary['errors'] === [],
 
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema
-                    ::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'errors' =>
-                $summary['errors'],
+            'errors' => $summary['errors'],
 
-            'warnings' =>
-                [],
+            'warnings' => [],
 
-            'domain_report' =>
-                $summary,
+            'domain_report' => $summary,
         ];
     }
 
@@ -257,8 +232,7 @@ class DataTransformationBiStandardIntakeRowValidator
         }
 
         $identityFields =
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys()[$domain]
+            DataTransformationBiStandardIntakeSchema::identityKeys()[$domain]
             ?? [];
 
         $errors = [];
@@ -268,8 +242,7 @@ class DataTransformationBiStandardIntakeRowValidator
         $rowCount = 0;
 
         foreach (
-            array_values($rows)
-            as $offset => $row
+            array_values($rows) as $offset => $row
         ) {
             $rowNumber =
                 $offset + 2;
@@ -277,7 +250,7 @@ class DataTransformationBiStandardIntakeRowValidator
             if (! is_array($row)) {
                 $errors[] =
                     "{$domain} fila {$rowNumber}: "
-                    ."la fila no tiene una estructura válida.";
+                    .'la fila no tiene una estructura válida.';
 
                 continue;
             }
@@ -292,8 +265,7 @@ class DataTransformationBiStandardIntakeRowValidator
                 false;
 
             foreach (
-                $fieldDefinitions
-                as $fieldName => $field
+                $fieldDefinitions as $fieldName => $field
             ) {
                 $required =
                     ($field['required'] ?? false)
@@ -363,14 +335,14 @@ class DataTransformationBiStandardIntakeRowValidator
 
                     $message =
                         "{$domain} fila {$rowNumber}: "
-                        ."clave duplicada respecto a la fila "
+                        .'clave duplicada respecto a la fila '
                         ."{$firstRow} "
-                        ."("
+                        .'('
                         .implode(
                             ', ',
                             $identityFields
                         )
-                        .").";
+                        .').';
 
                     $errors[] =
                         $message;
@@ -392,37 +364,28 @@ class DataTransformationBiStandardIntakeRowValidator
              * completo y no oculte dependencias rotas.
              */
             $acceptedRows[] = [
-                'row_number' =>
-                    $rowNumber,
+                'row_number' => $rowNumber,
 
-                'values' =>
-                    $row,
+                'values' => $row,
 
-                'has_type_error' =>
-                    $rowHasTypeError,
+                'has_type_error' => $rowHasTypeError,
             ];
         }
 
         return [
             'summary' => [
-                'valid' =>
-                    $errors === [],
+                'valid' => $errors === [],
 
-                'row_count' =>
-                    $rowCount,
+                'row_count' => $rowCount,
 
-                'errors' =>
-                    $errors,
+                'errors' => $errors,
 
-                'duplicate_keys' =>
-                    $duplicateKeys,
+                'duplicate_keys' => $duplicateKeys,
 
-                'relation_errors' =>
-                    [],
+                'relation_errors' => [],
             ],
 
-            'rows' =>
-                $acceptedRows,
+            'rows' => $acceptedRows,
         ];
     }
 
@@ -432,9 +395,7 @@ class DataTransformationBiStandardIntakeRowValidator
         array &$errors
     ): void {
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::relationships()
-            as $relationship
+            DataTransformationBiStandardIntakeSchema::relationships() as $relationship
         ) {
             $fromDomain =
                 (string) $relationship[
@@ -460,8 +421,7 @@ class DataTransformationBiStandardIntakeRowValidator
 
             foreach (
                 $rowsByDomain[$toDomain]
-                ?? []
-                as $targetRow
+                ?? [] as $targetRow
             ) {
                 $value =
                     $targetRow['values'][$toField]
@@ -480,8 +440,7 @@ class DataTransformationBiStandardIntakeRowValidator
 
             foreach (
                 $rowsByDomain[$fromDomain]
-                ?? []
-                as $sourceRow
+                ?? [] as $sourceRow
             ) {
                 $value =
                     $sourceRow['values'][$fromField]
@@ -511,8 +470,7 @@ class DataTransformationBiStandardIntakeRowValidator
                 $errors[] =
                     $message;
 
-                $domains[$fromDomain]
-                    ['relation_errors'][] =
+                $domains[$fromDomain]['relation_errors'][] =
                     $message;
             }
         }
@@ -525,43 +483,36 @@ class DataTransformationBiStandardIntakeRowValidator
         return match ($type) {
             'text',
             'string',
-            'identifier' =>
-                is_string($value)
+            'identifier' => is_string($value)
                     ? null
                     : 'debe ser texto.',
 
             'decimal',
             'number',
             'numeric',
-            'money' =>
-                $this->validDecimal($value)
+            'money' => $this->validDecimal($value)
                     ? null
                     : 'debe ser un decimal con punto y sin separador de miles.',
 
             'integer',
-            'int' =>
-                $this->validInteger($value)
+            'int' => $this->validInteger($value)
                     ? null
                     : 'debe ser un entero.',
 
-            'date' =>
-                $this->validDate($value)
+            'date' => $this->validDate($value)
                     ? null
                     : 'debe usar el formato YYYY-MM-DD.',
 
-            'datetime' =>
-                $this->validDateTime($value)
+            'datetime' => $this->validDateTime($value)
                     ? null
                     : 'debe usar el formato YYYY-MM-DD HH:MM:SS.',
 
             'boolean',
-            'bool' =>
-                $this->validBoolean($value)
+            'bool' => $this->validBoolean($value)
                     ? null
                     : 'debe usar true o false.',
 
-            default =>
-                "usa un tipo de esquema no soportado ({$type}).",
+            default => "usa un tipo de esquema no soportado ({$type}).",
         };
     }
 
@@ -714,6 +665,7 @@ class DataTransformationBiStandardIntakeRowValidator
              */
             if ($this->blank($value)) {
                 $values[] = '';
+
                 continue;
             }
 
@@ -733,8 +685,7 @@ class DataTransformationBiStandardIntakeRowValidator
                     $values,
                     static fn (
                         string $value
-                    ): bool =>
-                        $value !== ''
+                    ): bool => $value !== ''
                 )
             ) === 0
         ) {

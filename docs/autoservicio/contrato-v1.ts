@@ -93,6 +93,8 @@ export interface PackagePeriod {
 }
 
 export interface Purchase {
+    /** Zona contractual IANA. Puede faltar en respuestas anteriores. */
+    timezone?: string | null;
     current_period?: PackagePeriod | null;
     scheduled_change?: { effective_at: string; products: Product[]; manage_url: string } | null;
     manage_url?: string | null;
@@ -150,7 +152,7 @@ export const confirm: Confirm = {
 
 export const payable: Purchase = {
     purchase_id: 'a8a13d0a-b601-4485-831e-39e70462b240', invoice_number: 'QA-001',
-    currency: 'DOP', summary: preview, balance_cents: 200000,
+    currency: 'DOP', timezone: 'America/Santo_Domingo', summary: preview, balance_cents: 200000,
     payment: { status: 'payable', action: { label: 'Enviar comprobante', url: '/app/business/quotes/a8a13d0a-b601-4485-831e-39e70462b240/checkout' } },
     access: preview.selection.products.map(product => ({
         product, status: 'pending', message: 'Esperando el pago.', action: null,

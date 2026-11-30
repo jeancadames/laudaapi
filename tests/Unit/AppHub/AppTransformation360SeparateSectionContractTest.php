@@ -4,8 +4,7 @@ namespace Tests\Unit\AppHub;
 
 use PHPUnit\Framework\TestCase;
 
-final class AppTransformation360SeparateSectionContractTest
-    extends TestCase
+final class AppTransformation360SeparateSectionContractTest extends TestCase
 {
     private function root(): string
     {
@@ -126,12 +125,12 @@ final class AppTransformation360SeparateSectionContractTest
 
         $diagnosis = strpos(
             $nav,
-            "/app/diagnostico-360"
+            '/app/diagnostico-360'
         );
 
         $transformation = strpos(
             $nav,
-            "/app/transformacion-360"
+            '/app/transformacion-360'
         );
 
         $this->assertNotFalse($diagnosis);

@@ -6,16 +6,14 @@ use App\Services\Diagnosis\DataTransformationBiSourceDiagnosticReadModel;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiSourceDiagnosticReadModelTest
-    extends TestCase
+final class DataTransformationBiSourceDiagnosticReadModelTest extends TestCase
 {
     public function test_empty_snapshot_is_safe_and_unavailable(): void
     {
         $result =
-            DataTransformationBiSourceDiagnosticReadModel
-                ::fromSnapshot(
-                    null
-                );
+            DataTransformationBiSourceDiagnosticReadModel::fromSnapshot(
+                null
+            );
 
         self::assertFalse(
             $result['available']
@@ -39,11 +37,9 @@ final class DataTransformationBiSourceDiagnosticReadModelTest
     public function test_dynamic_multi_sheet_profile_is_aggregated(): void
     {
         $result =
-            DataTransformationBiSourceDiagnosticReadModel
-                ::fromSnapshot([
+            DataTransformationBiSourceDiagnosticReadModel::fromSnapshot([
                     'version' => 1,
-                    'kind' =>
-                        'source_asset_value_profile',
+                    'kind' => 'source_asset_value_profile',
                     'format' => 'xlsx',
                     'source_row_count' => 5,
                     'profiled_row_count' => 5,
@@ -162,16 +158,15 @@ final class DataTransformationBiSourceDiagnosticReadModelTest
     public function test_integer_and_decimal_are_one_numeric_family(): void
     {
         $result =
-            DataTransformationBiSourceDiagnosticReadModel
-                ::fromSnapshot(
-                    $this->snapshotWithTypes([
-                        'integer' => 4,
-                        'decimal' => 6,
-                        'text' => 0,
-                        'boolean' => 0,
-                        'other' => 0,
-                    ])
-                );
+            DataTransformationBiSourceDiagnosticReadModel::fromSnapshot(
+                $this->snapshotWithTypes([
+                    'integer' => 4,
+                    'decimal' => 6,
+                    'text' => 0,
+                    'boolean' => 0,
+                    'other' => 0,
+                ])
+            );
 
         self::assertSame(
             0,
@@ -182,16 +177,15 @@ final class DataTransformationBiSourceDiagnosticReadModelTest
     public function test_text_and_numeric_values_are_mixed_types(): void
     {
         $result =
-            DataTransformationBiSourceDiagnosticReadModel
-                ::fromSnapshot(
-                    $this->snapshotWithTypes([
-                        'integer' => 2,
-                        'decimal' => 0,
-                        'text' => 8,
-                        'boolean' => 0,
-                        'other' => 0,
-                    ])
-                );
+            DataTransformationBiSourceDiagnosticReadModel::fromSnapshot(
+                $this->snapshotWithTypes([
+                    'integer' => 2,
+                    'decimal' => 0,
+                    'text' => 8,
+                    'boolean' => 0,
+                    'other' => 0,
+                ])
+            );
 
         self::assertSame(
             1,
@@ -237,8 +231,7 @@ final class DataTransformationBiSourceDiagnosticReadModelTest
     }
 
     /**
-     * @param array<string,int> $types
-     *
+     * @param  array<string,int>  $types
      * @return array<string,mixed>
      */
     private function snapshotWithTypes(
@@ -246,8 +239,7 @@ final class DataTransformationBiSourceDiagnosticReadModelTest
     ): array {
         return [
             'version' => 1,
-            'kind' =>
-                'source_asset_value_profile',
+            'kind' => 'source_asset_value_profile',
             'format' => 'csv',
             'source_row_count' => 10,
             'profiled_row_count' => 10,
@@ -263,8 +255,7 @@ final class DataTransformationBiSourceDiagnosticReadModelTest
                             'profiled_value_count' => 10,
                             'non_empty_count' => 10,
                             'empty_count' => 0,
-                            'primitive_types' =>
-                                $types,
+                            'primitive_types' => $types,
                         ],
                     ],
                 ],

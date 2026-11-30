@@ -12,8 +12,7 @@ final class DataTransformationBiCanonicalDatasetManifestResolver
         private readonly DataTransformationBiUsableDatasetResolver $usableDatasetResolver,
         private readonly DataTransformationBiVersionedDatasetResolver $versionedDatasetResolver,
         private readonly DataTransformationBiCanonicalDatasetManifest $manifestBuilder
-    ) {
-    }
+    ) {}
 
     /**
      * Resolve the current usable canonical dataset exactly once through P13,
@@ -53,32 +52,27 @@ final class DataTransformationBiCanonicalDatasetManifestResolver
             $resolved['dataset'];
 
         $context =
-            DataTransformationBiCanonicalDatasetContext
-                ::fromResolved(
-                    $companyId,
-                    $implementationRequestId,
-                    $dataset
-                );
+            DataTransformationBiCanonicalDatasetContext::fromResolved(
+                $companyId,
+                $implementationRequestId,
+                $dataset
+            );
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                (string) (
-                    $resolved['reason']
-                    ?? 'latest_successful_normalized_run'
+            'reason' => (string) (
+                $resolved['reason']
+                ?? 'latest_successful_normalized_run'
+            ),
+
+            'context' => $context,
+
+            'manifest' => $this->manifestBuilder
+                ->build(
+                    $context,
+                    $pageSize
                 ),
-
-            'context' =>
-                $context,
-
-            'manifest' =>
-                $this->manifestBuilder
-                    ->build(
-                        $context,
-                        $pageSize
-                    ),
         ];
     }
 
@@ -121,32 +115,27 @@ final class DataTransformationBiCanonicalDatasetManifestResolver
             $resolved['dataset'];
 
         $context =
-            DataTransformationBiCanonicalDatasetContext
-                ::fromResolved(
-                    $companyId,
-                    $implementationRequestId,
-                    $dataset
-                );
+            DataTransformationBiCanonicalDatasetContext::fromResolved(
+                $companyId,
+                $implementationRequestId,
+                $dataset
+            );
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                (string) (
-                    $resolved['reason']
-                    ?? 'explicit_usable_processing_run'
+            'reason' => (string) (
+                $resolved['reason']
+                ?? 'explicit_usable_processing_run'
+            ),
+
+            'context' => $context,
+
+            'manifest' => $this->manifestBuilder
+                ->build(
+                    $context,
+                    $pageSize
                 ),
-
-            'context' =>
-                $context,
-
-            'manifest' =>
-                $this->manifestBuilder
-                    ->build(
-                        $context,
-                        $pageSize
-                    ),
         ];
     }
 
@@ -186,26 +175,20 @@ final class DataTransformationBiCanonicalDatasetManifestResolver
             !== true
         ) {
             return [
-                'available' =>
-                    false,
+                'available' => false,
 
-                'reason' =>
-                    (string) (
-                        $resolved['reason']
-                        ?? 'dataset_pair_not_usable'
-                    ),
+                'reason' => (string) (
+                    $resolved['reason']
+                    ?? 'dataset_pair_not_usable'
+                ),
 
-                'base' =>
-                    null,
+                'base' => null,
 
-                'target' =>
-                    null,
+                'target' => null,
 
-                'compatibility' =>
-                    null,
+                'compatibility' => null,
 
-                'same_content' =>
-                    null,
+                'same_content' => null,
             ];
         }
 
@@ -228,20 +211,18 @@ final class DataTransformationBiCanonicalDatasetManifestResolver
         }
 
         $baseContext =
-            DataTransformationBiCanonicalDatasetContext
-                ::fromResolved(
-                    $companyId,
-                    $implementationRequestId,
-                    $baseDataset
-                );
+            DataTransformationBiCanonicalDatasetContext::fromResolved(
+                $companyId,
+                $implementationRequestId,
+                $baseDataset
+            );
 
         $targetContext =
-            DataTransformationBiCanonicalDatasetContext
-                ::fromResolved(
-                    $companyId,
-                    $implementationRequestId,
-                    $targetDataset
-                );
+            DataTransformationBiCanonicalDatasetContext::fromResolved(
+                $companyId,
+                $implementationRequestId,
+                $targetDataset
+            );
 
         $baseManifest =
             $this->manifestBuilder
@@ -279,44 +260,36 @@ final class DataTransformationBiCanonicalDatasetManifestResolver
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                (string) (
-                    $resolved['reason']
-                    ?? 'compatible_versioned_dataset_pair'
-                ),
+            'reason' => (string) (
+                $resolved['reason']
+                ?? 'compatible_versioned_dataset_pair'
+            ),
 
             'base' => [
-                'context' =>
-                    $baseContext,
+            'context' => $baseContext,
 
-                'manifest' =>
-                    $baseManifest,
+            'manifest' => $baseManifest,
             ],
 
             'target' => [
-                'context' =>
-                    $targetContext,
+            'context' => $targetContext,
 
-                'manifest' =>
-                    $targetManifest,
+            'manifest' => $targetManifest,
             ],
 
-            'compatibility' =>
-                $compatibility,
+            'compatibility' => $compatibility,
 
-            'same_content' =>
-                hash_equals(
-                    $baseFingerprint,
-                    $targetFingerprint
-                ),
+            'same_content' => hash_equals(
+                $baseFingerprint,
+                $targetFingerprint
+            ),
         ];
     }
 
     /**
-     * @param array<string,mixed> $resolved
+     * @param  array<string,mixed>  $resolved
      */
     private function availableDataset(
         array $resolved
@@ -342,22 +315,18 @@ final class DataTransformationBiCanonicalDatasetManifestResolver
         string $reason
     ): array {
         return [
-            'available' =>
-                false,
+            'available' => false,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'context' =>
-                null,
+            'context' => null,
 
-            'manifest' =>
-                null,
+            'manifest' => null,
         ];
     }
 
     /**
-     * @param array<string,mixed> $manifest
+     * @param  array<string,mixed>  $manifest
      */
     private function manifestFingerprint(
         array $manifest

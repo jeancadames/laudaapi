@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Diagnosis;
 
+use App\Models\DiagnosisAssessment;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
 use App\Services\Diagnosis\Lauda360ScoringService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +14,7 @@ class SubmitDiagnosisAssessmentRequest extends FormRequest
     {
         $assessment = $this->route('assessment');
 
-        return $assessment instanceof \App\Models\DiagnosisAssessment
+        return $assessment instanceof DiagnosisAssessment
             && ($this->user()?->can('submit', $assessment) ?? false);
     }
 
@@ -47,11 +48,11 @@ class SubmitDiagnosisAssessmentRequest extends FormRequest
                 )->allQuestionIds();
 
                 $answerIds = array_keys(
-                    $this->input('answers', [])
+                    (array) $this->input('answers', [])
                 );
 
                 $noteIds = array_keys(
-                    $this->input('notes', [])
+                    (array) $this->input('notes', [])
                 );
 
                 $missing = array_diff(

@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class DataTransformationBiSourceAssetMappingAuthorizationGateContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetMappingAuthorizationGateContractTest extends TestCase
 {
     private function source(): string
     {
@@ -66,8 +65,7 @@ PHP_SOURCE;
                 'public function replaceFieldMappings(',
                 'public function markReady(',
                 'public function validate(',
-            ]
-            as $method
+            ] as $method
         ) {
             $this->assertStringContainsString(
                 $method,
@@ -272,8 +270,7 @@ PHP_SOURCE;
                 'TransformationImplementationPhaseExecution',
                 "'ready_for_execution' => true",
                 "'execution_started' => true",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -294,8 +291,7 @@ PHP_SOURCE;
                 'canonical_registry_version',
                 'canonical_entity_key',
                 'canonical_field_key',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,

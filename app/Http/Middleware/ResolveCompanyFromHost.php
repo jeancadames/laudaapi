@@ -34,11 +34,11 @@ class ResolveCompanyFromHost
 
         // 2) Wildcard subdomain
         if (! $company) {
-            if (! Str::endsWith($host, '.' . $base)) {
+            if (! Str::endsWith($host, '.'.$base)) {
                 abort(404);
             }
 
-            $sub = Str::before($host, '.' . $base);
+            $sub = Str::before($host, '.'.$base);
 
             if ($sub === '' || in_array($sub, ['www', 'laudaapi'], true)) {
                 abort(404);

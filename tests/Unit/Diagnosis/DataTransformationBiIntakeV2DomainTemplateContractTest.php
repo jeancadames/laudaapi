@@ -9,13 +9,11 @@ function d15eDomainFieldNames(
     string $domain
 ): array {
     $definition =
-        DataTransformationBiStandardIntakeSchema
-            ::domains()[$domain];
+        DataTransformationBiStandardIntakeSchema::domains()[$domain];
 
     return array_values(
         array_map(
-            static fn (array $field): string =>
-                (string) $field['name'],
+            static fn (array $field): string => (string) $field['name'],
             $definition['fields']
         )
     );
@@ -25,15 +23,13 @@ test(
     'd15 e creates one canonical csv template per domain',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $validator =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             $path =
                 $templates
@@ -98,15 +94,13 @@ test(
     'd15 e creates one canonical single sheet xlsx per domain',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $validator =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             $path =
                 $templates
@@ -184,7 +178,7 @@ test(
     'd15 e filenames are domain and schema version specific',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         expect(
             $templates
@@ -210,14 +204,13 @@ test(
     'd15 e rejects unsupported template domains',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         expect(
-            fn () =>
-                $templates
-                    ->createDomainCsvTemporaryFile(
-                        'unknown_domain'
-                    )
+            fn () => $templates
+                ->createDomainCsvTemporaryFile(
+                    'unknown_domain'
+                )
         )->toThrow(
             InvalidArgumentException::class
         );

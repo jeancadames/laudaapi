@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class TransformationImplementationRequestDefinitionServiceContractTest
-    extends TestCase
+final class TransformationImplementationRequestDefinitionServiceContractTest extends TestCase
 {
     private function project(
         string $path
@@ -100,7 +99,7 @@ final class TransformationImplementationRequestDefinitionServiceContractTest
             'transitionByTenant(',
             'STATUS_AWAITING_TENANT_REVIEW =>',
             "'status' =>\n"
-            ."                                TransformationImplementationRequestContract",
+            .'                                TransformationImplementationRequestContract',
         ] as $forbidden) {
             $this->assertStringNotContainsString(
                 $forbidden,

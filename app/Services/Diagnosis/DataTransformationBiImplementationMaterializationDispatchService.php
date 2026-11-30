@@ -16,10 +16,8 @@ use Throwable;
 final class DataTransformationBiImplementationMaterializationDispatchService
 {
     public function __construct(
-        private readonly TransformationImplementationAuthorizationGate
-            $authorizationGate
-    ) {
-    }
+        private readonly TransformationImplementationAuthorizationGate $authorizationGate
+    ) {}
 
     /**
      * Reserve and enqueue one materialization run.
@@ -66,22 +64,20 @@ final class DataTransformationBiImplementationMaterializationDispatchService
         if (
             $reservation['reused']
             && (string) $run->status
-                === DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_PROCESSING
+                === DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING
         ) {
             return $reservation;
         }
 
         try {
-            MaterializeDataTransformationBiImplementationSession
-                ::dispatch(
-                    (int) $run->getKey(),
-                    (string) $run->run_uuid,
-                    (int) $request->getKey(),
-                    (int) $request->company_id,
-                    (int) $session->getKey(),
-                    (int) $actor->getKey()
-                )
+            MaterializeDataTransformationBiImplementationSession::dispatch(
+                (int) $run->getKey(),
+                (string) $run->run_uuid,
+                (int) $request->getKey(),
+                (int) $request->company_id,
+                (int) $session->getKey(),
+                (int) $actor->getKey()
+            )
                 ->onConnection(
                     'data_bi'
                 )
@@ -160,8 +156,7 @@ final class DataTransformationBiImplementationMaterializationDispatchService
                 }
 
                 $active =
-                    DataTransformationBiImplementationMaterializationRun
-                        ::query()
+                    DataTransformationBiImplementationMaterializationRun::query()
                         ->where(
                             'company_id',
                             (int) $request->company_id
@@ -177,11 +172,9 @@ final class DataTransformationBiImplementationMaterializationDispatchService
                         ->whereIn(
                             'status',
                             [
-                                DataTransformationBiImplementationMaterializationRun
-                                    ::STATUS_QUEUED,
+                                DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED,
 
-                                DataTransformationBiImplementationMaterializationRun
-                                    ::STATUS_PROCESSING,
+                                DataTransformationBiImplementationMaterializationRun::STATUS_PROCESSING,
                             ]
                         )
                         ->orderByDesc('id')
@@ -190,74 +183,54 @@ final class DataTransformationBiImplementationMaterializationDispatchService
 
                 if ($active !== null) {
                     return [
-                        'run' =>
-                            $active,
+                        'run' => $active,
 
-                        'reused' =>
-                            true,
+                        'reused' => true,
                     ];
                 }
 
                 $run =
-                    new DataTransformationBiImplementationMaterializationRun();
+                    new DataTransformationBiImplementationMaterializationRun;
 
                 $run->forceFill([
-                    'run_uuid' =>
-                        (string) Str::uuid(),
+                    'run_uuid' => (string) Str::uuid(),
 
-                    'company_id' =>
-                        (int) $request->company_id,
+                    'company_id' => (int) $request->company_id,
 
-                    'transformation_implementation_request_id' =>
-                        (int) $request->getKey(),
+                    'transformation_implementation_request_id' => (int) $request->getKey(),
 
-                    'data_transformation_bi_intake_session_id' =>
-                        (int) $lockedSession->getKey(),
+                    'data_transformation_bi_intake_session_id' => (int) $lockedSession->getKey(),
 
-                    'requested_by_user_id' =>
-                        (int) $actor->getKey(),
+                    'requested_by_user_id' => (int) $actor->getKey(),
 
-                    'status' =>
-                        DataTransformationBiImplementationMaterializationRun
-                            ::STATUS_QUEUED,
+                    'status' => DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED,
 
-                    'selected_mapping_count' =>
-                        0,
+                    'selected_mapping_count' => 0,
 
-                    'materialized_dataset_count' =>
-                        0,
+                    'materialized_dataset_count' => 0,
 
-                    'reused_dataset_count' =>
-                        0,
+                    'reused_dataset_count' => 0,
 
-                    'result_snapshot' =>
-                        null,
+                    'result_snapshot' => null,
 
-                    'failure_code' =>
-                        null,
+                    'failure_code' => null,
 
-                    'failure_message' =>
-                        null,
+                    'failure_message' => null,
 
-                    'queued_at' =>
-                        now(),
+                    'queued_at' => now(),
 
-                    'started_at' =>
-                        null,
+                    'started_at' => null,
 
-                    'finished_at' =>
-                        null,
+                    'finished_at' => null,
                 ]);
 
                 $run->save();
 
                 return [
-                    'run' =>
-                        $run->fresh()
+                    'run' => $run->fresh()
                         ?? $run,
 
-                    'reused' =>
-                        false,
+                    'reused' => false,
                 ];
             }
         );
@@ -282,8 +255,7 @@ final class DataTransformationBiImplementationMaterializationDispatchService
         string $runUuid,
         int $companyId
     ): void {
-        DataTransformationBiImplementationMaterializationRun
-            ::query()
+        DataTransformationBiImplementationMaterializationRun::query()
             ->whereKey(
                 $runId
             )
@@ -297,25 +269,18 @@ final class DataTransformationBiImplementationMaterializationDispatchService
             )
             ->where(
                 'status',
-                DataTransformationBiImplementationMaterializationRun
-                    ::STATUS_QUEUED
+                DataTransformationBiImplementationMaterializationRun::STATUS_QUEUED
             )
             ->update([
-                'status' =>
-                    DataTransformationBiImplementationMaterializationRun
-                        ::STATUS_FAILED,
+                'status' => DataTransformationBiImplementationMaterializationRun::STATUS_FAILED,
 
-                'failure_code' =>
-                    'implementation_materialization_dispatch_failed',
+                'failure_code' => 'implementation_materialization_dispatch_failed',
 
-                'failure_message' =>
-                    'No se pudo iniciar la materialización técnica de la sesión.',
+                'failure_message' => 'No se pudo iniciar la materialización técnica de la sesión.',
 
-                'finished_at' =>
-                    now(),
+                'finished_at' => now(),
 
-                'updated_at' =>
-                    now(),
+                'updated_at' => now(),
             ]);
     }
 }

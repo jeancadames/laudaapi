@@ -19,8 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
-final class AdminDataTransformationBiEvaluationController
-    extends Controller
+final class AdminDataTransformationBiEvaluationController extends Controller
 {
     /**
      * Strictly read-only Admin LAUDA evaluation workspace.
@@ -46,11 +45,10 @@ final class AdminDataTransformationBiEvaluationController
         return response()->json([
             'ok' => true,
 
-            'workspace' =>
-                $workspace->forSession(
-                    $implementationRequest,
-                    $session
-                ),
+            'workspace' => $workspace->forSession(
+                $implementationRequest,
+                $session
+            ),
         ]);
     }
 
@@ -314,7 +312,7 @@ final class AdminDataTransformationBiEvaluationController
         );
     }
 
-public function createImplementationChallenge(
+    public function createImplementationChallenge(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
         int $sessionId,
@@ -366,7 +364,7 @@ public function createImplementationChallenge(
         );
     }
 
-public function updateImplementationChallenge(
+    public function updateImplementationChallenge(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
         int $sessionId,
@@ -426,7 +424,7 @@ public function updateImplementationChallenge(
         );
     }
 
-public function reconfirmImplementationChallenge(
+    public function reconfirmImplementationChallenge(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
         int $sessionId,
@@ -480,7 +478,7 @@ public function reconfirmImplementationChallenge(
         );
     }
 
-public function deleteImplementationChallenge(
+    public function deleteImplementationChallenge(
         Request $request,
         TransformationImplementationRequest $implementationRequest,
         int $sessionId,
@@ -713,7 +711,7 @@ public function deleteImplementationChallenge(
             ->firstOrFail();
     }
 
-private function scopedImplementationChallenge(
+    private function scopedImplementationChallenge(
         DataTransformationBiEvaluation $evaluation,
         int $challengeId
     ): DataTransformationBiEvaluationImplementationChallenge {
@@ -797,51 +795,45 @@ private function scopedImplementationChallenge(
             $validator->validated();
 
         return [
-            'finding_type' =>
-                (string) $validated[
+            'finding_type' => (string) $validated[
                     'finding_type'
                 ],
 
-            'title' =>
-                (string) $validated[
+            'title' => (string) $validated[
                     'title'
                 ],
 
-            'details' =>
-                (string) $validated[
+            'details' => (string) $validated[
                     'details'
                 ],
 
-            'recommendation' =>
-                isset(
-                    $validated['recommendation']
-                )
+            'recommendation' => isset(
+                $validated['recommendation']
+            )
                     ? (string) $validated[
                         'recommendation'
                     ]
                     : null,
 
-            'priority' =>
-                isset(
-                    $validated['priority']
-                )
+            'priority' => isset(
+                $validated['priority']
+            )
                     ? (string) $validated[
                         'priority'
                     ]
                     : null,
 
-            'source_ids' =>
-                array_values(
-                    array_map(
-                        'intval',
-                        $validated['source_ids']
-                        ?? []
-                    )
-                ),
+            'source_ids' => array_values(
+                array_map(
+                    'intval',
+                    $validated['source_ids']
+                    ?? []
+                )
+            ),
         ];
     }
 
-        /**
+    /**
      * @return array{
      *     title:string,
      *     details:string,
@@ -903,65 +895,56 @@ private function scopedImplementationChallenge(
             $validator->validated();
 
         return [
-            'title' =>
-                (string)
+            'title' => (string)
                 $validated['title'],
 
-            'details' =>
-                (string)
+            'details' => (string)
                 $validated['details'],
 
-            'recommended_response' =>
-                isset(
-                    $validated[
-                        'recommended_response'
-                    ]
-                )
+            'recommended_response' => isset(
+                $validated[
+                    'recommended_response'
+                ]
+            )
                     ? (string)
                     $validated[
                         'recommended_response'
                     ]
                     : null,
 
-            'priority' =>
-                isset(
-                    $validated['priority']
-                )
+            'priority' => isset(
+                $validated['priority']
+            )
                     ? (string)
                     $validated['priority']
                     : null,
 
-            'finding_ids' =>
-                array_values(
-                    array_map(
-                        'intval',
-                        $validated['finding_ids']
-                        ?? []
-                    )
-                ),
+            'finding_ids' => array_values(
+                array_map(
+                    'intval',
+                    $validated['finding_ids']
+                    ?? []
+                )
+            ),
         ];
     }
 
-
-private function workspaceResponse(
+    private function workspaceResponse(
         TransformationImplementationRequest $implementationRequest,
         DataTransformationBiIntakeSession $session,
         DataTransformationBiEvaluationWorkspaceReadModel $workspace,
         string $message
     ): JsonResponse {
         return response()->json([
-            'ok' =>
-                true,
+            'ok' => true,
 
-            'message' =>
-                $message,
+            'message' => $message,
 
-            'workspace' =>
-                $workspace->forSession(
-                    $implementationRequest,
-                    $session->fresh()
-                    ?? $session
-                ),
+            'workspace' => $workspace->forSession(
+                $implementationRequest,
+                $session->fresh()
+                ?? $session
+            ),
         ]);
     }
 
@@ -971,14 +954,11 @@ private function workspaceResponse(
     ): JsonResponse {
         return response()->json(
             [
-                'ok' =>
-                    false,
+                'ok' => false,
 
-                'message' =>
-                    $message,
+                'message' => $message,
 
-                'errors' =>
-                    $exception->errors(),
+                'errors' => $exception->errors(),
             ],
             422
         );

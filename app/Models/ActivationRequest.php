@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -13,11 +13,16 @@ class ActivationRequest extends Model
     use HasFactory;
 
     // ✅ Estados (evitar typos)
-    public const STATUS_PENDING   = 'pending';
-    public const STATUS_ACCEPTED  = 'accepted';
-    public const STATUS_TRIALING  = 'trialing';
-    public const STATUS_EXPIRED   = 'expired';
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_ACCEPTED = 'accepted';
+
+    public const STATUS_TRIALING = 'trialing';
+
+    public const STATUS_EXPIRED = 'expired';
+
     public const STATUS_CONVERTED = 'converted';
+
     public const STATUS_DISCARDED = 'discarded';
 
     /**
@@ -101,7 +106,7 @@ class ActivationRequest extends Model
 
     public function getIsTrialActiveAttribute(): bool
     {
-        if (!$this->trial_starts_at || !$this->trial_ends_at) {
+        if (! $this->trial_starts_at || ! $this->trial_ends_at) {
             return false;
         }
 
@@ -110,7 +115,7 @@ class ActivationRequest extends Model
 
     public function getTrialDaysLeftAttribute(): int
     {
-        if (!$this->trial_ends_at) {
+        if (! $this->trial_ends_at) {
             return 0;
         }
 
@@ -207,7 +212,7 @@ class ActivationRequest extends Model
 
             $expiresAt = null;
 
-            if (!empty($meta['activation_email_expires_at'])) {
+            if (! empty($meta['activation_email_expires_at'])) {
                 try {
                     $expiresAt = Carbon::parse($meta['activation_email_expires_at']);
                 } catch (\Throwable $e) {

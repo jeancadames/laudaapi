@@ -2,8 +2,9 @@
 
 use App\Services\Diagnosis\TransformationImplementationDefinitionValidationEvidence;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 function standardIntakeTriStateEvidence(
     mixed $assistance,
@@ -12,41 +13,32 @@ function standardIntakeTriStateEvidence(
     return [
         'inputs' => [
             [
-                'source_name' =>
-                    'Sistema operativo de origen',
+                'source_name' => 'Sistema operativo de origen',
 
-                'source_role' =>
-                    $status === 'validated'
+                'source_role' => $status === 'validated'
                         ? 'primary'
                         : null,
 
-                'delivery_format' =>
-                    $status === 'validated'
+                'delivery_format' => $status === 'validated'
                         ? 'csv'
                         : null,
 
-                'extraction_assistance_required' =>
-                    $assistance,
+                'extraction_assistance_required' => $assistance,
 
                 'data_domains' => [
                     'clientes',
                     'ventas',
                 ],
 
-                'owner' =>
-                    'Administración / Sistemas',
+                'owner' => 'Administración / Sistemas',
 
-                'historical_coverage' =>
-                    '2022 a la fecha',
+                'historical_coverage' => '2022 a la fecha',
 
-                'granularity' =>
-                    'transacción',
+                'granularity' => 'transacción',
 
-                'status' =>
-                    $status,
+                'status' => $status,
 
-                'notes' =>
-                    'Evidencia de prueba.',
+                'notes' => 'Evidencia de prueba.',
             ],
         ],
 
@@ -129,13 +121,12 @@ it(
     'requires explicit extraction assistance decision before validation',
     function () {
         expect(
-            fn () =>
-                TransformationImplementationDefinitionValidationEvidence::normalize(
-                    standardIntakeTriStateEvidence(
-                        null,
-                        'validated'
-                    )
+            fn () => TransformationImplementationDefinitionValidationEvidence::normalize(
+                standardIntakeTriStateEvidence(
+                    null,
+                    'validated'
                 )
+            )
         )->toThrow(
             ValidationException::class
         );
@@ -173,13 +164,12 @@ it(
     'blocks validated standard intake while extraction assistance is required',
     function () {
         expect(
-            fn () =>
-                TransformationImplementationDefinitionValidationEvidence::normalize(
-                    standardIntakeTriStateEvidence(
-                        true,
-                        'validated'
-                    )
+            fn () => TransformationImplementationDefinitionValidationEvidence::normalize(
+                standardIntakeTriStateEvidence(
+                    true,
+                    'validated'
                 )
+            )
         )->toThrow(
             ValidationException::class
         );

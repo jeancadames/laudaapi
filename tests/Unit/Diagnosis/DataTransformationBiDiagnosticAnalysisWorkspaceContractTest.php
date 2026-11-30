@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosticAnalysisWorkspaceContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisWorkspaceContractTest extends TestCase
 {
     private string $workspace;
 

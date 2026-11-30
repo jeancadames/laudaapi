@@ -6,39 +6,33 @@ use App\Services\Diagnosis\DataTransformationBiStandardIntakeResourceGuard;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-final class DataTransformationBiXlsxResourceGuardCapacityContractTest
-    extends TestCase
+final class DataTransformationBiXlsxResourceGuardCapacityContractTest extends TestCase
 {
     public function test_xlsx_has_a_larger_bounded_expansion_envelope(): void
     {
         self::assertSame(
             128 * 1024 * 1024,
-            DataTransformationBiStandardIntakeResourceGuard
-                ::MAX_XLSX_ENTRY_UNCOMPRESSED_BYTES
+            DataTransformationBiStandardIntakeResourceGuard::MAX_XLSX_ENTRY_UNCOMPRESSED_BYTES
         );
 
         self::assertSame(
             256 * 1024 * 1024,
-            DataTransformationBiStandardIntakeResourceGuard
-                ::MAX_XLSX_TOTAL_UNCOMPRESSED_BYTES
+            DataTransformationBiStandardIntakeResourceGuard::MAX_XLSX_TOTAL_UNCOMPRESSED_BYTES
         );
 
         self::assertSame(
             16 * 1024 * 1024,
-            DataTransformationBiStandardIntakeResourceGuard
-                ::MAX_ENTRY_UNCOMPRESSED_BYTES
+            DataTransformationBiStandardIntakeResourceGuard::MAX_ENTRY_UNCOMPRESSED_BYTES
         );
 
         self::assertSame(
             32 * 1024 * 1024,
-            DataTransformationBiStandardIntakeResourceGuard
-                ::MAX_TOTAL_UNCOMPRESSED_BYTES
+            DataTransformationBiStandardIntakeResourceGuard::MAX_TOTAL_UNCOMPRESSED_BYTES
         );
 
         self::assertSame(
             200.0,
-            DataTransformationBiStandardIntakeResourceGuard
-                ::MAX_COMPRESSION_RATIO
+            DataTransformationBiStandardIntakeResourceGuard::MAX_COMPRESSION_RATIO
         );
     }
 
@@ -51,7 +45,7 @@ final class DataTransformationBiXlsxResourceGuardCapacityContractTest
 
         self::assertNotFalse($path);
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         self::assertTrue(
             $zip->open(
@@ -89,7 +83,7 @@ final class DataTransformationBiXlsxResourceGuardCapacityContractTest
 
         try {
             $guard =
-                new DataTransformationBiStandardIntakeResourceGuard();
+                new DataTransformationBiStandardIntakeResourceGuard;
 
             $xlsx =
                 $guard->validate(

@@ -13,7 +13,9 @@ use InvalidArgumentException;
 final class DataBiInformationRequirementReviewContract
 {
     private const MAX_REQUIREMENTS = 100;
+
     private const MAX_LABEL = 191;
+
     private const MAX_GUIDANCE = 800;
 
     /** @param array<string,mixed> $generated @param array<string,mixed> $submitted
@@ -29,18 +31,18 @@ final class DataBiInformationRequirementReviewContract
 
         $suggested = $generated['requirements'] ?? null;
         $submittedItems = $submitted['requirements'] ?? null;
-        if (!is_array($suggested) || !array_is_list($suggested) || $suggested === []
+        if (! is_array($suggested) || ! array_is_list($suggested) || $suggested === []
             || count($suggested) > self::MAX_REQUIREMENTS
-            || !is_array($submittedItems) || !array_is_list($submittedItems)
+            || ! is_array($submittedItems) || ! array_is_list($submittedItems)
             || count($submittedItems) !== count($suggested)) {
             throw new InvalidArgumentException('La revisión debe contener exactamente los requerimientos generados.');
         }
 
         $byKey = [];
         foreach ($suggested as $item) {
-            if (!is_array($item) || !is_string($item['key'] ?? null)
+            if (! is_array($item) || ! is_string($item['key'] ?? null)
                 || ($item['key'] ?? '') === '' || isset($byKey[$item['key']])
-                || !is_array($item['objective_keys'] ?? null)
+                || ! is_array($item['objective_keys'] ?? null)
                 || ($item['objective_keys'] ?? []) === []) {
                 throw new InvalidArgumentException('La propuesta original contiene claves o vínculos inválidos.');
             }
@@ -49,13 +51,13 @@ final class DataBiInformationRequirementReviewContract
 
         $reviewByKey = [];
         foreach ($submittedItems as $item) {
-            if (!is_array($item) || array_diff(array_keys($item), ['key', 'included', 'label', 'guidance'])
-                || !is_string($item['key'] ?? null)
-                || !array_key_exists($item['key'], $byKey)
+            if (! is_array($item) || array_diff(array_keys($item), ['key', 'included', 'label', 'guidance'])
+                || ! is_string($item['key'] ?? null)
+                || ! array_key_exists($item['key'], $byKey)
                 || isset($reviewByKey[$item['key']])
-                || !is_bool($item['included'] ?? null)
-                || !is_string($item['label'] ?? null)
-                || !is_string($item['guidance'] ?? null)) {
+                || ! is_bool($item['included'] ?? null)
+                || ! is_string($item['label'] ?? null)
+                || ! is_string($item['guidance'] ?? null)) {
                 throw new InvalidArgumentException('La revisión contiene una clave, tipo o atributo no autorizado.');
             }
             $reviewByKey[$item['key']] = $item;
@@ -68,7 +70,7 @@ final class DataBiInformationRequirementReviewContract
             if ($review === null) {
                 throw new InvalidArgumentException('Falta un requerimiento del borrador original.');
             }
-            if (!$review['included']) {
+            if (! $review['included']) {
                 continue;
             }
             $label = trim($review['label']);
@@ -95,7 +97,7 @@ final class DataBiInformationRequirementReviewContract
 
         $needs = $generated['selected_needs'] ?? [];
         $unmapped = $generated['unmapped_need_keys'] ?? [];
-        if (!is_array($needs) || !is_array($unmapped)) {
+        if (! is_array($needs) || ! is_array($unmapped)) {
             throw new InvalidArgumentException('No se pudieron validar los objetivos originales.');
         }
         $payload = [
@@ -110,6 +112,7 @@ final class DataBiInformationRequirementReviewContract
         ];
         $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $payload['content_sha256'] = hash('sha256', $json);
+
         return $payload;
     }
 }

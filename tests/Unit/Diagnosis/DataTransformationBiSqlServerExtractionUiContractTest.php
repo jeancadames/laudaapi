@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSqlServerExtractionUiContractTest
-    extends TestCase
+final class DataTransformationBiSqlServerExtractionUiContractTest extends TestCase
 {
     private string $view;
 

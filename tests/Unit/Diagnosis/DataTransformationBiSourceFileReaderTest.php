@@ -8,7 +8,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 function dtbiSourceReader(): DataTransformationBiSourceFileReader
 {
     return new DataTransformationBiSourceFileReader(
-        new DataTransformationBiStandardIntakeResourceGuard()
+        new DataTransformationBiStandardIntakeResourceGuard
     );
 }
 
@@ -345,7 +345,7 @@ it(
             );
 
         $spreadsheet =
-            new Spreadsheet();
+            new Spreadsheet;
 
         try {
             $first =
@@ -514,12 +514,11 @@ it(
             );
 
             expect(
-                fn () =>
-                    dtbiSourceReader()
-                        ->inspect(
-                            $path,
-                            'clientes.txt'
-                        )
+                fn () => dtbiSourceReader()
+                    ->inspect(
+                        $path,
+                        'clientes.txt'
+                    )
             )->toThrow(
                 RuntimeException::class,
                 'Formato fuente no soportado'

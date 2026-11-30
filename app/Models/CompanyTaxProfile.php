@@ -91,7 +91,7 @@ class CompanyTaxProfile extends Model
     // -------------------------
     public function company(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Company::class);
+        return $this->belongsTo(Company::class);
     }
 
     // -------------------------
@@ -104,7 +104,7 @@ class CompanyTaxProfile extends Model
 
     public function scopeActiveCompany($query)
     {
-        return $query->whereHas('company', fn($q) => $q->where('active', true));
+        return $query->whereHas('company', fn ($q) => $q->where('active', true));
     }
 
     // -------------------------
@@ -138,12 +138,14 @@ class CompanyTaxProfile extends Model
     public function usesEcf(): bool
     {
         $mode = $this->invoicing_mode ?? null;
+
         return $mode === 'ecf' || $mode === 'both';
     }
 
     public function usesNcf(): bool
     {
         $mode = $this->invoicing_mode ?? null;
+
         return $mode === 'ncf' || $mode === 'both';
     }
 
@@ -164,14 +166,16 @@ class CompanyTaxProfile extends Model
     public function secondaryEconomicActivities(): array
     {
         $list = $this->economic_activities_secondary ?? [];
-        if (!is_array($list)) return [];
+        if (! is_array($list)) {
+            return [];
+        }
 
         return collect($list)->map(function ($row) {
             return [
                 'code' => isset($row['code']) ? trim((string) $row['code']) : null,
                 'name' => isset($row['name']) ? trim((string) $row['name']) : null,
             ];
-        })->filter(fn($row) => !empty($row['code']) || !empty($row['name']))
+        })->filter(fn ($row) => ! empty($row['code']) || ! empty($row['name']))
             ->values()
             ->all();
     }

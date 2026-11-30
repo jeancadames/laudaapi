@@ -33,20 +33,20 @@ return new class extends Migration
 
             // Unicidad en la BD, no solo firstOrCreate o locks.
             $table->unique('origin_challenge_id', 'dtbi_h1_candidate_challenge_uq');
-            $table->index(['company_id','origin_request_id','selected_at'], 'dtbi_h1_candidate_company_req_idx');
-            $table->index(['origin_evaluation_id','selected_at'], 'dtbi_h1_candidate_eval_idx');
+            $table->index(['company_id', 'origin_request_id', 'selected_at'], 'dtbi_h1_candidate_company_req_idx');
+            $table->index(['origin_evaluation_id', 'selected_at'], 'dtbi_h1_candidate_eval_idx');
 
-            $table->foreign('company_id','dtbi_h1_candidate_company_fk')
+            $table->foreign('company_id', 'dtbi_h1_candidate_company_fk')
                 ->references('id')->on('companies')->cascadeOnDelete();
-            $table->foreign('request_ref_id','dtbi_h1_candidate_req_fk')
+            $table->foreign('request_ref_id', 'dtbi_h1_candidate_req_fk')
                 ->references('id')->on('transformation_implementation_requests')->nullOnDelete();
-            $table->foreign('session_ref_id','dtbi_h1_candidate_session_fk')
+            $table->foreign('session_ref_id', 'dtbi_h1_candidate_session_fk')
                 ->references('id')->on('data_transformation_bi_intake_sessions')->nullOnDelete();
-            $table->foreign('evaluation_ref_id','dtbi_h1_candidate_eval_fk')
+            $table->foreign('evaluation_ref_id', 'dtbi_h1_candidate_eval_fk')
                 ->references('id')->on('data_transformation_bi_evaluations')->nullOnDelete();
-            $table->foreign('challenge_ref_id','dtbi_h1_candidate_chal_fk')
+            $table->foreign('challenge_ref_id', 'dtbi_h1_candidate_chal_fk')
                 ->references('id')->on('data_transformation_bi_evaluation_implementation_challenges')->nullOnDelete();
-            $table->foreign('selected_by_user_id','dtbi_h1_candidate_actor_fk')
+            $table->foreign('selected_by_user_id', 'dtbi_h1_candidate_actor_fk')
                 ->references('id')->on('users')->nullOnDelete();
         });
     }

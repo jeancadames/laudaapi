@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourceWorkspaceUiContractTest
-    extends TestCase
+final class DataTransformationBiTenantSourceWorkspaceUiContractTest extends TestCase
 {
     private string $source;
 
@@ -44,8 +43,7 @@ final class DataTransformationBiTenantSourceWorkspaceUiContractTest
                 'inputs_validated',
                 'source_count',
                 'complete_source_count',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -63,8 +61,7 @@ final class DataTransformationBiTenantSourceWorkspaceUiContractTest
                 'Extracción',
                 'Archivo',
                 'Resultado',
-            ]
-            as $label
+            ] as $label
         ) {
             self::assertStringContainsString(
                 $label,
@@ -90,8 +87,7 @@ final class DataTransformationBiTenantSourceWorkspaceUiContractTest
                 'saveSourceStructure',
                 'previewSourceExtraction',
                 'uploadSourceData',
-            ]
-            as $action
+            ] as $action
         ) {
             self::assertStringContainsString(
                 $action,
@@ -116,8 +112,7 @@ final class DataTransformationBiTenantSourceWorkspaceUiContractTest
                 '/estructura',
                 '/archivo',
                 '/extraccion-sql-server/previsualizar',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -199,8 +194,7 @@ final class DataTransformationBiTenantSourceWorkspaceUiContractTest
                 'db_password',
                 'sqlsrv_connect',
                 'odbc_connect',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -229,10 +223,9 @@ final class DataTransformationBiTenantSourceWorkspaceUiContractTest
         foreach (
             [
                 'v-model="source_workspace.readiness',
-                "inputs_validated:",
-                "accesses_validated:",
-            ]
-            as $editable
+                'inputs_validated:',
+                'accesses_validated:',
+            ] as $editable
         ) {
             self::assertStringNotContainsString(
                 $editable,
@@ -251,8 +244,7 @@ final class DataTransformationBiTenantSourceWorkspaceUiContractTest
                 "'X-XSRF-TOKEN'",
                 "'X-Requested-With'",
                 "Accept: 'application/json'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

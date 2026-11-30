@@ -105,48 +105,37 @@ final class TransformationImplementationDefinitionService
                         ->map(
                             function ($phase): array {
                                 return [
-                                    'id' =>
-                                        $phase->id,
+                                    'id' => $phase->id,
 
-                                    'sequence' =>
-                                        $phase->sequence,
+                                    'sequence' => $phase->sequence,
 
-                                    'name' =>
-                                        $phase->name,
+                                    'name' => $phase->name,
 
-                                    'objective' =>
-                                        $phase->objective
+                                    'objective' => $phase->objective
                                         ?? null,
 
-                                    'horizon' =>
-                                        $phase->horizon
+                                    'horizon' => $phase->horizon
                                         ?? null,
 
-                                    'source_snapshot' =>
-                                        $phase->source_snapshot
+                                    'source_snapshot' => $phase->source_snapshot
                                         ?? [],
 
-                                    'capabilities' =>
-                                        $phase->capabilities
-                                            ->sortBy('sequence')
-                                            ->values()
-                                            ->map(
-                                                fn ($capability): array => [
-                                                    'sequence' =>
-                                                        $capability->sequence,
+                                    'capabilities' => $phase->capabilities
+                                        ->sortBy('sequence')
+                                        ->values()
+                                        ->map(
+                                            fn ($capability): array => [
+                                                'sequence' => $capability->sequence,
 
-                                                    'capability_key' =>
-                                                        $capability->capability_key,
+                                                'capability_key' => $capability->capability_key,
 
-                                                    'capability_label' =>
-                                                        $capability->capability_label,
+                                                'capability_label' => $capability->capability_label,
 
-                                                    'source_snapshot' =>
-                                                        $capability->source_snapshot
-                                                        ?? [],
-                                                ]
-                                            )
-                                            ->all(),
+                                                'source_snapshot' => $capability->source_snapshot
+                                                    ?? [],
+                                            ]
+                                        )
+                                        ->all(),
                                 ];
                             }
                         )
@@ -154,104 +143,74 @@ final class TransformationImplementationDefinitionService
 
                 $definition =
                     TransformationImplementationDefinition::create([
-                        'transformation_implementation_plan_id' =>
-                            $locked->id,
+                        'transformation_implementation_plan_id' => $locked->id,
 
-                        'diagnosis_assessment_id' =>
-                            $assessment->id,
+                        'diagnosis_assessment_id' => $assessment->id,
 
-                        'company_id' =>
-                            $companyId,
+                        'company_id' => $companyId,
 
-                        'version' =>
-                            $nextVersion,
+                        'version' => $nextVersion,
 
-                        'status' =>
-                            TransformationImplementationDefinition::STATUS_DRAFT,
+                        'status' => TransformationImplementationDefinition::STATUS_DRAFT,
 
                         'source_snapshot' => [
-                            'source_type' =>
-                                'presented_implementation_plan',
+                            'source_type' => 'presented_implementation_plan',
 
-                            'plan_id' =>
-                                $locked->id,
+                            'plan_id' => $locked->id,
 
-                            'plan_version' =>
-                                $locked->version,
+                            'plan_version' => $locked->version,
 
-                            'plan_presented_at' =>
-                                $locked
-                                    ->presented_at
-                                    ?->toISOString(),
+                            'plan_presented_at' => $locked
+                                ->presented_at
+                                ?->toISOString(),
 
-                            'diagnosis_assessment_id' =>
-                                $assessment->id,
+                            'diagnosis_assessment_id' => $assessment->id,
 
-                            'company_id' =>
-                                $companyId,
+                            'company_id' => $companyId,
 
-                            'phases' =>
-                                $phases,
+                            'phases' => $phases,
                         ],
 
-                        'implementation_scope' =>
-                            null,
+                        'implementation_scope' => null,
 
-                        'deliverables' =>
-                            null,
+                        'deliverables' => null,
 
-                        'dependencies' =>
-                            null,
+                        'dependencies' => null,
 
-                        'responsibility_model' =>
-                            null,
+                        'responsibility_model' => null,
 
-                        'readiness' =>
-                            null,
+                        'readiness' => null,
 
-                        'created_by_user_id' =>
-                            $actor->id,
+                        'created_by_user_id' => $actor->id,
 
-                        'updated_by_user_id' =>
-                            $actor->id,
+                        'updated_by_user_id' => $actor->id,
                     ]);
 
                 AuditService::log(
                     'transformation_implementation_definition_created',
                     $definition,
                     [
-                        'plan_id' =>
-                            $locked->id,
+                        'plan_id' => $locked->id,
 
-                        'plan_version' =>
-                            $locked->version,
+                        'plan_version' => $locked->version,
 
-                        'definition_version' =>
-                            $definition->version,
+                        'definition_version' => $definition->version,
 
-                        'assessment_id' =>
-                            $assessment->id,
+                        'assessment_id' => $assessment->id,
 
-                        'company_id' =>
-                            $companyId,
+                        'company_id' => $companyId,
 
-                        'commercial_context_attached' =>
-                            false,
+                        'commercial_context_attached' => false,
 
-                        'pricing_attached' =>
-                            false,
+                        'pricing_attached' => false,
 
-                        'billing_created' =>
-                            false,
+                        'billing_created' => false,
 
-                        'subscription_created' =>
-                            false,
+                        'subscription_created' => false,
 
-                        'execution_created' =>
-                            false,
+                        'execution_created' => false,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
                     ]
                 );
 

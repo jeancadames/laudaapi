@@ -21,11 +21,12 @@ class ComplianceGenerateInstances extends Command
     public function handle(): int
     {
         if (
-            !Schema::hasTable('tenant_obligations') ||
-            !Schema::hasTable('compliance_obligation_templates') ||
-            !Schema::hasTable('obligation_instances')
+            ! Schema::hasTable('tenant_obligations') ||
+            ! Schema::hasTable('compliance_obligation_templates') ||
+            ! Schema::hasTable('obligation_instances')
         ) {
             $this->error('Faltan tablas base (tenant_obligations, compliance_obligation_templates, obligation_instances).');
+
             return self::FAILURE;
         }
 
@@ -35,7 +36,7 @@ class ComplianceGenerateInstances extends Command
         $dueSoonDays = max(1, (int) $this->option('due_soon_days'));
 
         $companies = Company::query()
-            ->when($companyId > 0, fn($q) => $q->where('id', $companyId))
+            ->when($companyId > 0, fn ($q) => $q->where('id', $companyId))
             ->get(['id', 'timezone']);
 
         foreach ($companies as $company) {
@@ -62,6 +63,7 @@ class ComplianceGenerateInstances extends Command
 
             if ($tenantObligations->isEmpty()) {
                 $this->line("Company {$company->id}: no tenant_obligations enabled.");
+
                 continue;
             }
 
@@ -77,7 +79,7 @@ class ComplianceGenerateInstances extends Command
 
                     // ventanas onboarding
                     $startsOn = $row->starts_on ? Carbon::parse($row->starts_on, $tz)->startOfDay() : null;
-                    $endsOn   = $row->ends_on ? Carbon::parse($row->ends_on, $tz)->startOfDay() : null;
+                    $endsOn = $row->ends_on ? Carbon::parse($row->ends_on, $tz)->startOfDay() : null;
 
                     $dueRule = json_decode((string) $row->due_rule, true) ?: [];
                     $type = strtolower((string) ($dueRule['type'] ?? ''));
@@ -150,21 +152,23 @@ class ComplianceGenerateInstances extends Command
 
         // iteramos periodos desde lookback hasta monthsAhead
         $start = $today->copy()->startOfMonth()->subMonths($lookback);
-        $end   = $today->copy()->startOfMonth()->addMonths($monthsAhead);
+        $end = $today->copy()->startOfMonth()->addMonths($monthsAhead);
 
         $cursor = $start->copy();
         while ($cursor <= $end) {
             $periodStart = $cursor->copy()->startOfMonth();
-            $periodEnd   = $cursor->copy()->endOfMonth();
-            $periodKey   = $cursor->format('Y-m');
+            $periodEnd = $cursor->copy()->endOfMonth();
+            $periodKey = $cursor->format('Y-m');
 
             // onboarding boundaries
             if ($startsOn && $periodEnd->lt($startsOn)) {
                 $cursor->addMonth();
+
                 continue;
             }
             if ($endsOn && $periodStart->gt($endsOn)) {
                 $cursor->addMonth();
+
                 continue;
             }
 
@@ -222,11 +226,11 @@ class ComplianceGenerateInstances extends Command
         }
 
         $month = (int) ($dueRule['month'] ?? 3);
-        $day   = (int) ($dueRule['day'] ?? 31);
+        $day = (int) ($dueRule['day'] ?? 31);
         $shift = (string) ($dueRule['shift'] ?? 'next_business_day');
 
         $yearStart = $today->year - 1; // normalmente declaras año anterior
-        $yearEnd   = $today->year + $yearsAhead;
+        $yearEnd = $today->year + $yearsAhead;
 
         for ($y = $yearStart; $y <= $yearEnd; $y++) {
             $periodKey = (string) $y;
@@ -239,8 +243,12 @@ class ComplianceGenerateInstances extends Command
             $due = $this->shiftWeekend($due, $shift);
 
             // onboarding boundaries (simple)
-            if ($startsOn && $due->lt($startsOn)) continue;
-            if ($endsOn && $due->gt($endsOn)) continue;
+            if ($startsOn && $due->lt($startsOn)) {
+                continue;
+            }
+            if ($endsOn && $due->gt($endsOn)) {
+                continue;
+            }
 
             $status = $this->computeStatus($due, $today, $dueSoonDays);
 
@@ -264,15 +272,22 @@ class ComplianceGenerateInstances extends Command
 
     private function computeStatus(Carbon $due, Carbon $today, int $dueSoonDays): string
     {
-        if ($due->lt($today)) return 'overdue';
+        if ($due->lt($today)) {
+            return 'overdue';
+        }
         $diff = $today->diffInDays($due, false);
-        if ($diff >= 0 && $diff <= $dueSoonDays) return 'due_soon';
+        if ($diff >= 0 && $diff <= $dueSoonDays) {
+            return 'due_soon';
+        }
+
         return 'pending';
     }
 
     private function shiftWeekend(Carbon $due, string $shift): Carbon
     {
-        if ($shift === 'none') return $due;
+        if ($shift === 'none') {
+            return $due;
+        }
 
         // 6=sábado, 0=domingo
         while (in_array($due->dayOfWeek, [Carbon::SATURDAY, Carbon::SUNDAY], true)) {
@@ -280,12 +295,13 @@ class ComplianceGenerateInstances extends Command
                 ? $due->subDay()
                 : $due->addDay();
         }
+
         return $due;
     }
 
     private function applyDueOverrideIfAny(int $templateId, string $periodKey, Carbon $due, string $tz): Carbon
     {
-        if (!Schema::hasTable('compliance_due_overrides')) {
+        if (! Schema::hasTable('compliance_due_overrides')) {
             return $due;
         }
 
@@ -294,7 +310,9 @@ class ComplianceGenerateInstances extends Command
             ->where('period_key', $periodKey)
             ->value('due_date');
 
-        if (!$override) return $due;
+        if (! $override) {
+            return $due;
+        }
 
         return Carbon::parse($override, $tz)->startOfDay();
     }

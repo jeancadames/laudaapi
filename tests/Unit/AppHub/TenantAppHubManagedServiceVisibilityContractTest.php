@@ -23,7 +23,7 @@ class TenantAppHubManagedServiceVisibilityContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            "&& !app.entitled",
+            '&& !app.entitled',
             $hub
         );
 
@@ -45,7 +45,7 @@ class TenantAppHubManagedServiceVisibilityContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            "Gestionada por nuestro equipo",
+            'Gestionada por nuestro equipo',
             $hub
         );
     }
@@ -147,5 +147,4 @@ class TenantAppHubManagedServiceVisibilityContractTest extends TestCase
             );
         }
     }
-
 }

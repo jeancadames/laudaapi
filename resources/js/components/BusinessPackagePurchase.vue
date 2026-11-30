@@ -17,6 +17,7 @@ import { useBusinessPurchase } from '@/composables/useBusinessPurchase';
 import { cycleCopy, formatMoney, joinNames } from '@/lib/businessPackageCopy';
 import {
     changeDate,
+    contractTimeZone,
     orderedNames,
     periodFacts,
     replacementStart,
@@ -128,9 +129,11 @@ const changeNames = computed(() =>
         }),
     ),
 );
+/** Zona del contrato: misma fecha que en «Administrar mi paquete». */
+const timeZone = computed(() => contractTimeZone(purchase.value));
 const scheduledDay = computed(() => {
     const at = purchase.value?.scheduled_change?.effective_at;
-    return at ? changeDate(at, 'America/Santo_Domingo', false) : '';
+    return at ? changeDate(at, timeZone.value, false) : '';
 });
 /** Precio del período en curso y vigencia pagada (mismas etiquetas que «Administrar»). */
 const facts = computed(() =>
@@ -139,13 +142,13 @@ const facts = computed(() =>
               purchase.value.current_period,
               purchase.value.summary.selection.cycle,
               money,
-              'America/Santo_Domingo',
+              timeZone.value,
           )
         : [],
 );
 const startDay = computed(() => {
     const start = purchase.value ? replacementStart(purchase.value) : null;
-    return start ? changeDate(start, 'America/Santo_Domingo', false) : null;
+    return start ? changeDate(start, timeZone.value, false) : null;
 });
 </script>
 

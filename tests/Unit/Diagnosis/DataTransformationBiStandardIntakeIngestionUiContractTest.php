@@ -132,7 +132,7 @@ test(
                 'new FormData()'
             )
             ->toContain(
-                "formData.append("
+                'formData.append('
             )
             ->toContain(
                 'standardIntakeIngestionUrl'

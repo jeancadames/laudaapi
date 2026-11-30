@@ -85,14 +85,12 @@ final class DataTransformationBiCanonicalRegistry
             DataTransformationBiStandardIntakeSchema::identityKeys();
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::domains()
-            as $entityKey => $definition
+            DataTransformationBiStandardIntakeSchema::domains() as $entityKey => $definition
         ) {
             $fields = [];
 
             foreach (
-                $definition['fields'] ?? []
-                as $field
+                $definition['fields'] ?? [] as $field
             ) {
                 if (
                     ! is_array($field)
@@ -116,59 +114,50 @@ final class DataTransformationBiCanonicalRegistry
 
                 if (isset($fields[$fieldKey])) {
                     throw new LogicException(
-                        "Campo canónico duplicado: "
+                        'Campo canónico duplicado: '
                         ."{$entityKey}.{$fieldKey}."
                     );
                 }
 
                 $fields[$fieldKey] = [
-                    'key' =>
-                        $fieldKey,
+                    'key' => $fieldKey,
 
-                    'required' =>
-                        (bool) (
-                            $field['required']
-                            ?? false
-                        ),
+                    'required' => (bool) (
+                        $field['required']
+                        ?? false
+                    ),
 
-                    'type' =>
-                        (string) (
-                            $field['type']
-                            ?? 'text'
-                        ),
+                    'type' => (string) (
+                        $field['type']
+                        ?? 'text'
+                    ),
 
-                    'description' =>
-                        (string) (
-                            $field['description']
-                            ?? ''
-                        ),
+                    'description' => (string) (
+                        $field['description']
+                        ?? ''
+                    ),
                 ];
             }
 
             $entities[$entityKey] = [
-                'key' =>
-                    (string) $entityKey,
+                'key' => (string) $entityKey,
 
-                'label' =>
-                    (string) (
-                        $definition['label']
-                        ?? $entityKey
-                    ),
+                'label' => (string) (
+                    $definition['label']
+                    ?? $entityKey
+                ),
 
-                'description' =>
-                    (string) (
-                        $definition['description']
-                        ?? ''
-                    ),
+                'description' => (string) (
+                    $definition['description']
+                    ?? ''
+                ),
 
-                'identity_keys' =>
-                    array_values(
-                        $identityKeys[$entityKey]
-                        ?? []
-                    ),
+                'identity_keys' => array_values(
+                    $identityKeys[$entityKey]
+                    ?? []
+                ),
 
-                'fields' =>
-                    $fields,
+                'fields' => $fields,
 
                 /*
                  * Traceability only.
@@ -176,14 +165,12 @@ final class DataTransformationBiCanonicalRegistry
                  * It does not mean the new source-centric mapping is a
                  * Standard Intake/domain-delivery workflow.
                  */
-                'source' =>
-                    'standard_intake_schema_v1',
+                'source' => 'standard_intake_schema_v1',
             ];
         }
 
         foreach (
-            self::EXTENSION_ENTITIES
-            as $entityKey => $definition
+            self::EXTENSION_ENTITIES as $entityKey => $definition
         ) {
             if (isset($entities[$entityKey])) {
                 throw new LogicException(
@@ -289,7 +276,7 @@ final class DataTransformationBiCanonicalRegistry
             )
         ) {
             throw new InvalidArgumentException(
-                "Campo canónico no registrado: "
+                'Campo canónico no registrado: '
                 ."{$entityKey}.{$fieldKey}."
             );
         }
@@ -332,30 +319,23 @@ final class DataTransformationBiCanonicalRegistry
         $relationships = [];
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::relationships()
-            as $relationship
+            DataTransformationBiStandardIntakeSchema::relationships() as $relationship
         ) {
             $relationships[] = [
-                'from_entity_key' =>
-                    (string) $relationship['from_domain'],
+                'from_entity_key' => (string) $relationship['from_domain'],
 
-                'from_field_key' =>
-                    (string) $relationship['from_field'],
+                'from_field_key' => (string) $relationship['from_field'],
 
-                'to_entity_key' =>
-                    (string) $relationship['to_domain'],
+                'to_entity_key' => (string) $relationship['to_domain'],
 
-                'to_field_key' =>
-                    (string) $relationship['to_field'],
+                'to_field_key' => (string) $relationship['to_field'],
 
-                'source' =>
-                    'standard_intake_schema_v1',
+                'source' => 'standard_intake_schema_v1',
             ];
         }
 
         foreach (
-            self::EXTENSION_RELATIONSHIPS
-            as $relationship
+            self::EXTENSION_RELATIONSHIPS as $relationship
         ) {
             $relationships[] =
                 $relationship;

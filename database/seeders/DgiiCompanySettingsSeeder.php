@@ -17,7 +17,7 @@ class DgiiCompanySettingsSeeder extends Seeder
         // cert   -> certecf
         // prod   -> eCF
         $defaultEnv = 'precert';
-        $defaultCf  = 'testcf';
+        $defaultCf = 'testcf';
 
         $companyIds = DB::table('companies')->pluck('id')->all();
 
@@ -26,13 +26,13 @@ class DgiiCompanySettingsSeeder extends Seeder
                 DB::table('dgii_company_settings')->updateOrInsert(
                     ['company_id' => $companyId],
                     [
-                        'company_id'     => $companyId,
-                        'environment'    => $defaultEnv,
-                        'cf_prefix'      => $defaultCf,
-                        'use_directory'  => false,
-                        'meta'           => null,
-                        'created_at'     => $now,
-                        'updated_at'     => $now,
+                        'company_id' => $companyId,
+                        'environment' => $defaultEnv,
+                        'cf_prefix' => $defaultCf,
+                        'use_directory' => false,
+                        'meta' => null,
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ]
                 );
             }

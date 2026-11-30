@@ -14,15 +14,15 @@ class ObligationInstance extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'period_start'          => 'date',
-        'period_end'            => 'date',
-        'due_date'              => 'date',
-        'due_at'                => 'datetime',
-        'filed_at'              => 'datetime',
-        'paid_at'               => 'datetime',
-        'completed_at'          => 'datetime',
-        'external_refs'         => 'array',
-        'meta'                  => 'array',
+        'period_start' => 'date',
+        'period_end' => 'date',
+        'due_date' => 'date',
+        'due_at' => 'datetime',
+        'filed_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'completed_at' => 'datetime',
+        'external_refs' => 'array',
+        'meta' => 'array',
     ];
 
     public function tenantObligation()

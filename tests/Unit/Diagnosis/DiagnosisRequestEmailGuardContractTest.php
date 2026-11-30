@@ -14,7 +14,7 @@ class DiagnosisRequestEmailGuardContractTest extends TestCase
     {
         parent::setUp();
 
-        $this->guard = new DiagnosisRequestEmailGuard();
+        $this->guard = new DiagnosisRequestEmailGuard;
     }
 
     public function test_pending_workflow_is_blocked(): void

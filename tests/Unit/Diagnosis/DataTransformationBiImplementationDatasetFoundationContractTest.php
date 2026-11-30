@@ -6,16 +6,15 @@ use App\Models\DataTransformationBiImplementationDataset;
 use App\Models\DataTransformationBiImplementationRow;
 use PHPUnit\Framework\TestCase;
 
-class DataTransformationBiImplementationDatasetFoundationContractTest
-    extends TestCase
+class DataTransformationBiImplementationDatasetFoundationContractTest extends TestCase
 {
     public function test_modern_dataset_contract_is_separate_from_legacy_processing(): void
     {
         $dataset =
-            new DataTransformationBiImplementationDataset();
+            new DataTransformationBiImplementationDataset;
 
         $row =
-            new DataTransformationBiImplementationRow();
+            new DataTransformationBiImplementationRow;
 
         $this->assertSame(
             'data_transformation_bi_implementation_datasets',
@@ -29,20 +28,17 @@ class DataTransformationBiImplementationDatasetFoundationContractTest
 
         $this->assertSame(
             'building',
-            DataTransformationBiImplementationDataset
-                ::STATUS_BUILDING
+            DataTransformationBiImplementationDataset::STATUS_BUILDING
         );
 
         $this->assertSame(
             'ready',
-            DataTransformationBiImplementationDataset
-                ::STATUS_READY
+            DataTransformationBiImplementationDataset::STATUS_READY
         );
 
         $this->assertSame(
             'failed',
-            DataTransformationBiImplementationDataset
-                ::STATUS_FAILED
+            DataTransformationBiImplementationDataset::STATUS_FAILED
         );
 
         $root =

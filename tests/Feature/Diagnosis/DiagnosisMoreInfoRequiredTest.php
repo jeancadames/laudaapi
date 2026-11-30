@@ -5,8 +5,8 @@ use App\Models\ContactRequest;
 use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
 use App\Models\User;
-use Tests\Support\TransactsDiagnosisDatabase;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\TransactsDiagnosisDatabase;
 
 uses(TransactsDiagnosisDatabase::class);
 
@@ -50,8 +50,7 @@ function diagnosisMoreInfoRequiredQuestionIds(): array
     $ids = [];
 
     foreach (
-        config('lauda360_diagnosis.dimensions', [])
-        as $dimension
+        config('lauda360_diagnosis.dimensions', []) as $dimension
     ) {
         $ids = array_merge(
             $ids,
@@ -142,8 +141,7 @@ function diagnosisMoreInfoCompleteWorkflow(): array
                 config('lauda360_business_profile.sales_channels', [])
             ),
         ],
-        'business_activity_description' =>
-            'Empresa dedicada a servicios profesionales para clientes empresariales.',
+        'business_activity_description' => 'Empresa dedicada a servicios profesionales para clientes empresariales.',
         'business_profile_completed_at' => now(),
         'submitted_at' => now(),
     ]);
@@ -185,10 +183,8 @@ test('admin can request more information and mail is queued', function () {
         ->post(
             route('admin.diagnosis_requests.status', $contact),
             [
-                'status' =>
-                    DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
-                'review_notes' =>
-                    'Completa la información pendiente para continuar.',
+                'status' => DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
+                'review_notes' => 'Completa la información pendiente para continuar.',
             ]
         )
         ->assertRedirect();
@@ -240,8 +236,7 @@ test('repeating more info required does not queue duplicate mail', function () {
         ->post(
             route('admin.diagnosis_requests.status', $contact),
             [
-                'status' =>
-                    DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
+                'status' => DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
                 'review_notes' => 'Primera solicitud.',
             ]
         )
@@ -254,10 +249,8 @@ test('repeating more info required does not queue duplicate mail', function () {
         ->post(
             route('admin.diagnosis_requests.status', $contact),
             [
-                'status' =>
-                    DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
-                'review_notes' =>
-                    'Actualización de observaciones.',
+                'status' => DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
+                'review_notes' => 'Actualización de observaciones.',
             ]
         )
         ->assertRedirect();
@@ -280,10 +273,8 @@ test('complete assessment can receive manual review note without fake missing it
         ->post(
             route('admin.diagnosis_requests.status', $contact),
             [
-                'status' =>
-                    DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
-                'review_notes' =>
-                    'Necesitamos confirmar un dato con tu equipo.',
+                'status' => DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
+                'review_notes' => 'Necesitamos confirmar un dato con tu equipo.',
             ]
         )
         ->assertRedirect();
@@ -362,10 +353,8 @@ test('more info required does not supersede existing official assessment', funct
         ->post(
             route('admin.diagnosis_requests.status', $contact),
             [
-                'status' =>
-                    DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
-                'review_notes' =>
-                    'Completa el nuevo diagnóstico.',
+                'status' => DiagnosisAccessRequest::STATUS_MORE_INFO_REQUIRED,
+                'review_notes' => 'Completa el nuevo diagnóstico.',
             ]
         )
         ->assertRedirect();

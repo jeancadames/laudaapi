@@ -37,10 +37,8 @@ final class DataTransformationBiSourceValueProfiler
     private const MAX_XLSX_CELLS_PER_CHUNK = 32768;
 
     public function __construct(
-        private readonly DataTransformationBiStandardIntakeResourceGuard
-            $resourceGuard
-    ) {
-    }
+        private readonly DataTransformationBiStandardIntakeResourceGuard $resourceGuard
+    ) {}
 
     /**
      * Profile client-native business values without requiring:
@@ -52,9 +50,8 @@ final class DataTransformationBiSourceValueProfiler
      * Raw values and samples are deliberately absent from the returned
      * snapshot. Only aggregate technical statistics are persisted later.
      *
-     * @param array<string,mixed> $readerConfiguration
-     * @param array<string,mixed> $structureSnapshot
-     *
+     * @param  array<string,mixed>  $readerConfiguration
+     * @param  array<string,mixed>  $structureSnapshot
      * @return array<string,mixed>
      */
     public function profile(
@@ -115,10 +112,9 @@ final class DataTransformationBiSourceValueProfiler
                     array_values(
                         array_filter(
                             array_map(
-                                static fn (mixed $error): string =>
-                                    trim(
-                                        (string) $error
-                                    ),
+                                static fn (mixed $error): string => trim(
+                                    (string) $error
+                                ),
                                 $guard['errors']
                                 ?? []
                             )
@@ -174,50 +170,38 @@ final class DataTransformationBiSourceValueProfiler
         }
 
         return [
-            'version' =>
-                self::PROFILE_VERSION,
+            'version' => self::PROFILE_VERSION,
 
-            'kind' =>
-                'source_asset_value_profile',
+            'kind' => 'source_asset_value_profile',
 
-            'format' =>
-                $extension,
+            'format' => $extension,
 
             /*
              * Explicit privacy/data-minimization contract.
              */
-            'contains_raw_values' =>
-                false,
+            'contains_raw_values' => false,
 
-            'contains_sample_values' =>
-                false,
+            'contains_sample_values' => false,
 
-            'max_profile_rows_per_sheet' =>
-                self::MAX_PROFILE_ROWS_PER_SHEET,
+            'max_profile_rows_per_sheet' => self::MAX_PROFILE_ROWS_PER_SHEET,
 
-            'sheet_count' =>
-                count(
-                    $sheetProfiles
-                ),
+            'sheet_count' => count(
+                $sheetProfiles
+            ),
 
-            'source_row_count' =>
-                $sourceRowCount,
+            'source_row_count' => $sourceRowCount,
 
-            'profiled_row_count' =>
-                $profiledRowCount,
+            'profiled_row_count' => $profiledRowCount,
 
-            'full_scan' =>
-                $fullScan,
+            'full_scan' => $fullScan,
 
-            'sheets' =>
-                $sheetProfiles,
+            'sheets' => $sheetProfiles,
         ];
     }
 
     /**
-     * @param array<string,mixed> $readerConfiguration
-     * @param array<int,mixed> $sheets
-     *
+     * @param  array<string,mixed>  $readerConfiguration
+     * @param  array<int,mixed>  $sheets
      * @return array<string,mixed>
      */
     private function profileCsv(
@@ -376,9 +360,8 @@ final class DataTransformationBiSourceValueProfiler
     }
 
     /**
-     * @param array<string,mixed> $readerConfiguration
-     * @param array<int,mixed> $sheets
-     *
+     * @param  array<string,mixed>  $readerConfiguration
+     * @param  array<int,mixed>  $sheets
      * @return array<int,array<string,mixed>>
      */
     private function profileXlsx(
@@ -400,8 +383,7 @@ final class DataTransformationBiSourceValueProfiler
         foreach (
             array_values(
                 $sheets
-            )
-            as $sheetOffset => $sheet
+            ) as $sheetOffset => $sheet
         ) {
             $sheetMetadata =
                 $this->normalizeSheetMetadata(
@@ -516,14 +498,8 @@ final class DataTransformationBiSourceValueProfiler
                 ]);
 
                 $reader->setReadFilter(
-                    new class(
-                        $sheetName,
-                        $chunkStart,
-                        $chunkEnd,
-                        $dataStartRow,
-                        $stride,
-                        $columnCount
-                    ) implements IReadFilter {
+                    new class($sheetName, $chunkStart, $chunkEnd, $dataStartRow, $stride, $columnCount) implements IReadFilter
+                    {
                         public function __construct(
                             private readonly string $sheetName,
                             private readonly int $startRow,
@@ -531,8 +507,7 @@ final class DataTransformationBiSourceValueProfiler
                             private readonly int $dataStartRow,
                             private readonly int $stride,
                             private readonly int $maxColumnIndex
-                        ) {
-                        }
+                        ) {}
 
                         public function readCell(
                             string $columnAddress,
@@ -743,8 +718,6 @@ final class DataTransformationBiSourceValueProfiler
     }
 
     /**
-     * @param mixed $sheet
-     *
      * @return array<string,mixed>
      */
     private function normalizeSheetMetadata(
@@ -777,45 +750,38 @@ final class DataTransformationBiSourceValueProfiler
             );
 
         return [
-            'index' =>
-                (int) (
-                    $sheet['index']
-                    ?? $fallbackIndex
-                ),
+            'index' => (int) (
+                $sheet['index']
+                ?? $fallbackIndex
+            ),
 
-            'name' =>
-                $sheet['name']
+            'name' => $sheet['name']
                 ?? null,
 
-            'row_count' =>
-                max(
-                    0,
-                    (int) (
-                        $sheet['row_count']
-                        ?? 0
-                    )
-                ),
+            'row_count' => max(
+                0,
+                (int) (
+                    $sheet['row_count']
+                    ?? 0
+                )
+            ),
 
-            'total_row_count' =>
-                max(
-                    0,
-                    (int) (
-                        $sheet['total_row_count']
-                        ?? 0
-                    )
-                ),
+            'total_row_count' => max(
+                0,
+                (int) (
+                    $sheet['total_row_count']
+                    ?? 0
+                )
+            ),
 
-            'column_count' =>
-                $columnCount,
+            'column_count' => $columnCount,
 
-            'columns' =>
-                $columns,
+            'columns' => $columns,
         ];
     }
 
     /**
-     * @param array<string,mixed> $sheetMetadata
-     *
+     * @param  array<string,mixed>  $sheetMetadata
      * @return array<string,mixed>
      */
     private function newSheetProfile(
@@ -853,81 +819,65 @@ final class DataTransformationBiSourceValueProfiler
                     : [];
 
             $columns[] = [
-                'index' =>
-                    $index,
+                'index' => $index,
 
-                'key' =>
-                    (string) (
-                        $metadata['key']
-                        ?? "column_{$index}"
-                    ),
+                'key' => (string) (
+                    $metadata['key']
+                    ?? "column_{$index}"
+                ),
 
-                'header' =>
-                    (string) (
-                        $metadata['header']
-                        ?? ''
-                    ),
+                'header' => (string) (
+                    $metadata['header']
+                    ?? ''
+                ),
 
-                'profiled_value_count' =>
-                    0,
+                'profiled_value_count' => 0,
 
-                'non_empty_count' =>
-                    0,
+                'non_empty_count' => 0,
 
-                'empty_count' =>
-                    0,
+                'empty_count' => 0,
 
-                'min_length' =>
-                    null,
+                'min_length' => null,
 
-                'max_length' =>
-                    0,
+                'max_length' => 0,
 
                 'primitive_types' => [
-                    'boolean' => 0,
-                    'integer' => 0,
-                    'decimal' => 0,
-                    'text' => 0,
-                    'other' => 0,
+                'boolean' => 0,
+                'integer' => 0,
+                'decimal' => 0,
+                'text' => 0,
+                'other' => 0,
                 ],
             ];
         }
 
         return [
-            'index' =>
-                (int) (
-                    $sheetMetadata['index']
-                    ?? 0
-                ),
+            'index' => (int) (
+                $sheetMetadata['index']
+                ?? 0
+            ),
 
-            'name' =>
-                $sheetMetadata['name']
+            'name' => $sheetMetadata['name']
                 ?? null,
 
-            'source_row_count' =>
-                $sourceRowCount,
+            'source_row_count' => $sourceRowCount,
 
-            'profiled_row_count' =>
-                0,
+            'profiled_row_count' => 0,
 
-            'column_count' =>
-                $columnCount,
+            'column_count' => $columnCount,
 
-            'sampling_stride' =>
-                $stride,
+            'sampling_stride' => $stride,
 
-            'truncated' =>
-                $sourceRowCount
+            'truncated' => $sourceRowCount
                     > self::MAX_PROFILE_ROWS_PER_SHEET,
 
-            'columns' =>
-                $columns,
+            'columns' => $columns,
         ];
     }
 
     /**
-     * @param array<string,mixed> $profile
-     * @param array<int,mixed> $row
+     * @param  array<string,mixed>  $profile
+     * @param  array<int,mixed>  $row
      */
     private function profileRow(
         array &$profile,
@@ -1047,8 +997,7 @@ final class DataTransformationBiSourceValueProfiler
     }
 
     /**
-     * @param array<string,mixed> $profile
-     *
+     * @param  array<string,mixed>  $profile
      * @return array<string,mixed>
      */
     private function finalizeSheetProfile(
@@ -1061,8 +1010,7 @@ final class DataTransformationBiSourceValueProfiler
             );
 
         foreach (
-            $profile['columns']
-            as $offset => $column
+            $profile['columns'] as $offset => $column
         ) {
             $nonEmpty =
                 (int) (
@@ -1168,7 +1116,7 @@ final class DataTransformationBiSourceValueProfiler
     }
 
     /**
-     * @param array<int,mixed> $row
+     * @param  array<int,mixed>  $row
      */
     private function isEmptyCsvRow(
         array $row

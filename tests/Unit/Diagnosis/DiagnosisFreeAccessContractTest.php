@@ -17,8 +17,8 @@ final class DiagnosisFreeAccessContractTest extends TestCase
     {
         $controller = $this->source('app/Http/Controllers/AppHubDiagnosisController.php');
         $onboarding = $this->source('app/Http/Controllers/AppHubOnboardingController.php');
-        self::assertStringContainsString('$commercial->request($user)', $controller);
-        self::assertStringContainsString('$commercial->ensure($user->fresh())', $onboarding);
+        self::assertStringContainsString('$commercial->request($user,', $controller);
+        self::assertStringContainsString('$commercial->ensure($user->fresh(), $intake)', $onboarding);
         foreach ([$controller, $onboarding] as $source) {
             foreach (['Invoice::', 'InvoiceItem::', 'Payment::', 'Subscription::', 'SubscriptionItem::'] as $token) {
                 self::assertStringNotContainsString($token, $source);
@@ -40,7 +40,7 @@ final class DiagnosisFreeAccessContractTest extends TestCase
             self::assertStringContainsString($token, $access);
         }
         $initial = $this->source('app/Services/Diagnosis/InitialDiagnosisCommercialService.php');
-        self::assertStringContainsString("->wherePivotIn('role', ['owner', 'admin'])", $initial);
+        self::assertStringContainsString("->wherePivotIn('role', ['owner', 'admin'])", $this->source('app/Services/Companies/CentralCompanyProfileService.php'));
         self::assertStringContainsString('new_requests_blocked', $initial);
         $invitation = $this->source('app/Http/Controllers/Diagnosis/DiagnosisInvitationController.php');
         foreach (['hasValidSignature()', 'authorizeAccessOwner', 'must_change_password', 'session()->regenerate()'] as $token) {
@@ -54,7 +54,7 @@ final class DiagnosisFreeAccessContractTest extends TestCase
         foreach (['props.state.invoice', 'endpoints.invoices', 'ReceiptText', 'factura', 'Facturación', 'DOP 0.00', 'flujo comercial manual'] as $token) {
             self::assertStringNotContainsString($token, $page);
         }
-        foreach (['Informe Ampliado', 'Roadmap Detallado', 'aprobación por Admin LAUDA',
+        foreach (['requestDiagnosis', 'Diagnóstico',
             'Guiado, Asistido o Gestionado', 'no implica contratación ni autoriza ejecución'] as $token) {
             self::assertStringContainsString($token, $page);
         }
@@ -110,6 +110,6 @@ final class DiagnosisFreeAccessContractTest extends TestCase
         $initial = $this->source('app/Services/Diagnosis/InitialDiagnosisCommercialService.php');
         self::assertStringContainsString("SOURCE = 'lauda360_initial_diagnosis'", $initial);
         self::assertStringContainsString("'initial_diagnosis'", $initial);
-        self::assertStringContainsString("is_array(\$meta['initial_diagnosis'] ?? null)", $initial);
+        self::assertStringContainsString("is_array(\$workflow->meta['initial_diagnosis'] ?? null)", $initial);
     }
 }

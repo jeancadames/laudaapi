@@ -68,7 +68,7 @@ final class DiagnosisAdminLifecycleUiAndTenantRoutingContractTest extends TestCa
             2,
             substr_count(
                 $gateway,
-                "->whereHas("
+                '->whereHas('
             )
         );
     }
@@ -125,5 +125,4 @@ final class DiagnosisAdminLifecycleUiAndTenantRoutingContractTest extends TestCa
             );
         }
     }
-
 }

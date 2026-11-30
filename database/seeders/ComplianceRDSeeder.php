@@ -17,7 +17,7 @@ class ComplianceRDSeeder extends Seeder
             // Authorities (tax_authorities)
             // -----------------------------
             $dgiiId = $this->upsertAuthority('DO', 'DGII', 'Dirección General de Impuestos Internos', 'https://dgii.gov.do', 10, $now);
-            $tssId  = $this->upsertAuthority('DO', 'TSS',  'Tesorería de la Seguridad Social',        'https://tss.gob.do',  20, $now);
+            $tssId = $this->upsertAuthority('DO', 'TSS', 'Tesorería de la Seguridad Social', 'https://tss.gob.do', 20, $now);
 
             // -----------------------------
             // Templates (DGII)

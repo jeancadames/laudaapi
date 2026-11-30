@@ -6,8 +6,8 @@ use App\Models\Company;
 use App\Models\TransformationImplementationCapabilityGoLive;
 use App\Models\User;
 use App\Services\LaudaErp\ServiceAccessResolver;
-use App\Services\Subscribers\SubscriberResolver;
 use App\Services\Subscribers\CompanyContextResolver;
+use App\Services\Subscribers\SubscriberResolver;
 
 class TransformationImplementationClientSolutionAccessService
 {
@@ -15,8 +15,7 @@ class TransformationImplementationClientSolutionAccessService
         private readonly ServiceAccessResolver $accessResolver,
         private readonly SubscriberResolver $subscriberResolver,
         private readonly CompanyContextResolver $companyContextResolver,
-    ) {
-    }
+    ) {}
 
     public function resolve(
         ?User $user,
@@ -44,20 +43,13 @@ class TransformationImplementationClientSolutionAccessService
 
         if (! $service || ! $item || ! $subscription) {
             return [
-                'service_id' =>
-                    $activation->service_id,
-                'service_name' =>
-                    $service?->title,
-                'service_slug' =>
-                    $service?->slug,
-                'subscription_status' =>
-                    $subscription?->status,
-                'subscription_item_status' =>
-                    $item?->status,
-                'entitlement_allowed' =>
-                    false,
-                'access_url' =>
-                    null,
+                'service_id' => $activation->service_id,
+                'service_name' => $service?->title,
+                'service_slug' => $service?->slug,
+                'subscription_status' => $subscription?->status,
+                'subscription_item_status' => $item?->status,
+                'entitlement_allowed' => false,
+                'access_url' => null,
             ];
         }
 
@@ -73,20 +65,13 @@ class TransformationImplementationClientSolutionAccessService
             );
 
         return [
-            'service_id' =>
-                $service->id,
-            'service_name' =>
-                $service->title,
-            'service_slug' =>
-                $service->slug,
-            'subscription_status' =>
-                $subscription->status,
-            'subscription_item_status' =>
-                $item->status,
-            'entitlement_allowed' =>
-                $allowed,
-            'access_url' =>
-                $allowed && trim((string) $service->slug) !== ''
+            'service_id' => $service->id,
+            'service_name' => $service->title,
+            'service_slug' => $service->slug,
+            'subscription_status' => $subscription->status,
+            'subscription_item_status' => $item->status,
+            'entitlement_allowed' => $allowed,
+            'access_url' => $allowed && trim((string) $service->slug) !== ''
                     ? route(
                         'erp.services.open',
                         ['service' => $service->slug],

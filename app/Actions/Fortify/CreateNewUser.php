@@ -18,7 +18,7 @@ class CreateNewUser implements CreatesNewUsers
      * Crea solo la identidad central. Subscriber y Company se crean
      * únicamente después de verificar email y completar /onboarding.
      *
-     * @param array<string, string> $input
+     * @param  array<string, string>  $input
      */
     public function create(array $input): User
     {
@@ -27,8 +27,7 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
             'terms' => ['accepted'],
         ], [
-            'terms.accepted' =>
-                'Debes aceptar los términos y la política de privacidad para crear tu cuenta.',
+            'terms.accepted' => 'Debes aceptar los términos y la política de privacidad para crear tu cuenta.',
         ])->validate();
 
         return User::create([

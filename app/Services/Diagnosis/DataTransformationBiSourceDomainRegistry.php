@@ -47,23 +47,17 @@ final class DataTransformationBiSourceDomainRegistry
     public static function labels(): array
     {
         return [
-            self::CUSTOMERS =>
-                'Clientes',
+            self::CUSTOMERS => 'Clientes',
 
-            self::SALES =>
-                'Ventas',
+            self::SALES => 'Ventas',
 
-            self::ACCOUNTS_RECEIVABLE =>
-                'Cuentas por cobrar',
+            self::ACCOUNTS_RECEIVABLE => 'Cuentas por cobrar',
 
-            self::PRODUCTS =>
-                'Productos',
+            self::PRODUCTS => 'Productos',
 
-            self::SUPPLIERS =>
-                'Suplidores',
+            self::SUPPLIERS => 'Suplidores',
 
-            self::ACCOUNTS_PAYABLE =>
-                'Cuentas por pagar',
+            self::ACCOUNTS_PAYABLE => 'Cuentas por pagar',
         ];
     }
 
@@ -89,8 +83,7 @@ final class DataTransformationBiSourceDomainRegistry
         if (
             ! in_array(
                 $domain,
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             )
         ) {

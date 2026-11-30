@@ -19,7 +19,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
      * but this service never derives title, details, response or priority
      * automatically.
      *
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      */
     public function create(
         DataTransformationBiEvaluation $evaluation,
@@ -46,8 +46,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
                 $nextSortOrder =
                     (
                         (int)
-                        DataTransformationBiEvaluationImplementationChallenge
-                            ::query()
+                        DataTransformationBiEvaluationImplementationChallenge::query()
                             ->where(
                                 'data_transformation_bi_evaluation_id',
                                 $lockedEvaluation->getKey()
@@ -56,40 +55,29 @@ final class DataTransformationBiEvaluationImplementationChallengeService
                     ) + 1;
 
                 $challenge =
-                    DataTransformationBiEvaluationImplementationChallenge
-                        ::query()
+                    DataTransformationBiEvaluationImplementationChallenge::query()
                         ->create([
-                            'data_transformation_bi_evaluation_id' =>
-                                $lockedEvaluation->getKey(),
+                            'data_transformation_bi_evaluation_id' => $lockedEvaluation->getKey(),
 
-                            'company_id' =>
-                                $lockedEvaluation->company_id,
+                            'company_id' => $lockedEvaluation->company_id,
 
-                            'title' =>
-                                $normalized['title'],
+                            'title' => $normalized['title'],
 
-                            'details' =>
-                                $normalized['details'],
+                            'details' => $normalized['details'],
 
-                            'recommended_response' =>
-                                $normalized['recommended_response'],
+                            'recommended_response' => $normalized['recommended_response'],
 
-                            'priority' =>
-                                $normalized['priority'],
+                            'priority' => $normalized['priority'],
 
-                            'evidence_version' =>
-                                (int)
+                            'evidence_version' => (int)
                                 $lockedEvaluation
                                     ->evidence_version,
 
-                            'sort_order' =>
-                                $nextSortOrder,
+                            'sort_order' => $nextSortOrder,
 
-                            'created_by_user_id' =>
-                                $actor->getKey(),
+                            'created_by_user_id' => $actor->getKey(),
 
-                            'updated_by_user_id' =>
-                                $actor->getKey(),
+                            'updated_by_user_id' => $actor->getKey(),
                         ]);
 
                 $challenge
@@ -115,7 +103,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
     /**
      * Update an explicitly human-authored implementation challenge.
      *
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      */
     public function update(
         DataTransformationBiEvaluation $evaluation,
@@ -149,32 +137,26 @@ final class DataTransformationBiEvaluationImplementationChallengeService
 
                 $lockedChallenge
                     ->forceFill([
-                        'title' =>
-                            $normalized['title'],
+                        'title' => $normalized['title'],
 
-                        'details' =>
-                            $normalized['details'],
+                        'details' => $normalized['details'],
 
-                        'recommended_response' =>
-                            $normalized[
+                        'recommended_response' => $normalized[
                                 'recommended_response'
                             ],
 
-                        'priority' =>
-                            $normalized['priority'],
+                        'priority' => $normalized['priority'],
 
                         /*
                          * An explicit human update reconfirms this
                          * challenge against the evaluation evidence
                          * currently being reviewed.
                          */
-                        'evidence_version' =>
-                            (int)
+                        'evidence_version' => (int)
                             $lockedEvaluation
                                 ->evidence_version,
 
-                        'updated_by_user_id' =>
-                            $actor->getKey(),
+                        'updated_by_user_id' => $actor->getKey(),
                     ])
                     ->save();
 
@@ -235,8 +217,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
                             'data_transformation_bi_evaluation_findings.id'
                         )
                         ->map(
-                            static fn ($id): int =>
-                                (int) $id
+                            static fn ($id): int => (int) $id
                         )
                         ->values()
                         ->all();
@@ -248,13 +229,11 @@ final class DataTransformationBiEvaluationImplementationChallengeService
 
                 $lockedChallenge
                     ->forceFill([
-                        'evidence_version' =>
-                            (int)
+                        'evidence_version' => (int)
                             $lockedEvaluation
                                 ->evidence_version,
 
-                        'updated_by_user_id' =>
-                            $actor->getKey(),
+                        'updated_by_user_id' => $actor->getKey(),
                     ])
                     ->save();
 
@@ -301,8 +280,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
                             'data_transformation_bi_evaluation_findings.id'
                         )
                         ->map(
-                            static fn ($id): int =>
-                                (int) $id
+                            static fn ($id): int => (int) $id
                         )
                         ->values()
                         ->all();
@@ -324,8 +302,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
         DataTransformationBiEvaluation $evaluation
     ): DataTransformationBiEvaluation {
         $locked =
-            DataTransformationBiEvaluation
-                ::query()
+            DataTransformationBiEvaluation::query()
                 ->whereKey(
                     $evaluation->getKey()
                 )
@@ -347,8 +324,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
         DataTransformationBiEvaluation $evaluation,
         DataTransformationBiEvaluationImplementationChallenge $challenge
     ): DataTransformationBiEvaluationImplementationChallenge {
-        return DataTransformationBiEvaluationImplementationChallenge
-            ::query()
+        return DataTransformationBiEvaluationImplementationChallenge::query()
             ->whereKey(
                 $challenge->getKey()
             )
@@ -365,8 +341,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
     }
 
     /**
-     * @param array<string,mixed> $input
-     *
+     * @param  array<string,mixed>  $input
      * @return array{
      *     title:string,
      *     details:string,
@@ -430,8 +405,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
             $priority !== null
             && ! in_array(
                 $priority,
-                DataTransformationBiEvaluationImplementationChallenge
-                    ::PRIORITIES,
+                DataTransformationBiEvaluationImplementationChallenge::PRIORITIES,
                 true
             )
         ) {
@@ -454,20 +428,15 @@ final class DataTransformationBiEvaluationImplementationChallengeService
         );
 
         return [
-            'title' =>
-                $title,
+            'title' => $title,
 
-            'details' =>
-                $details,
+            'details' => $details,
 
-            'recommended_response' =>
-                $recommendedResponse,
+            'recommended_response' => $recommendedResponse,
 
-            'priority' =>
-                $priority,
+            'priority' => $priority,
 
-            'finding_ids' =>
-                $findingIds,
+            'finding_ids' => $findingIds,
         ];
     }
 
@@ -527,7 +496,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
      *
      * This service never reconfirms or mutates findings automatically.
      *
-     * @param list<int> $findingIds
+     * @param  list<int>  $findingIds
      */
     private function assertCurrentFindings(
         DataTransformationBiEvaluation $evaluation,
@@ -538,8 +507,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
         }
 
         $matchedIds =
-            DataTransformationBiEvaluationFinding
-                ::query()
+            DataTransformationBiEvaluationFinding::query()
                 ->whereIn(
                     'id',
                     $findingIds
@@ -559,8 +527,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
                 )
                 ->pluck('id')
                 ->map(
-                    static fn ($id): int =>
-                        (int) $id
+                    static fn ($id): int => (int) $id
                 )
                 ->sort()
                 ->values()
@@ -601,7 +568,7 @@ final class DataTransformationBiEvaluationImplementationChallengeService
     }
 
     /**
-     * @param list<int> $findingIds
+     * @param  list<int>  $findingIds
      */
     private function audit(
         string $event,
@@ -613,29 +580,23 @@ final class DataTransformationBiEvaluationImplementationChallengeService
             $event,
             $challenge,
             [
-                'data_transformation_bi_evaluation_id' =>
-                    (int)
+                'data_transformation_bi_evaluation_id' => (int)
                     $challenge
                         ->data_transformation_bi_evaluation_id,
 
-                'company_id' =>
-                    (int)
+                'company_id' => (int)
                     $challenge->company_id,
 
-                'priority' =>
-                    $challenge->priority,
+                'priority' => $challenge->priority,
 
-                'evidence_version' =>
-                    (int)
+                'evidence_version' => (int)
                     $challenge->evidence_version,
 
-                'finding_ids' =>
-                    array_values(
-                        $findingIds
-                    ),
+                'finding_ids' => array_values(
+                    $findingIds
+                ),
 
-                'actor_user_id' =>
-                    (int)
+                'actor_user_id' => (int)
                     $actor->getKey(),
             ]
         );

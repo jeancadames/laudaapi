@@ -4,10 +4,10 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDiagnosisWorkspaceAlignmentContractTest
-    extends TestCase
+final class DataTransformationBiDiagnosisWorkspaceAlignmentContractTest extends TestCase
 {
     private string $admin;
+
     private string $tenant;
 
     protected function setUp(): void

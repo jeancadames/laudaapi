@@ -5,17 +5,15 @@ namespace App\Services\Diagnosis;
 use App\Models\DiagnosisAssessment;
 use App\Models\DiagnosisExpandedReport;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use App\Services\AuditService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class DiagnosisExpandedReportService
 {
     public function __construct(
-        private readonly DiagnosisExpandedReportGenerator
-            $generator
-    ) {
-    }
+        private readonly DiagnosisExpandedReportGenerator $generator
+    ) {}
 
     /**
      * Crea una nueva versión draft solo cuando el resultado gratuito
@@ -72,30 +70,18 @@ class DiagnosisExpandedReportService
                     $this->generator->generate($locked);
 
                 return DiagnosisExpandedReport::create([
-                    'diagnosis_assessment_id' =>
-                        $locked->id,
-                    'version' =>
-                        $latestVersion + 1,
-                    'status' =>
-                        DiagnosisExpandedReport::STATUS_DRAFT,
-                    'generated_by_user_id' =>
-                        $actor->id,
-                    'currency' =>
-                        'DOP',
-                    'subtotal' =>
-                        0,
-                    'tax_rate' =>
-                        0,
-                    'tax_amount' =>
-                        0,
-                    'total' =>
-                        0,
-                    'methodology_version' =>
-                        $locked->methodology_version,
-                    'source_snapshot' =>
-                        $generated['source_snapshot'],
-                    'sections' =>
-                        $generated['sections'],
+                    'diagnosis_assessment_id' => $locked->id,
+                    'version' => $latestVersion + 1,
+                    'status' => DiagnosisExpandedReport::STATUS_DRAFT,
+                    'generated_by_user_id' => $actor->id,
+                    'currency' => 'DOP',
+                    'subtotal' => 0,
+                    'tax_rate' => 0,
+                    'tax_amount' => 0,
+                    'total' => 0,
+                    'methodology_version' => $locked->methodology_version,
+                    'source_snapshot' => $generated['source_snapshot'],
+                    'sections' => $generated['sections'],
                 ]);
             }
         );
@@ -137,12 +123,9 @@ class DiagnosisExpandedReportService
 
         $report->forceFill([
             'generated_by_user_id' => $actor->id,
-            'methodology_version' =>
-                $assessment->methodology_version,
-            'source_snapshot' =>
-                $generated['source_snapshot'],
-            'sections' =>
-                $generated['sections'],
+            'methodology_version' => $assessment->methodology_version,
+            'source_snapshot' => $generated['source_snapshot'],
+            'sections' => $generated['sections'],
         ])->save();
 
         return $report->fresh();
@@ -241,8 +224,7 @@ class DiagnosisExpandedReportService
             'diagnosis_expanded_report_review_notes_saved',
             $report,
             [
-                'assessment_id' =>
-                    $report->diagnosis_assessment_id,
+                'assessment_id' => $report->diagnosis_assessment_id,
                 'version' => $report->version,
                 'actor_user_id' => $actor->id,
             ]
@@ -270,8 +252,7 @@ class DiagnosisExpandedReportService
         }
 
         $report->forceFill([
-            'status' =>
-                DiagnosisExpandedReport::STATUS_UNDER_REVIEW,
+            'status' => DiagnosisExpandedReport::STATUS_UNDER_REVIEW,
             'reviewed_by_user_id' => $actor->id,
         ])->save();
 
@@ -279,8 +260,7 @@ class DiagnosisExpandedReportService
             'diagnosis_expanded_report_under_review',
             $report,
             [
-                'assessment_id' =>
-                    $report->diagnosis_assessment_id,
+                'assessment_id' => $report->diagnosis_assessment_id,
                 'version' => $report->version,
                 'actor_user_id' => $actor->id,
             ]
@@ -348,8 +328,7 @@ class DiagnosisExpandedReportService
         }
 
         $report->forceFill([
-            'status' =>
-                DiagnosisExpandedReport::STATUS_PUBLISHED,
+            'status' => DiagnosisExpandedReport::STATUS_PUBLISHED,
             'reviewed_by_user_id' => $actor->id,
             'reviewed_at' => now(),
             'published_at' => now(),
@@ -359,8 +338,7 @@ class DiagnosisExpandedReportService
             'diagnosis_expanded_report_published',
             $report,
             [
-                'assessment_id' =>
-                    $report->diagnosis_assessment_id,
+                'assessment_id' => $report->diagnosis_assessment_id,
                 'version' => $report->version,
                 'actor_user_id' => $actor->id,
             ]
@@ -371,5 +349,4 @@ class DiagnosisExpandedReportService
             'reviewedBy',
         ]);
     }
-
 }

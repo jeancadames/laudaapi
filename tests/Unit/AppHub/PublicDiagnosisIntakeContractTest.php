@@ -29,8 +29,9 @@ final class PublicDiagnosisIntakeContractTest extends TestCase
             "topic: 'Solicitud de acceso al Diagnóstico LAUDA 360'",
             $source
         );
+        // La confirmación queda dentro del formulario, no en un aviso flotante.
         $this->assertStringContainsString(
-            'fixed top-5 right-5',
+            'data-diagnosis-confirmation',
             $source
         );
     }
@@ -120,8 +121,8 @@ final class PublicDiagnosisIntakeContractTest extends TestCase
             'nativeDiagnosisWorkflow',
             'diagnosisProfilePrefill',
             "'1 a 10 personas' => '1-10'",
-            '$commercial->ensure($user->fresh())',
-            'pendiente de aprobación por Admin LAUDA',
+            '$commercial->ensure($user->fresh(), $intake)',
+            'Puedes comenzar tu diagnóstico gratuito',
         ] as $needle) {
             $this->assertStringContainsString($needle, $source);
         }

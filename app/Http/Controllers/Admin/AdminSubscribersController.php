@@ -102,7 +102,7 @@ class AdminSubscribersController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:subscribers,slug,' . $subscriber->id],
+            'slug' => ['required', 'string', 'max:255', 'unique:subscribers,slug,'.$subscriber->id],
             'country_code' => ['required', 'string', 'size:2'],
             'currency' => ['required', 'string', 'size:3'],
             'timezone' => ['required', 'string', 'max:64'],

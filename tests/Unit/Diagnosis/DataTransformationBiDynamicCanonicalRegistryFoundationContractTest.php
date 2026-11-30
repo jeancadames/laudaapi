@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicCanonicalRegistryFoundationContractTest
-    extends TestCase
+final class DataTransformationBiDynamicCanonicalRegistryFoundationContractTest extends TestCase
 {
     private function root(): string
     {
@@ -35,8 +34,7 @@ final class DataTransformationBiDynamicCanonicalRegistryFoundationContractTest
                 "'version'",
                 "'entity_key'",
                 "'field_key'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -75,8 +73,7 @@ final class DataTransformationBiDynamicCanonicalRegistryFoundationContractTest
                 'domain_count',
                 'STANDARD_INTAKE_BASE_VERSION',
                 'EXTENSION_ENTITIES',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -183,8 +180,7 @@ final class DataTransformationBiDynamicCanonicalRegistryFoundationContractTest
                 'to_entity_key',
                 'to_field_key',
                 'relationship_type',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -213,8 +209,7 @@ final class DataTransformationBiDynamicCanonicalRegistryFoundationContractTest
                 'STATUS_RETIRED',
                 'clonePublishedIntoDraft',
                 'public function publish(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

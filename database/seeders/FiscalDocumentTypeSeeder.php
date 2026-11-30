@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class FiscalDocumentTypeSeeder extends Seeder
 {
@@ -45,12 +45,12 @@ class FiscalDocumentTypeSeeder extends Seeder
 
         foreach ($ncf as $t) {
             $rows[] = [
-                'country_code'   => 'DO',
+                'country_code' => 'DO',
                 'document_class' => 'NCF',
-                'code'           => $t['code'],
-                'name'           => $t['label'],
-                'active'         => true,
-                'meta'           => json_encode([
+                'code' => $t['code'],
+                'name' => $t['label'],
+                'active' => true,
+                'meta' => json_encode([
                     'dgii' => true,
                     'digits' => 8,
 
@@ -63,19 +63,19 @@ class FiscalDocumentTypeSeeder extends Seeder
                     'kind' => 'ncf',
                     'label' => $t['label'],
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'created_at'     => $now,
-                'updated_at'     => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
         }
 
         foreach ($ecf as $t) {
             $rows[] = [
-                'country_code'   => 'DO',
+                'country_code' => 'DO',
                 'document_class' => 'ECF',
-                'code'           => $t['code'],
-                'name'           => $t['label'],
-                'active'         => true,
-                'meta'           => json_encode([
+                'code' => $t['code'],
+                'name' => $t['label'],
+                'active' => true,
+                'meta' => json_encode([
                     'dgii' => true,
                     'digits' => 10,
 
@@ -88,8 +88,8 @@ class FiscalDocumentTypeSeeder extends Seeder
                     'kind' => 'ecf',
                     'label' => $t['label'],
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'created_at'     => $now,
-                'updated_at'     => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
         }
 

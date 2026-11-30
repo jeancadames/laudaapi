@@ -110,8 +110,7 @@ it(
     'schema v1 exposes machine readable identity and relationship rules',
     function () {
         expect(
-            DataTransformationBiStandardIntakeSchema
-                ::identityKeys()
+            DataTransformationBiStandardIntakeSchema::identityKeys()
         )
             ->toHaveKeys([
                 'customers',
@@ -124,13 +123,11 @@ it(
             ]);
 
         expect(
-            DataTransformationBiStandardIntakeSchema
-                ::relationships()
+            DataTransformationBiStandardIntakeSchema::relationships()
         )
             ->toHaveCount(5)
             ->and(
-                DataTransformationBiStandardIntakeSchema
-                    ::VERSION
+                DataTransformationBiStandardIntakeSchema::VERSION
             )
             ->toBe(1);
     }
@@ -140,7 +137,7 @@ it(
     'accepts a valid canonical row set across all seven domains',
     function () {
         $validator =
-            new DataTransformationBiStandardIntakeRowValidator();
+            new DataTransformationBiStandardIntakeRowValidator;
 
         $result =
             $validator->validate(
@@ -155,13 +152,10 @@ it(
             ->toBe(1);
 
         foreach (
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys()
-            as $domain
+            DataTransformationBiStandardIntakeSchema::domainKeys() as $domain
         ) {
             expect(
-                $result['domains'][$domain]
-                    ['row_count']
+                $result['domains'][$domain]['row_count']
             )->toBe(1);
         }
     }
@@ -173,11 +167,10 @@ it(
         $rows =
             qa2I15ValidRows();
 
-        $rows['customers'][0]
-            ['customer_name'] = '';
+        $rows['customers'][0]['customer_name'] = '';
 
         $result =
-            (new DataTransformationBiStandardIntakeRowValidator())
+            (new DataTransformationBiStandardIntakeRowValidator)
                 ->validate($rows);
 
         expect($result['valid'])
@@ -200,26 +193,20 @@ it(
         $rows =
             qa2I15ValidRows();
 
-        $rows['customers'][0]
-            ['customer_id'] = 123;
+        $rows['customers'][0]['customer_id'] = 123;
 
-        $rows['customers'][0]
-            ['credit_limit'] = '1,000.50';
+        $rows['customers'][0]['credit_limit'] = '1,000.50';
 
-        $rows['customers'][0]
-            ['created_at'] = '14/09/2026 10:30';
+        $rows['customers'][0]['created_at'] = '14/09/2026 10:30';
 
-        $rows['customers'][0]
-            ['active'] = 'yes';
+        $rows['customers'][0]['active'] = 'yes';
 
-        $rows['inventory'][0]
-            ['snapshot_date'] = '14/09/2026';
+        $rows['inventory'][0]['snapshot_date'] = '14/09/2026';
 
-        $rows['suppliers'][0]
-            ['payment_terms_days'] = '30.5';
+        $rows['suppliers'][0]['payment_terms_days'] = '30.5';
 
         $result =
-            (new DataTransformationBiStandardIntakeRowValidator())
+            (new DataTransformationBiStandardIntakeRowValidator)
                 ->validate($rows);
 
         $errors =
@@ -268,15 +255,13 @@ it(
             $duplicate;
 
         $result =
-            (new DataTransformationBiStandardIntakeRowValidator())
+            (new DataTransformationBiStandardIntakeRowValidator)
                 ->validate($rows);
 
         expect($result['valid'])
             ->toBeFalse()
             ->and(
-                $result['domains']
-                    ['customers']
-                    ['duplicate_keys']
+                $result['domains']['customers']['duplicate_keys']
             )
             ->toHaveCount(1)
             ->and(
@@ -297,22 +282,18 @@ it(
         $rows =
             qa2I15ValidRows();
 
-        $rows['sales'][0]
-            ['customer_id'] = 'C999';
+        $rows['sales'][0]['customer_id'] = 'C999';
 
-        $rows['sales'][0]
-            ['product_id'] = 'P999';
+        $rows['sales'][0]['product_id'] = 'P999';
 
         $result =
-            (new DataTransformationBiStandardIntakeRowValidator())
+            (new DataTransformationBiStandardIntakeRowValidator)
                 ->validate($rows);
 
         $relations =
             implode(
                 "\n",
-                $result['domains']
-                    ['sales']
-                    ['relation_errors']
+                $result['domains']['sales']['relation_errors']
             );
 
         expect($result['valid'])
@@ -333,37 +314,28 @@ it(
         $rows =
             qa2I15ValidRows();
 
-        $rows['inventory'][0]
-            ['product_id'] = 'P404';
+        $rows['inventory'][0]['product_id'] = 'P404';
 
-        $rows['accounts_receivable'][0]
-            ['customer_id'] = 'C404';
+        $rows['accounts_receivable'][0]['customer_id'] = 'C404';
 
-        $rows['accounts_payable'][0]
-            ['supplier_id'] = 'S404';
+        $rows['accounts_payable'][0]['supplier_id'] = 'S404';
 
         $result =
-            (new DataTransformationBiStandardIntakeRowValidator())
+            (new DataTransformationBiStandardIntakeRowValidator)
                 ->validate($rows);
 
         expect($result['valid'])
             ->toBeFalse()
             ->and(
-                $result['domains']
-                    ['inventory']
-                    ['relation_errors']
+                $result['domains']['inventory']['relation_errors']
             )
             ->toHaveCount(1)
             ->and(
-                $result['domains']
-                    ['accounts_receivable']
-                    ['relation_errors']
+                $result['domains']['accounts_receivable']['relation_errors']
             )
             ->toHaveCount(1)
             ->and(
-                $result['domains']
-                    ['accounts_payable']
-                    ['relation_errors']
+                $result['domains']['accounts_payable']['relation_errors']
             )
             ->toHaveCount(1);
     }
@@ -381,15 +353,13 @@ it(
         ];
 
         $result =
-            (new DataTransformationBiStandardIntakeRowValidator())
+            (new DataTransformationBiStandardIntakeRowValidator)
                 ->validate($rows);
 
         expect($result['valid'])
             ->toBeTrue()
             ->and(
-                $result['domains']
-                    ['customers']
-                    ['row_count']
+                $result['domains']['customers']['row_count']
             )
             ->toBe(1);
     }

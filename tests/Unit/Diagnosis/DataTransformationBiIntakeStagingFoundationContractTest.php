@@ -156,13 +156,13 @@ test(
     'staging models expose batch domain and row ownership relationships',
     function () {
         $batch =
-            new DataTransformationBiIntakeBatch();
+            new DataTransformationBiIntakeBatch;
 
         $domain =
-            new DataTransformationBiIntakeBatchDomain();
+            new DataTransformationBiIntakeBatchDomain;
 
         $row =
-            new DataTransformationBiIntakeRow();
+            new DataTransformationBiIntakeRow;
 
         expect(
             $batch->getTable()

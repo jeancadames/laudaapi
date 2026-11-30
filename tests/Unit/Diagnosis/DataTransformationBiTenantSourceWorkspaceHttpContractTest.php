@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
-    extends TestCase
+final class DataTransformationBiTenantSourceWorkspaceHttpContractTest extends TestCase
 {
     private string $controller;
 
@@ -55,8 +54,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 'public function updateSourceAssetStructure(',
                 'public function uploadSourceAssetData(',
                 'public function previewSourceAssetSqlServerExtraction(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -79,8 +77,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 'orderByDesc(',
                 "'attempt'",
                 'DataTransformationBiIntakeActorAuthorizationService',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -94,8 +91,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 "\$request->input('subscriber_id'",
                 "\$request->input('implementation_request_id'",
                 "\$request->input('request_id'",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -115,8 +111,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 'STATUS_CHANGES_REQUESTED',
                 'STATUS_DEFINITION_AGREED',
                 'STATUS_READY_FOR_COMMERCIAL',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -140,8 +135,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 'data_transformation_bi_intake_session_id',
                 'implementationRequest->company_id',
                 'session->getKey()',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -169,8 +163,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 '->persist(',
                 '->preview(',
                 '->forRequest(',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -216,8 +209,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 "'description'",
                 "'origin_system'",
                 "'delivery_format'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -238,8 +230,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 "'source_path'",
                 "'created_by_user_id'",
                 "'updated_by_user_id'",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -290,8 +281,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 "'previewSourceAssetSqlServerExtraction'",
                 "->whereNumber('sessionId')",
                 "->whereNumber('sourceAssetId')",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -314,8 +304,7 @@ final class DataTransformationBiTenantSourceWorkspaceHttpContractTest
                 'access_token',
                 'sqlsrv_connect',
                 'odbc_connect',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,

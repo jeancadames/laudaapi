@@ -17,20 +17,17 @@ function p18Signature(
     string $content
 ): array {
     return [
-        'normalized_row_id' =>
-            $id,
+        'normalized_row_id' => $id,
 
-        'canonical_identity_hash' =>
-            str_repeat(
-                $identity,
-                64
-            ),
+        'canonical_identity_hash' => str_repeat(
+            $identity,
+            64
+        ),
 
-        'normalized_sha256' =>
-            str_repeat(
-                $content,
-                64
-            ),
+        'normalized_sha256' => str_repeat(
+            $content,
+            64
+        ),
     ];
 }
 
@@ -75,11 +72,10 @@ test(
 
         $delta =
             iterator_to_array(
-                DataTransformationBiCanonicalDatasetDelta
-                    ::mergeSignatureStreams(
-                        $base,
-                        $target
-                    ),
+                DataTransformationBiCanonicalDatasetDelta::mergeSignatureStreams(
+                    $base,
+                    $target
+                ),
                 false
             );
 
@@ -116,64 +112,54 @@ test(
     function () {
         $delta =
             iterator_to_array(
-                DataTransformationBiCanonicalDatasetDelta
-                    ::mergeSignatureStreams(
-                        [
-                            p18Signature(
-                                2,
-                                '2',
-                                'b'
-                            ),
-                            p18Signature(
-                                4,
-                                '4',
-                                'd'
-                            ),
-                        ],
-                        [
-                            p18Signature(
-                                30,
-                                '3',
-                                'c'
-                            ),
-                            p18Signature(
-                                40,
-                                '4',
-                                'e'
-                            ),
-                        ]
-                    ),
+                DataTransformationBiCanonicalDatasetDelta::mergeSignatureStreams(
+                    [
+                        p18Signature(
+                            2,
+                            '2',
+                            'b'
+                        ),
+                        p18Signature(
+                            4,
+                            '4',
+                            'd'
+                        ),
+                    ],
+                    [
+                        p18Signature(
+                            30,
+                            '3',
+                            'c'
+                        ),
+                        p18Signature(
+                            40,
+                            '4',
+                            'e'
+                        ),
+                    ]
+                ),
                 false
             );
 
         expect($delta[0])
             ->toMatchArray([
-                'change_type' =>
-                    'removed',
-                'base_normalized_row_id' =>
-                    2,
-                'target_normalized_row_id' =>
-                    null,
+                'change_type' => 'removed',
+                'base_normalized_row_id' => 2,
+                'target_normalized_row_id' => null,
             ]);
 
         expect($delta[1])
             ->toMatchArray([
-                'change_type' =>
-                    'added',
-                'base_normalized_row_id' =>
-                    null,
-                'target_normalized_row_id' =>
-                    30,
+                'change_type' => 'added',
+                'base_normalized_row_id' => null,
+                'target_normalized_row_id' => 30,
             ]);
 
         expect($delta[2])
             ->toMatchArray([
-                'change_type' =>
-                    'modified',
-                'base_normalized_row_id' =>
-                    4,
-                'target_normalized_row_id' =>
-                    40,
+                'change_type' => 'modified',
+                'base_normalized_row_id' => 4,
+                'target_normalized_row_id' => 40,
             ]);
     }
 );
@@ -195,19 +181,18 @@ test(
 
         $delta =
             iterator_to_array(
-                DataTransformationBiCanonicalDatasetDelta
-                    ::mergeSignatureStreams(
-                        [[
-                            'normalized_row_id' => 5,
-                            'canonical_identity_hash' => $hash,
-                            'normalized_sha256' => $content,
-                        ]],
-                        [[
-                            'normalized_row_id' => 50,
-                            'canonical_identity_hash' => $hash,
-                            'normalized_sha256' => $content,
-                        ]]
-                    ),
+                DataTransformationBiCanonicalDatasetDelta::mergeSignatureStreams(
+                    [[
+                        'normalized_row_id' => 5,
+                        'canonical_identity_hash' => $hash,
+                        'normalized_sha256' => $content,
+                    ]],
+                    [[
+                        'normalized_row_id' => 50,
+                        'canonical_identity_hash' => $hash,
+                        'normalized_sha256' => $content,
+                    ]]
+                ),
                 false
             );
 
@@ -224,22 +209,21 @@ test(
     function () {
         $stream = static function (): void {
             iterator_to_array(
-                DataTransformationBiCanonicalDatasetDelta
-                    ::mergeSignatureStreams(
-                        [
-                            p18Signature(
-                                1,
-                                '2',
-                                'a'
-                            ),
-                            p18Signature(
-                                2,
-                                '2',
-                                'b'
-                            ),
-                        ],
-                        []
-                    ),
+                DataTransformationBiCanonicalDatasetDelta::mergeSignatureStreams(
+                    [
+                        p18Signature(
+                            1,
+                            '2',
+                            'a'
+                        ),
+                        p18Signature(
+                            2,
+                            '2',
+                            'b'
+                        ),
+                    ],
+                    []
+                ),
                 false
             );
         };
@@ -256,15 +240,14 @@ test(
     function () {
         $stream = static function (): void {
             iterator_to_array(
-                DataTransformationBiCanonicalDatasetDelta
-                    ::mergeSignatureStreams(
-                        [[
-                            'normalized_row_id' => 1,
-                            'canonical_identity_hash' => 'invalid',
-                            'normalized_sha256' => str_repeat('a', 64),
-                        ]],
-                        []
-                    ),
+                DataTransformationBiCanonicalDatasetDelta::mergeSignatureStreams(
+                    [[
+                        'normalized_row_id' => 1,
+                        'canonical_identity_hash' => 'invalid',
+                        'normalized_sha256' => str_repeat('a', 64),
+                    ]],
+                    []
+                ),
                 false
             );
         };

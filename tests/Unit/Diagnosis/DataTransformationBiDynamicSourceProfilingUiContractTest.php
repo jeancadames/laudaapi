@@ -4,10 +4,10 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourceProfilingUiContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourceProfilingUiContractTest extends TestCase
 {
     private string $admin;
+
     private string $tenant;
 
     protected function setUp(): void
@@ -54,8 +54,7 @@ final class DataTransformationBiDynamicSourceProfilingUiContractTest
                 'Perfilar fuente',
                 'Perfilando...',
                 'Volver a perfilar',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -75,8 +74,7 @@ final class DataTransformationBiDynamicSourceProfilingUiContractTest
                 'dynamicSourceProfileFullScanLabel(',
                 'profiled_at',
                 'No guarda muestras ni valores',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,

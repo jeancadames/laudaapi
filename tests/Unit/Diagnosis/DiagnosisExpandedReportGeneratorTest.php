@@ -12,8 +12,7 @@ class DiagnosisExpandedReportGeneratorTest extends TestCase
     public function test_generates_contextualized_logistics_report(): void
     {
         $assessment = new DiagnosisAssessment([
-            'organization_name' =>
-                'Logística Demo SRL',
+            'organization_name' => 'Logística Demo SRL',
             'methodology_version' => '1.0',
             'status' => 'reviewed',
             'maturity_score' => 42,
@@ -29,19 +28,15 @@ class DiagnosisExpandedReportGeneratorTest extends TestCase
                 'data' => 60,
                 'governance' => 40,
             ],
-            'maturity_level' =>
-                'Empresa Digital',
+            'maturity_level' => 'Empresa Digital',
             'urgency_level' => 'Alta',
-            'review_summary' =>
-                'La empresa necesita conectar sus procesos críticos.',
+            'review_summary' => 'La empresa necesita conectar sus procesos críticos.',
             'review_priorities' => [
                 'Estandarizar la operación.',
                 'Conectar información comercial y operativa.',
             ],
-            'business_activity_type' =>
-                'services',
-            'business_sector' =>
-                'logistics',
+            'business_activity_type' => 'services',
+            'business_sector' => 'logistics',
             'customer_market' => 'b2b',
             'sales_channels' => [
                 'contracts',
@@ -51,8 +46,7 @@ class DiagnosisExpandedReportGeneratorTest extends TestCase
                 'warehousing',
                 'last_mile',
             ],
-            'business_activity_description' =>
-                'Operador logístico B2B con almacenamiento y distribución de última milla.',
+            'business_activity_description' => 'Operador logístico B2B con almacenamiento y distribución de última milla.',
         ]);
 
         $assessment->published_at = now();
@@ -176,8 +170,7 @@ class DiagnosisExpandedReportGeneratorTest extends TestCase
     public function test_report_is_distinct_from_detailed_roadmap(): void
     {
         $assessment = new DiagnosisAssessment([
-            'organization_name' =>
-                'Servicios Demo SRL',
+            'organization_name' => 'Servicios Demo SRL',
             'methodology_version' => '1.0',
             'status' => 'reviewed',
             'maturity_score' => 55,
@@ -193,16 +186,13 @@ class DiagnosisExpandedReportGeneratorTest extends TestCase
                 'data' => 70,
                 'governance' => 55,
             ],
-            'business_activity_type' =>
-                'services',
-            'business_sector' =>
-                'professional_services',
+            'business_activity_type' => 'services',
+            'business_sector' => 'professional_services',
             'customer_market' => 'both',
             'sales_channels' => [
                 'quotations',
             ],
-            'business_activity_description' =>
-                'Empresa de servicios profesionales por proyectos y cotizaciones.',
+            'business_activity_description' => 'Empresa de servicios profesionales por proyectos y cotizaciones.',
         ]);
 
         $assessment->published_at = now();

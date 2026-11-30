@@ -24,12 +24,9 @@ final class DataTransformationBiCanonicalDatasetDelta
     public const CHANGE_UNCHANGED = 'unchanged';
 
     public function __construct(
-        private readonly DataTransformationBiVersionedDatasetResolver
-            $versionedDatasetResolver,
-        private readonly DataTransformationBiCanonicalRowSignatureReader
-            $signatureReader
-    ) {
-    }
+        private readonly DataTransformationBiVersionedDatasetResolver $versionedDatasetResolver,
+        private readonly DataTransformationBiCanonicalRowSignatureReader $signatureReader
+    ) {}
 
     /**
      * Compare one canonical domain between two explicit historical datasets.
@@ -132,9 +129,8 @@ final class DataTransformationBiCanonicalDatasetDelta
      * never resolves P13/P18 and remains pinned to the supplied run+batch
      * descriptors for the complete stream.
      *
-     * @param array<string,mixed> $baseDataset
-     * @param array<string,mixed> $targetDataset
-     *
+     * @param  array<string,mixed>  $baseDataset
+     * @param  array<string,mixed>  $targetDataset
      * @return \Generator<int,array{
      *     canonical_identity_hash:string,
      *     change_type:string,
@@ -192,9 +188,8 @@ final class DataTransformationBiCanonicalDatasetDelta
      * Memory usage remains O(1) outside the bounded pages maintained by the
      * signature readers.
      *
-     * @param iterable<int,array<string,mixed>> $baseSignatures
-     * @param iterable<int,array<string,mixed>> $targetSignatures
-     *
+     * @param  iterable<int,array<string,mixed>>  $baseSignatures
+     * @param  iterable<int,array<string,mixed>>  $targetSignatures
      * @return \Generator<int,array{
      *     canonical_identity_hash:string,
      *     change_type:string,
@@ -399,7 +394,7 @@ final class DataTransformationBiCanonicalDatasetDelta
     }
 
     /**
-     * @param iterable<int,array<string,mixed>> $signatures
+     * @param  iterable<int,array<string,mixed>>  $signatures
      */
     private static function iterator(
         iterable $signatures
@@ -526,21 +521,17 @@ final class DataTransformationBiCanonicalDatasetDelta
         }
 
         return [
-            'normalized_row_id' =>
-                $normalizedRowId,
+            'normalized_row_id' => $normalizedRowId,
 
-            'canonical_identity_hash' =>
-                $canonicalIdentityHash,
+            'canonical_identity_hash' => $canonicalIdentityHash,
 
-            'normalized_sha256' =>
-                $normalizedSha256,
+            'normalized_sha256' => $normalizedSha256,
         ];
     }
 
     /**
-     * @param array<string,mixed>|null $base
-     * @param array<string,mixed>|null $target
-     *
+     * @param  array<string,mixed>|null  $base
+     * @param  array<string,mixed>|null  $target
      * @return array{
      *     canonical_identity_hash:string,
      *     change_type:string,
@@ -616,34 +607,28 @@ final class DataTransformationBiCanonicalDatasetDelta
         }
 
         return [
-            'canonical_identity_hash' =>
-                $canonicalIdentityHash,
+            'canonical_identity_hash' => $canonicalIdentityHash,
 
-            'change_type' =>
-                $changeType,
+            'change_type' => $changeType,
 
-            'base_normalized_row_id' =>
-                $base !== null
+            'base_normalized_row_id' => $base !== null
                     ? (int) $base[
                         'normalized_row_id'
                     ]
                     : null,
 
-            'target_normalized_row_id' =>
-                $target !== null
+            'target_normalized_row_id' => $target !== null
                     ? (int) $target[
                         'normalized_row_id'
                     ]
                     : null,
 
-            'base_normalized_sha256' =>
-                $base[
+            'base_normalized_sha256' => $base[
                     'normalized_sha256'
                 ]
                 ?? null,
 
-            'target_normalized_sha256' =>
-                $target[
+            'target_normalized_sha256' => $target[
                     'normalized_sha256'
                 ]
                 ?? null,

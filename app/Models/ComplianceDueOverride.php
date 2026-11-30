@@ -15,7 +15,7 @@ class ComplianceDueOverride extends Model
 
     protected $casts = [
         'due_date' => 'date',
-        'meta'     => 'array',
+        'meta' => 'array',
     ];
 
     public function template()

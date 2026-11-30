@@ -12,7 +12,7 @@ final class DataBiInformationRequirementReviewContractTest extends TestCase
     private function generated(): array
     {
         return DataBiInformationRequirementDraftGenerator::preview([
-            'business_needs' => ['improvements' => ['gestion_clientes','gestion_desempeno','finanzas_ingresos']],
+            'business_needs' => ['improvements' => ['gestion_clientes', 'gestion_desempeno', 'finanzas_ingresos']],
         ]);
     }
 
@@ -35,7 +35,7 @@ final class DataBiInformationRequirementReviewContractTest extends TestCase
         self::assertSame(false, $data['tenant_response_received']);
         self::assertCount(count($g['requirements']), $data['requirements']);
         self::assertSame(64, strlen($data['content_sha256']));
-        $sales = array_values(array_filter($data['requirements'],static fn ($r) => $r['key'] === 'ventas_servicios'))[0];
+        $sales = array_values(array_filter($data['requirements'], static fn ($r) => $r['key'] === 'ventas_servicios'))[0];
         self::assertContains('gestion_clientes', $sales['objective_keys']);
         self::assertContains('gestion_desempeno', $sales['objective_keys']);
         self::assertContains('finanzas_ingresos', $sales['objective_keys']);
@@ -83,7 +83,9 @@ final class DataBiInformationRequirementReviewContractTest extends TestCase
     {
         $g = $this->generated();
         $form = $this->form($g);
-        foreach ($form['requirements'] as &$item) $item['included'] = false;
+        foreach ($form['requirements'] as &$item) {
+            $item['included'] = false;
+        }
         unset($item);
         $this->expectException(InvalidArgumentException::class);
         DataBiInformationRequirementReviewContract::normalize($g, $form);

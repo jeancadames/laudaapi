@@ -9,90 +9,70 @@ use App\Services\Diagnosis\DataTransformationBiDiagnosticReportProjection;
 use Illuminate\Database\Eloquent\Collection;
 use Tests\TestCase;
 
-final class DataTransformationBiDiagnosticReportProjectionTest
-    extends TestCase
+final class DataTransformationBiDiagnosticReportProjectionTest extends TestCase
 {
     public function test_null_evaluation_has_no_report_projection(): void
     {
         self::assertNull(
-            DataTransformationBiDiagnosticReportProjection
-                ::fromEvaluation(
-                    null
-                )
+            DataTransformationBiDiagnosticReportProjection::fromEvaluation(
+                null
+            )
         );
     }
 
     public function test_ready_evaluation_composes_frozen_analysis_and_human_findings(): void
     {
         $frozen = [
-            'kind' =>
-                'data_bi_diagnostic_analysis',
+            'kind' => 'data_bi_diagnostic_analysis',
 
-            'schema_version' =>
-                3,
+            'schema_version' => 3,
 
-            'scope' =>
-                'evaluated_delivery',
+            'scope' => 'evaluated_delivery',
 
-            'available' =>
-                true,
+            'available' => true,
 
-            'source_count' =>
-                2,
+            'source_count' => 2,
 
-            'analysis_count' =>
-                1,
+            'analysis_count' => 1,
 
             'analyses' => [
                 [
-                    'key' =>
-                        'record_identification',
+                    'key' => 'record_identification',
 
-                    'label' =>
-                        'Identificación de registros',
+                    'label' => 'Identificación de registros',
 
-                    'status' =>
-                        'supported',
+                    'status' => 'supported',
                 ],
             ],
         ];
 
         $source =
-            (new DataTransformationBiSourceAsset())
+            (new DataTransformationBiSourceAsset)
                 ->forceFill([
                     'id' => 91,
                     'display_name' => 'Clientes',
                 ]);
 
         $finding =
-            (new DataTransformationBiEvaluationFinding())
+            (new DataTransformationBiEvaluationFinding)
                 ->forceFill([
                     'id' => 77,
-                    'finding_type' =>
-                        DataTransformationBiEvaluationFinding
-                            ::TYPE_WEAKNESS,
+                    'finding_type' => DataTransformationBiEvaluationFinding::TYPE_WEAKNESS,
 
-                    'title' =>
-                        'Tipos mixtos',
+                    'title' => 'Tipos mixtos',
 
-                    'details' =>
-                        'Se observaron tipos mixtos.',
+                    'details' => 'Se observaron tipos mixtos.',
 
-                    'recommendation' =>
-                        'Revisar consistencia.',
+                    'recommendation' => 'Revisar consistencia.',
 
-                    'priority' =>
-                        DataTransformationBiEvaluationFinding
-                            ::PRIORITY_MEDIUM,
+                    'priority' => DataTransformationBiEvaluationFinding::PRIORITY_MEDIUM,
 
                     /*
                      * Deliberately stale against evaluation V7.
                      */
-                    'evidence_version' =>
-                        6,
+                    'evidence_version' => 6,
 
-                    'sort_order' =>
-                        10,
+                    'sort_order' => 10,
                 ]);
 
         $finding->setRelation(
@@ -103,36 +83,27 @@ final class DataTransformationBiDiagnosticReportProjectionTest
         );
 
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
                     'id' => 55,
 
-                    'status' =>
-                        DataTransformationBiEvaluation
-                            ::STATUS_READY_FOR_REVIEW,
+                    'status' => DataTransformationBiEvaluation::STATUS_READY_FOR_REVIEW,
 
-                    'evidence_version' =>
-                        7,
+                    'evidence_version' => 7,
 
-                    'evidence_captured_at' =>
-                        '2026-09-29 14:00:00',
+                    'evidence_captured_at' => '2026-09-29 14:00:00',
 
                     'evidence_snapshot' => [
-                        'schema_version' =>
-                            2,
+                        'schema_version' => 2,
                     ],
 
-                    'diagnostic_analysis_schema_version' =>
-                        3,
+                    'diagnostic_analysis_schema_version' => 3,
 
-                    'diagnostic_analysis_evidence_version' =>
-                        7,
+                    'diagnostic_analysis_evidence_version' => 7,
 
-                    'diagnostic_analysis_snapshot' =>
-                        $frozen,
+                    'diagnostic_analysis_snapshot' => $frozen,
 
-                    'diagnostic_analysis_generated_at' =>
-                        '2026-09-29 14:05:00',
+                    'diagnostic_analysis_generated_at' => '2026-09-29 14:05:00',
                 ]);
 
         $evaluation->setRelation(
@@ -143,18 +114,16 @@ final class DataTransformationBiDiagnosticReportProjectionTest
         );
 
         $report =
-            DataTransformationBiDiagnosticReportProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticReportProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertIsArray(
             $report
         );
 
         self::assertSame(
-            DataTransformationBiEvaluation
-                ::STATUS_READY_FOR_REVIEW,
+            DataTransformationBiEvaluation::STATUS_READY_FOR_REVIEW,
             $report[
                 'report_context'
             ][
@@ -309,40 +278,32 @@ final class DataTransformationBiDiagnosticReportProjectionTest
     public function test_historical_published_analysis_unavailability_is_preserved(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation
-                            ::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
 
-                    'evidence_version' =>
-                        1,
+                    'evidence_version' => 1,
 
                     'evidence_snapshot' => [
-                        'schema_version' =>
-                            1,
+                        'schema_version' => 1,
                     ],
 
-                    'published_at' =>
-                        '2026-09-29 14:30:00',
+                    'published_at' => '2026-09-29 14:30:00',
 
-                    'diagnostic_analysis_schema_version' =>
-                        null,
+                    'diagnostic_analysis_schema_version' => null,
 
-                    'diagnostic_analysis_snapshot' =>
-                        null,
+                    'diagnostic_analysis_snapshot' => null,
                 ]);
 
         $evaluation->setRelation(
             'findings',
-            new Collection()
+            new Collection
         );
 
         $report =
-            DataTransformationBiDiagnosticReportProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticReportProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertIsArray(
             $report
@@ -386,24 +347,20 @@ final class DataTransformationBiDiagnosticReportProjectionTest
     public function test_projection_requires_preloaded_professional_relations(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation
-                            ::STATUS_DRAFT,
+                    'status' => DataTransformationBiEvaluation::STATUS_DRAFT,
 
-                    'evidence_version' =>
-                        1,
+                    'evidence_version' => 1,
                 ]);
 
         self::expectException(
             \LogicException::class
         );
 
-        DataTransformationBiDiagnosticReportProjection
-            ::fromEvaluation(
-                $evaluation
-            );
+        DataTransformationBiDiagnosticReportProjection::fromEvaluation(
+            $evaluation
+        );
     }
 
     public function test_projection_is_presentation_only_and_delegates_analysis_authority(): void
@@ -454,31 +411,26 @@ final class DataTransformationBiDiagnosticReportProjectionTest
     public function test_scope_statement_preserves_business_interpretation_boundaries(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation
-                            ::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
 
-                    'evidence_version' =>
-                        1,
+                    'evidence_version' => 1,
 
                     'evidence_snapshot' => [
-                        'schema_version' =>
-                            1,
+                        'schema_version' => 1,
                     ],
                 ]);
 
         $evaluation->setRelation(
             'findings',
-            new Collection()
+            new Collection
         );
 
         $report =
-            DataTransformationBiDiagnosticReportProjection
-                ::fromEvaluation(
-                    $evaluation
-                );
+            DataTransformationBiDiagnosticReportProjection::fromEvaluation(
+                $evaluation
+            );
 
         self::assertSame(
             [

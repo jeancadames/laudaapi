@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceDomainUploadServiceContractTest
-    extends TestCase
+final class DataTransformationBiSourceDomainUploadServiceContractTest extends TestCase
 {
     private string $service;
 
@@ -110,7 +109,7 @@ final class DataTransformationBiSourceDomainUploadServiceContractTest
     public function test_it_does_not_promote_canonical_delivery(): void
     {
         self::assertStringNotContainsString(
-            "DataTransformationBiIntakeDomainDelivery::STATUS_VALID",
+            'DataTransformationBiIntakeDomainDelivery::STATUS_VALID',
             $this->service
         );
 

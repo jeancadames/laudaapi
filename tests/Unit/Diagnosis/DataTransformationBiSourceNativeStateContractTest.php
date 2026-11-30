@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceNativeStateContractTest
-    extends TestCase
+final class DataTransformationBiSourceNativeStateContractTest extends TestCase
 {
     private string $state;
 

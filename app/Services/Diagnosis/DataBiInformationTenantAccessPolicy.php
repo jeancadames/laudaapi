@@ -15,7 +15,7 @@ final class DataBiInformationTenantAccessPolicy
         ?string $membershipRole,
         bool $isMemberOfCompanySubscriber
     ): bool {
-        if ($userId <= 0 || !$isMemberOfCompanySubscriber) {
+        if ($userId <= 0 || ! $isMemberOfCompanySubscriber) {
             return false;
         }
 

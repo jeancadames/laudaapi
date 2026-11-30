@@ -65,7 +65,7 @@ final class IdentityTokenTest extends TestCase
             'missing company' => ['central_company_id', null], 'string company' => ['central_company_id', '1'],
             'negative subscriber' => ['central_subscriber_id', -1], 'zero user' => ['central_user_id', 0],
             'array user' => ['local_user_id', []], 'boolean company' => ['local_company_id', true],
-            'other service' => ['service', 'social'], 'broken uuid' => ['link_id', str_repeat('-', 36)],
+            'other service' => ['service', 'unsupported'], 'broken uuid' => ['link_id', str_repeat('-', 36)],
             'short consent' => ['consent', 'a'],
         ];
     }

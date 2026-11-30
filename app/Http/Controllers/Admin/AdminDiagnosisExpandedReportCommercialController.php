@@ -23,8 +23,7 @@ class AdminDiagnosisExpandedReportCommercialController extends Controller
         DiagnosisAccessService $accessService,
         DiagnosisExpandedReportCommercialService $commercialService,
         DiagnosisCommercialNotificationService $notificationService
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $assessment = $this->assessmentFor(
             $contact,
             $accessService
@@ -64,8 +63,7 @@ class AdminDiagnosisExpandedReportCommercialController extends Controller
         DiagnosisAccessService $accessService,
         DiagnosisExpandedReportCommercialService $commercialService,
         DiagnosisCommercialNotificationService $notificationService
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $assessment = $this->assessmentFor($contact, $accessService);
         $this->assertOrder($order, $assessment);
         $payment = $commercialService->recordFullPayment(

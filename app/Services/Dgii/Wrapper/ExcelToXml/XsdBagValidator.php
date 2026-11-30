@@ -47,9 +47,10 @@ final class XsdBagValidator
             [$path, $idxKey] = $bagBuilder->resolveHeaderToPathAndIdxKey($headerRaw, $schemaIndex, $warnings);
 
             if ($path === null) {
-                $errors[] = !empty($warnings)
+                $errors[] = ! empty($warnings)
                     ? implode(' || ', $warnings)
                     : "No se pudo resolver el header '{$headerRaw}' hacia una ruta del XSD.";
+
                 continue;
             }
 

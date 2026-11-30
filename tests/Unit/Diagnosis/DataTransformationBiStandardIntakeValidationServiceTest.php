@@ -87,8 +87,7 @@ function qa2I15D5PopulateXlsx(
 
     try {
         foreach (
-            $rowsByDomain
-            as $domain => $rows
+            $rowsByDomain as $domain => $rows
         ) {
             $sheet =
                 $book->getSheetByName(
@@ -113,15 +112,13 @@ function qa2I15D5PopulateXlsx(
                 )[0] ?? [];
 
             foreach (
-                array_values($rows)
-                as $rowOffset => $row
+                array_values($rows) as $rowOffset => $row
             ) {
                 $excelRow =
                     $rowOffset + 2;
 
                 foreach (
-                    $headers
-                    as $columnOffset => $header
+                    $headers as $columnOffset => $header
                 ) {
                     $header =
                         trim(
@@ -233,7 +230,7 @@ function qa2I15D5PopulateCsvZip(
     array $rowsByDomain
 ): void {
     $zip =
-        new \ZipArchive();
+        new ZipArchive;
 
     if (
         $zip->open($path)
@@ -246,19 +243,16 @@ function qa2I15D5PopulateCsvZip(
 
     try {
         $schema =
-            DataTransformationBiStandardIntakeSchema
-                ::domains();
+            DataTransformationBiStandardIntakeSchema::domains();
 
         foreach (
-            $rowsByDomain
-            as $domain => $rows
+            $rowsByDomain as $domain => $rows
         ) {
             $headers =
                 array_map(
                     static fn (
                         array $field
-                    ): string =>
-                        (string) $field['name'],
+                    ): string => (string) $field['name'],
                     $schema[$domain]['fields']
                 );
 
@@ -286,10 +280,10 @@ it(
     'executes row validation for the generated blank xlsx template',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $service =
-            new DataTransformationBiStandardIntakeValidationService();
+            new DataTransformationBiStandardIntakeValidationService;
 
         $path =
             $templates
@@ -306,15 +300,11 @@ it(
             expect($result['valid'])
                 ->toBeTrue()
                 ->and(
-                    $result['content']
-                        ['executed']
+                    $result['content']['executed']
                 )
                 ->toBeTrue()
                 ->and(
-                    $result['content']
-                        ['domains']
-                        ['customers']
-                        ['row_count']
+                    $result['content']['domains']['customers']['row_count']
                 )
                 ->toBe(0);
         } finally {
@@ -327,10 +317,10 @@ it(
     'reads populated xlsx rows and validates them end to end',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $service =
-            new DataTransformationBiStandardIntakeValidationService();
+            new DataTransformationBiStandardIntakeValidationService;
 
         $path =
             $templates
@@ -351,22 +341,15 @@ it(
             expect($result['valid'])
                 ->toBeTrue()
                 ->and(
-                    $result['content']
-                        ['executed']
+                    $result['content']['executed']
                 )
                 ->toBeTrue()
                 ->and(
-                    $result['content']
-                        ['domains']
-                        ['sales']
-                        ['row_count']
+                    $result['content']['domains']['sales']['row_count']
                 )
                 ->toBe(1)
                 ->and(
-                    $result['content']
-                        ['domains']
-                        ['accounts_payable']
-                        ['row_count']
+                    $result['content']['domains']['accounts_payable']['row_count']
                 )
                 ->toBe(1);
         } finally {
@@ -379,10 +362,10 @@ it(
     'normalizes real excel serial dates and datetimes before row validation',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $service =
-            new DataTransformationBiStandardIntakeValidationService();
+            new DataTransformationBiStandardIntakeValidationService;
 
         $path =
             $templates
@@ -404,22 +387,18 @@ it(
                     [
                         'domain' => 'customers',
                         'field' => 'created_at',
-                        'date' =>
-                            new DateTimeImmutable(
-                                '2026-09-14 13:25:30'
-                            ),
-                        'format' =>
-                            'yyyy-mm-dd hh:mm:ss',
+                        'date' => new DateTimeImmutable(
+                            '2026-09-14 13:25:30'
+                        ),
+                        'format' => 'yyyy-mm-dd hh:mm:ss',
                     ],
                     [
                         'domain' => 'inventory',
                         'field' => 'snapshot_date',
-                        'date' =>
-                            new DateTimeImmutable(
-                                '2026-09-14 00:00:00'
-                            ),
-                        'format' =>
-                            'yyyy-mm-dd',
+                        'date' => new DateTimeImmutable(
+                            '2026-09-14 00:00:00'
+                        ),
+                        'format' => 'yyyy-mm-dd',
                     ],
                 ];
 
@@ -449,8 +428,7 @@ it(
                     $column = null;
 
                     foreach (
-                        $headers
-                        as $index => $header
+                        $headers as $index => $header
                     ) {
                         if (
                             trim(
@@ -508,8 +486,7 @@ it(
             expect($result['valid'])
                 ->toBeTrue()
                 ->and(
-                    $result['content']
-                        ['executed']
+                    $result['content']['executed']
                 )
                 ->toBeTrue()
                 ->and(
@@ -526,16 +503,15 @@ it(
     'reports row relationship errors read from xlsx',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $service =
-            new DataTransformationBiStandardIntakeValidationService();
+            new DataTransformationBiStandardIntakeValidationService;
 
         $rows =
             qa2I15D5CanonicalRows();
 
-        $rows['sales'][0]
-            ['customer_id'] =
+        $rows['sales'][0]['customer_id'] =
             'C404';
 
         $path =
@@ -557,8 +533,7 @@ it(
             expect($result['valid'])
                 ->toBeFalse()
                 ->and(
-                    $result['content']
-                        ['executed']
+                    $result['content']['executed']
                 )
                 ->toBeTrue()
                 ->and(
@@ -580,10 +555,10 @@ it(
     'reads populated csv zip rows and validates them end to end',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $service =
-            new DataTransformationBiStandardIntakeValidationService();
+            new DataTransformationBiStandardIntakeValidationService;
 
         $path =
             $templates
@@ -606,22 +581,15 @@ it(
                 ->and($result['format'])
                 ->toBe('csv_zip')
                 ->and(
-                    $result['content']
-                        ['executed']
+                    $result['content']['executed']
                 )
                 ->toBeTrue()
                 ->and(
-                    $result['content']
-                        ['domains']
-                        ['inventory']
-                        ['row_count']
+                    $result['content']['domains']['inventory']['row_count']
                 )
                 ->toBe(1)
                 ->and(
-                    $result['content']
-                        ['domains']
-                        ['suppliers']
-                        ['row_count']
+                    $result['content']['domains']['suppliers']['row_count']
                 )
                 ->toBe(1);
         } finally {
@@ -634,16 +602,15 @@ it(
     'reports row errors read from csv zip',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $service =
-            new DataTransformationBiStandardIntakeValidationService();
+            new DataTransformationBiStandardIntakeValidationService;
 
         $rows =
             qa2I15D5CanonicalRows();
 
-        $rows['suppliers'][0]
-            ['supplier_name'] =
+        $rows['suppliers'][0]['supplier_name'] =
             '';
 
         $path =
@@ -665,8 +632,7 @@ it(
             expect($result['valid'])
                 ->toBeFalse()
                 ->and(
-                    $result['content']
-                        ['executed']
+                    $result['content']['executed']
                 )
                 ->toBeTrue()
                 ->and(
@@ -688,10 +654,10 @@ it(
     'skips content validation when xlsx structure is invalid',
     function () {
         $templates =
-            new DataTransformationBiStandardIntakeTemplateService();
+            new DataTransformationBiStandardIntakeTemplateService;
 
         $service =
-            new DataTransformationBiStandardIntakeValidationService();
+            new DataTransformationBiStandardIntakeValidationService;
 
         $path =
             $templates
@@ -737,8 +703,7 @@ it(
             expect($result['valid'])
                 ->toBeFalse()
                 ->and(
-                    $result['content']
-                        ['executed']
+                    $result['content']['executed']
                 )
                 ->toBeFalse()
                 ->and(

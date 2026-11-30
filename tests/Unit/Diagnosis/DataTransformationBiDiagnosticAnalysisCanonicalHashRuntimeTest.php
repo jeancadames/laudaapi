@@ -7,8 +7,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-final class DataTransformationBiDiagnosticAnalysisCanonicalHashRuntimeTest
-    extends TestCase
+final class DataTransformationBiDiagnosticAnalysisCanonicalHashRuntimeTest extends TestCase
 {
     private DataTransformationBiEvaluationService $service;
 
@@ -57,18 +56,15 @@ final class DataTransformationBiDiagnosticAnalysisCanonicalHashRuntimeTest
             'schema_version' => 3,
             'analyses' => [
                 [
-                    'key' =>
-                        'record_identification',
+                    'key' => 'record_identification',
 
                     'supporting_evidence' => [
                         [
                             'columns' => [
                                 [
-                                    'column_key' =>
-                                        'column_1',
+                                    'column_key' => 'column_1',
 
-                                    'non_empty_percent' =>
-                                        100.0,
+                                    'non_empty_percent' => 100.0,
                                 ],
                             ],
                         ],
@@ -150,15 +146,13 @@ final class DataTransformationBiDiagnosticAnalysisCanonicalHashRuntimeTest
             'schema_version' => 3,
             'evidence' => [
                 'evidence_version' => 1,
-                'evidence_sha256' =>
-                    str_repeat('a', 64),
+                'evidence_sha256' => str_repeat('a', 64),
             ],
         ];
 
         $right = [
             'evidence' => [
-                'evidence_sha256' =>
-                    str_repeat('a', 64),
+                'evidence_sha256' => str_repeat('a', 64),
                 'evidence_version' => 1,
             ],
             'schema_version' => 3,
@@ -193,7 +187,7 @@ final class DataTransformationBiDiagnosticAnalysisCanonicalHashRuntimeTest
     }
 
     /**
-     * @param array<string,mixed> $snapshot
+     * @param  array<string,mixed>  $snapshot
      */
     private function hash(
         array $snapshot

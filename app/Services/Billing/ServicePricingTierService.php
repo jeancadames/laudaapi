@@ -47,8 +47,7 @@ class ServicePricingTierService
                 foreach ($normalized as $tier) {
                     ServicePricingTier::query()
                         ->create([
-                            'service_id' =>
-                                $service->id,
+                            'service_id' => $service->id,
                             ...$tier,
                         ]);
                 }
@@ -63,13 +62,11 @@ class ServicePricingTierService
         $normalized = [];
 
         foreach (
-            array_values($tiers)
-            as $index => $tier
+            array_values($tiers) as $index => $tier
         ) {
             if (! is_array($tier)) {
                 throw ValidationException::withMessages([
-                    "pricing_tiers.{$index}" =>
-                        'Cada tier debe ser un objeto válido.',
+                    "pricing_tiers.{$index}" => 'Cada tier debe ser un objeto válido.',
                 ]);
             }
 
@@ -88,8 +85,7 @@ class ServicePricingTierService
                 true
             )) {
                 throw ValidationException::withMessages([
-                    "pricing_tiers.{$index}.billing_cycle" =>
-                        'billing_cycle debe ser monthly o yearly.',
+                    "pricing_tiers.{$index}.billing_cycle" => 'billing_cycle debe ser monthly o yearly.',
                 ]);
             }
 
@@ -103,8 +99,7 @@ class ServicePricingTierService
                 || $min < 1
             ) {
                 throw ValidationException::withMessages([
-                    "pricing_tiers.{$index}.min_quantity" =>
-                        'min_quantity debe ser entero mayor o igual a 1.',
+                    "pricing_tiers.{$index}.min_quantity" => 'min_quantity debe ser entero mayor o igual a 1.',
                 ]);
             }
 
@@ -128,8 +123,7 @@ class ServicePricingTierService
                     || $max < $min
                 ) {
                     throw ValidationException::withMessages([
-                        "pricing_tiers.{$index}.max_quantity" =>
-                            'max_quantity debe ser nulo o mayor o igual a min_quantity.',
+                        "pricing_tiers.{$index}.max_quantity" => 'max_quantity debe ser nulo o mayor o igual a min_quantity.',
                     ]);
                 }
             }
@@ -144,8 +138,7 @@ class ServicePricingTierService
                 || ! is_numeric($priceRaw)
             ) {
                 throw ValidationException::withMessages([
-                    "pricing_tiers.{$index}.price" =>
-                        'El precio del tier debe ser numérico y explícito.',
+                    "pricing_tiers.{$index}.price" => 'El precio del tier debe ser numérico y explícito.',
                 ]);
             }
 
@@ -156,8 +149,7 @@ class ServicePricingTierService
 
             if ($price < 0) {
                 throw ValidationException::withMessages([
-                    "pricing_tiers.{$index}.price" =>
-                        'El precio del tier no puede ser negativo.',
+                    "pricing_tiers.{$index}.price" => 'El precio del tier no puede ser negativo.',
                 ]);
             }
 
@@ -178,8 +170,7 @@ class ServicePricingTierService
                 )
             ) {
                 throw ValidationException::withMessages([
-                    "pricing_tiers.{$index}.currency" =>
-                        'La moneda debe ser un código ISO de tres letras.',
+                    "pricing_tiers.{$index}.currency" => 'La moneda debe ser un código ISO de tres letras.',
                 ]);
             }
 
@@ -197,8 +188,7 @@ class ServicePricingTierService
                 !== $serviceCurrency
             ) {
                 throw ValidationException::withMessages([
-                    "pricing_tiers.{$index}.currency" =>
-                        'La moneda del tier debe coincidir con la moneda del Service.',
+                    "pricing_tiers.{$index}.currency" => 'La moneda del tier debe coincidir con la moneda del Service.',
                 ]);
             }
 
@@ -214,16 +204,14 @@ class ServicePricingTierService
                 )
                     ? (bool) $tier['active']
                     : true,
-                'sort_order' =>
-                    max(
-                        0,
-                        (int) (
-                            $tier['sort_order']
-                            ?? $index
-                        )
-                    ),
-                'metadata' =>
-                    isset($tier['metadata'])
+                'sort_order' => max(
+                    0,
+                    (int) (
+                        $tier['sort_order']
+                        ?? $index
+                    )
+                ),
+                'metadata' => isset($tier['metadata'])
                     && is_array(
                         $tier['metadata']
                     )
@@ -243,14 +231,12 @@ class ServicePricingTierService
         array $tiers
     ): void {
         foreach (
-            ['monthly', 'yearly']
-            as $cycle
+            ['monthly', 'yearly'] as $cycle
         ) {
             $active = array_values(
                 array_filter(
                     $tiers,
-                    fn (array $tier): bool =>
-                        $tier['billing_cycle']
+                    fn (array $tier): bool => $tier['billing_cycle']
                             === $cycle
                         && $tier['active']
                 )
@@ -258,8 +244,7 @@ class ServicePricingTierService
 
             usort(
                 $active,
-                fn (array $a, array $b): int =>
-                    $a['min_quantity']
+                fn (array $a, array $b): int => $a['min_quantity']
                     <=> $b['min_quantity']
             );
 
@@ -276,8 +261,7 @@ class ServicePricingTierService
                             <= $previousMax
                     ) {
                         throw ValidationException::withMessages([
-                            'pricing_tiers' =>
-                                "Los tiers activos {$cycle} no pueden solaparse.",
+                            'pricing_tiers' => "Los tiers activos {$cycle} no pueden solaparse.",
                         ]);
                     }
                 }

@@ -17,17 +17,13 @@ class DiagnosisAppLayoutBreadcrumbsContractTest extends TestCase
     private function privatePages(): array
     {
         return [
-            'show' =>
-                'resources/js/pages/Diagnosis/Show.vue',
+            'show' => 'resources/js/pages/Diagnosis/Show.vue',
 
-            'expanded_report' =>
-                'resources/js/pages/Diagnosis/ExpandedReport.vue',
+            'expanded_report' => 'resources/js/pages/Diagnosis/ExpandedReport.vue',
 
-            'detailed_roadmap' =>
-                'resources/js/pages/Diagnosis/DetailedRoadmap.vue',
+            'detailed_roadmap' => 'resources/js/pages/Diagnosis/DetailedRoadmap.vue',
 
-            'implementation_plan' =>
-                'resources/js/pages/Diagnosis/ImplementationPlan.vue',
+            'implementation_plan' => 'resources/js/pages/Diagnosis/ImplementationPlan.vue',
         ];
     }
 
@@ -88,7 +84,7 @@ class DiagnosisAppLayoutBreadcrumbsContractTest extends TestCase
         );
 
         $this->assertStringNotContainsString(
-            "layouts/AppLayout",
+            'layouts/AppLayout',
             $wizard
         );
     }
@@ -160,7 +156,7 @@ class DiagnosisAppLayoutBreadcrumbsContractTest extends TestCase
             );
 
             $this->assertStringNotContainsString(
-                "layouts/AppLayout",
+                'layouts/AppLayout',
                 $source,
                 $relative
             );

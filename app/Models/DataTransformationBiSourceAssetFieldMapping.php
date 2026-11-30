@@ -8,13 +8,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DataTransformationBiSourceAssetFieldMapping extends Model
 {
     public const TYPE_DIRECT = 'direct';
+
     public const TYPE_DEFAULT = 'default';
+
     public const TYPE_TRANSFORM = 'transform';
+
     public const TYPE_UNMAPPED = 'unmapped';
 
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_VALIDATED = 'validated';
+
     public const STATUS_BLOCKED = 'blocked';
 
     protected $table =
@@ -42,29 +48,21 @@ class DataTransformationBiSourceAssetFieldMapping extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_source_asset_mapping_id' =>
-                'integer',
+            'data_transformation_bi_source_asset_mapping_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'source_column_index' =>
-                'integer',
+            'source_column_index' => 'integer',
 
-            'configuration_snapshot' =>
-                'array',
+            'configuration_snapshot' => 'array',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'updated_by_user_id' =>
-                'integer',
+            'updated_by_user_id' => 'integer',
 
-            'validated_by_user_id' =>
-                'integer',
+            'validated_by_user_id' => 'integer',
 
-            'validated_at' =>
-                'datetime',
+            'validated_at' => 'datetime',
         ];
     }
 

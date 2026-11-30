@@ -292,8 +292,7 @@ console.log(props.xml_files)
    ✅ Breadcrumbs / Tabs
 ------------------------------------------ */
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'LaudaERP', href: '/erp' },
-    { title: 'Servicios', href: '/erp' },
+    { title: 'Inicio', href: '/app' },
     { title: 'Certificación Emisor', href: '/erp/services/certificacion-emisor' },
 ]
 
@@ -913,7 +912,7 @@ onBeforeUnmount(() => stopWsTimer())
             </header>
 
             <Tabs v-model="tab" class="w-full">
-                <TabsList class="grid w-full grid-cols-5">
+                <TabsList class="flex h-auto w-full flex-wrap justify-start gap-1 md:grid md:grid-cols-5">
                     <TabsTrigger value="guia">Guía DGII</TabsTrigger>
                     <TabsTrigger value="certificados">Certificados</TabsTrigger>
                     <TabsTrigger value="endpoints">Endpoints</TabsTrigger>

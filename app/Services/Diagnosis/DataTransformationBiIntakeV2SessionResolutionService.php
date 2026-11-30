@@ -17,21 +17,16 @@ use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use JsonException;
 use RuntimeException;
-use Throwable;
 
 final class DataTransformationBiIntakeV2SessionResolutionService
 {
-    private DataTransformationBiDomainIntakeFileReader
-        $domainFileReader;
+    private DataTransformationBiDomainIntakeFileReader $domainFileReader;
 
-    private DataTransformationBiDomainIntakeValidationService
-        $domainValidationService;
+    private DataTransformationBiDomainIntakeValidationService $domainValidationService;
 
-    private DataTransformationBiStandardIntakeRowValidator
-        $rowValidator;
+    private DataTransformationBiStandardIntakeRowValidator $rowValidator;
 
-    private DataTransformationBiPreparedDatasetReader
-        $preparedDatasetReader;
+    private DataTransformationBiPreparedDatasetReader $preparedDatasetReader;
 
     public function __construct(
         ?DataTransformationBiDomainIntakeFileReader $domainFileReader = null,
@@ -41,23 +36,22 @@ final class DataTransformationBiIntakeV2SessionResolutionService
     ) {
         $this->domainFileReader =
             $domainFileReader
-            ?? new DataTransformationBiDomainIntakeFileReader();
+            ?? new DataTransformationBiDomainIntakeFileReader;
 
         $this->domainValidationService =
             $domainValidationService
-            ?? new DataTransformationBiDomainIntakeValidationService();
+            ?? new DataTransformationBiDomainIntakeValidationService;
 
         $this->rowValidator =
             $rowValidator
-            ?? new DataTransformationBiStandardIntakeRowValidator();
+            ?? new DataTransformationBiStandardIntakeRowValidator;
 
         $this->preparedDatasetReader =
             $preparedDatasetReader
             ?? new DataTransformationBiPreparedDatasetReader(
-                new DataTransformationBiUsableDatasetResolver()
+                new DataTransformationBiUsableDatasetResolver
             );
     }
-
 
     /**
      * Rebuild the exact READY logical cut for staging without mutating it.
@@ -118,8 +112,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
             ) !== 1
             || (
                 $freshSession
-                    ->relational_validation_snapshot
-                    ['valid']
+                    ->relational_validation_snapshot['valid']
                 ?? false
             ) !== true
         ) {
@@ -165,29 +158,24 @@ final class DataTransformationBiIntakeV2SessionResolutionService
             !== true
         ) {
             throw ValidationException::withMessages([
-                'session' =>
-                    array_values(
-                        $validation['errors']
-                        ?? [
-                            'El dataset dejó de superar '
-                            .'la validación relacional.',
-                        ]
-                    ),
+                'session' => array_values(
+                    $validation['errors']
+                    ?? [
+                        'El dataset dejó de superar '
+                        .'la validación relacional.',
+                    ]
+                ),
             ]);
         }
 
         return [
-            'manifest' =>
-                $captured['manifest'],
+            'manifest' => $captured['manifest'],
 
-            'manifest_sha256' =>
-                $captured['manifest_sha256'],
+            'manifest_sha256' => $captured['manifest_sha256'],
 
-            'rows_by_domain' =>
-                $rowsByDomain,
+            'rows_by_domain' => $rowsByDomain,
 
-            'validation' =>
-                $validation,
+            'validation' => $validation,
         ];
     }
 
@@ -224,30 +212,24 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                 );
 
         $snapshot = [
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-            'manifest_sha256' =>
-                $captured['manifest_sha256'],
+            'manifest_sha256' => $captured['manifest_sha256'],
 
-            'valid' =>
-                ($validation['valid'] ?? false)
+            'valid' => ($validation['valid'] ?? false)
                 === true,
 
-            'errors' =>
-                array_values(
-                    $validation['errors']
-                    ?? []
-                ),
+            'errors' => array_values(
+                $validation['errors']
+                ?? []
+            ),
 
-            'warnings' =>
-                array_values(
-                    $validation['warnings']
-                    ?? []
-                ),
+            'warnings' => array_values(
+                $validation['warnings']
+                ?? []
+            ),
 
-            'domains' =>
-                $validation['domains']
+            'domains' => $validation['domains']
                 ?? [],
         ];
 
@@ -317,8 +299,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                     if ($isValid) {
                         $reused =
                             $lockedSession->status
-                                === DataTransformationBiIntakeSession
-                                    ::STATUS_READY
+                                === DataTransformationBiIntakeSession::STATUS_READY
                             && is_string(
                                 $lockedSession
                                     ->resolved_manifest_sha256
@@ -330,51 +311,39 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                             )
                             && (
                                 $lockedSession
-                                    ->relational_validation_snapshot
-                                    ['valid']
+                                    ->relational_validation_snapshot['valid']
                                 ?? false
                             ) === true;
 
                         if (! $reused) {
                             $lockedSession->fill([
-                                'status' =>
-                                    DataTransformationBiIntakeSession
-                                        ::STATUS_READY,
+                                'status' => DataTransformationBiIntakeSession::STATUS_READY,
 
-                                'resolved_manifest_sha256' =>
-                                    $current['manifest_sha256'],
+                                'resolved_manifest_sha256' => $current['manifest_sha256'],
 
-                                'relational_validation_snapshot' =>
-                                    $snapshot,
+                                'relational_validation_snapshot' => $snapshot,
 
-                                'ready_at' =>
-                                    now(),
+                                'ready_at' => now(),
 
-                                'failure_code' =>
-                                    null,
+                                'failure_code' => null,
 
-                                'failure_message' =>
-                                    null,
+                                'failure_message' => null,
                             ]);
 
                             $lockedSession->save();
                         }
 
                         return [
-                            'session' =>
-                                $lockedSession,
+                            'session' => $lockedSession,
 
-                            'manifest' =>
-                                $current['manifest'],
+                            'manifest' => $current['manifest'],
 
-                            'snapshot' =>
-                                $reused
+                            'snapshot' => $reused
                                     ? $lockedSession
                                         ->relational_validation_snapshot
                                     : $snapshot,
 
-                            'reused' =>
-                                $reused,
+                            'reused' => $reused,
                         ];
                     }
 
@@ -384,40 +353,29 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                      * snapshot and logical cut while leaving the session draft.
                      */
                     $lockedSession->fill([
-                        'status' =>
-                            DataTransformationBiIntakeSession
-                                ::STATUS_DRAFT,
+                        'status' => DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                        'resolved_manifest_sha256' =>
-                            $current['manifest_sha256'],
+                        'resolved_manifest_sha256' => $current['manifest_sha256'],
 
-                        'relational_validation_snapshot' =>
-                            $snapshot,
+                        'relational_validation_snapshot' => $snapshot,
 
-                        'ready_at' =>
-                            null,
+                        'ready_at' => null,
 
-                        'failure_code' =>
-                            null,
+                        'failure_code' => null,
 
-                        'failure_message' =>
-                            null,
+                        'failure_message' => null,
                     ]);
 
                     $lockedSession->save();
 
                     return [
-                        'session' =>
-                            $lockedSession,
+                        'session' => $lockedSession,
 
-                        'manifest' =>
-                            $current['manifest'],
+                        'manifest' => $current['manifest'],
 
-                        'snapshot' =>
-                            $snapshot,
+                        'snapshot' => $snapshot,
 
-                        'reused' =>
-                            false,
+                        'reused' => false,
                     ];
                 }
             );
@@ -501,8 +459,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
         Collection $deliveries
     ): array {
         $expectedDomains =
-            DataTransformationBiStandardIntakeSchema
-                ::domainKeys();
+            DataTransformationBiStandardIntakeSchema::domainKeys();
 
         $byDomain =
             $deliveries
@@ -528,8 +485,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                     'domain_key'
                 )
                 ->map(
-                    static fn (mixed $domain): string =>
-                        (string) $domain
+                    static fn (mixed $domain): string => (string) $domain
                 )
                 ->sort()
                 ->values()
@@ -569,8 +525,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
 
             if (
                 $delivery->status
-                !== DataTransformationBiIntakeDomainDelivery
-                    ::STATUS_VALID
+                !== DataTransformationBiIntakeDomainDelivery::STATUS_VALID
             ) {
                 throw ValidationException::withMessages([
                     'domains' => [
@@ -586,61 +541,44 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                 );
 
             $decision = [
-                'delivery_id' =>
-                    (int) $delivery->getKey(),
+                'delivery_id' => (int) $delivery->getKey(),
 
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'mode' =>
-                    $mode,
+                'mode' => $mode,
 
-                'status' =>
-                    (string) $delivery->status,
+                'status' => (string) $delivery->status,
 
-                'source_disk' =>
-                    $delivery->source_disk,
+                'source_disk' => $delivery->source_disk,
 
-                'source_path' =>
-                    $delivery->source_path,
+                'source_path' => $delivery->source_path,
 
-                'original_filename' =>
-                    $delivery->original_filename,
+                'original_filename' => $delivery->original_filename,
 
-                'source_format' =>
-                    $delivery->source_format,
+                'source_format' => $delivery->source_format,
 
-                'source_sha256' =>
-                    $delivery->source_sha256,
+                'source_sha256' => $delivery->source_sha256,
 
-                'source_row_count' =>
-                    (int) $delivery->source_row_count,
+                'source_row_count' => (int) $delivery->source_row_count,
 
-                'accepted_row_count' =>
-                    (int) $delivery->accepted_row_count,
+                'accepted_row_count' => (int) $delivery->accepted_row_count,
 
-                'carry_forward_processing_run_id' =>
-                    $delivery->carry_forward_processing_run_id,
+                'carry_forward_processing_run_id' => $delivery->carry_forward_processing_run_id,
 
-                'carry_forward_intake_batch_id' =>
-                    $delivery->carry_forward_intake_batch_id,
+                'carry_forward_intake_batch_id' => $delivery->carry_forward_intake_batch_id,
             ];
 
             $manifestDomain = [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'mode' =>
-                    $mode,
+                'mode' => $mode,
 
-                'row_count' =>
-                    (int) $delivery->accepted_row_count,
+                'row_count' => (int) $delivery->accepted_row_count,
             ];
 
             if (
                 $mode
-                === DataTransformationBiIntakeDomainDelivery
-                    ::MODE_UPLOADED
+                === DataTransformationBiIntakeDomainDelivery::MODE_UPLOADED
             ) {
                 $this->assertUploadedDecision(
                     $domain,
@@ -654,8 +592,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                     (string) $delivery->source_sha256;
             } elseif (
                 $mode
-                === DataTransformationBiIntakeDomainDelivery
-                    ::MODE_NO_DATA
+                === DataTransformationBiIntakeDomainDelivery::MODE_NO_DATA
             ) {
                 $this->assertNoDataDecision(
                     $domain,
@@ -663,8 +600,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                 );
             } elseif (
                 $mode
-                === DataTransformationBiIntakeDomainDelivery
-                    ::MODE_CARRY_FORWARD
+                === DataTransformationBiIntakeDomainDelivery::MODE_CARRY_FORWARD
             ) {
                 $this->assertCarryForwardDecision(
                     $domain,
@@ -698,36 +634,29 @@ final class DataTransformationBiIntakeV2SessionResolutionService
         }
 
         $manifest = [
-            'schema_version' =>
-                (int) $session->schema_version,
+            'schema_version' => (int) $session->schema_version,
 
-            'company_id' =>
-                (int) $session->company_id,
+            'company_id' => (int) $session->company_id,
 
-            'transformation_implementation_request_id' =>
-                (int) $session
-                    ->transformation_implementation_request_id,
+            'transformation_implementation_request_id' => (int) $session
+                ->transformation_implementation_request_id,
 
-            'domains' =>
-                $manifestDomains,
+            'domains' => $manifestDomains,
         ];
 
         return [
-            'decisions' =>
-                $decisions,
+            'decisions' => $decisions,
 
-            'manifest' =>
-                $manifest,
+            'manifest' => $manifest,
 
-            'manifest_sha256' =>
-                $this->hashManifest(
-                    $manifest
-                ),
+            'manifest_sha256' => $this->hashManifest(
+                $manifest
+            ),
         ];
     }
 
     /**
-     * @param array<int,array<string,mixed>> $decisions
+     * @param  array<int,array<string,mixed>>  $decisions
      * @return array<string,array<int,array<string,mixed>>>
      */
     private function materializeRows(
@@ -744,26 +673,19 @@ final class DataTransformationBiIntakeV2SessionResolutionService
 
             $rowsByDomain[$domain] =
                 match ($mode) {
-                    DataTransformationBiIntakeDomainDelivery
-                        ::MODE_UPLOADED =>
-                        $this->uploadedRows(
-                            $decision
-                        ),
+                    DataTransformationBiIntakeDomainDelivery::MODE_UPLOADED => $this->uploadedRows(
+                        $decision
+                    ),
 
-                    DataTransformationBiIntakeDomainDelivery
-                        ::MODE_NO_DATA =>
-                        [],
+                    DataTransformationBiIntakeDomainDelivery::MODE_NO_DATA => [],
 
-                    DataTransformationBiIntakeDomainDelivery
-                        ::MODE_CARRY_FORWARD =>
-                        $this->carryForwardRows(
-                            $decision
-                        ),
+                    DataTransformationBiIntakeDomainDelivery::MODE_CARRY_FORWARD => $this->carryForwardRows(
+                        $decision
+                    ),
 
-                    default =>
-                        throw new RuntimeException(
-                            "Modo no soportado: {$mode}."
-                        ),
+                    default => throw new RuntimeException(
+                        "Modo no soportado: {$mode}."
+                    ),
                 };
         }
 
@@ -771,7 +693,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
     }
 
     /**
-     * @param array<string,mixed> $decision
+     * @param  array<string,mixed>  $decision
      * @return array<int,array<string,mixed>>
      */
     private function uploadedRows(
@@ -926,9 +848,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
 
             $validatedCount =
                 (int) (
-                    $validation['content']
-                        ['domain_report']
-                        ['row_count']
+                    $validation['content']['domain_report']['row_count']
                     ?? -1
                 );
 
@@ -962,7 +882,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
     }
 
     /**
-     * @param array<string,mixed> $decision
+     * @param  array<string,mixed>  $decision
      * @return array<int,array<string,mixed>>
      */
     private function carryForwardRows(
@@ -1024,8 +944,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                     (int) $dataset['company_id'],
                     $dataset,
                     $domain
-                )
-            as $row
+                ) as $row
         ) {
             $payload =
                 $row['payload']
@@ -1074,8 +993,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                 )
                 ->where(
                     'status',
-                    DataTransformationBiProcessingRun
-                        ::STATUS_COMPLETED
+                    DataTransformationBiProcessingRun::STATUS_COMPLETED
                 )
                 ->where(
                     'blocking_issue_count',
@@ -1104,8 +1022,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
                 )
                 ->where(
                     'status',
-                    DataTransformationBiIntakeBatch
-                        ::STATUS_COMPLETED
+                    DataTransformationBiIntakeBatch::STATUS_COMPLETED
                 )
                 ->first();
 
@@ -1155,40 +1072,30 @@ final class DataTransformationBiIntakeV2SessionResolutionService
         }
 
         return [
-            'company_id' =>
-                (int) $run->company_id,
+            'company_id' => (int) $run->company_id,
 
-            'processing_run_id' =>
-                $runId,
+            'processing_run_id' => $runId,
 
-            'intake_batch_id' =>
-                $batchId,
+            'intake_batch_id' => $batchId,
 
-            'definition_version' =>
-                $run->definition_version !== null
+            'definition_version' => $run->definition_version !== null
                     ? (int) $run->definition_version
                     : null,
 
-            'schema_version' =>
-                (int) $run->schema_version,
+            'schema_version' => (int) $run->schema_version,
 
-            'profiling_version' =>
-                (int) $run->profiling_version,
+            'profiling_version' => (int) $run->profiling_version,
 
-            'normalization_version' =>
-                (int) $run->normalization_version,
+            'normalization_version' => (int) $run->normalization_version,
 
-            'normalized_row_count' =>
-                max(
-                    0,
-                    (int) $run->normalized_row_count
-                ),
+            'normalized_row_count' => max(
+                0,
+                (int) $run->normalized_row_count
+            ),
 
-            'has_rows' =>
-                (int) $run->normalized_row_count > 0,
+            'has_rows' => (int) $run->normalized_row_count > 0,
 
-            'completed_at' =>
-                $run->completed_at?->toISOString(),
+            'completed_at' => $run->completed_at?->toISOString(),
         ];
     }
 
@@ -1206,11 +1113,9 @@ final class DataTransformationBiIntakeV2SessionResolutionService
             || ! in_array(
                 $delivery->source_format,
                 [
-                    DataTransformationBiIntakeDomainDelivery
-                        ::FORMAT_XLSX,
+                    DataTransformationBiIntakeDomainDelivery::FORMAT_XLSX,
 
-                    DataTransformationBiIntakeDomainDelivery
-                        ::FORMAT_CSV,
+                    DataTransformationBiIntakeDomainDelivery::FORMAT_CSV,
                 ],
                 true
             )
@@ -1319,8 +1224,7 @@ final class DataTransformationBiIntakeV2SessionResolutionService
 
         if (
             (int) $session->schema_version
-            !== DataTransformationBiStandardIntakeSchema
-                ::VERSION
+            !== DataTransformationBiStandardIntakeSchema::VERSION
         ) {
             throw ValidationException::withMessages([
                 'session' => [
@@ -1334,11 +1238,9 @@ final class DataTransformationBiIntakeV2SessionResolutionService
             ! in_array(
                 (string) $session->status,
                 [
-                    DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                    DataTransformationBiIntakeSession
-                        ::STATUS_READY,
+                    DataTransformationBiIntakeSession::STATUS_READY,
                 ],
                 true
             )
@@ -1420,8 +1322,8 @@ final class DataTransformationBiIntakeV2SessionResolutionService
     }
 
     /**
-     * @param array<string,mixed> $manifest
-     * @param array<string,mixed> $snapshot
+     * @param  array<string,mixed>  $manifest
+     * @param  array<string,mixed>  $snapshot
      */
     private function result(
         DataTransformationBiIntakeSession $session,
@@ -1430,51 +1332,38 @@ final class DataTransformationBiIntakeV2SessionResolutionService
         bool $reused
     ): array {
         return [
-            'reused' =>
-                $reused,
+            'reused' => $reused,
 
-            'session_id' =>
-                (int) $session->getKey(),
+            'session_id' => (int) $session->getKey(),
 
-            'company_id' =>
-                (int) $session->company_id,
+            'company_id' => (int) $session->company_id,
 
-            'request_id' =>
-                (int) $session
-                    ->transformation_implementation_request_id,
+            'request_id' => (int) $session
+                ->transformation_implementation_request_id,
 
-            'schema_version' =>
-                (int) $session->schema_version,
+            'schema_version' => (int) $session->schema_version,
 
-            'status' =>
-                (string) $session->status,
+            'status' => (string) $session->status,
 
-            'manifest_sha256' =>
-                (string) $session
-                    ->resolved_manifest_sha256,
+            'manifest_sha256' => (string) $session
+                ->resolved_manifest_sha256,
 
-            'valid' =>
-                ($snapshot['valid'] ?? false)
+            'valid' => ($snapshot['valid'] ?? false)
                 === true,
 
-            'errors' =>
-                $snapshot['errors']
+            'errors' => $snapshot['errors']
                 ?? [],
 
-            'warnings' =>
-                $snapshot['warnings']
+            'warnings' => $snapshot['warnings']
                 ?? [],
 
-            'domains' =>
-                $snapshot['domains']
+            'domains' => $snapshot['domains']
                 ?? [],
 
-            'manifest' =>
-                $manifest,
+            'manifest' => $manifest,
 
-            'ready_at' =>
-                $session->ready_at
-                    ?->toISOString(),
+            'ready_at' => $session->ready_at
+                ?->toISOString(),
         ];
     }
 }

@@ -27,7 +27,7 @@ final class DataBiInformationTenantDeclarationContract
      *  @return array<string,mixed> */
     public static function normalize(array $sent, array $input, string $mode): array
     {
-        if (!in_array($mode, ['draft', 'submit'], true)) {
+        if (! in_array($mode, ['draft', 'submit'], true)) {
             throw new InvalidArgumentException('Modo de declaración inválido.');
         }
         self::keys($input, ['version', 'declarations'], ['version', 'declarations']);
@@ -39,12 +39,12 @@ final class DataBiInformationTenantDeclarationContract
         $known = array_fill_keys(array_column($requirements, 'key'), true);
         $byKey = [];
         foreach ($items as $item) {
-            if (!is_array($item)) {
+            if (! is_array($item)) {
                 throw new InvalidArgumentException('Declaración inválida.');
             }
             self::keys($item, ['requirement_key', 'availability', 'sources', 'notes'], ['requirement_key']);
             $key = $item['requirement_key'];
-            if (!is_string($key) || !isset($known[$key]) || isset($byKey[$key])) {
+            if (! is_string($key) || ! isset($known[$key]) || isset($byKey[$key])) {
                 throw new InvalidArgumentException('Requerimiento ajeno o duplicado.');
             }
             $byKey[$key] = $item;
@@ -55,7 +55,7 @@ final class DataBiInformationTenantDeclarationContract
             $key = $requirement['key'];
             $item = $byKey[$key] ?? ['requirement_key' => $key];
             $availability = array_key_exists('availability', $item) ? $item['availability'] : 'pending';
-            if (!is_string($availability) || !in_array($availability, self::AVAILABILITIES, true)) {
+            if (! is_string($availability) || ! in_array($availability, self::AVAILABILITIES, true)) {
                 throw new InvalidArgumentException('Disponibilidad inválida.');
             }
             $notes = self::text(array_key_exists('notes', $item) ? $item['notes'] : '', 800);
@@ -92,12 +92,12 @@ final class DataBiInformationTenantDeclarationContract
     /** Reconstruye el orden firmado por RequirementReviewContract, incluso tras persistir JSON. */
     private static function publishedRequirements(array $sent): array
     {
-        if (!is_int($sent['id'] ?? null) || $sent['id'] < 1
+        if (! is_int($sent['id'] ?? null) || $sent['id'] < 1
             || ($sent['status'] ?? null) !== 'sent'
-            || !is_int($sent['version'] ?? null) || $sent['version'] < 1 || $sent['version'] > 9999
-            || !is_string($sent['content_sha256'] ?? null)
+            || ! is_int($sent['version'] ?? null) || $sent['version'] < 1 || $sent['version'] > 9999
+            || ! is_string($sent['content_sha256'] ?? null)
             || preg_match('/\A[a-f0-9]{64}\z/', $sent['content_sha256']) !== 1
-            || !is_array($sent['review_snapshot'] ?? null)) {
+            || ! is_array($sent['review_snapshot'] ?? null)) {
             throw new InvalidArgumentException('Se requiere una versión publicada válida.');
         }
         $snapshot = $sent['review_snapshot'];
@@ -108,14 +108,14 @@ final class DataBiInformationTenantDeclarationContract
             || $snapshot['purpose'] !== 'information_source_declaration'
             || $snapshot['origin'] !== 'tenant_business_needs_snapshot'
             || $snapshot['data_inspected'] !== false || $snapshot['tenant_response_received'] !== false
-            || !is_string($snapshot['content_sha256'])
-            || !hash_equals($sent['content_sha256'], $snapshot['content_sha256'])) {
+            || ! is_string($snapshot['content_sha256'])
+            || ! hash_equals($sent['content_sha256'], $snapshot['content_sha256'])) {
             throw new InvalidArgumentException('Snapshot declarativo inválido.');
         }
 
         $needs = [];
         foreach (self::listOf($snapshot['selected_needs'], 100) as $need) {
-            if (!is_array($need)) {
+            if (! is_array($need)) {
                 throw new InvalidArgumentException('Objetivo publicado inválido.');
             }
             $fields = ['key', 'label', 'group', 'group_label'];
@@ -130,7 +130,7 @@ final class DataBiInformationTenantDeclarationContract
         $requirements = [];
         $seen = [];
         foreach (self::listOf($snapshot['requirements'], 100) as $item) {
-            if (!is_array($item)) {
+            if (! is_array($item)) {
                 throw new InvalidArgumentException('Requerimiento publicado inválido.');
             }
             $fields = ['key', 'label', 'guidance', 'objective_keys'];
@@ -161,7 +161,7 @@ final class DataBiInformationTenantDeclarationContract
             'data_inspected' => false,
             'tenant_response_received' => false,
         ];
-        if (!hash_equals($sent['content_sha256'], hash('sha256', json_encode($payload, self::JSON_FLAGS)))) {
+        if (! hash_equals($sent['content_sha256'], hash('sha256', json_encode($payload, self::JSON_FLAGS)))) {
             throw new InvalidArgumentException('El hash no corresponde al contenido del cuestionario.');
         }
 
@@ -173,12 +173,12 @@ final class DataBiInformationTenantDeclarationContract
         $sources = [];
         $seen = [];
         foreach (self::listOf($value, 6) as $source) {
-            if (!is_array($source)) {
+            if (! is_array($source)) {
                 throw new InvalidArgumentException('Fuente inválida.');
             }
             self::keys($source, ['type', 'name', 'structures', 'notes'], ['type']);
             $type = $source['type'];
-            if (!is_string($type) || !in_array($type, self::SOURCE_TYPES, true)) {
+            if (! is_string($type) || ! in_array($type, self::SOURCE_TYPES, true)) {
                 throw new InvalidArgumentException('Tipo de fuente inválido.');
             }
             $name = self::text(array_key_exists('name', $source) ? $source['name'] : '', 191);
@@ -219,7 +219,7 @@ final class DataBiInformationTenantDeclarationContract
 
     private static function listOf(mixed $value, int $max): array
     {
-        if (!is_array($value) || !array_is_list($value) || count($value) > $max) {
+        if (! is_array($value) || ! array_is_list($value) || count($value) > $max) {
             throw new InvalidArgumentException('Lista inválida o fuera del límite admitido.');
         }
 
@@ -243,7 +243,7 @@ final class DataBiInformationTenantDeclarationContract
 
     private static function snapshotText(mixed $value, int $max): string
     {
-        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')
+        if (! is_string($value) || ! mb_check_encoding($value, 'UTF-8')
             || trim($value) === '' || mb_strlen($value, 'UTF-8') > $max) {
             throw new InvalidArgumentException('Texto publicado inválido.');
         }
@@ -254,7 +254,7 @@ final class DataBiInformationTenantDeclarationContract
     /** Solo descripciones: rechaza secretos y formatos evidentes de archivos o registros. */
     private static function text(mixed $value, int $max): string
     {
-        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')
+        if (! is_string($value) || ! mb_check_encoding($value, 'UTF-8')
             || preg_match('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/', $value)) {
             throw new InvalidArgumentException('Texto declarativo inválido o demasiado largo.');
         }

@@ -4,13 +4,13 @@ namespace App\Http\Controllers\LaudaErp\Crm;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LaudaErp\Crm\CrmOpportunityRequest;
-use App\Models\User;
 use App\Models\Company;
+use App\Models\CrmActivity;
+use App\Models\CrmContact;
 use App\Models\CrmCustomer;
 use App\Models\CrmLead;
 use App\Models\CrmOpportunity;
-use App\Models\CrmActivity;
-use App\Models\CrmContact;
+use App\Models\User;
 use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,9 +47,9 @@ class CrmOpportunityController extends Controller
 
         $query = CrmOpportunity::query()
             ->where('company_id', $company->id)
-            ->when($stage !== 'all', fn($q) => $q->where('stage', $stage))
-            ->when($status !== 'all', fn($q) => $q->where('status', $status))
-            ->when($assignedUserId > 0, fn($q) => $q->where('assigned_user_id', $assignedUserId))
+            ->when($stage !== 'all', fn ($q) => $q->where('stage', $stage))
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($assignedUserId > 0, fn ($q) => $q->where('assigned_user_id', $assignedUserId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('title', 'like', "%{$search}%")
@@ -68,7 +68,7 @@ class CrmOpportunityController extends Controller
         $items = $query
             ->paginate(12)
             ->withQueryString()
-            ->through(fn(CrmOpportunity $item) => [
+            ->through(fn (CrmOpportunity $item) => [
                 'id' => $item->id,
                 'crm_customer_id' => $item->crm_customer_id,
                 'crm_lead_id' => $item->crm_lead_id,
@@ -94,7 +94,7 @@ class CrmOpportunityController extends Controller
             ->where('status', 'active')
             ->orderBy('name')
             ->get(['id', 'name', 'business_name'])
-            ->map(fn(CrmCustomer $item) => [
+            ->map(fn (CrmCustomer $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
                 'business_name' => $item->business_name,
@@ -105,7 +105,7 @@ class CrmOpportunityController extends Controller
             ->whereIn('status', ['new', 'qualified'])
             ->orderBy('name')
             ->get(['id', 'name', 'business_name'])
-            ->map(fn(CrmLead $item) => [
+            ->map(fn (CrmLead $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
                 'business_name' => $item->business_name,
@@ -114,7 +114,7 @@ class CrmOpportunityController extends Controller
         $users = User::query()
             ->orderBy('name')
             ->get(['id', 'name'])
-            ->map(fn(User $item) => [
+            ->map(fn (User $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
             ])
@@ -189,7 +189,7 @@ class CrmOpportunityController extends Controller
 
         if (
             (($data['status'] ?? null) === 'won' || ($data['status'] ?? null) === 'lost')
-            && !$crmOpportunity->closed_at
+            && ! $crmOpportunity->closed_at
         ) {
             $data['closed_at'] = now();
         }
@@ -240,7 +240,7 @@ class CrmOpportunityController extends Controller
             ->get()
             ->map(function (CrmActivity $item) {
                 $contactName = $item->contact?->full_name
-                    ?: trim(($item->contact?->first_name ?? '') . ' ' . ($item->contact?->last_name ?? ''));
+                    ?: trim(($item->contact?->first_name ?? '').' '.($item->contact?->last_name ?? ''));
 
                 return [
                     'id' => $item->id,
@@ -268,9 +268,9 @@ class CrmOpportunityController extends Controller
                 ->orderByDesc('is_primary')
                 ->orderBy('full_name')
                 ->get(['id', 'full_name', 'first_name', 'last_name'])
-                ->map(fn(CrmContact $item) => [
+                ->map(fn (CrmContact $item) => [
                     'id' => $item->id,
-                    'name' => $item->full_name ?: trim(($item->first_name ?? '') . ' ' . ($item->last_name ?? '')),
+                    'name' => $item->full_name ?: trim(($item->first_name ?? '').' '.($item->last_name ?? '')),
                 ])
                 ->values();
         }
@@ -352,7 +352,7 @@ class CrmOpportunityController extends Controller
 
         $query = CrmOpportunity::query()
             ->where('company_id', $companyId)
-            ->when($assignedUserId > 0, fn($q) => $q->where('assigned_user_id', $assignedUserId))
+            ->when($assignedUserId > 0, fn ($q) => $q->where('assigned_user_id', $assignedUserId))
             ->with([
                 'customer:id,name',
                 'lead:id,name',
@@ -362,7 +362,7 @@ class CrmOpportunityController extends Controller
 
         $items = $query
             ->get()
-            ->map(fn(CrmOpportunity $item) => [
+            ->map(fn (CrmOpportunity $item) => [
                 'id' => $item->id,
                 'title' => $item->title,
                 'stage' => $item->stage,
@@ -388,7 +388,7 @@ class CrmOpportunityController extends Controller
         $users = User::query()
             ->orderBy('name')
             ->get(['id', 'name'])
-            ->map(fn(User $item) => [
+            ->map(fn (User $item) => [
                 'id' => $item->id,
                 'name' => $item->name,
             ])

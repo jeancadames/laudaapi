@@ -216,7 +216,7 @@ test(
                 '.domain_summary'
             )
             ->toContain(
-                ".total > 0"
+                '.total > 0'
             );
     }
 );

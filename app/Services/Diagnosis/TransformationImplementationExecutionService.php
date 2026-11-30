@@ -17,17 +17,15 @@ class TransformationImplementationExecutionService
     ): TransformationImplementationPhaseExecution {
         $phase->loadMissing('plan', 'capabilities');
 
-        if (!$phase->plan || $phase->plan->status !== 'accepted' || !$phase->plan->accepted_at) {
+        if (! $phase->plan || $phase->plan->status !== 'accepted' || ! $phase->plan->accepted_at) {
             throw ValidationException::withMessages([
-                'execution' =>
-                    'La ejecución solo puede inicializarse desde un Plan de Implementación aceptado.',
+                'execution' => 'La ejecución solo puede inicializarse desde un Plan de Implementación aceptado.',
             ]);
         }
 
         if ($phase->capabilities->isEmpty()) {
             throw ValidationException::withMessages([
-                'capabilities' =>
-                    'La fase debe contener al menos una capacidad antes de iniciar su ejecución.',
+                'capabilities' => 'La fase debe contener al menos una capacidad antes de iniciar su ejecución.',
             ]);
         }
 
@@ -234,7 +232,7 @@ class TransformationImplementationExecutionService
             ->where('transformation_implementation_phase_id', $phase->id)
             ->first();
 
-        if (!$execution) {
+        if (! $execution) {
             throw ValidationException::withMessages([
                 'execution' => 'La ejecución de la fase todavía no ha sido inicializada.',
             ]);
@@ -258,32 +256,28 @@ class TransformationImplementationExecutionService
 
         $progress = round(
             (float) $capabilityExecutions->avg(
-                fn (TransformationImplementationCapabilityExecution $item) =>
-                    (float) $item->progress_percentage
+                fn (TransformationImplementationCapabilityExecution $item) => (float) $item->progress_percentage
             ),
             2
         );
 
         $allCompleted = $capabilityExecutions->every(
-            fn (TransformationImplementationCapabilityExecution $item) =>
-                $item->status === TransformationImplementationCapabilityExecution::STATUS_COMPLETED
+            fn (TransformationImplementationCapabilityExecution $item) => $item->status === TransformationImplementationCapabilityExecution::STATUS_COMPLETED
         );
 
         $hasBlocked = $capabilityExecutions->contains(
-            fn (TransformationImplementationCapabilityExecution $item) =>
-                $item->status === TransformationImplementationCapabilityExecution::STATUS_BLOCKED
+            fn (TransformationImplementationCapabilityExecution $item) => $item->status === TransformationImplementationCapabilityExecution::STATUS_BLOCKED
         );
 
         $hasStarted = $capabilityExecutions->contains(
-            fn (TransformationImplementationCapabilityExecution $item) =>
-                in_array(
-                    $item->status,
-                    [
-                        TransformationImplementationCapabilityExecution::STATUS_IN_PROGRESS,
-                        TransformationImplementationCapabilityExecution::STATUS_COMPLETED,
-                    ],
-                    true
-                )
+            fn (TransformationImplementationCapabilityExecution $item) => in_array(
+                $item->status,
+                [
+                    TransformationImplementationCapabilityExecution::STATUS_IN_PROGRESS,
+                    TransformationImplementationCapabilityExecution::STATUS_COMPLETED,
+                ],
+                true
+            )
         );
 
         $status = TransformationImplementationPhaseExecution::STATUS_PENDING;
@@ -320,8 +314,7 @@ class TransformationImplementationExecutionService
 
         if ($execution->status !== TransformationImplementationPhaseExecution::STATUS_COMPLETED) {
             throw ValidationException::withMessages([
-                'execution' =>
-                    'La fase solo puede cerrarse cuando todas sus capacidades estén completadas.',
+                'execution' => 'La fase solo puede cerrarse cuando todas sus capacidades estén completadas.',
             ]);
         }
 
@@ -335,10 +328,9 @@ class TransformationImplementationExecutionService
             ->where('transformation_implementation_phase_capability_id', $capability->id)
             ->first();
 
-        if (!$execution) {
+        if (! $execution) {
             throw ValidationException::withMessages([
-                'execution' =>
-                    'La ejecución de la capacidad todavía no ha sido inicializada.',
+                'execution' => 'La ejecución de la capacidad todavía no ha sido inicializada.',
             ]);
         }
 

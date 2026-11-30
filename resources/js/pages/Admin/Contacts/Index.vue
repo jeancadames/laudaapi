@@ -239,36 +239,36 @@ const currentStatus = computed(() => {
                                 {{ contact.email }}
                             </CardDescription>
                         </CardHeader>
-
-                        <CardContent class="space-y-2 text-sm">
-                            <div>
-                                <span class="font-medium text-muted-foreground">Email:</span>
-                                <a class="ml-1 underline underline-offset-2" :href="`mailto:${contact.email}`" @click.stop>
-                                    {{ contact.email }}
-                                </a>
-                            </div>
-
-                            <div>
-                                <span class="font-medium text-muted-foreground">Teléfono:</span>
-                                <template v-if="contact.phone">
-                                    <a class="ml-1 underline underline-offset-2" :href="`tel:${safeTel(contact.phone)}`" @click.stop>
-                                        {{ contact.phone }}
-                                    </a>
-                                </template>
-                                <span v-else class="ml-1">—</span>
-                            </div>
-
-                            <div>
-                                <span class="font-medium text-muted-foreground">Empresa:</span>
-                                <span class="ml-1">{{ contact.company ?? '—' }}</span>
-                            </div>
-
-                            <div>
-                                <span class="font-medium text-muted-foreground">Tema:</span>
-                                <span class="ml-1">{{ contact.topic ?? '—' }}</span>
-                            </div>
-                        </CardContent>
                     </Link>
+
+                    <CardContent class="space-y-2 text-sm">
+                        <div>
+                            <span class="font-medium text-muted-foreground">Email:</span>
+                            <a class="ml-1 underline underline-offset-2" :href="`mailto:${contact.email}`">
+                                {{ contact.email }}
+                            </a>
+                        </div>
+
+                        <div>
+                            <span class="font-medium text-muted-foreground">Teléfono:</span>
+                            <template v-if="contact.phone">
+                                <a class="ml-1 underline underline-offset-2" :href="`tel:${safeTel(contact.phone)}`">
+                                    {{ contact.phone }}
+                                </a>
+                            </template>
+                            <span v-else class="ml-1">—</span>
+                        </div>
+
+                        <div>
+                            <span class="font-medium text-muted-foreground">Empresa:</span>
+                            <span class="ml-1">{{ contact.company ?? '—' }}</span>
+                        </div>
+
+                        <div>
+                            <span class="font-medium text-muted-foreground">Tema:</span>
+                            <span class="ml-1">{{ contact.topic ?? '—' }}</span>
+                        </div>
+                    </CardContent>
 
                     <!-- Actions -->
                     <div class="px-6 pb-4 flex justify-end gap-2">

@@ -42,12 +42,12 @@ class FiscalComplianceController extends Controller
             ->first();
 
         $settings = $settingsRow ? [
-            'timezone'          => $settingsRow->timezone,
-            'weekend_shift'     => $settingsRow->weekend_shift,
-            'use_holidays'      => (bool) $settingsRow->use_holidays,
+            'timezone' => $settingsRow->timezone,
+            'weekend_shift' => $settingsRow->weekend_shift,
+            'use_holidays' => (bool) $settingsRow->use_holidays,
             'default_reminders' => $this->safeJson($settingsRow->default_reminders),
-            'channels'          => $this->safeJson($settingsRow->channels),
-            'meta'              => $this->safeJson($settingsRow->meta),
+            'channels' => $this->safeJson($settingsRow->channels),
+            'meta' => $this->safeJson($settingsRow->meta),
         ] : null;
 
         // -----------------------------
@@ -85,14 +85,14 @@ class FiscalComplianceController extends Controller
             $priority = $this->derivePriority($uiStatus, $today, $due);
 
             $instances[] = [
-                'id'         => (int) $r->id,
-                'due_date'   => $due,
-                'name'       => (string) $r->tpl_name,
-                'authority'  => (string) $r->authority_name,
-                'code'       => $r->tpl_code ? (string) $r->tpl_code : null,
+                'id' => (int) $r->id,
+                'due_date' => $due,
+                'name' => (string) $r->tpl_name,
+                'authority' => (string) $r->authority_name,
+                'code' => $r->tpl_code ? (string) $r->tpl_code : null,
                 'period_key' => (string) $r->period_key,
-                'status'     => $uiStatus,
-                'priority'   => $priority,
+                'status' => $uiStatus,
+                'priority' => $priority,
             ];
         }
 
@@ -114,16 +114,16 @@ class FiscalComplianceController extends Controller
 
         return Inertia::render('LaudaERP/Services/CumplimientoFiscal/Index', [
             'company' => [
-                'id'       => $company->id,
-                'name'     => $company->name,
-                'slug'     => $company->slug,
+                'id' => $company->id,
+                'name' => $company->name,
+                'slug' => $company->slug,
                 'timezone' => $tz,
             ],
-            'today'     => $today,
-            'stats'     => $stats,
+            'today' => $today,
+            'stats' => $stats,
             'instances' => $instances,
-            'settings'  => $settings,
-            'feed'      => $feed,
+            'settings' => $settings,
+            'feed' => $feed,
         ]);
     }
 
@@ -147,23 +147,29 @@ class FiscalComplianceController extends Controller
 
             $total++;
 
-            if ($status === 'filed' || $status === 'paid') $done++;
-            if ($status === 'overdue') $overdue++;
+            if ($status === 'filed' || $status === 'paid') {
+                $done++;
+            }
+            if ($status === 'overdue') {
+                $overdue++;
+            }
 
             if ($status === 'pending' || $status === 'due_soon') {
                 $due = CarbonImmutable::createFromFormat('Y-m-d', (string) $it['due_date'])->startOfDay();
                 $diff = (int) $today->diffInDays($due, false);
-                if ($diff >= 0 && $diff <= 7) $upcoming7++;
+                if ($diff >= 0 && $diff <= 7) {
+                    $upcoming7++;
+                }
             }
         }
 
         $completion = $total > 0 ? ($done / $total) * 100 : 0;
 
         return [
-            'total'           => $total,
-            'upcoming7'       => $upcoming7,
-            'overdue'         => $overdue,
-            'done'            => $done,
+            'total' => $total,
+            'upcoming7' => $upcoming7,
+            'overdue' => $overdue,
+            'done' => $done,
             'completion_rate' => $completion,
         ];
     }
@@ -180,8 +186,13 @@ class FiscalComplianceController extends Controller
                 $due = CarbonImmutable::createFromFormat('Y-m-d', $dueYmd)->startOfDay();
                 $diff = (int) $today->diffInDays($due, false);
 
-                if ($diff < 0) return 'overdue';
-                if ($diff <= 7) return 'due_soon';
+                if ($diff < 0) {
+                    return 'overdue';
+                }
+                if ($diff <= 7) {
+                    return 'due_soon';
+                }
+
                 return 'pending';
             }
 
@@ -189,37 +200,57 @@ class FiscalComplianceController extends Controller
         }
 
         // Map de legacy (ajusta si tienes otros)
-        if ($dbStatus === 'completed') return 'filed';
-        if ($dbStatus === 'closed') return 'filed';
+        if ($dbStatus === 'completed') {
+            return 'filed';
+        }
+        if ($dbStatus === 'closed') {
+            return 'filed';
+        }
 
         // Derivado por fecha
         $today = CarbonImmutable::createFromFormat('Y-m-d', $todayYmd)->startOfDay();
         $due = CarbonImmutable::createFromFormat('Y-m-d', $dueYmd)->startOfDay();
         $diff = (int) $today->diffInDays($due, false);
 
-        if ($diff < 0) return 'overdue';
-        if ($diff <= 7) return 'due_soon';
+        if ($diff < 0) {
+            return 'overdue';
+        }
+        if ($diff <= 7) {
+            return 'due_soon';
+        }
+
         return 'pending';
     }
 
     private function derivePriority(string $uiStatus, string $todayYmd, string $dueYmd): string
     {
-        if ($uiStatus === 'overdue') return 'high';
-        if ($uiStatus === 'filed' || $uiStatus === 'paid' || $uiStatus === 'not_applicable') return 'low';
+        if ($uiStatus === 'overdue') {
+            return 'high';
+        }
+        if ($uiStatus === 'filed' || $uiStatus === 'paid' || $uiStatus === 'not_applicable') {
+            return 'low';
+        }
 
         $today = CarbonImmutable::createFromFormat('Y-m-d', $todayYmd)->startOfDay();
         $due = CarbonImmutable::createFromFormat('Y-m-d', $dueYmd)->startOfDay();
         $diff = (int) $today->diffInDays($due, false);
 
         // Reglas sencillas (ajusta si quieres)
-        if ($diff >= 0 && $diff <= 3) return 'high';
-        if ($diff >= 0 && $diff <= 10) return 'medium';
+        if ($diff >= 0 && $diff <= 3) {
+            return 'high';
+        }
+        if ($diff >= 0 && $diff <= 10) {
+            return 'medium';
+        }
+
         return 'low';
     }
 
     private function normalizeFeed(?object $feedRow): ?array
     {
-        if (!$feedRow) return null;
+        if (! $feedRow) {
+            return null;
+        }
 
         $meta = $this->safeJson($feedRow->meta);
 
@@ -233,20 +264,27 @@ class FiscalComplianceController extends Controller
         $icsUrl = is_array($meta) ? ($meta['public_url'] ?? null) : null;
 
         return [
-            'ics_url'         => is_string($icsUrl) ? $icsUrl : null,
-            'enabled'         => (bool) $feedRow->enabled,
-            'expires_at'      => $feedRow->expires_at ? (string) $feedRow->expires_at : null,
+            'ics_url' => is_string($icsUrl) ? $icsUrl : null,
+            'enabled' => (bool) $feedRow->enabled,
+            'expires_at' => $feedRow->expires_at ? (string) $feedRow->expires_at : null,
             'last_rotated_at' => $feedRow->last_rotated_at ? (string) $feedRow->last_rotated_at : null,
         ];
     }
 
     private function safeJson($value)
     {
-        if ($value === null) return null;
-        if (is_array($value)) return $value;
-        if (is_object($value)) return (array) $value;
+        if ($value === null) {
+            return null;
+        }
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_object($value)) {
+            return (array) $value;
+        }
 
         $decoded = json_decode((string) $value, true);
+
         return json_last_error() === JSON_ERROR_NONE ? $decoded : null;
     }
 }

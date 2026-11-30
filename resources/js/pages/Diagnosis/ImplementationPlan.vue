@@ -110,6 +110,7 @@ function statusLabel(status: string): string {
                 <div>
                     <p class="text-xs font-black tracking-widest text-primary uppercase">Transformación Digital 360</p>
                     <h1 class="mt-1 text-2xl font-black">Plan de Implementación</h1>
+                <a :href="`/diagnostico/${assessment.id}/documentos/plan/${plan.version}/pdf`" class="inline-block underline">Descargar PDF</a>
                     <p class="mt-2 text-sm text-muted-foreground">{{ assessment.organization_name }}</p>
                 </div>
                 <Button as-child variant="outline">

@@ -52,14 +52,11 @@ final class TransformationCapabilityEvaluationSummaryService
                 if (! $summary) {
                     $summary =
                         TransformationCapabilityEvaluationSummary::create([
-                            'transformation_capability_activation_id' =>
-                                $activation->id,
+                            'transformation_capability_activation_id' => $activation->id,
 
-                            'status' =>
-                                TransformationCapabilityEvaluationSummary::STATUS_PENDING,
+                            'status' => TransformationCapabilityEvaluationSummary::STATUS_PENDING,
 
-                            'generation_version' =>
-                                0,
+                            'generation_version' => 0,
                         ]);
                 }
 
@@ -68,81 +65,62 @@ final class TransformationCapabilityEvaluationSummaryService
                     + 1;
 
                 $summary->forceFill([
-                    'status' =>
-                        TransformationCapabilityEvaluationSummary::STATUS_DRAFT_GENERATED,
+                    'status' => TransformationCapabilityEvaluationSummary::STATUS_DRAFT_GENERATED,
 
-                    'generated_payload' =>
-                        $payload,
+                    'generated_payload' => $payload,
 
-                    'generation_context' =>
-                        $context,
+                    'generation_context' => $context,
 
-                    'generation_version' =>
-                        $nextVersion,
+                    'generation_version' => $nextVersion,
 
-                    'generated_at' =>
-                        now(),
+                    'generated_at' => now(),
 
                     /*
                      * Una regeneración invalida cualquier futura
                      * revisión de síntesis.
                      */
-                    'reviewed_payload' =>
-                        null,
+                    'reviewed_payload' => null,
 
-                    'reviewed_by_user_id' =>
-                        null,
+                    'reviewed_by_user_id' => null,
 
-                    'reviewed_at' =>
-                        null,
+                    'reviewed_at' => null,
                 ])->save();
 
                 AuditService::log(
                     'transformation_capability_evaluation_summary_generated',
                     $summary,
                     [
-                        'company_id' =>
-                            $activation->company_id,
+                        'company_id' => $activation->company_id,
 
-                        'assessment_id' =>
-                            $activation
-                                ->diagnosis_assessment_id,
+                        'assessment_id' => $activation
+                            ->diagnosis_assessment_id,
 
-                        'activation_id' =>
-                            $activation->id,
+                        'activation_id' => $activation->id,
 
-                        'capability_key' =>
-                            $activation
-                                ->capability_key,
+                        'capability_key' => $activation
+                            ->capability_key,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'generation_version' =>
-                            $nextVersion,
+                        'generation_version' => $nextVersion,
 
-                        'generation_mode' =>
-                            $context[
+                        'generation_mode' => $context[
                                 'generation_mode'
                             ]
                             ?? null,
 
-                        'human_evaluations_only' =>
-                            (bool) (
-                                $context[
-                                    'human_evaluations_only'
-                                ]
-                                ?? false
-                            ),
+                        'human_evaluations_only' => (bool) (
+                            $context[
+                                'human_evaluations_only'
+                            ]
+                            ?? false
+                        ),
 
-                        'human_decision_changed' =>
-                            false,
+                        'human_decision_changed' => false,
 
-                        'activation_status_changed' =>
-                            false,
+                        'activation_status_changed' => false,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
                     ]
                 );
 
@@ -236,22 +214,20 @@ final class TransformationCapabilityEvaluationSummaryService
                     array_merge(
                         $generated,
                         [
-                            'executive_summary' =>
-                                trim(
-                                    (string) (
-                                        $reviewed[
-                                            'executive_summary'
-                                        ]
-                                        ?? ''
-                                    )
-                                ),
-
-                            'overall_recommendation' =>
-                                isset(
+                            'executive_summary' => trim(
+                                (string) (
                                     $reviewed[
-                                        'overall_recommendation'
+                                        'executive_summary'
                                     ]
+                                    ?? ''
                                 )
+                            ),
+
+                            'overall_recommendation' => isset(
+                                $reviewed[
+                                    'overall_recommendation'
+                                ]
+                            )
                                     ? trim(
                                         (string) $reviewed[
                                             'overall_recommendation'
@@ -262,55 +238,41 @@ final class TransformationCapabilityEvaluationSummaryService
                     );
 
                 $summary->forceFill([
-                    'status' =>
-                        TransformationCapabilityEvaluationSummary::STATUS_REVIEWED,
+                    'status' => TransformationCapabilityEvaluationSummary::STATUS_REVIEWED,
 
-                    'reviewed_payload' =>
-                        $payload,
+                    'reviewed_payload' => $payload,
 
-                    'reviewed_by_user_id' =>
-                        $actor->id,
+                    'reviewed_by_user_id' => $actor->id,
 
-                    'reviewed_at' =>
-                        now(),
+                    'reviewed_at' => now(),
                 ])->save();
 
                 AuditService::log(
                     'transformation_capability_evaluation_summary_reviewed',
                     $summary,
                     [
-                        'company_id' =>
-                            $lockedActivation->company_id,
+                        'company_id' => $lockedActivation->company_id,
 
-                        'assessment_id' =>
-                            $lockedActivation
-                                ->diagnosis_assessment_id,
+                        'assessment_id' => $lockedActivation
+                            ->diagnosis_assessment_id,
 
-                        'activation_id' =>
-                            $lockedActivation->id,
+                        'activation_id' => $lockedActivation->id,
 
-                        'capability_key' =>
-                            $lockedActivation
-                                ->capability_key,
+                        'capability_key' => $lockedActivation
+                            ->capability_key,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'generation_version' =>
-                            (int) $summary
-                                ->generation_version,
+                        'generation_version' => (int) $summary
+                            ->generation_version,
 
-                        'summary_status' =>
-                            TransformationCapabilityEvaluationSummary::STATUS_REVIEWED,
+                        'summary_status' => TransformationCapabilityEvaluationSummary::STATUS_REVIEWED,
 
-                        'human_review' =>
-                            true,
+                        'human_review' => true,
 
-                        'activation_status_changed' =>
-                            false,
+                        'activation_status_changed' => false,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
                     ]
                 );
 
@@ -363,31 +325,28 @@ final class TransformationCapabilityEvaluationSummaryService
         array $generated
     ): array {
         return [
-            'executive_summary' =>
-                $generated[
+            'executive_summary' => $generated[
                     'executive_summary'
                 ]
                 ?? null,
 
-            'counts' =>
-                is_array(
-                    $generated[
-                        'counts'
-                    ]
-                    ?? null
-                )
+            'counts' => is_array(
+                $generated[
+                    'counts'
+                ]
+                ?? null
+            )
                     ? $generated[
                         'counts'
                     ]
                     : [],
 
-            'priority_order' =>
-                is_array(
-                    $generated[
-                        'priority_order'
-                    ]
-                    ?? null
-                )
+            'priority_order' => is_array(
+                $generated[
+                    'priority_order'
+                ]
+                ?? null
+            )
                     ? array_values(
                         $generated[
                             'priority_order'
@@ -395,13 +354,12 @@ final class TransformationCapabilityEvaluationSummaryService
                     )
                     : [],
 
-            'dependencies' =>
-                is_array(
-                    $generated[
-                        'dependencies'
-                    ]
-                    ?? null
-                )
+            'dependencies' => is_array(
+                $generated[
+                    'dependencies'
+                ]
+                ?? null
+            )
                     ? array_values(
                         $generated[
                             'dependencies'
@@ -409,19 +367,17 @@ final class TransformationCapabilityEvaluationSummaryService
                     )
                     : [],
 
-            'overall_recommendation' =>
-                $generated[
+            'overall_recommendation' => $generated[
                     'overall_recommendation'
                 ]
                 ?? null,
 
-            'confirmed_areas' =>
-                is_array(
-                    $generated[
-                        'confirmed_areas'
-                    ]
-                    ?? null
-                )
+            'confirmed_areas' => is_array(
+                $generated[
+                    'confirmed_areas'
+                ]
+                ?? null
+            )
                     ? array_values(
                         $generated[
                             'confirmed_areas'

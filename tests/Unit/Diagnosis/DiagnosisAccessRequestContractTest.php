@@ -23,7 +23,7 @@ class DiagnosisAccessRequestContractTest extends TestCase
 
     public function test_route_key_uses_public_ulid(): void
     {
-        $model = new DiagnosisAccessRequest();
+        $model = new DiagnosisAccessRequest;
 
         $this->assertSame('public_id', $model->getRouteKeyName());
     }

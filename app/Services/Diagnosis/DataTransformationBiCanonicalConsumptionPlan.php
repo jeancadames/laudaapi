@@ -19,8 +19,7 @@ final class DataTransformationBiCanonicalConsumptionPlan
 
     public function __construct(
         private readonly DataTransformationBiCanonicalDatasetManifestResolver $manifestResolver
-    ) {
-    }
+    ) {}
 
     /**
      * Build one stateless consumption decision.
@@ -95,12 +94,10 @@ final class DataTransformationBiCanonicalConsumptionPlan
         $target =
             $this->canonicalSide(
                 [
-                    'context' =>
-                        $current['context']
+                    'context' => $current['context']
                         ?? null,
 
-                    'manifest' =>
-                        $current['manifest']
+                    'manifest' => $current['manifest']
                         ?? null,
                 ],
                 $companyId,
@@ -109,10 +106,9 @@ final class DataTransformationBiCanonicalConsumptionPlan
             );
 
         $targetIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $target['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $target['context']
+            );
 
         $targetProcessingRunId =
             $targetIdentity[
@@ -214,16 +210,14 @@ final class DataTransformationBiCanonicalConsumptionPlan
             );
 
         $baseIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $base['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $base['context']
+            );
 
         $pairTargetIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $pairTarget['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $pairTarget['context']
+            );
 
         if (
             $baseIdentity['processing_run_id']
@@ -311,36 +305,28 @@ final class DataTransformationBiCanonicalConsumptionPlan
         string $reason
     ): array {
         return [
-            'available' =>
-                false,
+            'available' => false,
 
-            'mode' =>
-                null,
+            'mode' => null,
 
-            'reason' =>
-                $this->reason(
-                    $reason
-                ),
+            'reason' => $this->reason(
+                $reason
+            ),
 
-            'target' =>
-                null,
+            'target' => null,
 
-            'base' =>
-                null,
+            'base' => null,
 
-            'compatibility' =>
-                null,
+            'compatibility' => null,
 
-            'same_content' =>
-                null,
+            'same_content' => null,
         ];
     }
 
     /**
-     * @param array<string,mixed> $target
-     * @param array<string,mixed>|null $base
-     * @param array<string,mixed>|null $compatibility
-     *
+     * @param  array<string,mixed>  $target
+     * @param  array<string,mixed>|null  $base
+     * @param  array<string,mixed>|null  $compatibility
      * @return array{
      *     available:true,
      *     mode:string,
@@ -412,28 +398,21 @@ final class DataTransformationBiCanonicalConsumptionPlan
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'mode' =>
-                $mode,
+            'mode' => $mode,
 
-            'reason' =>
-                $this->reason(
-                    $reason
-                ),
+            'reason' => $this->reason(
+                $reason
+            ),
 
-            'target' =>
-                $target,
+            'target' => $target,
 
-            'base' =>
-                $base,
+            'base' => $base,
 
-            'compatibility' =>
-                $compatibility,
+            'compatibility' => $compatibility,
 
-            'same_content' =>
-                $sameContent,
+            'same_content' => $sameContent,
         ];
     }
 
@@ -441,7 +420,6 @@ final class DataTransformationBiCanonicalConsumptionPlan
      * Validate a P19 context + manifest side without creating new metadata
      * or compatibility authority.
      *
-     * @param mixed $side
      *
      * @return array{
      *     context:array<string,mixed>,
@@ -478,10 +456,9 @@ final class DataTransformationBiCanonicalConsumptionPlan
         }
 
         $identity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $context
+            );
 
         if (
             $identity['company_id']
@@ -495,10 +472,9 @@ final class DataTransformationBiCanonicalConsumptionPlan
         }
 
         $dataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::dataset(
-                    $context
-                );
+            DataTransformationBiCanonicalDatasetContext::dataset(
+                $context
+            );
 
         if (
             ($manifest['company_id'] ?? null)
@@ -527,10 +503,9 @@ final class DataTransformationBiCanonicalConsumptionPlan
         }
 
         $manifestDataset =
-            DataTransformationBiCanonicalDatasetContext
-                ::descriptor(
-                    $manifestDataset
-                );
+            DataTransformationBiCanonicalDatasetContext::descriptor(
+                $manifestDataset
+            );
 
         if ($manifestDataset !== $dataset) {
             throw new RuntimeException(
@@ -572,11 +547,10 @@ final class DataTransformationBiCanonicalConsumptionPlan
             );
 
         $expectedFingerprint =
-            DataTransformationBiCanonicalDatasetManifest
-                ::fingerprintDataset(
-                    $dataset,
-                    $domains
-                );
+            DataTransformationBiCanonicalDatasetManifest::fingerprintDataset(
+                $dataset,
+                $domains
+            );
 
         if (
             ! hash_equals(
@@ -590,11 +564,9 @@ final class DataTransformationBiCanonicalConsumptionPlan
         }
 
         return [
-            'context' =>
-                $context,
+            'context' => $context,
 
-            'manifest' =>
-                $manifest,
+            'manifest' => $manifest,
         ];
     }
 
@@ -602,24 +574,22 @@ final class DataTransformationBiCanonicalConsumptionPlan
      * Ensure the current resolver and pair resolver refer to the exact same
      * target run and canonical dataset fingerprint.
      *
-     * @param array<string,mixed> $currentTarget
-     * @param array<string,mixed> $pairTarget
+     * @param  array<string,mixed>  $currentTarget
+     * @param  array<string,mixed>  $pairTarget
      */
     private function assertSameTarget(
         array $currentTarget,
         array $pairTarget
     ): void {
         $currentIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $currentTarget['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $currentTarget['context']
+            );
 
         $pairIdentity =
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $pairTarget['context']
-                );
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $pairTarget['context']
+            );
 
         if (
             $currentIdentity
@@ -656,7 +626,7 @@ final class DataTransformationBiCanonicalConsumptionPlan
     }
 
     /**
-     * @param array<string,mixed> $manifest
+     * @param  array<string,mixed>  $manifest
      */
     private function manifestFingerprint(
         array $manifest,

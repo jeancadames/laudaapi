@@ -5,8 +5,7 @@ namespace Tests\Unit\Diagnosis;
 use App\Models\DataTransformationBiEvaluationFinding;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiEvaluationFindingFoundationContractTest
-    extends TestCase
+final class DataTransformationBiEvaluationFindingFoundationContractTest extends TestCase
 {
     private string $migration;
 

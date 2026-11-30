@@ -55,29 +55,21 @@ class DataTransformationBiSourceAssetFile extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_source_asset_id' =>
-                'integer',
+            'data_transformation_bi_source_asset_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'source_size_bytes' =>
-                'integer',
+            'source_size_bytes' => 'integer',
 
-            'reader_configuration' =>
-                'array',
+            'reader_configuration' => 'array',
 
-            'source_structure_snapshot' =>
-                'array',
+            'source_structure_snapshot' => 'array',
 
-            'source_row_count' =>
-                'integer',
+            'source_row_count' => 'integer',
 
-            'uploaded_by_user_id' =>
-                'integer',
+            'uploaded_by_user_id' => 'integer',
 
-            'uploaded_at' =>
-                'datetime',
+            'uploaded_at' => 'datetime',
         ];
     }
 

@@ -13,8 +13,7 @@ class TransformationImplementationCommercialEngine
         private readonly TransformationImplementationCommercialCalculator $calculator,
         private readonly TransformationImplementationPricingService $pricing,
         private readonly TransformationImplementationModalityCatalog $modalities
-    ) {
-    }
+    ) {}
 
     public function preview(
         TransformationImplementationPlan $plan
@@ -51,8 +50,7 @@ class TransformationImplementationCommercialEngine
                     !== TransformationImplementationPlan::STATUS_DRAFT
                 ) {
                     throw ValidationException::withMessages([
-                        'commercial_engine' =>
-                            'La cotización automática solo puede regenerarse mientras el Plan está en borrador.',
+                        'commercial_engine' => 'La cotización automática solo puede regenerarse mientras el Plan está en borrador.',
                     ]);
                 }
 
@@ -80,19 +78,16 @@ class TransformationImplementationCommercialEngine
                         );
 
                     throw ValidationException::withMessages([
-                        'commercial_matrix' =>
-                            'La matriz comercial de Transformación 360 no está completa. Faltan: '
+                        'commercial_matrix' => 'La matriz comercial de Transformación 360 no está completa. Faltan: '
                             .implode(', ', $missing),
                     ]);
                 }
 
                 foreach (
-                    $preview['modalities']
-                    as $modality => $scenario
+                    $preview['modalities'] as $modality => $scenario
                 ) {
                     foreach (
-                        $scenario['phases']
-                        as $phaseQuote
+                        $scenario['phases'] as $phaseQuote
                     ) {
                         $phase =
                             $locked->phases
@@ -103,75 +98,56 @@ class TransformationImplementationCommercialEngine
 
                         if (! $phase) {
                             throw ValidationException::withMessages([
-                                'phase' =>
-                                    'Una fase calculada ya no pertenece al Plan actual.',
+                                'phase' => 'Una fase calculada ya no pertenece al Plan actual.',
                             ]);
                         }
 
                         $this->pricing->upsertEstimate(
                             $phase,
                             [
-                                'modality' =>
-                                    $modality,
+                                'modality' => $modality,
 
-                                'price_amount' =>
-                                    $phaseQuote[
+                                'price_amount' => $phaseQuote[
                                         'price_amount'
                                     ],
 
-                                'currency' =>
-                                    $preview['currency'],
+                                'currency' => $preview['currency'],
 
-                                'estimated_duration_value' =>
-                                    $phaseQuote[
+                                'estimated_duration_value' => $phaseQuote[
                                         'duration_days'
                                     ],
 
-                                'estimated_duration_unit' =>
-                                    'days',
+                                'estimated_duration_unit' => 'days',
 
                                 'scope_snapshot' => [
-                                    'generated_by' =>
-                                        'transformation_implementation_commercial_engine',
+                                    'generated_by' => 'transformation_implementation_commercial_engine',
 
-                                    'matrix_version' =>
-                                        $preview['version'],
+                                    'matrix_version' => $preview['version'],
 
-                                    'generated_at' =>
-                                        now()->toISOString(),
+                                    'generated_at' => now()->toISOString(),
 
-                                    'phase_id' =>
-                                        $phase->id,
+                                    'phase_id' => $phase->id,
 
-                                    'phase_sequence' =>
-                                        $phase->sequence,
+                                    'phase_sequence' => $phase->sequence,
 
-                                    'phase_name' =>
-                                        $phase->name,
+                                    'phase_name' => $phase->name,
 
-                                    'modality' =>
-                                        $modality,
+                                    'modality' => $modality,
 
-                                    'calculation_basis' =>
-                                        'initiative_effort_plus_professional_capabilities',
+                                    'calculation_basis' => 'initiative_effort_plus_professional_capabilities',
 
-                                    'breakdown' =>
-                                        $phaseQuote[
+                                    'breakdown' => $phaseQuote[
                                             'breakdown'
                                         ],
 
-                                    'recurring_solution_pricing_included' =>
-                                        false,
+                                    'recurring_solution_pricing_included' => false,
 
-                                    'subscription_created' =>
-                                        false,
+                                    'subscription_created' => false,
 
-                                    'subscription_item_created' =>
-                                        false,
+                                    'subscription_item_created' => false,
                                 ],
 
-                                'internal_notes' =>
-                                    'Estimación generada automáticamente desde la matriz comercial de Transformación 360.',
+                                'internal_notes' => 'Estimación generada automáticamente desde la matriz comercial de Transformación 360.',
                             ],
                             $userId
                         );
@@ -205,12 +181,11 @@ class TransformationImplementationCommercialEngine
                                 []
                             )
                         )
-                        ->filter(
-                            fn ($initiative): bool =>
-                                is_array($initiative)
-                        )
-                        ->values()
-                        ->all();
+                            ->filter(
+                                fn ($initiative): bool => is_array($initiative)
+                            )
+                            ->values()
+                            ->all();
 
                     $professionalCapabilities =
                         $phase->capabilities
@@ -230,33 +205,26 @@ class TransformationImplementationCommercialEngine
                             )
                             ->map(
                                 fn ($capability): array => [
-                                    'key' =>
-                                        $capability
-                                            ->capability_key,
+                                    'key' => $capability
+                                        ->capability_key,
 
-                                    'label' =>
-                                        $capability
-                                            ->capability_label,
+                                    'label' => $capability
+                                        ->capability_label,
                                 ]
                             )
                             ->values()
                             ->all();
 
                     return [
-                        'id' =>
-                            $phase->id,
+                        'id' => $phase->id,
 
-                        'sequence' =>
-                            $phase->sequence,
+                        'sequence' => $phase->sequence,
 
-                        'name' =>
-                            $phase->name,
+                        'name' => $phase->name,
 
-                        'initiatives' =>
-                            $initiatives,
+                        'initiatives' => $initiatives,
 
-                        'professional_capabilities' =>
-                            $professionalCapabilities,
+                        'professional_capabilities' => $professionalCapabilities,
                     ];
                 }
             )

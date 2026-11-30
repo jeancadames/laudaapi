@@ -66,15 +66,14 @@ class GlobalFlashToastsContractTest extends TestCase
     public function test_duplicate_page_level_flash_toasts_are_removed(): void
     {
         $files = [
-            'resources/js/layouts/MarketingLayout.vue',
+            'resources/js/pages/Welcome.vue',
+            'resources/js/pages/Marketplace/Index.vue',
             'resources/js/pages/Admin/DiagnosisRequests/Show.vue',
             'resources/js/pages/Subscriber/Support/Show.vue',
             'resources/js/pages/Subscriber/Support/Index.vue',
             'resources/js/pages/Subscriber/PaymentMethods/Index.vue',
             'resources/js/pages/Subscriber/Services/My.vue',
             'resources/js/pages/Subscriber/Services/Category.vue',
-            'resources/js/pages/LaudaERP/Support/Show.vue',
-            'resources/js/pages/LaudaERP/Support/Index.vue',
         ];
 
         foreach ($files as $file) {
@@ -96,8 +95,9 @@ class GlobalFlashToastsContractTest extends TestCase
             }
         }
 
-        $marketing = $this->read('resources/js/layouts/MarketingLayout.vue');
-        $this->assertStringNotContainsString('<Toaster />', $marketing);
+        foreach (['Welcome.vue', 'Marketplace/Index.vue'] as $page) {
+            $this->assertStringNotContainsString('<Toaster />', $this->read('resources/js/pages/'.$page));
+        }
     }
 
     public function test_local_non_flash_toasts_are_preserved(): void
@@ -106,7 +106,6 @@ class GlobalFlashToastsContractTest extends TestCase
             'resources/js/pages/Subscriber/Support/Index.vue',
             'resources/js/pages/Subscriber/Services/My.vue',
             'resources/js/pages/Subscriber/Services/Category.vue',
-            'resources/js/pages/LaudaERP/Support/Index.vue',
         ] as $file) {
             $source = $this->read($file);
 

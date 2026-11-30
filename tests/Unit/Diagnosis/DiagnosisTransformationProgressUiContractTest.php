@@ -12,7 +12,7 @@ class DiagnosisTransformationProgressUiContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/resources/js/components/diagnosis/TransformationProgressChecklist.vue'
+            .'/resources/js/components/diagnosis/TransformationProgressChecklist.vue'
         );
 
         foreach ([
@@ -39,7 +39,7 @@ class DiagnosisTransformationProgressUiContractTest extends TestCase
             '/resources/js/pages/Admin/DiagnosisRequests/Show.vue',
         ] as $file) {
             $source = file_get_contents(
-                $root . $file
+                $root.$file
             );
 
             $this->assertStringContainsString(
@@ -55,7 +55,7 @@ class DiagnosisTransformationProgressUiContractTest extends TestCase
 
         $admin = file_get_contents(
             $root
-            . '/resources/js/pages/Admin/DiagnosisRequests/Show.vue'
+            .'/resources/js/pages/Admin/DiagnosisRequests/Show.vue'
         );
 
         $this->assertStringContainsString(

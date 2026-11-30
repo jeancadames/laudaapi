@@ -47,13 +47,13 @@ final class AcecfExcelToXmlService
         $headersByColIndex = $this->readHeaderRow($sheet, 1);
 
         $ts = now()->format('Ymd_His');
-        $zipRel = "output/acecf_{$ts}_" . bin2hex(random_bytes(4)) . ".zip";
+        $zipRel = "output/acecf_{$ts}_".bin2hex(random_bytes(4)).'.zip';
         $zipFull = $disk->path($zipRel);
         $disk->makeDirectory('output');
 
         $this->forceZipTempDir();
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($zipFull, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException("No se pudo crear ZIP: {$zipFull}");
         }
@@ -95,10 +95,10 @@ final class AcecfExcelToXmlService
                 ];
             }
 
-            $zip->addFromString($fileBase . '.xml', $xml);
+            $zip->addFromString($fileBase.'.xml', $xml);
 
-            if (!empty($warnings)) {
-                logger()->warning("ACECF warnings (row {$row}, file={$fileBase}): " . implode(' || ', $warnings));
+            if (! empty($warnings)) {
+                logger()->warning("ACECF warnings (row {$row}, file={$fileBase}): ".implode(' || ', $warnings));
             }
         }
 
@@ -132,7 +132,7 @@ final class AcecfExcelToXmlService
         // Regla real para ACECF:
         // nombre = RNCEmisor + eNCF
         if ($rncEmisor !== '' && $encf !== '') {
-            return $this->sanitizeFilename($rncEmisor . $encf);
+            return $this->sanitizeFilename($rncEmisor.$encf);
         }
 
         // Fallbacks por si una fila viene incompleta
@@ -203,7 +203,7 @@ final class AcecfExcelToXmlService
         logger()->warning('No se encontró hoja requerida; usando hoja 0 (fallback).', [
             'wanted' => $wanted,
             'available' => array_map(
-                fn($s) => (string) $s->getTitle(),
+                fn ($s) => (string) $s->getTitle(),
                 $spreadsheet->getAllSheets()
             ),
         ]);
@@ -215,6 +215,7 @@ final class AcecfExcelToXmlService
     {
         $name = trim($name);
         $name = preg_replace('/\s+/u', ' ', $name) ?? $name;
+
         return mb_strtolower($name);
     }
 
@@ -226,15 +227,15 @@ final class AcecfExcelToXmlService
         $xsdAbs = $disk->path($xsdRel);
 
         logger()->info('ACECF XSD resolve', [
-            'disk'   => 'public',
+            'disk' => 'public',
             'xsdRel' => $xsdRel,
             'xsdAbs' => $xsdAbs,
             'exists' => $disk->exists($xsdRel),
-            'size'   => $disk->exists($xsdRel) ? $disk->size($xsdRel) : null,
-            'mtime'  => $disk->exists($xsdRel) ? date('c', $disk->lastModified($xsdRel)) : null,
+            'size' => $disk->exists($xsdRel) ? $disk->size($xsdRel) : null,
+            'mtime' => $disk->exists($xsdRel) ? date('c', $disk->lastModified($xsdRel)) : null,
         ]);
 
-        if (!$disk->exists($xsdRel)) {
+        if (! $disk->exists($xsdRel)) {
             throw new RuntimeException("No existe XSD ACECF en storage/app/public/{$xsdRel}");
         }
 
@@ -277,7 +278,7 @@ final class AcecfExcelToXmlService
         $headers = [];
 
         $rowObj = $sheet->getRowIterator($row, $row)->current();
-        if (!$rowObj) {
+        if (! $rowObj) {
             return $headers;
         }
 
@@ -298,7 +299,7 @@ final class AcecfExcelToXmlService
         $values = [];
 
         $rowObj = $sheet->getRowIterator($row, $row)->current();
-        if (!$rowObj) {
+        if (! $rowObj) {
             return $values;
         }
 
@@ -307,7 +308,7 @@ final class AcecfExcelToXmlService
 
         foreach ($cellIterator as $cell) {
             $colLetter = $cell->getColumn();
-            $colIndex  = Coordinate::columnIndexFromString($colLetter);
+            $colIndex = Coordinate::columnIndexFromString($colLetter);
             $values[$colIndex] = $cell->getValue();
         }
 
@@ -325,6 +326,7 @@ final class AcecfExcelToXmlService
 
             if ($h === $wantedHeader || mb_strtolower($h) === $wantedLower) {
                 $v = $rowValuesByColIndex[$col] ?? null;
+
                 return $v === null ? null : trim((string) $v);
             }
         }
@@ -336,6 +338,7 @@ final class AcecfExcelToXmlService
     {
         $name = trim($name);
         $name = preg_replace('/[^\pL\pN\-_\.]+/u', '_', $name) ?? $name;
+
         return $name !== '' ? $name : 'file';
     }
 }

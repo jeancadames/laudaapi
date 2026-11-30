@@ -44,7 +44,7 @@ it('keeps request scoped dependency extraction capability specific', function ()
 
     $generator = file_get_contents(
         $projectRoot
-        . '/app/Services/Diagnosis/TransformationImplementationDefinitionAutogenerator.php'
+        .'/app/Services/Diagnosis/TransformationImplementationDefinitionAutogenerator.php'
     );
 
     expect($generator)

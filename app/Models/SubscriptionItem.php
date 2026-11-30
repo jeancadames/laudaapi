@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\Billing\BusinessContractGuard;
+use App\Services\Entitlements\BusinessContractCoverage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -31,8 +33,8 @@ class SubscriptionItem extends Model
 
     protected static function booted(): void
     {
-        static::saving(fn (self $item) => \App\Services\Billing\BusinessContractGuard::assertItemMutable($item));
-        static::deleting(fn (self $item) => \App\Services\Billing\BusinessContractGuard::assertItemMutable($item));
+        static::saving(fn (self $item) => BusinessContractGuard::assertItemMutable($item));
+        static::deleting(fn (self $item) => BusinessContractGuard::assertItemMutable($item));
     }
 
     // -------------------------
@@ -69,6 +71,6 @@ class SubscriptionItem extends Model
     public function isActive(): bool
     {
         return in_array(strtolower((string) $this->status), ['active', 'trialing'], true)
-            && (! $this->exists || \App\Services\Entitlements\BusinessContractCoverage::itemIsCovered((int) $this->id));
+            && (! $this->exists || BusinessContractCoverage::itemIsCovered((int) $this->id));
     }
 }

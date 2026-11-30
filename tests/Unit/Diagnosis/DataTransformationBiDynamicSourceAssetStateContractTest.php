@@ -4,10 +4,10 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiDynamicSourceAssetStateContractTest
-    extends TestCase
+final class DataTransformationBiDynamicSourceAssetStateContractTest extends TestCase
 {
     private string $source;
+
     private string $helper;
 
     protected function setUp(): void
@@ -142,8 +142,7 @@ final class DataTransformationBiDynamicSourceAssetStateContractTest
                 "'structure_snapshot'",
                 "'profiling_snapshot'",
                 "'sort_order'",
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,

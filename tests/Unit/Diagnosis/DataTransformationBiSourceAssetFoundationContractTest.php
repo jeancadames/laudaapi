@@ -5,10 +5,10 @@ namespace Tests\Unit\Diagnosis;
 use App\Models\DataTransformationBiSourceAsset;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiSourceAssetFoundationContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetFoundationContractTest extends TestCase
 {
     private string $migration;
+
     private string $sessionModel;
 
     protected function setUp(): void
@@ -45,7 +45,7 @@ final class DataTransformationBiSourceAssetFoundationContractTest
     public function test_source_asset_is_not_bound_to_a_canonical_domain(): void
     {
         $model =
-            new DataTransformationBiSourceAsset();
+            new DataTransformationBiSourceAsset;
 
         self::assertSame(
             'data_transformation_bi_source_assets',
@@ -124,7 +124,7 @@ final class DataTransformationBiSourceAssetFoundationContractTest
         self::assertContains(
             'delivery_format',
             (
-                new DataTransformationBiSourceAsset()
+                new DataTransformationBiSourceAsset
             )->getFillable()
         );
     }
@@ -133,7 +133,7 @@ final class DataTransformationBiSourceAssetFoundationContractTest
     {
         $fillable =
             (
-                new DataTransformationBiSourceAsset()
+                new DataTransformationBiSourceAsset
             )->getFillable();
 
         self::assertContains(
@@ -219,7 +219,7 @@ final class DataTransformationBiSourceAssetFoundationContractTest
         self::assertContains(
             'sort_order',
             (
-                new DataTransformationBiSourceAsset()
+                new DataTransformationBiSourceAsset
             )->getFillable()
         );
 

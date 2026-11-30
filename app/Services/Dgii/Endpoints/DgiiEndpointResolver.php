@@ -37,7 +37,7 @@ final class DgiiEndpointResolver
         $isAbsolute = preg_match('/^https?:\/\//i', $pathTemplate) === 1;
 
         // Normaliza baseUrl (solo si lo vamos a usar)
-        if (!$isAbsolute) {
+        if (! $isAbsolute) {
             if ($baseUrl === '') {
                 throw new RuntimeException('baseUrl vacío y pathTemplate no es absoluto.');
             }
@@ -69,9 +69,10 @@ final class DgiiEndpointResolver
                 return $m[0]; // ya resuelto arriba
             }
 
-            if (!array_key_exists($key, $params)) {
+            if (! array_key_exists($key, $params)) {
                 $missing[] = $key;
-                return $strict ? $m[0] : ('{' . $key . '}');
+
+                return $strict ? $m[0] : ('{'.$key.'}');
             }
 
             return rawurlencode((string) $params[$key]);
@@ -83,7 +84,7 @@ final class DgiiEndpointResolver
 
         // 3) strict: si faltan placeholders => throw
         if ($strict && count(array_unique($missing)) > 0) {
-            throw new RuntimeException('Faltan placeholders requeridos: ' . implode(', ', array_unique($missing)));
+            throw new RuntimeException('Faltan placeholders requeridos: '.implode(', ', array_unique($missing)));
         }
 
         // 4) strict: si todavía quedan placeholders => throw
@@ -104,8 +105,8 @@ final class DgiiEndpointResolver
         $baseUrl = rtrim($baseUrl, '/');
 
         // si viene sin scheme, asume https
-        if (!preg_match('/^https?:\/\//i', $baseUrl)) {
-            $baseUrl = 'https://' . $baseUrl;
+        if (! preg_match('/^https?:\/\//i', $baseUrl)) {
+            $baseUrl = 'https://'.$baseUrl;
         }
 
         return $baseUrl;
@@ -127,7 +128,7 @@ final class DgiiEndpointResolver
 
         $path = ltrim($path, '/');
 
-        return $this->sanitizeDoubleSlashes($baseUrl . '/' . $path);
+        return $this->sanitizeDoubleSlashes($baseUrl.'/'.$path);
     }
 
     private function sanitizeDoubleSlashes(string $url): string

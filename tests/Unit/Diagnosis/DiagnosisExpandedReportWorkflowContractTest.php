@@ -50,7 +50,7 @@ class DiagnosisExpandedReportWorkflowContractTest extends TestCase
         foreach ([
             'STATUS_PUBLISHED',
             "whereNotNull('published_at')",
-            "Gate::authorize(",
+            'Gate::authorize(',
         ] as $token) {
             $this->assertStringContainsString(
                 $token,
@@ -111,8 +111,7 @@ class DiagnosisExpandedReportWorkflowContractTest extends TestCase
     public function test_published_report_is_not_editable(): void
     {
         $report = new DiagnosisExpandedReport([
-            'status' =>
-                DiagnosisExpandedReport::STATUS_PUBLISHED,
+            'status' => DiagnosisExpandedReport::STATUS_PUBLISHED,
         ]);
 
         $this->assertFalse(

@@ -9,9 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DataTransformationBiSourceAssetMapping extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_VALIDATED = 'validated';
+
     public const STATUS_BLOCKED = 'blocked';
+
     public const STATUS_STALE = 'stale';
 
     protected $table =
@@ -40,41 +44,29 @@ class DataTransformationBiSourceAssetMapping extends Model
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_source_asset_id' =>
-                'integer',
+            'data_transformation_bi_source_asset_id' => 'integer',
 
-            'data_transformation_bi_source_asset_file_id' =>
-                'integer',
+            'data_transformation_bi_source_asset_file_id' => 'integer',
 
-            'data_transformation_bi_intake_session_id' =>
-                'integer',
+            'data_transformation_bi_intake_session_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'canonical_registry_version' =>
-                'integer',
+            'canonical_registry_version' => 'integer',
 
-            'source_profile_version' =>
-                'integer',
+            'source_profile_version' => 'integer',
 
-            'source_sheet_index' =>
-                'integer',
+            'source_sheet_index' => 'integer',
 
-            'mapping_version' =>
-                'integer',
+            'mapping_version' => 'integer',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'updated_by_user_id' =>
-                'integer',
+            'updated_by_user_id' => 'integer',
 
-            'validated_by_user_id' =>
-                'integer',
+            'validated_by_user_id' => 'integer',
 
-            'validated_at' =>
-                'datetime',
+            'validated_at' => 'datetime',
         ];
     }
 

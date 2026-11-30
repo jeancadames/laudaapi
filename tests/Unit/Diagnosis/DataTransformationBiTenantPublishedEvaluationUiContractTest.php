@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiTenantPublishedEvaluationUiContractTest
-    extends TestCase
+final class DataTransformationBiTenantPublishedEvaluationUiContractTest extends TestCase
 {
     private string $controller;
 
@@ -52,8 +51,7 @@ final class DataTransformationBiTenantPublishedEvaluationUiContractTest
                 'DataTransformationBiTenantPublishedEvaluationProjection',
                 '$publishedEvaluationProjection->forRequest(',
                 "'published_evaluation' =>",
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,
@@ -78,8 +76,7 @@ final class DataTransformationBiTenantPublishedEvaluationUiContractTest
                 "'weakness_count' =>",
                 "'opportunity_count' =>",
                 "'observation_count' =>",
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,
@@ -133,8 +130,7 @@ final class DataTransformationBiTenantPublishedEvaluationUiContractTest
                 'Recomendación',
                 'Hallazgo general',
                 'publishedFindingGroups',
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,
@@ -186,8 +182,7 @@ final class DataTransformationBiTenantPublishedEvaluationUiContractTest
                 'created_by_user_id',
                 'published_by_user_id',
                 'source_object_name',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -207,8 +202,7 @@ final class DataTransformationBiTenantPublishedEvaluationUiContractTest
                 'LAUDA completó y publicó la evaluación diagnóstica.',
                 '{{ sourceWorkspaceStatusLabel }}',
                 '{{ sourceWorkspaceSubmittedMessage }}',
-            ]
-            as $token
+            ] as $token
         ) {
             self::assertStringContainsString(
                 $token,
@@ -222,7 +216,7 @@ final class DataTransformationBiTenantPublishedEvaluationUiContractTest
          * render as "En evaluación".
          */
         self::assertStringContainsString(
-            "submitted_for_evaluation:",
+            'submitted_for_evaluation:',
             $this->page
         );
 
@@ -236,6 +230,4 @@ final class DataTransformationBiTenantPublishedEvaluationUiContractTest
             $this->page
         );
     }
-
-
 }

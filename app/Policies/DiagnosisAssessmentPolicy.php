@@ -7,6 +7,7 @@ use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
 use App\Models\User;
 use App\Services\Diagnosis\InitialDiagnosisCommercialService;
+use App\Services\Subscribers\CompanyContextResolver;
 
 class DiagnosisAssessmentPolicy
 {
@@ -26,7 +27,8 @@ class DiagnosisAssessmentPolicy
         // Historical standalone invitations/assignments have no Company context.
         // They remain individual grants; tenant membership cannot represent them.
         if ($assessment->organization_id === null) {
-            return $assigned;
+            return $assigned && ! DiagnosisAccessRequest::where('diagnosis_assessment_id', $assessment->id)
+                ->where('meta->source', InitialDiagnosisCommercialService::SOURCE)->exists();
         }
 
         $companyId = (int) ($assessment->organization_id ?? 0);
@@ -40,15 +42,16 @@ class DiagnosisAssessmentPolicy
             ->where('active', true)
             ->first();
 
-        if (! $company) {
+        if (! $company || ! DiagnosisAssessment::forCompany($company)->whereKey($assessment->id)->exists()) {
             return false;
         }
 
         if ($user->activeSubscribers()
             ->whereKey($company->subscriber_id)
+            ->where('subscribers.active', true)
             ->wherePivotIn('role', ['owner', 'admin'])
             ->exists()) {
-            return true;
+            return (int) app(CompanyContextResolver::class)->resolve($user)?->id === $companyId;
         }
 
         if (! $assigned) {
@@ -73,6 +76,17 @@ class DiagnosisAssessmentPolicy
             ->contains(fn ($workflow): bool => data_get($workflow->meta, 'source') !== InitialDiagnosisCommercialService::SOURCE);
     }
 
+    public function adopt(User $user, DiagnosisAssessment $assessment): bool
+    {
+        if ($assessment->status !== 'reviewed' || !$assessment->published_at || !$assessment->is_active || !$assessment->organization_id) {
+            return false;
+        }
+        $company = app(CompanyContextResolver::class)->resolve($user);
+        return $company && (int) $assessment->organization_id === (int) $company->id
+            && DiagnosisAssessment::forCompany($company)->whereKey($assessment->id)->exists()
+            && in_array(app(\App\Services\BusinessIdentity\CentralMembership::class)->role($user,$company), ['owner','admin'],true);
+    }
+
     public function update(User $user, DiagnosisAssessment $assessment): bool
     {
         return ! $user->isAdmin()
@@ -82,6 +96,7 @@ class DiagnosisAssessmentPolicy
 
     public function submit(User $user, DiagnosisAssessment $assessment): bool
     {
-        return $this->update($user, $assessment);
+        return ! $user->isAdmin() && $this->view($user, $assessment)
+            && ($assessment->isEditable() || $assessment->status === 'submitted' || ($assessment->status === 'reviewed' && $assessment->published_at !== null));
     }
 }

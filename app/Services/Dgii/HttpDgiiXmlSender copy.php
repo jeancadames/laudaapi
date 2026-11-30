@@ -45,13 +45,13 @@ final class HttpDgiiXmlSender
             ->orderByDesc('id')
             ->first();
 
-        if (!$row) {
+        if (! $row) {
             throw new RuntimeException("DGII endpoint no encontrado: key={$endpointKey}, env={$environment}.");
         }
 
         $baseUrl = (string) $row->base_url;
-        $path    = (string) $row->path;
-        $method  = strtoupper((string) ($row->method ?: 'POST'));
+        $path = (string) $row->path;
+        $method = strtoupper((string) ($row->method ?: 'POST'));
 
         if (trim($baseUrl) === '' || trim($path) === '') {
             throw new RuntimeException("DGII endpoint inválido: key={$endpointKey}, env={$environment}.");
@@ -60,9 +60,9 @@ final class HttpDgiiXmlSender
         // 2) cfPrefix real según env
         $cfPrefix = match ($environment) {
             'precert' => 'testecf',
-            'cert'    => 'certecf',
-            'prod'    => 'ecf',
-            default   => 'testecf',
+            'cert' => 'certecf',
+            'prod' => 'ecf',
+            default => 'testecf',
         };
 
         // 3) URL final (reemplaza {cf}, etc.)
@@ -71,18 +71,18 @@ final class HttpDgiiXmlSender
         // 4) Meta endpoint opcional (multipart_field, timeout, headers)
         $meta = $this->normalizeMeta($row->meta);
         $multipartField = 'xml';
-        $extraHeaders   = is_array($meta['headers'] ?? null) ? $meta['headers'] : [];
-        $timeout        = (int) ($meta['timeout'] ?? 30);
+        $extraHeaders = is_array($meta['headers'] ?? null) ? $meta['headers'] : [];
+        $timeout = (int) ($meta['timeout'] ?? 30);
 
         $finalFilename = $this->resolveUploadFilename($filename, $signedXmlPath);
 
         // 5) Crear registro en dgii_transmissions ANTES de enviar
-        $tx = new DgiiTransmission();
+        $tx = new DgiiTransmission;
         $tx->company_id = $companyId;
         $tx->fiscal_document_id = $fiscalDocumentId;
 
         $tx->endpoint_key = $endpointKey;
-        $tx->environment  = $environment;
+        $tx->environment = $environment;
 
         $tx->url = $url;
         $tx->http_method = $method;
@@ -106,7 +106,7 @@ final class HttpDgiiXmlSender
         $tx->save();
 
         // 6) Obtener token (tu authClient ya cachea)
-        $setting = new DgiiCompanySetting();
+        $setting = new DgiiCompanySetting;
         $setting->company_id = $companyId;
         $setting->environment = $environment;
         $setting->cf_prefix = $environment; // tu authClient mapea precert->testecf etc
@@ -123,17 +123,18 @@ final class HttpDgiiXmlSender
                     if (is_string($v)) {
                         return mb_substr($v, 0, 80);
                     }
+
                     return $v;
                 }, $tok)
                 : $tok,
         ]);
         $token = (string) ($tok['token'] ?? '');
-logger()->info('DGII token extracted', [
-    'company_id' => $companyId,
-    'environment' => $environment,
-    'token_len' => strlen(trim($token)),
-    'token_prefix' => mb_substr(trim($token), 0, 30),
-]);
+        logger()->info('DGII token extracted', [
+            'company_id' => $companyId,
+            'environment' => $environment,
+            'token_len' => strlen(trim($token)),
+            'token_prefix' => mb_substr(trim($token), 0, 30),
+        ]);
         if (trim($token) === '') {
             $tx->status = 'failed';
             $tx->error_message = 'DGII token vacío (requestToken no devolvió token).';
@@ -151,7 +152,7 @@ logger()->info('DGII token extracted', [
                 ->withHeaders(array_merge([
                     'Accept-Encoding' => 'identity',
                     'User-Agent' => 'LaudaERP/1.0 (DGII Sender)',
-                    'Authorization' => 'bearer ' . $token,
+                    'Authorization' => 'bearer '.$token,
                 ], $this->withoutContentTypeHeader($extraHeaders)))
                 ->attach($multipartField, $xml, $finalFilename, [
                     'Content-Type' => 'text/xml',
@@ -171,7 +172,7 @@ logger()->info('DGII token extracted', [
             $durationMs = (int) round((microtime(true) - $t0) * 1000);
 
             $body = (string) $res->body();
-            $ct   = (string) ($res->header('Content-Type') ?? '');
+            $ct = (string) ($res->header('Content-Type') ?? '');
 
             // 8) Guardar response EN DB
             $tx->duration_ms = $durationMs;
@@ -185,8 +186,8 @@ logger()->info('DGII token extracted', [
 
             // 9) Parse mínimo (trackId/estado/mensajes) para UI
             $parsed = $this->parseDgiiResponse($body, $ct);
-            $tx->dgii_codigo   = $parsed['codigo'];
-            $tx->dgii_estado   = $parsed['estado'];
+            $tx->dgii_codigo = $parsed['codigo'];
+            $tx->dgii_estado = $parsed['estado'];
             $tx->dgii_track_id = $parsed['track_id'];
             $tx->dgii_mensajes = $parsed['mensajes'];
 
@@ -220,8 +221,7 @@ logger()->info('DGII token extracted', [
                 'resp_snippet' => mb_substr(trim($body), 0, 1500),
             ]);
 
-            throw new RuntimeException("DGII envío falló ({$res->status()}): " . mb_substr(trim($body), 0, 1500));
-
+            throw new RuntimeException("DGII envío falló ({$res->status()}): ".mb_substr(trim($body), 0, 1500));
         } catch (Throwable $e) {
             // 11) Excepción => persistir en DB
             $tx->status = 'failed';
@@ -244,7 +244,7 @@ logger()->info('DGII token extracted', [
             $candidate = basename($signedXmlPath);
         }
 
-        if (!is_string($candidate) || trim($candidate) === '') {
+        if (! is_string($candidate) || trim($candidate) === '') {
             throw new RuntimeException(
                 'No se pudo resolver el nombre original del XML para enviar a DGII.'
             );
@@ -273,11 +273,15 @@ logger()->info('DGII token extracted', [
 
     private function normalizeMeta(mixed $meta): array
     {
-        if (is_array($meta)) return $meta;
+        if (is_array($meta)) {
+            return $meta;
+        }
         if (is_string($meta) && trim($meta) !== '') {
             $decoded = json_decode($meta, true);
+
             return is_array($decoded) ? $decoded : [];
         }
+
         return [];
     }
 
@@ -288,7 +292,7 @@ logger()->info('DGII token extracted', [
     private function parseDgiiResponse(string $body, ?string $contentType): array
     {
         $trim = ltrim($body);
-        $ct   = strtolower((string) $contentType);
+        $ct = strtolower((string) $contentType);
 
         $out = [
             'codigo' => null,
@@ -301,13 +305,16 @@ logger()->info('DGII token extracted', [
         if (str_contains($ct, 'json') || ($trim !== '' && ($trim[0] === '{' || $trim[0] === '['))) {
             $json = json_decode($body, true);
             if (is_array($json)) {
-                $out['codigo'] = $this->pick($json, ['codigo','Codigo','code','Code']);
-                $out['estado'] = $this->pick($json, ['estado','Estado','status','Status']);
-                $out['track_id'] = $this->pick($json, ['trackId','track_id','TrackId','TrackID','trackID']);
+                $out['codigo'] = $this->pick($json, ['codigo', 'Codigo', 'code', 'Code']);
+                $out['estado'] = $this->pick($json, ['estado', 'Estado', 'status', 'Status']);
+                $out['track_id'] = $this->pick($json, ['trackId', 'track_id', 'TrackId', 'TrackID', 'trackID']);
 
-                $msgs = $this->pickAny($json, ['mensajes','Mensajes','messages','Messages','mensaje','Mensaje']);
-                if (is_string($msgs)) $out['mensajes'] = [['message' => $msgs]];
-                elseif (is_array($msgs)) $out['mensajes'] = $msgs;
+                $msgs = $this->pickAny($json, ['mensajes', 'Mensajes', 'messages', 'Messages', 'mensaje', 'Mensaje']);
+                if (is_string($msgs)) {
+                    $out['mensajes'] = [['message' => $msgs]];
+                } elseif (is_array($msgs)) {
+                    $out['mensajes'] = $msgs;
+                }
 
                 return $out;
             }
@@ -315,13 +322,15 @@ logger()->info('DGII token extracted', [
 
         // XML (regex tolerante)
         if ($trim !== '' && str_contains($trim, '<')) {
-            $out['track_id'] = $this->extractXmlTag($body, ['trackId','TrackId','TRACKID','trackID','TrackID']);
-            $out['codigo']   = $this->extractXmlTag($body, ['codigo','Codigo','code','Code']);
-            $out['estado']   = $this->extractXmlTag($body, ['estado','Estado','status','Status']);
+            $out['track_id'] = $this->extractXmlTag($body, ['trackId', 'TrackId', 'TRACKID', 'trackID', 'TrackID']);
+            $out['codigo'] = $this->extractXmlTag($body, ['codigo', 'Codigo', 'code', 'Code']);
+            $out['estado'] = $this->extractXmlTag($body, ['estado', 'Estado', 'status', 'Status']);
 
             if (preg_match_all('/<\s*(mensaje|Mensaje)\s*>\s*([^<]+)\s*<\s*\/\s*\1\s*>/i', $body, $mm)) {
                 $msgs = [];
-                foreach ($mm[2] as $m) $msgs[] = ['message' => trim($m)];
+                foreach ($mm[2] as $m) {
+                    $msgs[] = ['message' => trim($m)];
+                }
                 $out['mensajes'] = $msgs;
             }
 
@@ -340,8 +349,11 @@ logger()->info('DGII token extracted', [
     {
         foreach ($keys as $k) {
             $v = data_get($data, $k);
-            if (is_string($v) && trim($v) !== '') return trim($v);
+            if (is_string($v) && trim($v) !== '') {
+                return trim($v);
+            }
         }
+
         return null;
     }
 
@@ -349,8 +361,11 @@ logger()->info('DGII token extracted', [
     {
         foreach ($keys as $k) {
             $v = data_get($data, $k);
-            if ($v !== null) return $v;
+            if ($v !== null) {
+                return $v;
+            }
         }
+
         return null;
     }
 
@@ -358,7 +373,7 @@ logger()->info('DGII token extracted', [
     {
         foreach ($tags as $t) {
             $m = []; // 👈 para Intelephense
-            $pattern = '/<\s*' . preg_quote($t, '/') . '\s*>\s*([^<]+)\s*<\s*\/\s*' . preg_quote($t, '/') . '\s*>/i';
+            $pattern = '/<\s*'.preg_quote($t, '/').'\s*>\s*([^<]+)\s*<\s*\/\s*'.preg_quote($t, '/').'\s*>/i';
 
             if (preg_match($pattern, $xml, $m) === 1 && isset($m[1])) {
                 return trim((string) $m[1]);

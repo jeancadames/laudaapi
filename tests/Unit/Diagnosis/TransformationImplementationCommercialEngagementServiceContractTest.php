@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class TransformationImplementationCommercialEngagementServiceContractTest
-    extends TestCase
+final class TransformationImplementationCommercialEngagementServiceContractTest extends TestCase
 {
     public function test_draft_creation_is_request_scoped_and_pins_exact_ready_definition(): void
     {
@@ -28,8 +27,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'scope_snapshot',
                 'deliverables_snapshot',
                 'commercial_terms_snapshot',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -52,8 +50,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'commercial_acceptance',
                 'implementation_authorized',
                 'execution_started',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -69,8 +66,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'Subscription::',
                 'Invoice::',
                 'Payment::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -102,6 +98,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
             $service
         );
     }
+
     public function test_present_requires_complete_draft_and_keeps_acceptance_separate(): void
     {
         $service = file_get_contents(
@@ -125,8 +122,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'presented_by_user_id',
                 'presented_at',
                 'transformation_implementation_commercial_engagement_presented',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -139,8 +135,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 "'commercial_acceptance' =>\n                            false",
                 "'implementation_authorized' =>\n                            false",
                 "'execution_started' =>\n                            false",
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -167,8 +162,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'transformation_implementation_definition_id',
                 'transformation_implementation_phase_capability_id',
                 'capability_key',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -194,8 +188,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'Subscription::',
                 'Invoice::',
                 'Payment::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $presentStart =
                 strpos(
@@ -256,8 +249,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 "'commercial_acceptance' =>\n                            true",
                 "'implementation_authorized' =>\n                            false",
                 "'execution_started' =>\n                            false",
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -310,8 +302,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'assertEngagementContext(',
                 'assertPresentableCommercialTerms(',
                 'transformation_implementation_authorizations',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -356,8 +347,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 'Invoice::',
                 'Payment::',
                 'acceptPlan(',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,
@@ -386,8 +376,7 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
                 '$this->tenantAccessService',
                 '$this->companyResolver',
                 'subscriber_id',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -446,5 +435,4 @@ final class TransformationImplementationCommercialEngagementServiceContractTest
             $section
         );
     }
-
 }

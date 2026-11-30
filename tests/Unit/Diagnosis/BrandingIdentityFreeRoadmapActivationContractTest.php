@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class BrandingIdentityFreeRoadmapActivationContractTest
-    extends TestCase
+final class BrandingIdentityFreeRoadmapActivationContractTest extends TestCase
 {
     private function root(): string
     {
@@ -22,11 +21,11 @@ final class BrandingIdentityFreeRoadmapActivationContractTest
             "'/{assessment}/capacidades/branding-identidad/activar'",
             'BrandingIdentityActivationController::class',
             "'store'",
-            "capabilities.branding_identity.activate",
+            'capabilities.branding_identity.activate',
             "'/{assessment}/capacidades/branding-identidad/ahora-no'",
             'BrandingIdentityDecisionController::class',
             "'decline'",
-            "capabilities.branding_identity.decline",
+            'capabilities.branding_identity.decline',
         ] as $token) {
             $this->assertStringContainsString($token, $source);
         }
@@ -181,7 +180,7 @@ final class BrandingIdentityFreeRoadmapActivationContractTest
         foreach ([
             'activateFromRoadmap(',
             'activateManually(',
-            "SOURCE_MANUAL",
+            'SOURCE_MANUAL',
             "!== 'professional_service'",
             "'subscription_candidate'",
             "'activation_origin'",

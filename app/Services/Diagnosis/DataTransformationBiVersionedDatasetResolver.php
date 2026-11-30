@@ -84,8 +84,7 @@ final class DataTransformationBiVersionedDatasetResolver
                             )
                             ->where(
                                 'status',
-                                DataTransformationBiIntakeBatch
-                                    ::STATUS_COMPLETED
+                                DataTransformationBiIntakeBatch::STATUS_COMPLETED
                             );
                     }
                 )
@@ -176,42 +175,31 @@ final class DataTransformationBiVersionedDatasetResolver
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                'specific_successful_normalized_run',
+            'reason' => 'specific_successful_normalized_run',
 
             'dataset' => [
-                'processing_run_id' =>
-                    (int) $run->id,
+                'processing_run_id' => (int) $run->id,
 
-                'intake_batch_id' =>
-                    $batchId,
+                'intake_batch_id' => $batchId,
 
-                'definition_version' =>
-                    $run->definition_version !== null
+                'definition_version' => $run->definition_version !== null
                         ? (int) $run->definition_version
                         : null,
 
-                'schema_version' =>
-                    (int) $run->schema_version,
+                'schema_version' => (int) $run->schema_version,
 
-                'profiling_version' =>
-                    (int) $run->profiling_version,
+                'profiling_version' => (int) $run->profiling_version,
 
-                'normalization_version' =>
-                    (int) $run->normalization_version,
+                'normalization_version' => (int) $run->normalization_version,
 
-                'normalized_row_count' =>
-                    $recordedCount,
+                'normalized_row_count' => $recordedCount,
 
-                'has_rows' =>
-                    $recordedCount > 0,
+                'has_rows' => $recordedCount > 0,
 
-                'completed_at' =>
-                    $run->completed_at
-                        ?->toISOString(),
+                'completed_at' => $run->completed_at
+                    ?->toISOString(),
             ],
         ];
     }
@@ -309,26 +297,20 @@ final class DataTransformationBiVersionedDatasetResolver
         }
 
         return [
-            'available' =>
-                true,
+            'available' => true,
 
-            'reason' =>
-                'compatible_versioned_dataset_pair',
+            'reason' => 'compatible_versioned_dataset_pair',
 
-            'base' =>
-                $baseDataset,
+            'base' => $baseDataset,
 
-            'target' =>
-                $targetDataset,
+            'target' => $targetDataset,
 
             'compatibility' => [
-                'schema_version' =>
-                    (int) $baseDataset[
+                'schema_version' => (int) $baseDataset[
                         'schema_version'
                     ],
 
-                'normalization_version' =>
-                    (int) $baseDataset[
+                'normalization_version' => (int) $baseDataset[
                         'normalization_version'
                     ],
             ],
@@ -346,14 +328,11 @@ final class DataTransformationBiVersionedDatasetResolver
         string $reason
     ): array {
         return [
-            'available' =>
-                false,
+            'available' => false,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'dataset' =>
-                null,
+            'dataset' => null,
         ];
     }
 
@@ -370,20 +349,15 @@ final class DataTransformationBiVersionedDatasetResolver
         string $reason
     ): array {
         return [
-            'available' =>
-                false,
+            'available' => false,
 
-            'reason' =>
-                $reason,
+            'reason' => $reason,
 
-            'base' =>
-                null,
+            'base' => null,
 
-            'target' =>
-                null,
+            'target' => null,
 
-            'compatibility' =>
-                null,
+            'compatibility' => null,
         ];
     }
 }

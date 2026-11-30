@@ -155,6 +155,7 @@ final class DataBiDiagnosticDraftComposer
             $generated['responsibility_model'] = $responsibilityModel;
         }
         $generated['implementation_scope'] = $scope;
+
         return $generated;
     }
 }

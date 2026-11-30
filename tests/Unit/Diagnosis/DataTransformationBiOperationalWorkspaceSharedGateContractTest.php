@@ -6,8 +6,7 @@ use App\Services\Diagnosis\DataTransformationBiTenantSourceWorkspaceGate;
 use App\Services\Diagnosis\TransformationImplementationRequestContract;
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiOperationalWorkspaceSharedGateContractTest
-    extends TestCase
+final class DataTransformationBiOperationalWorkspaceSharedGateContractTest extends TestCase
 {
     private function root(): string
     {
@@ -17,7 +16,7 @@ final class DataTransformationBiOperationalWorkspaceSharedGateContractTest
     public function test_only_post_agreement_statuses_are_operational(): void
     {
         $gate =
-            new DataTransformationBiTenantSourceWorkspaceGate();
+            new DataTransformationBiTenantSourceWorkspaceGate;
 
         foreach ([
             TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,

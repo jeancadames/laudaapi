@@ -1,6 +1,8 @@
 <?php
 
-uses(Tests\TestCase::class);
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 test(
     'data bi intake v2 foundation separates intake sessions from canonical staging',
@@ -65,7 +67,7 @@ test(
                 "'carry_forward_intake_batch_id'"
             )
             ->toContain(
-                "protected \$hidden"
+                'protected $hidden'
             )
             ->toContain(
                 "'source_path'"

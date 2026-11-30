@@ -54,8 +54,8 @@ class Invoice extends Model
 
     protected static function booted()
     {
-        static::saved(fn() => Cache::forget('admin.dashboard.stats'));
-        static::deleted(fn() => Cache::forget('admin.dashboard.stats'));
+        static::saved(fn () => Cache::forget('admin.dashboard.stats'));
+        static::deleted(fn () => Cache::forget('admin.dashboard.stats'));
     }
 
     public function company(): BelongsTo

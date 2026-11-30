@@ -20,8 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * analysis and do not represent a readiness, risk or confidence
  * score.
  */
-final class DataTransformationBiEvaluationImplementationChallenge
-    extends Model
+final class DataTransformationBiEvaluationImplementationChallenge extends Model
 {
     public const PRIORITY_HIGH =
         'high';
@@ -57,23 +56,17 @@ final class DataTransformationBiEvaluationImplementationChallenge
     protected function casts(): array
     {
         return [
-            'data_transformation_bi_evaluation_id' =>
-                'integer',
+            'data_transformation_bi_evaluation_id' => 'integer',
 
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'evidence_version' =>
-                'integer',
+            'evidence_version' => 'integer',
 
-            'sort_order' =>
-                'integer',
+            'sort_order' => 'integer',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'updated_by_user_id' =>
-                'integer',
+            'updated_by_user_id' => 'integer',
         ];
     }
 

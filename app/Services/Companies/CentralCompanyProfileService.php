@@ -6,6 +6,8 @@ use App\Models\Company;
 use App\Models\CompanyTaxProfile;
 use App\Models\Subscriber;
 use App\Models\User;
+use App\Services\Subscribers\CompanyContextResolver;
+use App\Services\Subscribers\SubscriberResolver;
 use Illuminate\Validation\Rule;
 
 final class CentralCompanyProfileService
@@ -95,6 +97,8 @@ final class CentralCompanyProfileService
     public function resolveEditableContext(User $user): array
     {
         $subscriber = $user->activeSubscribers()
+            ->where('subscribers.id', app(SubscriberResolver::class)->resolve($user))
+            ->where('subscribers.active', true)
             ->wherePivotIn('role', ['owner', 'admin'])
             ->orderBy('subscribers.id')
             ->first();
@@ -103,23 +107,9 @@ final class CentralCompanyProfileService
             return [null, null, null];
         }
 
-        $company = Company::query()
-            ->where('subscriber_id', $subscriber->id)
-            ->where('active', true)
-            ->orderBy('id')
-            ->first();
+        $company = app(CompanyContextResolver::class)->resolve($user, $subscriber->id);
 
-        $role = $subscriber->users()
-            ->whereKey($user->id)
-            ->first()
-            ?->pivot
-            ?->role;
-
-        return [
-            $subscriber,
-            $company,
-            is_string($role) ? $role : null,
-        ];
+        return [$subscriber, $company, $subscriber->pivot->role];
     }
 
     public function payload(
@@ -142,9 +132,10 @@ final class CentralCompanyProfileService
             ? $meta['app_hub_onboarding']
             : [];
 
-        $companySize = $profileMeta['company_size']
-            ?? $legacy['company_size']
-            ?? '';
+        $companySize = $profile?->meta['company_size'] ?? null;
+        if ($companySize === null && ! Company::where('subscriber_id', $subscriber->id)->whereKeyNot($company->id)->exists()) {
+            $companySize = $profileMeta['company_size'] ?? $legacy['company_size'] ?? '';
+        }
 
         return [
             'company_name' => (string) $company->name,
@@ -236,47 +227,51 @@ final class CentralCompanyProfileService
             'timezone' => $timezone,
         ])->save();
 
-        $meta = is_array($subscriber->meta)
-            ? $subscriber->meta
-            : [];
+        // Legacy subscriber defaults refer to a company only in a single-company account.
+        if (! Company::where('subscriber_id', $subscriber->id)->whereKeyNot($company->id)->exists()) {
+            $meta = is_array($subscriber->meta)
+                ? $subscriber->meta
+                : [];
 
-        $profileMeta = is_array($meta['company_profile'] ?? null)
-            ? $meta['company_profile']
-            : [];
+            $profileMeta = is_array($meta['company_profile'] ?? null)
+                ? $meta['company_profile']
+                : [];
 
-        $profileMeta = array_merge($profileMeta, [
-            'company_size' => $normalized['company_size'],
-            'declared_at' => now()->toIso8601String(),
-            'declared_by_user_id' => $actor->id,
-        ]);
+            $profileMeta = array_merge($profileMeta, [
+                'company_size' => $normalized['company_size'],
+                'declared_at' => now()->toIso8601String(),
+                'declared_by_user_id' => $actor->id,
+            ]);
 
-        $legacy = is_array($meta['app_hub_onboarding'] ?? null)
-            ? $meta['app_hub_onboarding']
-            : [];
+            $legacy = is_array($meta['app_hub_onboarding'] ?? null)
+                ? $meta['app_hub_onboarding']
+                : [];
 
-        $legacy = array_merge($legacy, [
-            'phone' => $normalized['billing_phone'],
-            'legal_name' => $normalized['legal_name'],
-            'tax_id' => $normalized['tax_id'],
-            'company_size' => $normalized['company_size'],
-            'completed_at' => $legacy['completed_at']
-                ?? now()->toIso8601String(),
-        ]);
+            $legacy = array_merge($legacy, [
+                'phone' => $normalized['billing_phone'],
+                'legal_name' => $normalized['legal_name'],
+                'tax_id' => $normalized['tax_id'],
+                'company_size' => $normalized['company_size'],
+                'completed_at' => $legacy['completed_at']
+                    ?? now()->toIso8601String(),
+            ]);
 
-        $meta['source'] ??= 'app_hub_direct_onboarding';
-        $meta['company_profile'] = $profileMeta;
-        $meta['app_hub_onboarding'] = $legacy;
+            $meta['source'] ??= 'app_hub_direct_onboarding';
+            $meta['company_profile'] = $profileMeta;
+            $meta['app_hub_onboarding'] = $legacy;
 
-        $subscriber->forceFill([
-            'name' => $companyName,
-            'country_code' => $country,
-            'currency' => $currency,
-            'timezone' => $timezone,
-            'meta' => $meta,
-            'active' => true,
-        ])->save();
+            $subscriber->forceFill([
+                'name' => $companyName,
+                'country_code' => $country,
+                'currency' => $currency,
+                'timezone' => $timezone,
+                'meta' => $meta,
+                'active' => true,
+            ])->save();
+        }
 
         $profile->fill([
+            'meta' => array_merge($profile->meta ?? [], ['company_size' => $normalized['company_size']]),
             'legal_name' => $normalized['legal_name'],
             'trade_name' => $companyName,
             'country_code' => $country,
@@ -293,14 +288,11 @@ final class CentralCompanyProfileService
 
             'billing_email' => $normalized['billing_email'],
             'billing_phone' => $normalized['billing_phone'],
-            'billing_contact_name' =>
-                $normalized['billing_contact_name'],
+            'billing_contact_name' => $normalized['billing_contact_name'],
 
             'taxpayer_type' => $normalized['taxpayer_type'],
-            'economic_activity_primary_code' =>
-                $normalized['economic_activity_primary_code'],
-            'economic_activity_primary_name' =>
-                $normalized['economic_activity_primary_name'],
+            'economic_activity_primary_code' => $normalized['economic_activity_primary_code'],
+            'economic_activity_primary_name' => $normalized['economic_activity_primary_name'],
         ]);
 
         $profile->save();
@@ -320,8 +312,7 @@ final class CentralCompanyProfileService
             'company_name' => trim((string) $data['company_name']),
             'legal_name' => $nullable($data['legal_name'] ?? null),
             'tax_id' => $nullable($data['tax_id'] ?? null),
-            'taxpayer_type' =>
-                $nullable($data['taxpayer_type'] ?? null),
+            'taxpayer_type' => $nullable($data['taxpayer_type'] ?? null),
 
             'country_code' => strtoupper(trim(
                 (string) $data['country_code']
@@ -337,30 +328,23 @@ final class CentralCompanyProfileService
             'billing_email' => strtolower(trim(
                 (string) $data['billing_email']
             )),
-            'billing_phone' =>
-                $nullable($data['billing_phone'] ?? null),
-            'billing_contact_name' =>
-                $nullable($data['billing_contact_name'] ?? null),
+            'billing_phone' => $nullable($data['billing_phone'] ?? null),
+            'billing_contact_name' => $nullable($data['billing_contact_name'] ?? null),
 
-            'address_line1' =>
-                $nullable($data['address_line1'] ?? null),
-            'address_line2' =>
-                $nullable($data['address_line2'] ?? null),
+            'address_line1' => $nullable($data['address_line1'] ?? null),
+            'address_line2' => $nullable($data['address_line2'] ?? null),
             'state' => $nullable($data['state'] ?? null),
             'city' => $nullable($data['city'] ?? null),
-            'postal_code' =>
-                $nullable($data['postal_code'] ?? null),
+            'postal_code' => $nullable($data['postal_code'] ?? null),
 
-            'economic_activity_primary_code' =>
-                $nullable(
-                    $data['economic_activity_primary_code']
-                    ?? null
-                ),
-            'economic_activity_primary_name' =>
-                $nullable(
-                    $data['economic_activity_primary_name']
-                    ?? null
-                ),
+            'economic_activity_primary_code' => $nullable(
+                $data['economic_activity_primary_code']
+                ?? null
+            ),
+            'economic_activity_primary_name' => $nullable(
+                $data['economic_activity_primary_name']
+                ?? null
+            ),
         ];
     }
 }

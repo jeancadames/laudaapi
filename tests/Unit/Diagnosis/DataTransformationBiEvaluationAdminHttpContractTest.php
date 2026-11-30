@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use PHPUnit\Framework\TestCase;
 
-final class DataTransformationBiEvaluationAdminHttpContractTest
-    extends TestCase
+final class DataTransformationBiEvaluationAdminHttpContractTest extends TestCase
 {
     private string $controller;
 
@@ -192,7 +191,7 @@ final class DataTransformationBiEvaluationAdminHttpContractTest
         foreach ([
             'submission_manifest_sha256',
             'evidence_sha256',
-            'profiling_snapshot'." =>",
+            'profiling_snapshot'.' =>',
             'source_path',
             'source_disk',
             'reader_configuration',

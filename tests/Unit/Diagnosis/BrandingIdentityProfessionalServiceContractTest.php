@@ -6,8 +6,7 @@ use App\Services\Diagnosis\TransformationProfessionalCapabilityCatalog;
 use App\Services\Diagnosis\TransformationServiceCapabilityCatalog;
 use PHPUnit\Framework\TestCase;
 
-final class BrandingIdentityProfessionalServiceContractTest
-    extends TestCase
+final class BrandingIdentityProfessionalServiceContractTest extends TestCase
 {
     private function root(): string
     {

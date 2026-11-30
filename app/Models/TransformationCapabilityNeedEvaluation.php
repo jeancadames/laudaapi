@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TransformationCapabilityNeedEvaluation extends Model
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_DRAFT_GENERATED = 'draft_generated';
+
     public const STATUS_EVALUATED = 'evaluated';
 
     public const STATUSES = [
@@ -61,7 +63,9 @@ class TransformationCapabilityNeedEvaluation extends Model
     ];
 
     public const PRIORITY_HIGH = 'high';
+
     public const PRIORITY_MEDIUM = 'medium';
+
     public const PRIORITY_LOW = 'low';
 
     public const PRIORITIES = [

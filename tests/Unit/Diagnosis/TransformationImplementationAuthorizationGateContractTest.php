@@ -4,8 +4,7 @@ namespace Tests\Unit\Diagnosis;
 
 use Tests\TestCase;
 
-final class TransformationImplementationAuthorizationGateContractTest
-    extends TestCase
+final class TransformationImplementationAuthorizationGateContractTest extends TestCase
 {
     private function source(): string
     {
@@ -34,8 +33,7 @@ final class TransformationImplementationAuthorizationGateContractTest
                 "whereNull(\n                    'revoked_at'",
                 '$authorizations->count() !== 1',
                 '$authorization->isActive()',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -59,8 +57,7 @@ final class TransformationImplementationAuthorizationGateContractTest
                 'presented_by_user_id',
                 'transformation_implementation_request_id',
                 'transformation_implementation_phase_capability_id',
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -82,8 +79,7 @@ final class TransformationImplementationAuthorizationGateContractTest
                 "'technical_readiness'",
                 "'ready_for_execution'",
                 "'execution_started'",
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -113,8 +109,7 @@ final class TransformationImplementationAuthorizationGateContractTest
                 "'authorization_boundary.ready_for_execution_mutated'",
                 "'authorization_boundary.execution_started'",
                 "'authorization_boundary.canonical_write'",
-            ]
-            as $token
+            ] as $token
         ) {
             $this->assertStringContainsString(
                 $token,
@@ -140,8 +135,7 @@ final class TransformationImplementationAuthorizationGateContractTest
                 'Subscription::',
                 'Invoice::',
                 'Payment::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

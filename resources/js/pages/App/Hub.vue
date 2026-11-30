@@ -11,9 +11,15 @@ import {
 import { computed, ref } from 'vue';
 import AppTile from '@/components/portal/AppTile.vue';
 import { portalButton } from '@/components/portal/buttons';
+import FiscalToolsSection from '@/components/portal/FiscalToolsSection.vue';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import PortalSection from '@/components/portal/PortalSection.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import {
+    connectionNotes,
+    portalAppAction,
+    type ConnectionAction,
+} from '@/lib/portalApps';
 import type { BreadcrumbItem } from '@/types';
 
 type SolutionState =
@@ -34,6 +40,9 @@ type Solution = {
     entitled?: boolean;
     state: SolutionState;
     launch_url: string | null;
+    connect_url?: string | null;
+    connection_state?: 'ready' | 'member_pending' | 'company_pending' | 'not_required' | null;
+    connection_action?: ConnectionAction | null;
     target_url: string | null;
 };
 
@@ -181,8 +190,16 @@ const installedApps = computed(() =>
     uniqueApps.value.filter(
         (app) =>
             Boolean(app.entitled) &&
-            (Boolean(app.launch_url) || app.state === 'active_managed') &&
+            app.integration !== 'internal' &&
+            (Boolean(app.launch_url) || Boolean(app.connect_url) || app.state === 'active_managed') &&
             matches(app),
+    ),
+);
+
+/** Herramientas fiscales del portal: sección propia, también filtrada por la búsqueda. */
+const fiscalTools = computed(() =>
+    uniqueApps.value.filter(
+        (app) => app.integration === 'internal' && Boolean(app.launch_url) && matches(app),
     ),
 );
 
@@ -288,6 +305,20 @@ const stateLabel = (app: Solution) =>
                     description="Las aplicaciones activas de tu empresa."
                 >
                     <div
+                        v-if="connectionNotes(installedApps, isTenantAdmin).length"
+                        class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+                    >
+                        <PlugZap class="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                        <ul class="space-y-1">
+                            <li
+                                v-for="note in connectionNotes(installedApps, isTenantAdmin)"
+                                :key="note"
+                            >
+                                {{ note }}
+                            </li>
+                        </ul>
+                    </div>
+                    <div
                         v-if="installedApps.length"
                         class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
                     >
@@ -296,18 +327,32 @@ const stateLabel = (app: Solution) =>
                             :key="`installed-${app.key}`"
                             :title="app.title"
                             :description="app.description"
-                            :status="stateLabel(app)"
-                            tone="active"
+                            :status="
+                                app.state === 'active_managed'
+                                    ? stateLabel(app)
+                                    : portalAppAction(app, isTenantAdmin).status
+                            "
+                            :tone="
+                                app.state === 'active_managed'
+                                    ? 'active'
+                                    : portalAppAction(app, isTenantAdmin).tone
+                            "
                             solid
                         >
                             <a
-                                v-if="app.launch_url"
-                                :href="app.launch_url"
+                                v-if="app.launch_url || app.connect_url"
+                                :href="app.connect_url || app.launch_url || undefined"
                                 class="w-full"
-                                :class="portalButton.dark"
+                                :class="portalButton[portalAppAction(app, isTenantAdmin).emphasis]"
                             >
-                                Abrir {{ app.title }}
+                                {{ portalAppAction(app, isTenantAdmin).label }}
                                 <ArrowUpRight
+                                    v-if="portalAppAction(app, isTenantAdmin).kind === 'open'"
+                                    class="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                <PlugZap
+                                    v-else
                                     class="h-4 w-4"
                                     aria-hidden="true"
                                 />
@@ -369,6 +414,8 @@ const stateLabel = (app: Solution) =>
                     </div>
                 </PortalSection>
             </div>
+
+            <FiscalToolsSection :tools="fiscalTools" />
 
             <div v-if="isTenantAdmin" id="app-store" class="scroll-mt-6">
                 <PortalSection

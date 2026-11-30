@@ -33,13 +33,13 @@ final class DataBiTenantDeclaration extends Model
 
     protected static function booted(): void
     {
-        static::updating(function (self $declaration): void {
+        self::updating(function (self $declaration): void {
             if ($declaration->getRawOriginal('status') === self::STATUS_SUBMITTED
                 || $declaration->isDirty(['data_bi_information_request_id', 'company_id', 'created_by_user_id'])) {
                 throw new LogicException('La declaración enviada y su identidad son inmutables.');
             }
         });
-        static::deleting(function (): void {
+        self::deleting(function (): void {
             throw new LogicException('Las declaraciones conservan su histórico; no se eliminan.');
         });
     }

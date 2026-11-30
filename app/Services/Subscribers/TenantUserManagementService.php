@@ -21,8 +21,7 @@ final class TenantUserManagementService
     public function __construct(
         private readonly SubscriberResolver $subscriberResolver,
         private readonly TenantAccessService $tenantAccessService,
-    ) {
-    }
+    ) {}
 
     public function tenantAdminContext(User $actor): array
     {
@@ -128,16 +127,14 @@ final class TenantUserManagementService
             if ($user) {
                 if (($user->role ?? null) === 'admin') {
                     throw ValidationException::withMessages([
-                        'email' =>
-                            'Este correo pertenece a un administrador global '
+                        'email' => 'Este correo pertenece a un administrador global '
                             .'de LAUDAAPI y no puede agregarse como miembro tenant.',
                     ]);
                 }
 
                 if (($user->role ?? null) !== 'subscriber') {
                     throw ValidationException::withMessages([
-                        'email' =>
-                            'El usuario existente no pertenece al lane '
+                        'email' => 'El usuario existente no pertenece al lane '
                             .'central de subscribers.',
                     ]);
                 }
@@ -168,8 +165,7 @@ final class TenantUserManagementService
 
             if ($membership) {
                 throw ValidationException::withMessages([
-                    'email' =>
-                        'Este usuario ya pertenece al tenant. '
+                    'email' => 'Este usuario ya pertenece al tenant. '
                         .'Usa las acciones de rol o estado.',
                 ]);
             }
@@ -224,8 +220,7 @@ final class TenantUserManagementService
 
         if ((int) $actor->id === (int) $member->id) {
             throw ValidationException::withMessages([
-                'role' =>
-                    'No puedes cambiar tu propio rol desde esta pantalla.',
+                'role' => 'No puedes cambiar tu propio rol desde esta pantalla.',
             ]);
         }
 
@@ -268,8 +263,7 @@ final class TenantUserManagementService
     ): bool {
         if ((int) $actor->id === (int) $member->id) {
             throw ValidationException::withMessages([
-                'active' =>
-                    'No puedes desactivar tu propio acceso desde esta pantalla.',
+                'active' => 'No puedes desactivar tu propio acceso desde esta pantalla.',
             ]);
         }
 
@@ -368,8 +362,7 @@ final class TenantUserManagementService
 
         if ($otherActiveOwners < 1) {
             throw ValidationException::withMessages([
-                'role' =>
-                    'Debe permanecer al menos un owner activo en el tenant.',
+                'role' => 'Debe permanecer al menos un owner activo en el tenant.',
             ]);
         }
     }

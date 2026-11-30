@@ -58,7 +58,7 @@ class TenantAppHubOperationalHomeContractTest extends TestCase
             '!!app.entitled',
             '!!app.launch_url',
             "app.state === 'active'",
-            ':href="app.launch_url!"',
+            ':href="app.connect_url || app.launch_url || undefined"',
             'Solo aparecen las soluciones que tienes asignadas.',
         ] as $token) {
             $this->assertStringContainsString($token, $home);
@@ -154,8 +154,8 @@ class TenantAppHubOperationalHomeContractTest extends TestCase
             'Plan consultivo y prioridades de transformación',
             "app.integration !== 'managed'",
             "app.state === 'active_managed'",
-            "href=\"/subscriber/company\"",
-            "href=\"/subscriber/subscription\"",
+            'href="/subscriber/company"',
+            'href="/subscriber/subscription"',
         ] as $token) {
             $this->assertStringContainsString($token, $hub);
         }

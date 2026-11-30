@@ -14,8 +14,7 @@ class DiagnosisDetailedRoadmapService
 {
     public function __construct(
         private readonly DiagnosisDetailedRoadmapGenerator $generator
-    ) {
-    }
+    ) {}
 
     public function createOrGetDraft(
         DiagnosisAssessment $assessment,
@@ -117,16 +116,11 @@ class DiagnosisDetailedRoadmapService
             'diagnosis_detailed_roadmap_regenerated',
             $roadmap,
             [
-                'assessment_id' =>
-                    $roadmap->diagnosis_assessment_id,
-                'version' =>
-                    $roadmap->version,
-                'status' =>
-                    $roadmap->status,
-                'source_expanded_report_id' =>
-                    $sourceReport->id,
-                'actor_user_id' =>
-                    $actor->id,
+                'assessment_id' => $roadmap->diagnosis_assessment_id,
+                'version' => $roadmap->version,
+                'status' => $roadmap->status,
+                'source_expanded_report_id' => $sourceReport->id,
+                'actor_user_id' => $actor->id,
             ]
         );
 

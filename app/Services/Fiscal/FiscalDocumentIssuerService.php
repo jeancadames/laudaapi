@@ -29,7 +29,7 @@ class FiscalDocumentIssuerService
 
             $type = $this->resolveType($data);
 
-            $doc = new FiscalDocument();
+            $doc = new FiscalDocument;
             $doc->company_id = $company->id;
             $doc->document_type_id = $type->id;
             $doc->buyer_party_id = $data['buyer_party_id'] ?? null;
@@ -45,7 +45,7 @@ class FiscalDocumentIssuerService
             $doc->save();
 
             $linesInput = $data['lines'] ?? [];
-            $this->replaceLinesAndRecalc($doc, $linesInput, (float)($data['default_tax_rate'] ?? 0.18));
+            $this->replaceLinesAndRecalc($doc, $linesInput, (float) ($data['default_tax_rate'] ?? 0.18));
 
             $this->event($doc, $actorUserId, 'draft_created', 'Draft creado', [
                 'document_type' => $type->code,
@@ -84,13 +84,17 @@ class FiscalDocumentIssuerService
             $doc->currency = $data['currency'] ?? $doc->currency;
             $doc->exchange_rate = $data['exchange_rate'] ?? $doc->exchange_rate;
 
-            if (array_key_exists('payload', $data)) $doc->payload = $data['payload'];
-            if (array_key_exists('meta', $data)) $doc->meta = $data['meta'];
+            if (array_key_exists('payload', $data)) {
+                $doc->payload = $data['payload'];
+            }
+            if (array_key_exists('meta', $data)) {
+                $doc->meta = $data['meta'];
+            }
 
             $doc->save();
 
             $linesInput = $data['lines'] ?? [];
-            $this->replaceLinesAndRecalc($doc, $linesInput, (float)($data['default_tax_rate'] ?? 0.18));
+            $this->replaceLinesAndRecalc($doc, $linesInput, (float) ($data['default_tax_rate'] ?? 0.18));
 
             $this->event($doc, $actorUserId, 'draft_updated', 'Draft actualizado', [
                 'document_type' => $type?->code,
@@ -132,15 +136,15 @@ class FiscalDocumentIssuerService
             if ($type->requires_buyer_tax_id) {
                 $buyer = $doc->buyer()->first();
                 $taxId = $buyer?->tax_id;
-                if (!$buyer || !$taxId) {
-                    throw new RuntimeException("Este tipo requiere comprador con tax_id (RNC/Cédula).");
+                if (! $buyer || ! $taxId) {
+                    throw new RuntimeException('Este tipo requiere comprador con tax_id (RNC/Cédula).');
                 }
             }
 
             // ✅ Validación líneas
             $lineCount = FiscalDocumentLine::query()->where('document_id', $doc->id)->count();
             if ($lineCount <= 0) {
-                throw new RuntimeException("No se puede emitir sin líneas.");
+                throw new RuntimeException('No se puede emitir sin líneas.');
             }
 
             // ✅ determinar environment (DGII setting) o default
@@ -191,7 +195,9 @@ class FiscalDocumentIssuerService
     private function resolveType(array $data): FiscalDocumentType
     {
         $code = (string) ($data['document_type_code'] ?? '');
-        if ($code === '') throw new RuntimeException('document_type_code es requerido.');
+        if ($code === '') {
+            throw new RuntimeException('document_type_code es requerido.');
+        }
 
         return FiscalDocumentType::query()
             ->where('country_code', 'DO')

@@ -3,20 +3,19 @@
 namespace App\Services\Diagnosis;
 
 use App\Models\DataTransformationBiIntakeDomainDelivery;
-use App\Models\DataTransformationBiSourceDomainFile;
-use App\Models\DataTransformationBiSourceAsset;
 use App\Models\DataTransformationBiIntakeSession;
+use App\Models\DataTransformationBiSourceAsset;
+use App\Models\DataTransformationBiSourceDomainFile;
 use App\Models\TransformationImplementationRequest;
+use App\Models\TransformationImplementationRequestEvent;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 final class DataTransformationBiIntakeV2StateService
 {
     public function __construct(
-        private readonly DataTransformationBiUsableDatasetResolver
-            $usableDatasetResolver
-    ) {
-    }
+        private readonly DataTransformationBiUsableDatasetResolver $usableDatasetResolver
+    ) {}
 
     /**
      * Read-only HTTP/UI projection for Intake v2.
@@ -45,24 +44,20 @@ final class DataTransformationBiIntakeV2StateService
         $domainCatalog = [];
 
         foreach (
-            $domainDefinitions
-            as $domainKey => $definition
+            $domainDefinitions as $domainKey => $definition
         ) {
             $domainCatalog[] = [
-                'key' =>
-                    (string) $domainKey,
+                'key' => (string) $domainKey,
 
-                'label' =>
-                    (string) (
-                        $definition['label']
-                        ?? $domainKey
-                    ),
+                'label' => (string) (
+                    $definition['label']
+                    ?? $domainKey
+                ),
 
-                'description' =>
-                    (string) (
-                        $definition['description']
-                        ?? ''
-                    ),
+                'description' => (string) (
+                    $definition['description']
+                    ?? ''
+                ),
             ];
         }
 
@@ -105,7 +100,7 @@ final class DataTransformationBiIntakeV2StateService
          * remains responsible for serialization inside write transactions.
          */
         $functionallyClosed =
-            \App\Models\TransformationImplementationRequestEvent::query()
+            TransformationImplementationRequestEvent::query()
                 ->where(
                     'transformation_implementation_request_id',
                     $requestId
@@ -117,37 +112,29 @@ final class DataTransformationBiIntakeV2StateService
                 ->exists();
 
         return [
-            'version' =>
-                2,
+            'version' => 2,
 
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-            'domains' =>
-                $domainCatalog,
+            'domains' => $domainCatalog,
 
-            'session' =>
+            'session' => $sessionPayload,
+
+            'source_assets' => $sourceAssets,
+
+            'usable_dataset' => $usableDataset,
+
+            'functionally_closed' => $functionallyClosed,
+
+            'actions' => $this->actions(
                 $sessionPayload,
-
-            'source_assets' =>
-                $sourceAssets,
-
-            'usable_dataset' =>
-                $usableDataset,
-
-            'functionally_closed' =>
-                $functionallyClosed,
-
-            'actions' =>
-                $this->actions(
-                    $sessionPayload,
-                    $functionallyClosed
-                ),
+                $functionallyClosed
+            ),
         ];
     }
 
     /**
-     * @param array<string,array<string,mixed>> $domainDefinitions
+     * @param  array<string,array<string,mixed>>  $domainDefinitions
      * @return array<string,mixed>
      */
     private function sessionPayload(
@@ -193,8 +180,7 @@ final class DataTransformationBiIntakeV2StateService
         $invalidCount = 0;
 
         foreach (
-            $domainDefinitions
-            as $domainKey => $definition
+            $domainDefinitions as $domainKey => $definition
         ) {
             /** @var DataTransformationBiIntakeDomainDelivery|null $delivery */
             $delivery =
@@ -214,57 +200,40 @@ final class DataTransformationBiIntakeV2StateService
                 $pendingCount++;
 
                 $deliveries[] = [
-                    'domain_key' =>
-                        (string) $domainKey,
+                    'domain_key' => (string) $domainKey,
 
-                    'label' =>
-                        (string) (
-                            $definition['label']
-                            ?? $domainKey
-                        ),
+                    'label' => (string) (
+                        $definition['label']
+                        ?? $domainKey
+                    ),
 
-                    'delivery_mode' =>
-                        null,
+                    'delivery_mode' => null,
 
-                    'status' =>
-                        DataTransformationBiIntakeDomainDelivery
-                            ::STATUS_PENDING,
+                    'status' => DataTransformationBiIntakeDomainDelivery::STATUS_PENDING,
 
-                    'original_filename' =>
-                        null,
+                    'original_filename' => null,
 
-                    'source_format' =>
-                        null,
+                    'source_format' => null,
 
-                    'source_size_bytes' =>
-                        null,
+                    'source_size_bytes' => null,
 
-                    'source_row_count' =>
-                        0,
+                    'source_row_count' => 0,
 
-                    'accepted_row_count' =>
-                        0,
+                    'accepted_row_count' => 0,
 
-                    'carry_forward_processing_run_id' =>
-                        null,
+                    'carry_forward_processing_run_id' => null,
 
-                    'carry_forward_intake_batch_id' =>
-                        null,
+                    'carry_forward_intake_batch_id' => null,
 
-                    'validated_at' =>
-                        null,
+                    'validated_at' => null,
 
-                    'validation_feedback' =>
-                        null,
+                    'validation_feedback' => null,
 
-                    'source_native_supported' =>
-                        DataTransformationBiSourceDomainRegistry
-                            ::supports(
-                                (string) $domainKey
-                            ),
+                    'source_native_supported' => DataTransformationBiSourceDomainRegistry::supports(
+                        (string) $domainKey
+                    ),
 
-                    'source_native' =>
-                        null,
+                    'source_native' => null,
                 ];
 
                 continue;
@@ -272,14 +241,12 @@ final class DataTransformationBiIntakeV2StateService
 
             if (
                 $delivery->status
-                === DataTransformationBiIntakeDomainDelivery
-                    ::STATUS_VALID
+                === DataTransformationBiIntakeDomainDelivery::STATUS_VALID
             ) {
                 $validCount++;
             } elseif (
                 $delivery->status
-                === DataTransformationBiIntakeDomainDelivery
-                    ::STATUS_INVALID
+                === DataTransformationBiIntakeDomainDelivery::STATUS_INVALID
             ) {
                 $invalidCount++;
             } else {
@@ -287,101 +254,76 @@ final class DataTransformationBiIntakeV2StateService
             }
 
             $deliveries[] = [
-                'domain_key' =>
-                    (string) $domainKey,
+                'domain_key' => (string) $domainKey,
 
-                'label' =>
-                    (string) (
-                        $definition['label']
-                        ?? $domainKey
-                    ),
+                'label' => (string) (
+                    $definition['label']
+                    ?? $domainKey
+                ),
 
-                'delivery_mode' =>
-                    $delivery->delivery_mode !== null
+                'delivery_mode' => $delivery->delivery_mode !== null
                         ? (string) $delivery->delivery_mode
                         : null,
 
-                'status' =>
-                    (string) $delivery->status,
+                'status' => (string) $delivery->status,
 
-                'original_filename' =>
-                    $delivery->original_filename !== null
+                'original_filename' => $delivery->original_filename !== null
                         ? (string) $delivery->original_filename
                         : null,
 
-                'source_format' =>
-                    $delivery->source_format !== null
+                'source_format' => $delivery->source_format !== null
                         ? (string) $delivery->source_format
                         : null,
 
-                'source_size_bytes' =>
-                    $delivery->source_size_bytes !== null
+                'source_size_bytes' => $delivery->source_size_bytes !== null
                         ? (int) $delivery->source_size_bytes
                         : null,
 
-                'source_row_count' =>
-                    (int) $delivery->source_row_count,
+                'source_row_count' => (int) $delivery->source_row_count,
 
-                'accepted_row_count' =>
-                    (int) $delivery->accepted_row_count,
+                'accepted_row_count' => (int) $delivery->accepted_row_count,
 
-                'carry_forward_processing_run_id' =>
-                    $delivery->carry_forward_processing_run_id !== null
+                'carry_forward_processing_run_id' => $delivery->carry_forward_processing_run_id !== null
                         ? (int) $delivery
                             ->carry_forward_processing_run_id
                         : null,
 
-                'carry_forward_intake_batch_id' =>
-                    $delivery->carry_forward_intake_batch_id !== null
+                'carry_forward_intake_batch_id' => $delivery->carry_forward_intake_batch_id !== null
                         ? (int) $delivery
                             ->carry_forward_intake_batch_id
                         : null,
 
-                'validated_at' =>
-                    $delivery->validated_at?->toISOString(),
+                'validated_at' => $delivery->validated_at?->toISOString(),
 
-                'validation_feedback' =>
-                    $this->validationFeedback(
-                        $delivery->validation_snapshot
-                    ),
+                'validation_feedback' => $this->validationFeedback(
+                    $delivery->validation_snapshot
+                ),
 
-                'source_native_supported' =>
-                    DataTransformationBiSourceDomainRegistry
-                        ::supports(
-                            (string) $domainKey
-                        ),
+                'source_native_supported' => DataTransformationBiSourceDomainRegistry::supports(
+                    (string) $domainKey
+                ),
 
-                'source_native' =>
-                    $sourceFile === null
+                'source_native' => $sourceFile === null
                         ? null
                         : [
-                            'id' =>
-                                (int) $sourceFile->getKey(),
+                    'id' => (int) $sourceFile->getKey(),
 
-                            'status' =>
-                                (string) $sourceFile->status,
+                    'status' => (string) $sourceFile->status,
 
-                            'original_filename' =>
-                                (string) $sourceFile->original_filename,
+                    'original_filename' => (string) $sourceFile->original_filename,
 
-                            'source_format' =>
-                                (string) $sourceFile->source_format,
+                    'source_format' => (string) $sourceFile->source_format,
 
-                            'source_size_bytes' =>
-                                (int) $sourceFile->source_size_bytes,
+                    'source_size_bytes' => (int) $sourceFile->source_size_bytes,
 
-                            'source_row_count' =>
-                                (int) $sourceFile->source_row_count,
+                    'source_row_count' => (int) $sourceFile->source_row_count,
 
-                            'reader_configuration' =>
-                                $sourceFile->reader_configuration,
+                    'reader_configuration' => $sourceFile->reader_configuration,
 
-                            'source_structure_snapshot' =>
-                                $sourceFile->source_structure_snapshot,
+                    'source_structure_snapshot' => $sourceFile->source_structure_snapshot,
 
-                            'uploaded_at' =>
-                                $sourceFile->uploaded_at?->toISOString(),
-                        ],
+                    'uploaded_at' => $sourceFile->uploaded_at?->toISOString(),
+                ],
             ];
         }
 
@@ -396,25 +338,22 @@ final class DataTransformationBiIntakeV2StateService
             $relationSnapshot === null
                 ? null
                 : [
-                    'valid' =>
-                        ($relationSnapshot['valid'] ?? false)
+                    'valid' => ($relationSnapshot['valid'] ?? false)
                         === true,
 
-                    'error_count' =>
-                        is_array(
-                            $relationSnapshot['errors']
-                            ?? null
-                        )
+                    'error_count' => is_array(
+                        $relationSnapshot['errors']
+                        ?? null
+                    )
                             ? count(
                                 $relationSnapshot['errors']
                             )
                             : 0,
 
-                    'warning_count' =>
-                        is_array(
-                            $relationSnapshot['warnings']
-                            ?? null
-                        )
+                    'warning_count' => is_array(
+                        $relationSnapshot['warnings']
+                        ?? null
+                    )
                             ? count(
                                 $relationSnapshot['warnings']
                             )
@@ -427,116 +366,91 @@ final class DataTransformationBiIntakeV2StateService
                      * Never expose the complete internal snapshot,
                      * source paths, hashes, manifests or row payloads.
                      */
-                    'errors' =>
-                        $this->safeMessages(
-                            $relationSnapshot['errors']
-                            ?? []
-                        ),
+                    'errors' => $this->safeMessages(
+                        $relationSnapshot['errors']
+                        ?? []
+                    ),
 
-                    'warnings' =>
-                        $this->safeMessages(
-                            $relationSnapshot['warnings']
-                            ?? []
-                        ),
+                    'warnings' => $this->safeMessages(
+                        $relationSnapshot['warnings']
+                        ?? []
+                    ),
                 ];
 
         return [
-            'id' =>
-                (int) $session->getKey(),
+            'id' => (int) $session->getKey(),
 
-            'status' =>
-                (string) $session->status,
+            'status' => (string) $session->status,
 
-            'schema_version' =>
-                (int) $session->schema_version,
+            'schema_version' => (int) $session->schema_version,
 
-            'definition_id' =>
-                $session
-                    ->transformation_implementation_definition_id
+            'definition_id' => $session
+                ->transformation_implementation_definition_id
                     !== null
                         ? (int) $session
                             ->transformation_implementation_definition_id
                         : null,
 
-            'definition_version' =>
-                $session->definition_version !== null
+            'definition_version' => $session->definition_version !== null
                     ? (int) $session->definition_version
                     : null,
 
-            'resulting_intake_batch_id' =>
-                $session->resulting_intake_batch_id !== null
+            'resulting_intake_batch_id' => $session->resulting_intake_batch_id !== null
                     ? (int) $session->resulting_intake_batch_id
                     : null,
 
-            'resolved_manifest_sha256' =>
-                $session->resolved_manifest_sha256 !== null
+            'resolved_manifest_sha256' => $session->resolved_manifest_sha256 !== null
                     ? (string) $session
                         ->resolved_manifest_sha256
                     : null,
 
-            'relational_validation' =>
-                $relationSummary,
+            'relational_validation' => $relationSummary,
 
-            'failure_code' =>
-                $session->failure_code !== null
+            'failure_code' => $session->failure_code !== null
                     ? (string) $session->failure_code
                     : null,
 
-            'failure_message' =>
-                $session->failure_message !== null
+            'failure_message' => $session->failure_message !== null
                     ? (string) $session->failure_message
                     : null,
 
-            'started_at' =>
-                $session->started_at?->toISOString(),
+            'started_at' => $session->started_at?->toISOString(),
 
-            'ready_at' =>
-                $session->ready_at?->toISOString(),
+            'ready_at' => $session->ready_at?->toISOString(),
 
-            'submitted_at' =>
-                $session->submitted_at?->toISOString(),
+            'submitted_at' => $session->submitted_at?->toISOString(),
 
-            'submitted_by_user_id' =>
-                $session->submitted_by_user_id !== null
+            'submitted_by_user_id' => $session->submitted_by_user_id !== null
                     ? (int) $session->submitted_by_user_id
                     : null,
 
-            'submitted_manifest_sha256' =>
-                $session->submitted_manifest_sha256 !== null
+            'submitted_manifest_sha256' => $session->submitted_manifest_sha256 !== null
                     ? (string) $session->submitted_manifest_sha256
                     : null,
 
-            'finalized_at' =>
-                $session->finalized_at?->toISOString(),
+            'finalized_at' => $session->finalized_at?->toISOString(),
 
-            'cancelled_at' =>
-                $session->cancelled_at?->toISOString(),
+            'cancelled_at' => $session->cancelled_at?->toISOString(),
 
-            'delivery_count' =>
-                count($deliveries),
+            'delivery_count' => count($deliveries),
 
-            'valid_delivery_count' =>
-                $validCount,
+            'valid_delivery_count' => $validCount,
 
-            'pending_delivery_count' =>
-                $pendingCount,
+            'pending_delivery_count' => $pendingCount,
 
-            'invalid_delivery_count' =>
-                $invalidCount,
+            'invalid_delivery_count' => $invalidCount,
 
-            'all_logical_decisions_resolved' =>
-                count($deliveries)
+            'all_logical_decisions_resolved' => count($deliveries)
                     === count($domainDefinitions)
                 && $validCount
                     === count($domainDefinitions),
 
-            'deliveries' =>
-                $deliveries,
+            'deliveries' => $deliveries,
         ];
     }
 
     /**
-     * @param array<string,mixed>|null $session
+     * @param  array<string,mixed>|null  $session
      * @return array<string,bool>
      */
     /**
@@ -566,29 +480,24 @@ final class DataTransformationBiIntakeV2StateService
             ?? [];
 
         return [
-            'valid' =>
-                ($snapshot['valid'] ?? false)
+            'valid' => ($snapshot['valid'] ?? false)
                 === true,
 
-            'error_count' =>
-                is_array($rawErrors)
+            'error_count' => is_array($rawErrors)
                     ? count($rawErrors)
                     : 0,
 
-            'warning_count' =>
-                is_array($rawWarnings)
+            'warning_count' => is_array($rawWarnings)
                     ? count($rawWarnings)
                     : 0,
 
-            'errors' =>
-                $this->safeMessages(
-                    $rawErrors
-                ),
+            'errors' => $this->safeMessages(
+                $rawErrors
+            ),
 
-            'warnings' =>
-                $this->safeMessages(
-                    $rawWarnings
-                ),
+            'warnings' => $this->safeMessages(
+                $rawWarnings
+            ),
         ];
     }
 
@@ -660,26 +569,19 @@ final class DataTransformationBiIntakeV2StateService
 
         if ($session === null) {
             return [
-                'can_start_or_resume' =>
-                    true,
+                'can_start_or_resume' => true,
 
-                'can_start_new_session' =>
-                    true,
+                'can_start_new_session' => true,
 
-                'can_edit_domains' =>
-                    false,
+                'can_edit_domains' => false,
 
-                'can_manage_sources' =>
-                    false,
+                'can_manage_sources' => false,
 
-                'can_submit_for_evaluation' =>
-                    false,
+                'can_submit_for_evaluation' => false,
 
-                'can_resolve' =>
-                    false,
+                'can_resolve' => false,
 
-                'can_materialize' =>
-                    false,
+                'can_materialize' => false,
             ];
         }
 
@@ -705,47 +607,37 @@ final class DataTransformationBiIntakeV2StateService
             === true;
 
         return [
-            'can_start_or_resume' =>
-                ! in_array(
-                    $status,
-                    [
-                        DataTransformationBiIntakeSession
-                            ::STATUS_FINALIZING,
+            'can_start_or_resume' => ! in_array(
+                $status,
+                [
+                    DataTransformationBiIntakeSession::STATUS_FINALIZING,
 
-                        DataTransformationBiIntakeSession
-                            ::STATUS_SUBMITTED_FOR_EVALUATION,
-                    ],
-                    true
-                ),
+                    DataTransformationBiIntakeSession::STATUS_SUBMITTED_FOR_EVALUATION,
+                ],
+                true
+            ),
 
-            'can_start_new_session' =>
-                in_array(
-                    $status,
-                    [
-                        DataTransformationBiIntakeSession
-                            ::STATUS_FINALIZED,
+            'can_start_new_session' => in_array(
+                $status,
+                [
+                    DataTransformationBiIntakeSession::STATUS_FINALIZED,
 
-                        DataTransformationBiIntakeSession
-                            ::STATUS_FAILED,
+                    DataTransformationBiIntakeSession::STATUS_FAILED,
 
-                        DataTransformationBiIntakeSession
-                            ::STATUS_CANCELLED,
-                    ],
-                    true
-                ),
+                    DataTransformationBiIntakeSession::STATUS_CANCELLED,
+                ],
+                true
+            ),
 
-            'can_edit_domains' =>
-                in_array(
-                    $status,
-                    [
-                        DataTransformationBiIntakeSession
-                            ::STATUS_DRAFT,
+            'can_edit_domains' => in_array(
+                $status,
+                [
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                        DataTransformationBiIntakeSession
-                            ::STATUS_READY,
-                    ],
-                    true
-                ),
+                    DataTransformationBiIntakeSession::STATUS_READY,
+                ],
+                true
+            ),
 
             /*
              * Dynamic client-native sources currently share the same
@@ -753,34 +645,25 @@ final class DataTransformationBiIntakeV2StateService
              * but use their own semantic permission so both workflows
              * can evolve independently.
              */
-            'can_manage_sources' =>
-                in_array(
-                    $status,
-                    [
-                        DataTransformationBiIntakeSession
-                            ::STATUS_DRAFT,
+            'can_manage_sources' => in_array(
+                $status,
+                [
+                    DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-                        DataTransformationBiIntakeSession
-                            ::STATUS_READY,
-                    ],
-                    true
-                ),
+                    DataTransformationBiIntakeSession::STATUS_READY,
+                ],
+                true
+            ),
 
-            'can_submit_for_evaluation' =>
-                $status
-                    === DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT,
+            'can_submit_for_evaluation' => $status
+                    === DataTransformationBiIntakeSession::STATUS_DRAFT,
 
-            'can_resolve' =>
-                $status
-                    === DataTransformationBiIntakeSession
-                        ::STATUS_DRAFT
+            'can_resolve' => $status
+                    === DataTransformationBiIntakeSession::STATUS_DRAFT
                 && $allResolved,
 
-            'can_materialize' =>
-                $status
-                    === DataTransformationBiIntakeSession
-                        ::STATUS_READY
+            'can_materialize' => $status
+                    === DataTransformationBiIntakeSession::STATUS_READY
                 && $relationValid,
         ];
     }
@@ -857,23 +740,22 @@ final class DataTransformationBiIntakeV2StateService
             )
         ) {
             $query->with([
-                'dataFile' =>
-                    static function ($query): void {
-                        $query->select([
-                            'id',
-                            'data_transformation_bi_source_asset_id',
-                            'status',
-                            'original_filename',
-                            'source_format',
-                            'source_mime_type',
-                            'source_size_bytes',
-                            'source_sha256',
-                            'reader_configuration',
-                            'source_structure_snapshot',
-                            'source_row_count',
-                            'uploaded_at',
-                        ]);
-                    },
+                'dataFile' => static function ($query): void {
+                    $query->select([
+                        'id',
+                        'data_transformation_bi_source_asset_id',
+                        'status',
+                        'original_filename',
+                        'source_format',
+                        'source_mime_type',
+                        'source_size_bytes',
+                        'source_sha256',
+                        'reader_configuration',
+                        'source_structure_snapshot',
+                        'source_row_count',
+                        'uploaded_at',
+                    ]);
+                },
             ]);
         }
 
@@ -919,176 +801,133 @@ final class DataTransformationBiIntakeV2StateService
                             : null;
 
                     return [
-                        'id' =>
-                            (int) $asset->getKey(),
+                        'id' => (int) $asset->getKey(),
 
-                        'display_name' =>
-                            (string) $asset->display_name,
+                        'display_name' => (string) $asset->display_name,
 
-                        'source_object_name' =>
-                            (string) $asset->source_object_name,
+                        'source_object_name' => (string) $asset->source_object_name,
 
-                        'description' =>
-                            $asset->description !== null
+                        'description' => $asset->description !== null
                                 ? (string) $asset->description
                                 : null,
 
-                        'origin_system' =>
-                            $asset->origin_system !== null
+                        'origin_system' => $asset->origin_system !== null
                                 ? (string) $asset->origin_system
                                 : null,
 
-                        'owner' =>
-                            $asset->owner !== null
+                        'owner' => $asset->owner !== null
                                 ? (string) $asset->owner
                                 : null,
 
-                        'business_domains' =>
-                            is_array(
-                                $asset->business_domains
-                            )
+                        'business_domains' => is_array(
+                            $asset->business_domains
+                        )
                                 ? array_values(
                                     $asset->business_domains
                                 )
                                 : [],
 
-                        'structure_format' =>
-                            $asset->structure_format !== null
+                        'structure_format' => $asset->structure_format !== null
                                 ? (string) $asset->structure_format
                                 : null,
 
-                        'structure_text' =>
-                            $asset->structure_text !== null
+                        'structure_text' => $asset->structure_text !== null
                                 ? (string) $asset->structure_text
                                 : null,
 
-                        'delivery_format' =>
-                            $asset->delivery_format !== null
+                        'delivery_format' => $asset->delivery_format !== null
                                 ? (string) $asset->delivery_format
                                 : null,
 
-                        'status' =>
-                            (string) $asset->status,
+                        'status' => (string) $asset->status,
 
-                        'structure_status' =>
-                            (string) $asset->structure_status,
+                        'structure_status' => (string) $asset->structure_status,
 
-                        'data_status' =>
-                            (string) $asset->data_status,
+                        'data_status' => (string) $asset->data_status,
 
-                        'structure_snapshot' =>
-                            $asset->structure_snapshot,
+                        'structure_snapshot' => $asset->structure_snapshot,
 
-                        'profiling_snapshot' =>
-                            $asset->profiling_snapshot,
+                        'profiling_snapshot' => $asset->profiling_snapshot,
 
-                        'diagnostic_summary' =>
-                            \App\Services\Diagnosis\DataTransformationBiSourceDiagnosticReadModel
-                                ::fromSnapshot(
-                                    is_array(
-                                        $asset->profiling_snapshot
-                                    )
-                                        ? $asset->profiling_snapshot
-                                        : null
-                                ),
+                        'diagnostic_summary' => DataTransformationBiSourceDiagnosticReadModel::fromSnapshot(
+                            is_array(
+                                $asset->profiling_snapshot
+                            )
+                                ? $asset->profiling_snapshot
+                                : null
+                        ),
 
-                        'profiling_status' =>
-                            (string) (
-                                $asset->profiling_status
-                                ?? DataTransformationBiSourceAsset
-                                    ::PROFILING_IDLE
-                            ),
+                        'profiling_status' => (string) (
+                            $asset->profiling_status
+                            ?? DataTransformationBiSourceAsset::PROFILING_IDLE
+                        ),
 
-                        'profiling_queued_at' =>
-                            $asset->profiling_queued_at
-                                ?->toISOString(),
+                        'profiling_queued_at' => $asset->profiling_queued_at
+                            ?->toISOString(),
 
-                        'profiling_started_at' =>
-                            $asset->profiling_started_at
-                                ?->toISOString(),
+                        'profiling_started_at' => $asset->profiling_started_at
+                            ?->toISOString(),
 
-                        'profiling_finished_at' =>
-                            $asset->profiling_finished_at
-                                ?->toISOString(),
+                        'profiling_finished_at' => $asset->profiling_finished_at
+                            ?->toISOString(),
 
-                        'data_file' =>
-                            $dataFile !== null
+                        'data_file' => $dataFile !== null
                                 ? [
-                                    'id' =>
-                                        (int) $dataFile->getKey(),
+                                'id' => (int) $dataFile->getKey(),
 
-                                    'status' =>
-                                        (string) $dataFile->status,
+                                'status' => (string) $dataFile->status,
 
-                                    'original_filename' =>
-                                        (string) $dataFile->original_filename,
+                                'original_filename' => (string) $dataFile->original_filename,
 
-                                    'source_format' =>
-                                        (string) $dataFile->source_format,
+                                'source_format' => (string) $dataFile->source_format,
 
-                                    'source_mime_type' =>
-                                        $dataFile->source_mime_type !== null
-                                            ? (string) $dataFile->source_mime_type
-                                            : null,
+                                'source_mime_type' => $dataFile->source_mime_type !== null
+                                        ? (string) $dataFile->source_mime_type
+                                        : null,
 
-                                    'source_size_bytes' =>
-                                        (int) $dataFile->source_size_bytes,
+                                'source_size_bytes' => (int) $dataFile->source_size_bytes,
 
-                                    'source_sha256' =>
-                                        (string) $dataFile->source_sha256,
+                                'source_sha256' => (string) $dataFile->source_sha256,
 
-                                    'reader_configuration' =>
-                                        $dataFile->reader_configuration,
+                                'reader_configuration' => $dataFile->reader_configuration,
 
-                                    'source_structure_snapshot' =>
-                                        $dataFile->source_structure_snapshot,
+                                'source_structure_snapshot' => $dataFile->source_structure_snapshot,
 
-                                    'source_row_count' =>
-                                        (int) $dataFile->source_row_count,
+                                'source_row_count' => (int) $dataFile->source_row_count,
 
-                                    'uploaded_at' =>
-                                        $dataFile->uploaded_at
-                                            ?->toISOString(),
-                                ]
+                                'uploaded_at' => $dataFile->uploaded_at
+                                    ?->toISOString(),
+                            ]
                                 : null,
 
-                        'sort_order' =>
-                            (int) $asset->sort_order,
+                        'sort_order' => (int) $asset->sort_order,
 
-                        'structure_analyzed_at' =>
-                            $asset->structure_analyzed_at
-                                ?->toISOString(),
+                        'structure_analyzed_at' => $asset->structure_analyzed_at
+                            ?->toISOString(),
 
-                        'data_received_at' =>
-                            $asset->data_received_at
-                                ?->toISOString(),
+                        'data_received_at' => $asset->data_received_at
+                            ?->toISOString(),
 
-                        'profiled_at' =>
-                            $asset->profiled_at
-                                ?->toISOString(),
+                        'profiled_at' => $asset->profiled_at
+                            ?->toISOString(),
 
-                        'failure_code' =>
-                            $asset->failure_code !== null
+                        'failure_code' => $asset->failure_code !== null
                                 ? (string) $asset->failure_code
                                 : null,
 
-                        'failure_message' =>
-                            $asset->failure_message !== null
+                        'failure_message' => $asset->failure_message !== null
                                 ? (string) $asset->failure_message
                                 : null,
 
-                        'created_at' =>
-                            $asset->created_at
-                                ?->toISOString(),
+                        'created_at' => $asset->created_at
+                            ?->toISOString(),
 
-                        'updated_at' =>
-                            $asset->updated_at
-                                ?->toISOString(),
+                        'updated_at' => $asset->updated_at
+                            ?->toISOString(),
                     ];
                 }
             )
             ->values()
             ->all();
     }
-
 }

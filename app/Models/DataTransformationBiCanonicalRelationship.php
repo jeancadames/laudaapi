@@ -8,11 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DataTransformationBiCanonicalRelationship extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_ARCHIVED = 'archived';
 
     public const TYPE_ONE_TO_ONE = 'one_to_one';
+
     public const TYPE_ONE_TO_MANY = 'one_to_many';
+
     public const TYPE_MANY_TO_ONE = 'many_to_one';
+
     public const TYPE_MANY_TO_MANY = 'many_to_many';
 
     protected $table =

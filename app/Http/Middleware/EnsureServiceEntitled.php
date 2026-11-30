@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Service;
 use App\Models\Subscription;
+use App\Services\Entitlements\BusinessContractCoverage;
 use App\Services\Entitlements\ServiceEntitlementPolicy;
 use App\Services\Subscribers\SubscriberResolver;
 use Closure;
@@ -51,10 +52,9 @@ class EnsureServiceEntitled
             )
         )
             ->map(
-                fn ($slug) =>
-                    trim(
-                        (string) $slug
-                    )
+                fn ($slug) => trim(
+                    (string) $slug
+                )
             )
             ->filter()
             ->unique()
@@ -144,7 +144,7 @@ class EnsureServiceEntitled
                 'services.active',
                 true
             )
-            ->where(fn ($query) => \App\Services\Entitlements\BusinessContractCoverage::constrain($query))
+            ->where(fn ($query) => BusinessContractCoverage::constrain($query))
             ->exists();
 
         abort_unless(

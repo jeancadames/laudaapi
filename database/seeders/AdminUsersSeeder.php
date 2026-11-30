@@ -34,7 +34,7 @@ class AdminUsersSeeder extends Seeder
         | una contraseña.
         |
         */
-        if (!$user) {
+        if (! $user) {
             if ($password === '') {
                 throw new RuntimeException(
                     'LAUDA_ADMIN_PASSWORD es obligatorio para crear el administrador por primera vez.'

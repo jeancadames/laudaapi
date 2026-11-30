@@ -13,17 +13,13 @@ test(
             TransformationImplementationDefinitionValidationEvidence::normalize([
                 'inputs' => [
                     [
-                        'source_name' =>
-                            'ERP operativo',
+                        'source_name' => 'ERP operativo',
 
-                        'source_role' =>
-                            'primary',
+                        'source_role' => 'primary',
 
-                        'delivery_format' =>
-                            'csv',
+                        'delivery_format' => 'csv',
 
-                        'extraction_assistance_required' =>
-                            false,
+                        'extraction_assistance_required' => false,
 
                         'data_domains' => [
                             'clientes',
@@ -31,20 +27,15 @@ test(
                             'ventas',
                         ],
 
-                        'owner' =>
-                            'Administración',
+                        'owner' => 'Administración',
 
-                        'historical_coverage' =>
-                            '2022 a la fecha',
+                        'historical_coverage' => '2022 a la fecha',
 
-                        'granularity' =>
-                            'transacción / línea',
+                        'granularity' => 'transacción / línea',
 
-                        'status' =>
-                            'validated',
+                        'status' => 'validated',
 
-                        'notes' =>
-                            null,
+                        'notes' => null,
                     ],
                 ],
 
@@ -72,17 +63,13 @@ test(
             TransformationImplementationDefinitionValidationEvidence::normalize([
                 'inputs' => [
                     [
-                        'source_name' =>
-                            'ERP operativo',
+                        'source_name' => 'ERP operativo',
 
-                        'source_role' =>
-                            'primary',
+                        'source_role' => 'primary',
 
-                        'delivery_format' =>
-                            'csv',
+                        'delivery_format' => 'csv',
 
-                        'extraction_assistance_required' =>
-                            false,
+                        'extraction_assistance_required' => false,
 
                         'data_domains' => [
                             'clientes',
@@ -90,87 +77,64 @@ test(
                             'ventas',
                         ],
 
-                        'owner' =>
-                            null,
+                        'owner' => null,
 
-                        'historical_coverage' =>
-                            null,
+                        'historical_coverage' => null,
 
-                        'granularity' =>
-                            null,
+                        'granularity' => null,
 
-                        'status' =>
-                            'pending',
+                        'status' => 'pending',
 
-                        'notes' =>
-                            null,
+                        'notes' => null,
                     ],
 
                     [
-                        'source_name' =>
-                            'Histórico legado',
+                        'source_name' => 'Histórico legado',
 
-                        'source_role' =>
-                            'historical',
+                        'source_role' => 'historical',
 
-                        'delivery_format' =>
-                            null,
+                        'delivery_format' => null,
 
-                        'extraction_assistance_required' =>
-                            true,
+                        'extraction_assistance_required' => true,
 
                         'data_domains' => [
                             'ventas históricas',
                         ],
 
-                        'owner' =>
-                            null,
+                        'owner' => null,
 
-                        'historical_coverage' =>
-                            null,
+                        'historical_coverage' => null,
 
-                        'granularity' =>
-                            null,
+                        'granularity' => null,
 
-                        'status' =>
-                            'pending',
+                        'status' => 'pending',
 
-                        'notes' =>
-                            'Pendiente asistencia de extracción.',
+                        'notes' => 'Pendiente asistencia de extracción.',
                     ],
 
                     [
-                        'source_name' =>
-                            'Sistema contable',
+                        'source_name' => 'Sistema contable',
 
-                        'source_role' =>
-                            'complementary',
+                        'source_role' => 'complementary',
 
-                        'delivery_format' =>
-                            'xlsx',
+                        'delivery_format' => 'xlsx',
 
-                        'extraction_assistance_required' =>
-                            false,
+                        'extraction_assistance_required' => false,
 
                         'data_domains' => [
                             'cuentas por pagar',
                             'contabilidad',
                         ],
 
-                        'owner' =>
-                            null,
+                        'owner' => null,
 
-                        'historical_coverage' =>
-                            null,
+                        'historical_coverage' => null,
 
-                        'granularity' =>
-                            null,
+                        'granularity' => null,
 
-                        'status' =>
-                            'pending',
+                        'status' => 'pending',
 
-                        'notes' =>
-                            null,
+                        'notes' => null,
                     ],
                 ],
 
@@ -209,37 +173,28 @@ test(
             TransformationImplementationDefinitionValidationEvidence::normalize([
                 'inputs' => [
                     [
-                        'source_name' =>
-                            'ERP operativo',
+                        'source_name' => 'ERP operativo',
 
-                        'source_role' =>
-                            'primary',
+                        'source_role' => 'primary',
 
-                        'delivery_format' =>
-                            null,
+                        'delivery_format' => null,
 
-                        'extraction_assistance_required' =>
-                            false,
+                        'extraction_assistance_required' => false,
 
                         'data_domains' => [
                             'clientes',
                             'ventas',
                         ],
 
-                        'owner' =>
-                            'Administración',
+                        'owner' => 'Administración',
 
-                        'historical_coverage' =>
-                            '2022 a la fecha',
+                        'historical_coverage' => '2022 a la fecha',
 
-                        'granularity' =>
-                            'transacción / línea',
+                        'granularity' => 'transacción / línea',
 
-                        'status' =>
-                            'validated',
+                        'status' => 'validated',
 
-                        'notes' =>
-                            null,
+                        'notes' => null,
                     ],
                 ],
 
@@ -262,45 +217,35 @@ test(
     'standard intake rejects non standard delivery formats',
     function () {
         expect(
-            fn () =>
-                TransformationImplementationDefinitionValidationEvidence::normalize([
-                    'inputs' => [
-                        [
-                            'source_name' =>
-                                'ERP operativo',
+            fn () => TransformationImplementationDefinitionValidationEvidence::normalize([
+                'inputs' => [
+                    [
+                        'source_name' => 'ERP operativo',
 
-                            'source_role' =>
-                                'primary',
+                        'source_role' => 'primary',
 
-                            'delivery_format' =>
-                                'json',
+                        'delivery_format' => 'json',
 
-                            'extraction_assistance_required' =>
-                                false,
+                        'extraction_assistance_required' => false,
 
-                            'data_domains' => [
-                                'clientes',
-                            ],
-
-                            'owner' =>
-                                null,
-
-                            'historical_coverage' =>
-                                null,
-
-                            'granularity' =>
-                                null,
-
-                            'status' =>
-                                'pending',
-
-                            'notes' =>
-                                null,
+                        'data_domains' => [
+                            'clientes',
                         ],
-                    ],
 
-                    'accesses' => [],
-                ])
+                        'owner' => null,
+
+                        'historical_coverage' => null,
+
+                        'granularity' => null,
+
+                        'status' => 'pending',
+
+                        'notes' => null,
+                    ],
+                ],
+
+                'accesses' => [],
+            ])
         )->toThrow(
             ValidationException::class
         );
@@ -314,36 +259,27 @@ test(
             TransformationImplementationDefinitionValidationEvidence::normalize([
                 'inputs' => [
                     [
-                        'source_name' =>
-                            'Sistema contable',
+                        'source_name' => 'Sistema contable',
 
-                        'source_role' =>
-                            'complementary',
+                        'source_role' => 'complementary',
 
-                        'delivery_format' =>
-                            'xlsx',
+                        'delivery_format' => 'xlsx',
 
-                        'extraction_assistance_required' =>
-                            true,
+                        'extraction_assistance_required' => true,
 
                         'data_domains' => [
                             'cuentas por pagar',
                         ],
 
-                        'owner' =>
-                            'Contabilidad',
+                        'owner' => 'Contabilidad',
 
-                        'historical_coverage' =>
-                            '2024 a la fecha',
+                        'historical_coverage' => '2024 a la fecha',
 
-                        'granularity' =>
-                            'documento',
+                        'granularity' => 'documento',
 
-                        'status' =>
-                            'validated',
+                        'status' => 'validated',
 
-                        'notes' =>
-                            'Requiere apoyo para preparar la exportación.',
+                        'notes' => 'Requiere apoyo para preparar la exportación.',
                     ],
                 ],
 
@@ -369,31 +305,24 @@ test(
             TransformationImplementationDefinitionValidationEvidence::normalize([
                 'inputs' => [
                     [
-                        'source_name' =>
-                            'SQL Server - Base operativa',
+                        'source_name' => 'SQL Server - Base operativa',
 
-                        'source_type' =>
-                            'sql_server',
+                        'source_type' => 'sql_server',
 
                         'data_domains' => [
                             'clientes',
                             'ventas',
                         ],
 
-                        'owner' =>
-                            null,
+                        'owner' => null,
 
-                        'historical_coverage' =>
-                            null,
+                        'historical_coverage' => null,
 
-                        'granularity' =>
-                            null,
+                        'granularity' => null,
 
-                        'status' =>
-                            'pending',
+                        'status' => 'pending',
 
-                        'notes' =>
-                            'Evidencia histórica.',
+                        'notes' => 'Evidencia histórica.',
                     ],
                 ],
 
@@ -421,27 +350,21 @@ test(
             TransformationImplementationDefinitionValidationEvidence::normalize([
                 'inputs' => [
                     [
-                        'source_name' =>
-                            'Fuente legado',
+                        'source_name' => 'Fuente legado',
 
                         'data_domains' => [
                             'clientes',
                         ],
 
-                        'owner' =>
-                            'Sistemas',
+                        'owner' => 'Sistemas',
 
-                        'historical_coverage' =>
-                            '2020 a la fecha',
+                        'historical_coverage' => '2020 a la fecha',
 
-                        'granularity' =>
-                            'registro',
+                        'granularity' => 'registro',
 
-                        'status' =>
-                            'validated',
+                        'status' => 'validated',
 
-                        'notes' =>
-                            null,
+                        'notes' => null,
                     ],
                 ],
 

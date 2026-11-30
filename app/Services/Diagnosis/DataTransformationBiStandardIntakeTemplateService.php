@@ -3,7 +3,6 @@
 namespace App\Services\Diagnosis;
 
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use RuntimeException;
@@ -67,7 +66,7 @@ final class DataTransformationBiStandardIntakeTemplateService
             );
 
         $zip =
-            new ZipArchive();
+            new ZipArchive;
 
         $result =
             $zip->open(
@@ -91,13 +90,11 @@ final class DataTransformationBiStandardIntakeTemplateService
             );
 
             foreach (
-                DataTransformationBiStandardIntakeSchema::domains()
-                as $domainKey => $domain
+                DataTransformationBiStandardIntakeSchema::domains() as $domainKey => $domain
             ) {
                 $headers =
                     array_map(
-                        static fn (array $field): string =>
-                            $field['name'],
+                        static fn (array $field): string => $field['name'],
                         $domain['fields']
                     );
 
@@ -128,7 +125,7 @@ final class DataTransformationBiStandardIntakeTemplateService
     private function buildSpreadsheet(): Spreadsheet
     {
         $spreadsheet =
-            new Spreadsheet();
+            new Spreadsheet;
 
         $readme =
             $spreadsheet
@@ -184,8 +181,7 @@ final class DataTransformationBiStandardIntakeTemplateService
         $row++;
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::formatRules()
-            as $key => $rule
+            DataTransformationBiStandardIntakeSchema::formatRules() as $key => $rule
         ) {
             $readme->fromArray(
                 [
@@ -225,12 +221,10 @@ final class DataTransformationBiStandardIntakeTemplateService
         $row++;
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::domains()
-            as $domainKey => $domain
+            DataTransformationBiStandardIntakeSchema::domains() as $domainKey => $domain
         ) {
             foreach (
-                $domain['fields']
-                as $field
+                $domain['fields'] as $field
             ) {
                 $readme->fromArray(
                     [
@@ -260,8 +254,7 @@ final class DataTransformationBiStandardIntakeTemplateService
 
             $headers =
                 array_map(
-                    static fn (array $field): string =>
-                        $field['name'],
+                    static fn (array $field): string => $field['name'],
                     $domain['fields']
                 );
 
@@ -294,8 +287,7 @@ final class DataTransformationBiStandardIntakeTemplateService
                 ->setBold(true);
 
             foreach (
-                $domain['fields']
-                as $index => $field
+                $domain['fields'] as $index => $field
             ) {
                 $column =
                     Coordinate::stringFromColumnIndex(
@@ -367,8 +359,7 @@ final class DataTransformationBiStandardIntakeTemplateService
         ];
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::formatRules()
-            as $key => $rule
+            DataTransformationBiStandardIntakeSchema::formatRules() as $key => $rule
         ) {
             $rows[] = [
                 'format_rule',
@@ -381,12 +372,10 @@ final class DataTransformationBiStandardIntakeTemplateService
         }
 
         foreach (
-            DataTransformationBiStandardIntakeSchema::domains()
-            as $domainKey => $domain
+            DataTransformationBiStandardIntakeSchema::domains() as $domainKey => $domain
         ) {
             foreach (
-                $domain['fields']
-                as $field
+                $domain['fields'] as $field
             ) {
                 $rows[] = [
                     'field',
@@ -407,7 +396,7 @@ final class DataTransformationBiStandardIntakeTemplateService
     }
 
     /**
-     * @param array<int, array<int, string>> $rows
+     * @param  array<int, array<int, string>>  $rows
      */
     private function csvContent(
         array $rows
@@ -609,7 +598,7 @@ final class DataTransformationBiStandardIntakeTemplateService
             );
 
         $spreadsheet =
-            new Spreadsheet();
+            new Spreadsheet;
 
         try {
             $sheet =
@@ -655,8 +644,7 @@ final class DataTransformationBiStandardIntakeTemplateService
         if (
             ! in_array(
                 $domain,
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             )
         ) {
@@ -675,8 +663,7 @@ final class DataTransformationBiStandardIntakeTemplateService
         string $domain
     ): array {
         $definition =
-            DataTransformationBiStandardIntakeSchema
-                ::domains()[$domain]
+            DataTransformationBiStandardIntakeSchema::domains()[$domain]
             ?? null;
 
         if (! is_array($definition)) {
@@ -718,5 +705,4 @@ final class DataTransformationBiStandardIntakeTemplateService
 
         return $names;
     }
-
 }

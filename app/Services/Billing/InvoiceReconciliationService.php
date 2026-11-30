@@ -202,8 +202,7 @@ class InvoiceReconciliationService
             (float) $payments
                 ->whereNotNull('paid_at')
                 ->sum(
-                    fn (Payment $payment): float =>
-                        (float) $payment->amount
+                    fn (Payment $payment): float => (float) $payment->amount
                 ),
             2
         );

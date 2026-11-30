@@ -46,13 +46,11 @@ it(
         ]);
 
         foreach (
-            DataTransformationBiSourceDomainRegistry::domainKeys()
-            as $domain
+            DataTransformationBiSourceDomainRegistry::domainKeys() as $domain
         ) {
             expect($canonical)->toContain($domain);
 
-            DataTransformationBiSourceDomainRegistry
-                ::assertSupported($domain);
+            DataTransformationBiSourceDomainRegistry::assertSupported($domain);
         }
     }
 );
@@ -67,8 +65,7 @@ it(
         );
 
         expect(
-            DataTransformationBiSourceDomainRegistry
-                ::supports('inventory')
+            DataTransformationBiSourceDomainRegistry::supports('inventory')
         )->toBeFalse();
     }
 );
@@ -77,14 +74,14 @@ it(
     'uses auxiliary source models instead of another intake session',
     function (): void {
         expect(
-            (new DataTransformationBiSourceDomainFile())
+            (new DataTransformationBiSourceDomainFile)
                 ->getTable()
         )->toBe(
             'data_transformation_bi_source_domain_files'
         );
 
         expect(
-            (new DataTransformationBiSourceFieldMapping())
+            (new DataTransformationBiSourceFieldMapping)
                 ->getTable()
         )->toBe(
             'data_transformation_bi_source_field_mappings'
@@ -96,7 +93,7 @@ it(
     'protects the private source path from serialization',
     function (): void {
         expect(
-            (new DataTransformationBiSourceDomainFile())
+            (new DataTransformationBiSourceDomainFile)
                 ->getHidden()
         )->toContain(
             'source_path'

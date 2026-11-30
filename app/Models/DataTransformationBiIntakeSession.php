@@ -51,47 +51,33 @@ class DataTransformationBiIntakeSession extends Model
     protected function casts(): array
     {
         return [
-            'company_id' =>
-                'integer',
+            'company_id' => 'integer',
 
-            'transformation_implementation_request_id' =>
-                'integer',
+            'transformation_implementation_request_id' => 'integer',
 
-            'transformation_implementation_definition_id' =>
-                'integer',
+            'transformation_implementation_definition_id' => 'integer',
 
-            'definition_version' =>
-                'integer',
+            'definition_version' => 'integer',
 
-            'schema_version' =>
-                'integer',
+            'schema_version' => 'integer',
 
-            'created_by_user_id' =>
-                'integer',
+            'created_by_user_id' => 'integer',
 
-            'submitted_by_user_id' =>
-                'integer',
+            'submitted_by_user_id' => 'integer',
 
-            'resulting_intake_batch_id' =>
-                'integer',
+            'resulting_intake_batch_id' => 'integer',
 
-            'relational_validation_snapshot' =>
-                'array',
+            'relational_validation_snapshot' => 'array',
 
-            'started_at' =>
-                'datetime',
+            'started_at' => 'datetime',
 
-            'ready_at' =>
-                'datetime',
+            'ready_at' => 'datetime',
 
-            'submitted_at' =>
-                'datetime',
+            'submitted_at' => 'datetime',
 
-            'finalized_at' =>
-                'datetime',
+            'finalized_at' => 'datetime',
 
-            'cancelled_at' =>
-                'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -157,5 +143,4 @@ class DataTransformationBiIntakeSession extends Model
             'data_transformation_bi_intake_session_id'
         );
     }
-
 }

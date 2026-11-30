@@ -5,18 +5,17 @@ use App\Services\Diagnosis\DataTransformationBiStandardIntakeRowValidator;
 use App\Services\Diagnosis\DataTransformationBiStandardIntakeSchema;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 function d5DomainHeaders(
     string $domain
 ): array {
     return array_values(
         array_map(
-            static fn (array $field): string =>
-                (string) $field['name'],
-            DataTransformationBiStandardIntakeSchema
-                ::domains()[$domain]['fields']
+            static fn (array $field): string => (string) $field['name'],
+            DataTransformationBiStandardIntakeSchema::domains()[$domain]['fields']
         )
     );
 }
@@ -26,32 +25,23 @@ function d5AccountsReceivableRow(
     string $customerId = 'CUSTOMER-NOT-LOADED-YET'
 ): array {
     return [
-        'document_id' =>
-            $documentId,
+        'document_id' => $documentId,
 
-        'customer_id' =>
-            $customerId,
+        'customer_id' => $customerId,
 
-        'issue_date' =>
-            '2026-09-01',
+        'issue_date' => '2026-09-01',
 
-        'due_date' =>
-            '2026-09-30',
+        'due_date' => '2026-09-30',
 
-        'original_amount' =>
-            '1000.50',
+        'original_amount' => '1000.50',
 
-        'outstanding_amount' =>
-            '750.25',
+        'outstanding_amount' => '750.25',
 
-        'document_type' =>
-            'invoice',
+        'document_type' => 'invoice',
 
-        'currency' =>
-            'DOP',
+        'currency' => 'DOP',
 
-        'status' =>
-            'open',
+        'status' => 'open',
     ];
 }
 
@@ -103,8 +93,7 @@ function d5Csv(
             fputcsv(
                 $stream,
                 array_map(
-                    static fn (string $header): mixed =>
-                        $row[$header]
+                    static fn (string $header): mixed => $row[$header]
                         ?? null,
                     $headers
                 ),
@@ -128,7 +117,7 @@ function d5Xlsx(
     string $sheetName = 'Data'
 ): string {
     $spreadsheet =
-        new Spreadsheet();
+        new Spreadsheet;
 
     $sheet =
         $spreadsheet
@@ -156,12 +145,10 @@ function d5Xlsx(
     }
 
     foreach (
-        array_values($rows)
-        as $rowOffset => $row
+        array_values($rows) as $rowOffset => $row
     ) {
         foreach (
-            $headers
-            as $columnOffset => $header
+            $headers as $columnOffset => $header
         ) {
             $sheet->setCellValue(
                 [
@@ -205,7 +192,7 @@ test(
     'row validator exposes intradomain validation without relationships',
     function () {
         $validator =
-            new DataTransformationBiStandardIntakeRowValidator();
+            new DataTransformationBiStandardIntakeRowValidator;
 
         $result =
             $validator->validateDomain(
@@ -234,7 +221,7 @@ test(
     'domain csv validates independently before related customer domain exists',
     function () {
         $service =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         $path =
             d5Csv(
@@ -286,7 +273,7 @@ test(
     'domain xlsx accepts one domain specific worksheet regardless of display name',
     function () {
         $service =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         $path =
             d5Xlsx(
@@ -331,7 +318,7 @@ test(
     'domain validation rejects non canonical date values',
     function () {
         $service =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         $row =
             d5AccountsReceivableRow();
@@ -381,7 +368,7 @@ test(
     'domain validation rejects duplicate canonical identities',
     function () {
         $service =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         $path =
             d5Csv(
@@ -433,7 +420,7 @@ test(
     'domain validation enforces exact canonical headers',
     function () {
         $service =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         $headers =
             d5DomainHeaders(
@@ -488,7 +475,7 @@ test(
     'domain validation does not accept legacy zip packages',
     function () {
         $service =
-            new DataTransformationBiDomainIntakeValidationService();
+            new DataTransformationBiDomainIntakeValidationService;
 
         $path =
             tempnam(

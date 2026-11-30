@@ -49,7 +49,7 @@ class DgiiCertificateToolsController extends Controller
             ->first();
 
         // 2) fallback: el más reciente
-        if (!$default) {
+        if (! $default) {
             $default = DgiiCertificate::query()
                 ->where('company_id', $company->id)
                 ->orderByDesc('id')
@@ -59,24 +59,24 @@ class DgiiCertificateToolsController extends Controller
         $issues = [];
         $ok = true;
 
-        if (!$default) {
+        if (! $default) {
             $ok = false;
             $issues[] = 'No hay certificados cargados.';
         } else {
-            if (!(bool) $default->is_default) {
+            if (! (bool) $default->is_default) {
                 // info: no bloquea, pero útil
                 $issues[] = 'No hay un certificado marcado como DEFAULT (se tomó el más reciente).';
             }
 
             // Para firmar: requiere llave privada (P12/PFX)
-            if (!(bool) $default->has_private_key) {
+            if (! (bool) $default->has_private_key) {
                 $ok = false;
                 $issues[] = 'El certificado seleccionado no tiene llave privada (debe ser P12/PFX para firmar).';
             }
 
             // Password ok: solo aplica a P12/PFX. Si es CER, password_ok no es relevante.
             $type = strtolower((string) $default->type);
-            if (in_array($type, ['p12', 'pfx'], true) && !(bool) $default->password_ok) {
+            if (in_array($type, ['p12', 'pfx'], true) && ! (bool) $default->password_ok) {
                 $ok = false;
                 $issues[] = 'El certificado no pasó validación de password (password_ok=false).';
             }

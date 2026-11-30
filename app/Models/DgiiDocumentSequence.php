@@ -26,13 +26,13 @@ class DgiiDocumentSequence extends Model
     ];
 
     protected $casts = [
-        'start_number'  => 'int',
-        'end_number'    => 'int',
-        'last_number'   => 'int',
-        'lock_version'  => 'int',
-        'expires_at'    => 'datetime',
+        'start_number' => 'int',
+        'end_number' => 'int',
+        'last_number' => 'int',
+        'lock_version' => 'int',
+        'expires_at' => 'datetime',
         'last_issued_at' => 'datetime',
-        'meta'          => 'array',
+        'meta' => 'array',
     ];
 
     public function company(): BelongsTo

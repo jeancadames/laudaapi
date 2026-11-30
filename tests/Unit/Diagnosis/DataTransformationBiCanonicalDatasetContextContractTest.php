@@ -6,32 +6,23 @@ function p19ValidDatasetDescriptor(
     int $rows = 12
 ): array {
     return [
-        'processing_run_id' =>
-            101,
+        'processing_run_id' => 101,
 
-        'intake_batch_id' =>
-            51,
+        'intake_batch_id' => 51,
 
-        'definition_version' =>
-            3,
+        'definition_version' => 3,
 
-        'schema_version' =>
-            1,
+        'schema_version' => 1,
 
-        'profiling_version' =>
-            1,
+        'profiling_version' => 1,
 
-        'normalization_version' =>
-            1,
+        'normalization_version' => 1,
 
-        'normalized_row_count' =>
-            $rows,
+        'normalized_row_count' => $rows,
 
-        'has_rows' =>
-            $rows > 0,
+        'has_rows' => $rows > 0,
 
-        'completed_at' =>
-            '2026-09-15T18:00:00+00:00',
+        'completed_at' => '2026-09-15T18:00:00+00:00',
     ];
 }
 
@@ -39,18 +30,16 @@ test(
     'p19 canonical context pins company request run and batch',
     function () {
         $context =
-            DataTransformationBiCanonicalDatasetContext
-                ::fromResolved(
-                    19,
-                    1,
-                    p19ValidDatasetDescriptor()
-                );
+            DataTransformationBiCanonicalDatasetContext::fromResolved(
+                19,
+                1,
+                p19ValidDatasetDescriptor()
+            );
 
         expect(
-            DataTransformationBiCanonicalDatasetContext
-                ::identity(
-                    $context
-                )
+            DataTransformationBiCanonicalDatasetContext::identity(
+                $context
+            )
         )->toBe([
             'company_id' => 19,
             'implementation_request_id' => 1,
@@ -77,10 +66,9 @@ test(
         ];
 
         $descriptor =
-            DataTransformationBiCanonicalDatasetContext
-                ::descriptor(
-                    $input
-                );
+            DataTransformationBiCanonicalDatasetContext::descriptor(
+                $input
+            );
 
         expect(
             array_keys(
@@ -114,8 +102,7 @@ test(
     'p19 canonical domain order comes from standard intake schema',
     function () {
         expect(
-            DataTransformationBiCanonicalDatasetContext
-                ::domains()
+            DataTransformationBiCanonicalDatasetContext::domains()
         )->toBe([
             'customers',
             'products',
@@ -132,14 +119,13 @@ test(
     'p19 canonical context supports zero row datasets consistently',
     function () {
         $context =
-            DataTransformationBiCanonicalDatasetContext
-                ::fromResolved(
-                    19,
-                    1,
-                    p19ValidDatasetDescriptor(
-                        0
-                    )
-                );
+            DataTransformationBiCanonicalDatasetContext::fromResolved(
+                19,
+                1,
+                p19ValidDatasetDescriptor(
+                    0
+                )
+            );
 
         expect(
             $context[
@@ -172,11 +158,9 @@ test(
         ] = false;
 
         expect(
-            fn () =>
-                DataTransformationBiCanonicalDatasetContext
-                    ::descriptor(
-                        $descriptor
-                    )
+            fn () => DataTransformationBiCanonicalDatasetContext::descriptor(
+                $descriptor
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -196,11 +180,9 @@ test(
         );
 
         expect(
-            fn () =>
-                DataTransformationBiCanonicalDatasetContext
-                    ::descriptor(
-                        $descriptor
-                    )
+            fn () => DataTransformationBiCanonicalDatasetContext::descriptor(
+                $descriptor
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -211,13 +193,11 @@ test(
     'p19 canonical context rejects invalid technical identity',
     function () {
         expect(
-            fn () =>
-                DataTransformationBiCanonicalDatasetContext
-                    ::fromResolved(
-                        0,
-                        1,
-                        p19ValidDatasetDescriptor()
-                    )
+            fn () => DataTransformationBiCanonicalDatasetContext::fromResolved(
+                0,
+                1,
+                p19ValidDatasetDescriptor()
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -230,13 +210,11 @@ test(
         ] = 0;
 
         expect(
-            fn () =>
-                DataTransformationBiCanonicalDatasetContext
-                    ::fromResolved(
-                        19,
-                        1,
-                        $descriptor
-                    )
+            fn () => DataTransformationBiCanonicalDatasetContext::fromResolved(
+                19,
+                1,
+                $descriptor
+            )
         )->toThrow(
             RuntimeException::class
         );
@@ -254,10 +232,9 @@ test(
         ] = null;
 
         expect(
-            DataTransformationBiCanonicalDatasetContext
-                ::descriptor(
-                    $descriptor
-                )[
+            DataTransformationBiCanonicalDatasetContext::descriptor(
+                $descriptor
+            )[
                     'definition_version'
                 ]
         )->toBeNull();

@@ -19,20 +19,18 @@ class TransformationImplementationGoLiveService
         $plan = $capability->phase?->plan;
         $execution = $capability->execution;
 
-        if (!$plan || $plan->status !== 'accepted' || !$plan->accepted_at) {
+        if (! $plan || $plan->status !== 'accepted' || ! $plan->accepted_at) {
             throw ValidationException::withMessages([
-                'go_live' =>
-                    'El Go-Live solo puede prepararse desde un Plan de Implementación aceptado.',
+                'go_live' => 'El Go-Live solo puede prepararse desde un Plan de Implementación aceptado.',
             ]);
         }
 
-        if (!$execution ||
+        if (! $execution ||
             $execution->status !== TransformationImplementationCapabilityExecution::STATUS_COMPLETED ||
             (float) $execution->progress_percentage < 100
         ) {
             throw ValidationException::withMessages([
-                'execution' =>
-                    'La capacidad debe estar completada al 100% antes de preparar su Go-Live.',
+                'execution' => 'La capacidad debe estar completada al 100% antes de preparar su Go-Live.',
             ]);
         }
 
@@ -48,8 +46,7 @@ class TransformationImplementationGoLiveService
 
         if ($openAttempt) {
             throw ValidationException::withMessages([
-                'go_live' =>
-                    'La capacidad ya tiene un intento de Go-Live abierto o activo.',
+                'go_live' => 'La capacidad ya tiene un intento de Go-Live abierto o activo.',
             ]);
         }
 
@@ -77,12 +74,11 @@ class TransformationImplementationGoLiveService
 
         if ($readinessSnapshot === []) {
             throw ValidationException::withMessages([
-                'readiness_snapshot' =>
-                    'Debe registrar la validación de readiness antes del Go-Live.',
+                'readiness_snapshot' => 'Debe registrar la validación de readiness antes del Go-Live.',
             ]);
         }
 
-        if (!in_array(
+        if (! in_array(
             $goLive->status,
             [
                 TransformationImplementationCapabilityGoLive::STATUS_DRAFT,
@@ -91,8 +87,7 @@ class TransformationImplementationGoLiveService
             true
         )) {
             throw ValidationException::withMessages([
-                'status' =>
-                    'Solo un intento draft/ready puede marcarse como listo.',
+                'status' => 'Solo un intento draft/ready puede marcarse como listo.',
             ]);
         }
 
@@ -116,8 +111,7 @@ class TransformationImplementationGoLiveService
 
         if ($goLive->status !== TransformationImplementationCapabilityGoLive::STATUS_READY) {
             throw ValidationException::withMessages([
-                'status' =>
-                    'El intento debe estar ready antes de programar el Go-Live.',
+                'status' => 'El intento debe estar ready antes de programar el Go-Live.',
             ]);
         }
 
@@ -138,7 +132,7 @@ class TransformationImplementationGoLiveService
         $this->assertExecutionStillCompleted($goLive);
         $this->assertPlanStillAccepted($goLive);
 
-        if (!in_array(
+        if (! in_array(
             $goLive->status,
             [
                 TransformationImplementationCapabilityGoLive::STATUS_READY,
@@ -147,15 +141,13 @@ class TransformationImplementationGoLiveService
             true
         )) {
             throw ValidationException::withMessages([
-                'status' =>
-                    'El Go-Live solo puede ejecutarse desde ready o scheduled.',
+                'status' => 'El Go-Live solo puede ejecutarse desde ready o scheduled.',
             ]);
         }
 
-        if (!$goLive->readiness_snapshot) {
+        if (! $goLive->readiness_snapshot) {
             throw ValidationException::withMessages([
-                'readiness_snapshot' =>
-                    'No se puede ejecutar el Go-Live sin readiness validado.',
+                'readiness_snapshot' => 'No se puede ejecutar el Go-Live sin readiness validado.',
             ]);
         }
 
@@ -171,8 +163,7 @@ class TransformationImplementationGoLiveService
 
             if ($alreadyLive) {
                 throw ValidationException::withMessages([
-                    'go_live' =>
-                        'La capacidad ya tiene otro Go-Live activo.',
+                    'go_live' => 'La capacidad ya tiene otro Go-Live activo.',
                 ]);
             }
 
@@ -198,15 +189,13 @@ class TransformationImplementationGoLiveService
 
         if ($goLive->status !== TransformationImplementationCapabilityGoLive::STATUS_LIVE) {
             throw ValidationException::withMessages([
-                'status' =>
-                    'Solo un Go-Live activo puede revertirse.',
+                'status' => 'Solo un Go-Live activo puede revertirse.',
             ]);
         }
 
         if ($reason === '') {
             throw ValidationException::withMessages([
-                'rollback_reason' =>
-                    'Debe indicar la razón del rollback.',
+                'rollback_reason' => 'Debe indicar la razón del rollback.',
             ]);
         }
 
@@ -235,8 +224,7 @@ class TransformationImplementationGoLiveService
             true
         )) {
             throw ValidationException::withMessages([
-                'status' =>
-                    'Este intento de Go-Live ya no puede cancelarse.',
+                'status' => 'Este intento de Go-Live ya no puede cancelarse.',
             ]);
         }
 
@@ -264,13 +252,12 @@ class TransformationImplementationGoLiveService
     ): void {
         $goLive->loadMissing('execution');
 
-        if (!$goLive->execution ||
+        if (! $goLive->execution ||
             $goLive->execution->status !== TransformationImplementationCapabilityExecution::STATUS_COMPLETED ||
             (float) $goLive->execution->progress_percentage < 100
         ) {
             throw ValidationException::withMessages([
-                'execution' =>
-                    'La capacidad debe permanecer completada al 100% para continuar con el Go-Live.',
+                'execution' => 'La capacidad debe permanecer completada al 100% para continuar con el Go-Live.',
             ]);
         }
     }
@@ -282,10 +269,9 @@ class TransformationImplementationGoLiveService
 
         $plan = $goLive->capability?->phase?->plan;
 
-        if (!$plan || $plan->status !== 'accepted' || !$plan->accepted_at) {
+        if (! $plan || $plan->status !== 'accepted' || ! $plan->accepted_at) {
             throw ValidationException::withMessages([
-                'go_live' =>
-                    'El Plan de Implementación debe permanecer aceptado para ejecutar el Go-Live.',
+                'go_live' => 'El Plan de Implementación debe permanecer aceptado para ejecutar el Go-Live.',
             ]);
         }
     }

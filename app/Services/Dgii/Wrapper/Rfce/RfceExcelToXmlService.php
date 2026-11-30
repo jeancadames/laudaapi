@@ -47,13 +47,13 @@ final class RfceExcelToXmlService
         $headersByColIndex = $this->readHeaderRow($sheet, 1);
 
         $ts = now()->format('Ymd_His');
-        $zipRel = "output/rfce_{$ts}_" . bin2hex(random_bytes(4)) . ".zip";
+        $zipRel = "output/rfce_{$ts}_".bin2hex(random_bytes(4)).'.zip';
         $zipFull = $disk->path($zipRel);
         $disk->makeDirectory('output');
 
         $this->forceZipTempDir();
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($zipFull, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException("No se pudo crear ZIP: {$zipFull}");
         }
@@ -63,10 +63,12 @@ final class RfceExcelToXmlService
 
         for ($row = 2; $row <= $highestRow; $row++) {
             $rowValuesByColIndex = $this->readRowValuesExistingCells($sheet, $row);
-            if (empty($rowValuesByColIndex)) continue;
+            if (empty($rowValuesByColIndex)) {
+                continue;
+            }
 
             $casoPrueba = $this->getValueByHeader($headersByColIndex, $rowValuesByColIndex, 'CasoPrueba');
-            $fileBase = $this->sanitizeFilename($casoPrueba ?: ("row_" . $row));
+            $fileBase = $this->sanitizeFilename($casoPrueba ?: ('row_'.$row));
 
             $warnings = [];
             $bag = $this->bagBuilder->build($headersByColIndex, $rowValuesByColIndex, $schemaIndex, $warnings);
@@ -82,10 +84,10 @@ final class RfceExcelToXmlService
                 ];
             }
 
-            $zip->addFromString($fileBase . '.xml', $xml);
+            $zip->addFromString($fileBase.'.xml', $xml);
 
-            if (!empty($warnings)) {
-                logger()->warning("RFCE warnings (row {$row}, CasoPrueba={$fileBase}): " . implode(' || ', $warnings));
+            if (! empty($warnings)) {
+                logger()->warning("RFCE warnings (row {$row}, CasoPrueba={$fileBase}): ".implode(' || ', $warnings));
             }
         }
 
@@ -160,7 +162,7 @@ final class RfceExcelToXmlService
         logger()->warning('No se encontró hoja requerida; usando hoja 0 (fallback).', [
             'wanted' => $wanted,
             'available' => array_map(
-                fn($s) => (string) $s->getTitle(),
+                fn ($s) => (string) $s->getTitle(),
                 $spreadsheet->getAllSheets()
             ),
         ]);
@@ -172,6 +174,7 @@ final class RfceExcelToXmlService
     {
         $name = trim($name);
         $name = preg_replace('/\s+/u', ' ', $name) ?? $name; // colapsa espacios
+
         return mb_strtolower($name);
     }
 
@@ -180,9 +183,9 @@ final class RfceExcelToXmlService
         $disk = Storage::disk('public');
 
         // ✅ Ruta EXACTA que pediste
-        $xsdRel = "xsd/rfce.xsd"; // storage/app/public/xsd/rfce.xsd
+        $xsdRel = 'xsd/rfce.xsd'; // storage/app/public/xsd/rfce.xsd
 
-        if (!$disk->exists($xsdRel)) {
+        if (! $disk->exists($xsdRel)) {
             throw new RuntimeException("No existe XSD RFCE en storage/app/public/{$xsdRel}");
         }
 
@@ -194,6 +197,7 @@ final class RfceExcelToXmlService
 
         return Cache::remember($cacheKey, now()->addDays(30), function () use ($content) {
             $root = $this->xsdInlineParser->parseRootFromString($content);
+
             return new SchemaIndex($root);
         });
     }
@@ -219,7 +223,9 @@ final class RfceExcelToXmlService
         $headers = [];
 
         $rowObj = $sheet->getRowIterator($row, $row)->current();
-        if (!$rowObj) return $headers;
+        if (! $rowObj) {
+            return $headers;
+        }
 
         $cellIterator = $rowObj->getCellIterator();
         $cellIterator->setIterateOnlyExistingCells(false);
@@ -237,7 +243,9 @@ final class RfceExcelToXmlService
         $values = [];
 
         $rowObj = $sheet->getRowIterator($row, $row)->current();
-        if (!$rowObj) return $values;
+        if (! $rowObj) {
+            return $values;
+        }
 
         $cellIterator = $rowObj->getCellIterator();
         $cellIterator->setIterateOnlyExistingCells(true);
@@ -255,10 +263,13 @@ final class RfceExcelToXmlService
         $wantedLower = mb_strtolower($wantedHeader);
 
         foreach ($headersByColIndex as $col => $h) {
-            if ($h === null || $h === '') continue;
+            if ($h === null || $h === '') {
+                continue;
+            }
 
             if ($h === $wantedHeader || mb_strtolower($h) === $wantedLower) {
                 $v = $rowValuesByColIndex[$col] ?? null;
+
                 return $v === null ? null : trim((string) $v);
             }
         }
@@ -270,6 +281,7 @@ final class RfceExcelToXmlService
     {
         $name = trim($name);
         $name = preg_replace('/[^\pL\pN\-_\.]+/u', '_', $name) ?? $name;
+
         return $name !== '' ? $name : 'file';
     }
 }

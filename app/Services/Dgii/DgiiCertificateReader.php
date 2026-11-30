@@ -52,10 +52,10 @@ class DgiiCertificateReader
         }
 
         // ✅ Si PHP/OpenSSL pudo leer el PKCS12, seguimos normal
-        if ($ok && !empty($certs['cert'])) {
+        if ($ok && ! empty($certs['cert'])) {
             $x509 = openssl_x509_parse($certs['cert']);
 
-            if (!$x509) {
+            if (! $x509) {
                 $errs2 = [];
                 while ($e = openssl_error_string()) {
                     $errs2[] = $e;
@@ -64,19 +64,19 @@ class DgiiCertificateReader
                 return $this->makePkcs12Error(
                     hint: 'No se pudo parsear el certificado X509 dentro del PFX/P12.',
                     opensslErrors: array_merge($errs, $errs2),
-                    hasPrivateKey: !empty($certs['pkey']),
+                    hasPrivateKey: ! empty($certs['pkey']),
                     passwordOk: true,
                     status: 'invalid',
                     extraMeta: ['parse_source' => 'php_openssl']
                 );
             }
 
-            $hasPrivateKey = !empty($certs['pkey']);
+            $hasPrivateKey = ! empty($certs['pkey']);
 
             return $this->normalizeX509($x509, [
                 'container' => 'pkcs12',
                 'parse_source' => 'php_openssl',
-                'has_chain' => !empty($certs['extracerts']),
+                'has_chain' => ! empty($certs['extracerts']),
                 'has_private_key' => $hasPrivateKey,
                 'openssl_errors' => $errs, // útil para auditoría
             ], [
@@ -94,7 +94,7 @@ class DgiiCertificateReader
             $fallback = $this->readPkcs12ViaOpensslCli($bytes, $password);
 
             // Si el fallback funcionó, devolvemos normalizado
-            if (($fallback['ok'] ?? false) === true && !empty($fallback['x509'])) {
+            if (($fallback['ok'] ?? false) === true && ! empty($fallback['x509'])) {
                 return $this->normalizeX509($fallback['x509'], [
                     'container' => 'pkcs12',
                     'parse_source' => 'openssl_cli',
@@ -157,13 +157,14 @@ class DgiiCertificateReader
             // 1) Extraer cert+key a un PEM (primero sin -legacy, luego con -legacy si hace falta)
             $r = $this->opensslPkcs12Extract($tmpP12, $password, $tmpPem, legacy: false);
 
-            if (!$r['ok']) {
+            if (! $r['ok']) {
                 $err = (string) ($r['err'] ?? '');
                 if (str_contains($err, 'error:0308010C') || str_contains($err, 'unsupported')) {
                     $r2 = $this->opensslPkcs12Extract($tmpP12, $password, $tmpPem, legacy: true);
-                    if (!$r2['ok']) {
+                    if (! $r2['ok']) {
                         // Si con -legacy falla, puede ser password incorrecto o archivo corrupto
                         $hint = $this->classifyOpensslCliError($r2['err'] ?? '');
+
                         return [
                             'ok' => false,
                             'legacy' => true,
@@ -175,6 +176,7 @@ class DgiiCertificateReader
                     $r = $r2 + ['legacy' => true];
                 } else {
                     $hint = $this->classifyOpensslCliError($err);
+
                     return [
                         'ok' => false,
                         'legacy' => false,
@@ -191,7 +193,7 @@ class DgiiCertificateReader
 
             // 3) Extraer cert del PEM y parsearlo
             $certPem = $this->extractFirstCertificatePem((string) @file_get_contents($tmpPem));
-            if (!$certPem) {
+            if (! $certPem) {
                 return [
                     'ok' => false,
                     'legacy' => (bool) ($r['legacy'] ?? false),
@@ -205,7 +207,7 @@ class DgiiCertificateReader
             }
 
             $x509 = @openssl_x509_parse($certPem);
-            if (!$x509) {
+            if (! $x509) {
                 return [
                     'ok' => false,
                     'legacy' => (bool) ($r['legacy'] ?? false),
@@ -245,7 +247,7 @@ class DgiiCertificateReader
             $outPem,
             '-nodes',
             '-passin',
-            'pass:' . $password,
+            'pass:'.$password,
         ];
 
         if ($legacy) {
@@ -289,7 +291,7 @@ class DgiiCertificateReader
         $pem = $this->ensurePemFromCer($bytes);
 
         $x509 = @openssl_x509_parse($pem);
-        if (!$x509) {
+        if (! $x509) {
             throw new \RuntimeException('No se pudo parsear el archivo .cer (PEM/DER inválido).');
         }
 
@@ -311,24 +313,25 @@ class DgiiCertificateReader
 
         // Asumimos DER -> convertimos a PEM
         $b64 = chunk_split(base64_encode($bytes), 64, "\n");
+
         return "-----BEGIN CERTIFICATE-----\n{$b64}-----END CERTIFICATE-----\n";
     }
 
     private function normalizeX509(array $x509, array $meta = [], array $flags = []): array
     {
         $subject = $x509['subject'] ?? [];
-        $issuer  = $x509['issuer'] ?? [];
+        $issuer = $x509['issuer'] ?? [];
 
         $subjectCN = $subject['CN'] ?? null;
-        $issuerCN  = $issuer['CN'] ?? null;
+        $issuerCN = $issuer['CN'] ?? null;
 
         $serial = $x509['serialNumberHex'] ?? $x509['serialNumber'] ?? null;
 
         $fromTs = $x509['validFrom_time_t'] ?? null;
-        $toTs   = $x509['validTo_time_t'] ?? null;
+        $toTs = $x509['validTo_time_t'] ?? null;
 
         $validFrom = $fromTs ? Carbon::createFromTimestamp($fromTs)->toISOString() : null;
-        $validTo   = $toTs ? Carbon::createFromTimestamp($toTs)->toISOString() : null;
+        $validTo = $toTs ? Carbon::createFromTimestamp($toTs)->toISOString() : null;
 
         // Intento de extraer RNC desde CN si existe un número 9-11 dígitos
         $subjectRnc = null;
@@ -418,18 +421,23 @@ class DgiiCertificateReader
     private function explodeErrLines(string $stderr): array
     {
         $stderr = trim((string) $stderr);
-        if ($stderr === '') return [];
+        if ($stderr === '') {
+            return [];
+        }
         $lines = preg_split('/\R+/', $stderr) ?: [];
         $lines = array_values(array_filter(array_map('trim', $lines)));
+
         return array_slice($lines, 0, 40);
     }
 
     private function extractFirstCertificatePem(string $pem): ?string
     {
-        if ($pem === '') return null;
+        if ($pem === '') {
+            return null;
+        }
 
         if (preg_match('/-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----/s', $pem, $m)) {
-            return "-----BEGIN CERTIFICATE-----" . $m[1] . "-----END CERTIFICATE-----\n";
+            return '-----BEGIN CERTIFICATE-----'.$m[1]."-----END CERTIFICATE-----\n";
         }
 
         return null;
@@ -439,14 +447,16 @@ class DgiiCertificateReader
     {
         $path = $this->tmpPath($prefix);
         file_put_contents($path, $bytes);
+
         return $path;
     }
 
     private function tmpPath(string $prefix): string
     {
         $dir = sys_get_temp_dir();
-        $name = $prefix . bin2hex(random_bytes(8));
-        return rtrim($dir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $name;
+        $name = $prefix.bin2hex(random_bytes(8));
+
+        return rtrim($dir, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$name;
     }
 
     private function safeUnlink(string $path): void

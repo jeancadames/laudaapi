@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Jobs\SyncObligationInstancesForCompany;
+use App\Services\Compliance\DueDateCalculator;
 use Illuminate\Console\Command;
 
 class ComplianceSyncCommand extends Command
@@ -19,22 +20,24 @@ class ComplianceSyncCommand extends Command
 
     public function handle(): int
     {
-        $companyId = (int)$this->argument('company_id');
-        $future = (int)$this->option('future');
-        $past = (int)$this->option('past');
-        $soon = (int)$this->option('soon');
+        $companyId = (int) $this->argument('company_id');
+        $future = (int) $this->option('future');
+        $past = (int) $this->option('past');
+        $soon = (int) $this->option('soon');
 
         $job = new SyncObligationInstancesForCompany($companyId, $future, $past, $soon);
 
         if ($this->option('sync')) {
             $this->info("Running sync inline for company_id={$companyId}...");
-            $job->handle(app(\App\Services\Compliance\DueDateCalculator::class));
+            $job->handle(app(DueDateCalculator::class));
             $this->info('Done.');
+
             return self::SUCCESS;
         }
 
         dispatch($job);
         $this->info("Dispatched sync for company_id={$companyId}.");
+
         return self::SUCCESS;
     }
 }

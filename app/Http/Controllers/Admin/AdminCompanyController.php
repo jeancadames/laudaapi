@@ -37,7 +37,7 @@ class AdminCompanyController extends Controller
             $displayName = $c->name
                 ?? $c->legal_name
                 ?? $c->trade_name
-                ?? ('Company #' . $c->id);
+                ?? ('Company #'.$c->id);
 
             return [
                 'id' => $c->id,
@@ -91,7 +91,7 @@ class AdminCompanyController extends Controller
         $displayName = $company->name
             ?? $company->legal_name
             ?? $company->trade_name
-            ?? ('Company #' . $company->id);
+            ?? ('Company #'.$company->id);
 
         return Inertia::render('Admin/Company/TaxProfile', [
             'company' => [
@@ -137,7 +137,7 @@ class AdminCompanyController extends Controller
         $displayName = $company->name
             ?? $company->legal_name
             ?? $company->trade_name
-            ?? ('Company #' . $company->id);
+            ?? ('Company #'.$company->id);
 
         $invoices = [];
         $payments = [];
@@ -152,7 +152,7 @@ class AdminCompanyController extends Controller
                     ->orderByDesc('id')
                     ->limit(50)
                     ->get()
-                    ->map(fn($i) => [
+                    ->map(fn ($i) => [
                         'id' => $i->id,
                         'number' => $i->number ?? $i->invoice_number ?? null,
                         'status' => $i->status ?? null,
@@ -173,7 +173,7 @@ class AdminCompanyController extends Controller
                     ->orderByDesc('id')
                     ->limit(50)
                     ->get()
-                    ->map(fn($p) => [
+                    ->map(fn ($p) => [
                         'id' => $p->id,
                         'status' => $p->status ?? null,
                         'amount' => $p->amount ?? null,

@@ -9,7 +9,7 @@ class DiagnosisReviewDraftRequestContractTest extends TestCase
 {
     public function test_review_draft_contains_only_consultive_fields(): void
     {
-        $rules = (new SaveDiagnosisReviewRequest())->rules();
+        $rules = (new SaveDiagnosisReviewRequest)->rules();
 
         $this->assertArrayHasKey('review_summary', $rules);
         $this->assertArrayHasKey('review_priorities', $rules);

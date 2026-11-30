@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Tests\TestCase;
 
-final class DataTransformationBiEvaluationImplementationChallengeFoundationContractTest
-    extends TestCase
+final class DataTransformationBiEvaluationImplementationChallengeFoundationContractTest extends TestCase
 {
     private function root(): string
     {
@@ -18,7 +17,7 @@ final class DataTransformationBiEvaluationImplementationChallengeFoundationContr
     public function test_challenge_is_a_separate_human_professional_model(): void
     {
         $challenge =
-            new DataTransformationBiEvaluationImplementationChallenge();
+            new DataTransformationBiEvaluationImplementationChallenge;
 
         $this->assertSame(
             'data_transformation_bi_evaluation_implementation_challenges',
@@ -31,8 +30,7 @@ final class DataTransformationBiEvaluationImplementationChallengeFoundationContr
                 'medium',
                 'low',
             ],
-            DataTransformationBiEvaluationImplementationChallenge
-                ::PRIORITIES
+            DataTransformationBiEvaluationImplementationChallenge::PRIORITIES
         );
 
         $this->assertSame(
@@ -55,7 +53,7 @@ final class DataTransformationBiEvaluationImplementationChallengeFoundationContr
     public function test_challenge_has_evaluation_and_finding_traceability(): void
     {
         $challenge =
-            new DataTransformationBiEvaluationImplementationChallenge();
+            new DataTransformationBiEvaluationImplementationChallenge;
 
         $this->assertInstanceOf(
             BelongsTo::class,
@@ -94,8 +92,7 @@ final class DataTransformationBiEvaluationImplementationChallengeFoundationContr
                 "'recommended_response'",
                 "'sort_order'",
                 'data_transformation_bi_evaluation_finding_id',
-            ]
-            as $required
+            ] as $required
         ) {
             $this->assertStringContainsString(
                 $required,
@@ -137,8 +134,7 @@ final class DataTransformationBiEvaluationImplementationChallengeFoundationContr
                 'TYPE_OPPORTUNITY',
                 'TYPE_OBSERVATION',
                 'public const TYPES',
-            ]
-            as $findingTypeToken
+            ] as $findingTypeToken
         ) {
             $this->assertStringNotContainsString(
                 $findingTypeToken,
@@ -175,8 +171,7 @@ final class DataTransformationBiEvaluationImplementationChallengeFoundationContr
                 "'source_snapshot'",
                 "'profiling_snapshot'",
                 "'raw_value'",
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             $this->assertStringNotContainsString(
                 $forbidden,

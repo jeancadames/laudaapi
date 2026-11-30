@@ -8,8 +8,7 @@ use App\Services\Diagnosis\DataTransformationBiSourceAssetMappingService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-final class DataTransformationBiSourceAssetMappingFoundationContractTest
-    extends TestCase
+final class DataTransformationBiSourceAssetMappingFoundationContractTest extends TestCase
 {
     private function sourceFor(
         string $class
@@ -42,13 +41,13 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
     {
         self::assertSame(
             'data_transformation_bi_source_asset_mappings',
-            (new DataTransformationBiSourceAssetMapping())
+            (new DataTransformationBiSourceAssetMapping)
                 ->getTable()
         );
 
         self::assertSame(
             'data_transformation_bi_source_asset_field_mappings',
-            (new DataTransformationBiSourceAssetFieldMapping())
+            (new DataTransformationBiSourceAssetFieldMapping)
                 ->getTable()
         );
     }
@@ -120,8 +119,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 "'source_sha256'",
                 'hash_equals',
                 '::STATUS_UPLOADED',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -145,8 +143,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 "'source_column_index'",
                 "'source_header'",
                 'columnsByKey',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -195,8 +192,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                     'DataTransformationBiIntakeDomainDelivery',
                     'DataTransformationBiStandardIntakeSchema',
                     'DataTransformationBiSourceDomainRegistry',
-                ]
-                as $forbidden
+                ] as $forbidden
             ) {
                 self::assertStringNotContainsString(
                     $forbidden,
@@ -220,8 +216,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 'DataTransformationBiProcessingRun',
                 'StagingMaterialization',
                 'CanonicalNormalizer',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -258,8 +253,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 "'source_sha256'",
                 "'source_sheet_index'",
                 "'mapping_version'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -272,8 +266,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 "'domain_key'",
                 'data_transformation_bi_source_domain_files',
                 'data_transformation_bi_intake_domain_deliveries',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -334,8 +327,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 '::STATUS_DRAFT',
                 '::STATUS_READY',
                 '::STATUS_BLOCKED',
-            ]
-            as $editable
+            ] as $editable
         ) {
             self::assertStringContainsString(
                 $editable,
@@ -353,7 +345,6 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
             $source
         );
     }
-
 
     public function test_uploading_new_artifact_stales_old_sha_mappings(): void
     {
@@ -382,8 +373,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 '::STATUS_STALE',
                 "'validated_at'",
                 "'validated_by_user_id'",
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -437,8 +427,7 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
                 '$this->currentProfileContext(',
                 'hash_equals',
                 'data_transformation_bi_source_asset_file_id',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -451,7 +440,6 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
             $method
         );
     }
-
 
     public function test_mapping_is_pinned_to_profile_version_as_well_as_artifact(): void
     {
@@ -475,5 +463,4 @@ final class DataTransformationBiSourceAssetMappingFoundationContractTest
             $source
         );
     }
-
 }

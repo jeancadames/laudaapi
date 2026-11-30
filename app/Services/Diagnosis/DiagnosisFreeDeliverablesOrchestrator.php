@@ -18,7 +18,55 @@ class DiagnosisFreeDeliverablesOrchestrator
         private readonly DiagnosisDetailedRoadmapService $roadmaps,
         private readonly TransformationImplementationPlanService $plans,
         private readonly TransformationImplementationPlanAutogenerator $autogenerator
-    ) {
+    ) {}
+
+    /** El solicitante mantiene bloqueada la evaluación durante toda la publicación. */
+    public function publishAdoption(DiagnosisAssessment $assessment, User $actor, array $input, array $matches): void
+    {
+        $base = app(DiagnosisExpandedReportGenerator::class)->generate($assessment);
+        $systems = [];
+        foreach ($input['systems'] as $row) {
+            $covered = $row['state'] === 'covered' && $row['intent'] !== 'replace';
+            $systems[] = implode(' · ', array_filter([DiagnosisAdoption::AREAS[$row['area']], $row['name'] ?? null,
+                DiagnosisAdoption::STATES[$row['state']], $row['state'] === 'na' ? null : DiagnosisAdoption::INTENTS[$row['intent']], $row['need'] ?? null,
+                $covered ? 'Adopción: No necesaria actualmente' : null]));
+        }
+        $sections = array_intersect_key($base['sections'], array_flip(['executive_summary','business_context']));
+        $sections['systems'] = ['title' => 'Sistemas, capacidades y necesidades', 'items' => $systems];
+        $sections['goals'] = ['title' => 'Objetivos en orden de prioridad', 'items' => $input['goals']];
+        $sections['information'] = ['title' => 'Información e indicadores de interés', 'items' => array_values(array_filter([
+            $input['information'] ?? null, $input['indicators'] ?? null,
+        ]))];
+        $publication = ['status' => 'published', 'published_at' => now(), 'methodology_version' => $assessment->methodology_version,
+            'generated_by_user_id' => $actor->id];
+        $report = $assessment->expandedReports()->create($publication + [
+            'version' => 1 + $assessment->expandedReports()->max('version'), 'sections' => $sections,
+            'source_snapshot' => $base['source_snapshot'] + ['adoption' => $input],
+        ]);
+        $route = app(DiagnosisDetailedRoadmapGenerator::class)->adoptionRoadmap($matches,$assessment);
+        $roadmap = $assessment->detailedRoadmaps()->create($publication + [
+            'version' => 1 + $assessment->detailedRoadmaps()->max('version'), 'source_expanded_report_id' => $report->id,
+            'roadmap' => $route, 'source_snapshot' => ['adoption_report_version' => $report->version],
+        ]);
+        $plans = TransformationImplementationPlan::where('diagnosis_assessment_id', $assessment->id);
+        $plan = new TransformationImplementationPlan([
+            'diagnosis_assessment_id' => $assessment->id, 'diagnosis_detailed_roadmap_id' => $roadmap->id,
+            'version' => 1 + $plans->max('version'), 'created_by_user_id' => $actor->id, 'status' => 'presented', 'presented_at' => now(),
+            'source_snapshot' => ['source_type' => 'published_roadmap', 'published_roadmap' => $route],
+        ]);
+        $steps = [];
+        foreach ($this->autogenerator->preview($plan)['phases'] as $phase) {
+            $items = [];
+            foreach ($phase['initiatives'] as $initiative) {
+                $items = collect($initiative['recommendations'])->pluck('prerequisite')->filter()->unique()->values()->all();
+                $items[] = 'Revisar con el responsable del área los permisos y la configuración para '.$phase['name'].'.';
+                $items[] = 'Practicar con el equipo un caso representativo antes de extender el uso.';
+                $items[] = 'Resultado esperado: '.$phase['objective'].'. Validar el cambio con la empresa.';
+            }
+            $steps[] = ['title' => $phase['name'], 'items' => $items ?: ['Reevaluar cuando cambien las necesidades o la disponibilidad del catálogo.']];
+        }
+        $plan->source_snapshot = $plan->source_snapshot + ['adoption_steps' => $steps];
+        $plan->save();
     }
 
     public function generateAndPresent(

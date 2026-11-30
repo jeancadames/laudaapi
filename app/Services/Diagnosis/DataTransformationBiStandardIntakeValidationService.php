@@ -6,14 +6,11 @@ use Throwable;
 
 class DataTransformationBiStandardIntakeValidationService
 {
-    private DataTransformationBiStandardIntakeValidator
-        $structuralValidator;
+    private DataTransformationBiStandardIntakeValidator $structuralValidator;
 
-    private DataTransformationBiStandardIntakeFileReader
-        $fileReader;
+    private DataTransformationBiStandardIntakeFileReader $fileReader;
 
-    private DataTransformationBiStandardIntakeRowValidator
-        $rowValidator;
+    private DataTransformationBiStandardIntakeRowValidator $rowValidator;
 
     public function __construct(
         ?DataTransformationBiStandardIntakeValidator $structuralValidator = null,
@@ -22,15 +19,15 @@ class DataTransformationBiStandardIntakeValidationService
     ) {
         $this->structuralValidator =
             $structuralValidator
-            ?? new DataTransformationBiStandardIntakeValidator();
+            ?? new DataTransformationBiStandardIntakeValidator;
 
         $this->fileReader =
             $fileReader
-            ?? new DataTransformationBiStandardIntakeFileReader();
+            ?? new DataTransformationBiStandardIntakeFileReader;
 
         $this->rowValidator =
             $rowValidator
-            ?? new DataTransformationBiStandardIntakeRowValidator();
+            ?? new DataTransformationBiStandardIntakeRowValidator;
     }
 
     public function validate(
@@ -51,27 +48,20 @@ class DataTransformationBiStandardIntakeValidationService
             return [
                 'valid' => false,
 
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-                'format' =>
-                    $structural['format']
+                'format' => $structural['format']
                     ?? 'unknown',
 
-                'errors' =>
-                    $structural['errors']
+                'errors' => $structural['errors']
                     ?? [],
 
-                'warnings' =>
-                    $structural['warnings']
+                'warnings' => $structural['warnings']
                     ?? [],
 
-                'structural' =>
-                    $structural,
+                'structural' => $structural,
 
-                'content' =>
-                    $this->skippedContent(),
+                'content' => $this->skippedContent(),
             ];
         }
 
@@ -94,23 +84,18 @@ class DataTransformationBiStandardIntakeValidationService
             return [
                 'valid' => false,
 
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-                'format' =>
-                    $structural['format'],
+                'format' => $structural['format'],
 
                 'errors' => [
                     $message,
                 ],
 
-                'warnings' =>
-                    $structural['warnings']
+                'warnings' => $structural['warnings']
                     ?? [],
 
-                'structural' =>
-                    $structural,
+                'structural' => $structural,
 
                 'content' => [
                     ...$this->skippedContent(),
@@ -148,24 +133,17 @@ class DataTransformationBiStandardIntakeValidationService
             );
 
         return [
-            'valid' =>
-                $errors === [],
+            'valid' => $errors === [],
 
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema
-                    ::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-            'format' =>
-                $payload['format'],
+            'format' => $payload['format'],
 
-            'errors' =>
-                $errors,
+            'errors' => $errors,
 
-            'warnings' =>
-                $warnings,
+            'warnings' => $warnings,
 
-            'structural' =>
-                $structural,
+            'structural' => $structural,
 
             'content' => [
                 'executed' => true,

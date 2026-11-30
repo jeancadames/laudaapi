@@ -3,6 +3,7 @@
 namespace Tests\Unit\Diagnosis;
 
 use App\Models\DiagnosisDetailedRoadmapOrder;
+use App\Services\Diagnosis\DiagnosisDetailedRoadmapCommercialService;
 use PHPUnit\Framework\TestCase;
 
 class DiagnosisDetailedRoadmapCommercialContractTest extends TestCase
@@ -26,7 +27,7 @@ class DiagnosisDetailedRoadmapCommercialContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/database/migrations/2026_08_24_030000_create_diagnosis_detailed_roadmap_orders_table.php'
+            .'/database/migrations/2026_08_24_030000_create_diagnosis_detailed_roadmap_orders_table.php'
         );
 
         foreach ([
@@ -55,11 +56,11 @@ class DiagnosisDetailedRoadmapCommercialContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
+            .'/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
         );
 
         foreach ([
-            "expanded_report_order.paid_at",
+            'expanded_report_order.paid_at',
             '$taxRate / 100',
             'expanded_report_credit_window_days',
             'expanded_report_paid_within_window',
@@ -78,7 +79,7 @@ class DiagnosisDetailedRoadmapCommercialContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
+            .'/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
         );
 
         foreach ([
@@ -112,7 +113,7 @@ class DiagnosisDetailedRoadmapCommercialContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
+            .'/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
         );
 
         foreach ([
@@ -136,7 +137,7 @@ class DiagnosisDetailedRoadmapCommercialContractTest extends TestCase
 
         $source = file_get_contents(
             $root
-            . '/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
+            .'/app/Services/Diagnosis/DiagnosisDetailedRoadmapCommercialService.php'
         );
 
         $this->assertStringContainsString(
@@ -164,7 +165,7 @@ class DiagnosisDetailedRoadmapCommercialContractTest extends TestCase
     {
         $methods =
             get_class_methods(
-                \App\Services\Diagnosis\DiagnosisDetailedRoadmapCommercialService::class
+                DiagnosisDetailedRoadmapCommercialService::class
             );
 
         foreach ([

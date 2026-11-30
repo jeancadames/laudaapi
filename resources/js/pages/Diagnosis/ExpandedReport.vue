@@ -107,6 +107,7 @@ function formatDate(value: string | null) {
                 </div>
 
                 <h1 class="mt-3 text-3xl font-black">Informe Ampliado</h1>
+                <a :href="`/diagnostico/${assessment.id}/documentos/ampliado/${report.version}/pdf`" class="inline-block underline">Descargar PDF</a>
 
                 <p class="mt-2 text-sm text-muted-foreground">
                     {{ assessment.organization_name }}

@@ -10,11 +10,9 @@ final class DataTransformationBiDomainIntakeValidationService
     public const MAX_SOURCE_BYTES =
         2097152;
 
-    private DataTransformationBiDomainIntakeFileReader
-        $fileReader;
+    private DataTransformationBiDomainIntakeFileReader $fileReader;
 
-    private DataTransformationBiStandardIntakeRowValidator
-        $rowValidator;
+    private DataTransformationBiStandardIntakeRowValidator $rowValidator;
 
     public function __construct(
         ?DataTransformationBiDomainIntakeFileReader $fileReader = null,
@@ -22,11 +20,11 @@ final class DataTransformationBiDomainIntakeValidationService
     ) {
         $this->fileReader =
             $fileReader
-            ?? new DataTransformationBiDomainIntakeFileReader();
+            ?? new DataTransformationBiDomainIntakeFileReader;
 
         $this->rowValidator =
             $rowValidator
-            ?? new DataTransformationBiStandardIntakeRowValidator();
+            ?? new DataTransformationBiStandardIntakeRowValidator;
     }
 
     public function validate(
@@ -37,8 +35,7 @@ final class DataTransformationBiDomainIntakeValidationService
         if (
             ! in_array(
                 $domain,
-                DataTransformationBiStandardIntakeSchema
-                    ::domainKeys(),
+                DataTransformationBiStandardIntakeSchema::domainKeys(),
                 true
             )
         ) {
@@ -127,7 +124,7 @@ final class DataTransformationBiDomainIntakeValidationService
          */
         if ($extension === 'xlsx') {
             $resource =
-                (new DataTransformationBiStandardIntakeResourceGuard())
+                (new DataTransformationBiStandardIntakeResourceGuard)
                     ->validate(
                         $path,
                         $originalName
@@ -182,46 +179,32 @@ final class DataTransformationBiDomainIntakeValidationService
             !== true
         ) {
             return [
-                'valid' =>
-                    false,
+                'valid' => false,
 
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'format' =>
-                    $extension,
+                'format' => $extension,
 
-                'source_size_bytes' =>
-                    (int) $size,
+                'source_size_bytes' => (int) $size,
 
-                'errors' =>
-                    $structural['errors'],
+                'errors' => $structural['errors'],
 
-                'warnings' =>
-                    $structural['warnings'],
+                'warnings' => $structural['warnings'],
 
-                'structural' =>
-                    $structural,
+                'structural' => $structural,
 
                 'content' => [
-                    'executed' =>
-                        false,
+                    'executed' => false,
 
-                    'valid' =>
-                        false,
+                    'valid' => false,
 
-                    'errors' =>
-                        [],
+                    'errors' => [],
 
-                    'warnings' =>
-                        [],
+                    'warnings' => [],
 
-                    'domain_report' =>
-                        null,
+                    'domain_report' => null,
                 ],
             ];
         }
@@ -246,46 +229,32 @@ final class DataTransformationBiDomainIntakeValidationService
                 );
 
             return [
-                'valid' =>
-                    false,
+                'valid' => false,
 
-                'schema_version' =>
-                    DataTransformationBiStandardIntakeSchema
-                        ::VERSION,
+                'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'format' =>
-                    $extension,
+                'format' => $extension,
 
-                'source_size_bytes' =>
-                    (int) $size,
+                'source_size_bytes' => (int) $size,
 
-                'errors' =>
-                    $structural['errors'],
+                'errors' => $structural['errors'],
 
-                'warnings' =>
-                    $structural['warnings'],
+                'warnings' => $structural['warnings'],
 
-                'structural' =>
-                    $structural,
+                'structural' => $structural,
 
                 'content' => [
-                    'executed' =>
-                        false,
+                    'executed' => false,
 
-                    'valid' =>
-                        false,
+                    'valid' => false,
 
-                    'errors' =>
-                        [],
+                    'errors' => [],
 
-                    'warnings' =>
-                        [],
+                    'warnings' => [],
 
-                    'domain_report' =>
-                        null,
+                    'domain_report' => null,
                 ],
             ];
         }
@@ -299,45 +268,35 @@ final class DataTransformationBiDomainIntakeValidationService
                 );
 
         return [
-            'valid' =>
-                ($content['valid'] ?? false)
+            'valid' => ($content['valid'] ?? false)
                 === true,
 
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema
-                    ::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'format' =>
-                $extension,
+            'format' => $extension,
 
-            'source_size_bytes' =>
-                (int) $size,
+            'source_size_bytes' => (int) $size,
 
-            'errors' =>
-                $content['errors']
+            'errors' => $content['errors']
                 ?? [],
 
-            'warnings' =>
-                array_values(
-                    array_merge(
-                        $structural['warnings']
-                            ?? [],
-                        $content['warnings']
-                            ?? []
-                    )
-                ),
+            'warnings' => array_values(
+                array_merge(
+                    $structural['warnings']
+                        ?? [],
+                    $content['warnings']
+                        ?? []
+                )
+            ),
 
-            'structural' =>
-                $structural,
+            'structural' => $structural,
 
             'content' => [
-                'executed' =>
-                    true,
+            'executed' => true,
 
-                ...$content,
+            ...$content,
             ],
         ];
     }
@@ -349,44 +308,37 @@ final class DataTransformationBiDomainIntakeValidationService
         $expected =
             array_values(
                 array_map(
-                    static fn (array $field): string =>
-                        (string) (
-                            $field['name']
-                            ?? ''
-                        ),
-                    DataTransformationBiStandardIntakeSchema
-                        ::domains()[$domain]['fields']
+                    static fn (array $field): string => (string) (
+                        $field['name']
+                        ?? ''
+                    ),
+                    DataTransformationBiStandardIntakeSchema::domains()[$domain]['fields']
                     ?? []
                 )
             );
 
         if (! is_array($headers)) {
             return [
-                'valid' =>
-                    false,
+                'valid' => false,
 
-                'expected_headers' =>
-                    $expected,
+                'expected_headers' => $expected,
 
-                'actual_headers' =>
-                    [],
+                'actual_headers' => [],
 
                 'errors' => [
                     "{$domain}: no se recibió una fila de encabezados válida.",
                 ],
 
-                'warnings' =>
-                    [],
+                'warnings' => [],
             ];
         }
 
         $actual =
             array_values(
                 array_map(
-                    static fn (mixed $header): string =>
-                        trim(
-                            (string) $header
-                        ),
+                    static fn (mixed $header): string => trim(
+                        (string) $header
+                    ),
                     $headers
                 )
             );
@@ -463,20 +415,15 @@ final class DataTransformationBiDomainIntakeValidationService
         }
 
         return [
-            'valid' =>
-                $errors === [],
+            'valid' => $errors === [],
 
-            'expected_headers' =>
-                $expected,
+            'expected_headers' => $expected,
 
-            'actual_headers' =>
-                $actual,
+            'actual_headers' => $actual,
 
-            'errors' =>
-                $errors,
+            'errors' => $errors,
 
-            'warnings' =>
-                [],
+            'warnings' => [],
         ];
     }
 
@@ -493,16 +440,14 @@ final class DataTransformationBiDomainIntakeValidationService
         $errors = [];
 
         foreach (
-            array_values($rows)
-            as $offset => $row
+            array_values($rows) as $offset => $row
         ) {
             if (! is_array($row)) {
                 continue;
             }
 
             foreach (
-                array_keys($row)
-                as $key
+                array_keys($row) as $key
             ) {
                 if (
                     str_starts_with(
@@ -530,68 +475,50 @@ final class DataTransformationBiDomainIntakeValidationService
         array $warnings = []
     ): array {
         return [
-            'valid' =>
-                false,
+            'valid' => false,
 
-            'schema_version' =>
-                DataTransformationBiStandardIntakeSchema
-                    ::VERSION,
+            'schema_version' => DataTransformationBiStandardIntakeSchema::VERSION,
 
-            'domain' =>
-                $domain,
+            'domain' => $domain,
 
-            'format' =>
-                $format,
+            'format' => $format,
 
-            'source_size_bytes' =>
-                null,
+            'source_size_bytes' => null,
 
-            'errors' =>
-                array_values(
-                    $errors
-                ),
+            'errors' => array_values(
+                $errors
+            ),
 
-            'warnings' =>
-                array_values(
-                    $warnings
-                ),
+            'warnings' => array_values(
+                $warnings
+            ),
 
             'structural' => [
-                'valid' =>
-                    false,
+            'valid' => false,
 
-                'expected_headers' =>
-                    [],
+            'expected_headers' => [],
 
-                'actual_headers' =>
-                    [],
+            'actual_headers' => [],
 
-                'errors' =>
-                    array_values(
-                        $errors
-                    ),
+            'errors' => array_values(
+                $errors
+            ),
 
-                'warnings' =>
-                    array_values(
-                        $warnings
-                    ),
+            'warnings' => array_values(
+                $warnings
+            ),
             ],
 
             'content' => [
-                'executed' =>
-                    false,
+                'executed' => false,
 
-                'valid' =>
-                    false,
+                'valid' => false,
 
-                'errors' =>
-                    [],
+                'errors' => [],
 
-                'warnings' =>
-                    [],
+                'warnings' => [],
 
-                'domain_report' =>
-                    null,
+                'domain_report' => null,
             ],
         ];
     }

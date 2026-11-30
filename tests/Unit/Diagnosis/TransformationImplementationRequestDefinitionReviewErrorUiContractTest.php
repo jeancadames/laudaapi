@@ -2,8 +2,7 @@
 
 use Tests\TestCase;
 
-final class TransformationImplementationRequestDefinitionReviewErrorUiContractTest
-    extends TestCase
+final class TransformationImplementationRequestDefinitionReviewErrorUiContractTest extends TestCase
 {
     public function test_human_review_ui_exposes_exact_validation_errors(): void
     {

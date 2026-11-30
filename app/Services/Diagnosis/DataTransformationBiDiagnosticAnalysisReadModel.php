@@ -51,108 +51,80 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
      */
     private const ANALYSIS_RULES = [
         [
-            'key' =>
-                'record_identification',
+            'key' => 'record_identification',
 
-            'label' =>
-                'Identificación de registros',
+            'label' => 'Identificación de registros',
 
-            'signal_key' =>
-                'identifier',
+            'signal_key' => 'identifier',
         ],
 
         [
-            'key' =>
-                'geographic_segmentation',
+            'key' => 'geographic_segmentation',
 
-            'label' =>
-                'Segmentación geográfica',
+            'label' => 'Segmentación geográfica',
 
-            'signal_key' =>
-                'geographic',
+            'signal_key' => 'geographic',
         ],
 
         [
-            'key' =>
-                'temporal_analysis',
+            'key' => 'temporal_analysis',
 
-            'label' =>
-                'Análisis temporal',
+            'label' => 'Análisis temporal',
 
-            'signal_key' =>
-                'temporal',
+            'signal_key' => 'temporal',
         ],
 
         [
-            'key' =>
-                'monetary_analysis',
+            'key' => 'monetary_analysis',
 
-            'label' =>
-                'Análisis monetario',
+            'label' => 'Análisis monetario',
 
-            'signal_key' =>
-                'monetary',
+            'signal_key' => 'monetary',
         ],
 
         [
-            'key' =>
-                'contact_analysis',
+            'key' => 'contact_analysis',
 
-            'label' =>
-                'Datos de contacto',
+            'label' => 'Datos de contacto',
 
-            'signal_key' =>
-                'contact',
+            'signal_key' => 'contact',
         ],
 
         [
-            'key' =>
-                'quantity_analysis',
+            'key' => 'quantity_analysis',
 
-            'label' =>
-                'Campos cuantitativos',
+            'label' => 'Campos cuantitativos',
 
-            'signal_key' =>
-                'quantity',
+            'signal_key' => 'quantity',
         ],
 
         [
-            'key' =>
-                'product_reference_analysis',
+            'key' => 'product_reference_analysis',
 
-            'label' =>
-                'Referencias de producto',
+            'label' => 'Referencias de producto',
 
-            'signal_key' =>
-                'product_reference',
+            'signal_key' => 'product_reference',
         ],
 
         [
-            'key' =>
-                'financial_terms_analysis',
+            'key' => 'financial_terms_analysis',
 
-            'label' =>
-                'Condiciones financieras',
+            'label' => 'Condiciones financieras',
 
-            'signal_key' =>
-                'financial_terms',
+            'signal_key' => 'financial_terms',
         ],
 
         [
-            'key' =>
-                'classification_analysis',
+            'key' => 'classification_analysis',
 
-            'label' =>
-                'Clasificación y estado',
+            'label' => 'Clasificación y estado',
 
-            'signal_key' =>
-                'classification_status',
+            'signal_key' => 'classification_status',
         ],
     ];
 
     /**
-     * @param array<string,mixed> $evidenceSnapshot
-     *
+     * @param  array<string,mixed>  $evidenceSnapshot
      * @return array<string,mixed>
      */
     public static function fromEvidence(
@@ -219,22 +191,19 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                 ? $evidenceSnapshot[
                     'semantic_diagnostic'
                 ]
-                : DataTransformationBiSemanticDiagnosticReadModel
-                    ::fromSources(
-                        $sources
-                    );
+                : DataTransformationBiSemanticDiagnosticReadModel::fromSources(
+                    $sources
+                );
 
         $domainCoverage =
-            DataTransformationBiDomainCoverageReadModel
-                ::fromSources(
-                    $sources
-                );
+            DataTransformationBiDomainCoverageReadModel::fromSources(
+                $sources
+            );
 
         $relationshipCandidates =
-            DataTransformationBiCrossSourceRelationshipCandidatesReadModel
-                ::fromSources(
-                    $sources
-                );
+            DataTransformationBiCrossSourceRelationshipCandidatesReadModel::fromSources(
+                $sources
+            );
 
         $analyses =
             self::analyses(
@@ -242,17 +211,13 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
             );
 
         return [
-            'kind' =>
-                'data_bi_diagnostic_analysis',
+            'kind' => 'data_bi_diagnostic_analysis',
 
-            'schema_version' =>
-                self::SCHEMA_VERSION,
+            'schema_version' => self::SCHEMA_VERSION,
 
-            'scope' =>
-                'evaluated_delivery',
+            'scope' => 'evaluated_delivery',
 
-            'available' =>
-                true,
+            'available' => true,
 
             /*
              * Critical interpretation boundary.
@@ -261,62 +226,48 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
              * evaluated delivery. They are neither business-absence
              * declarations nor BI production-readiness decisions.
              */
-            'interpretation_boundary' =>
-                'current_evaluated_evidence_only_not_business_absence_or_production_readiness',
+            'interpretation_boundary' => 'current_evaluated_evidence_only_not_business_absence_or_production_readiness',
 
             'status_semantics' => [
-                self::STATUS_SUPPORTED =>
-                    'complete_compatible_structural_evidence_observed',
+                self::STATUS_SUPPORTED => 'complete_compatible_structural_evidence_observed',
 
-                self::STATUS_PARTIAL =>
-                    'compatible_structural_evidence_observed_with_partial_coverage_only',
+                self::STATUS_PARTIAL => 'compatible_structural_evidence_observed_with_partial_coverage_only',
 
-                self::STATUS_NOT_SUPPORTED =>
-                    'no_usable_compatible_structural_evidence_observed',
+                self::STATUS_NOT_SUPPORTED => 'no_usable_compatible_structural_evidence_observed',
             ],
 
             'evidence' => [
-                'schema_version' =>
-                    self::SUPPORTED_EVIDENCE_SCHEMA_VERSION,
+                'schema_version' => self::SUPPORTED_EVIDENCE_SCHEMA_VERSION,
 
-                'evidence_version' =>
-                    $evidenceVersion,
+                'evidence_version' => $evidenceVersion,
 
-                'evidence_sha256' =>
-                    strtolower(
-                        trim(
-                            $evidenceSha256
-                        )
-                    ),
+                'evidence_sha256' => strtolower(
+                    trim(
+                        $evidenceSha256
+                    )
+                ),
             ],
 
-            'source_count' =>
-                count(
-                    $sources
-                ),
+            'source_count' => count(
+                $sources
+            ),
 
-            'semantic_diagnostic' =>
-                $semanticDiagnostic,
+            'semantic_diagnostic' => $semanticDiagnostic,
 
-            'domain_coverage' =>
-                $domainCoverage,
+            'domain_coverage' => $domainCoverage,
 
-            'cross_source_relationship_candidates' =>
-                $relationshipCandidates,
+            'cross_source_relationship_candidates' => $relationshipCandidates,
 
-            'analysis_count' =>
-                count(
-                    $analyses
-                ),
+            'analysis_count' => count(
+                $analyses
+            ),
 
-            'analyses' =>
-                $analyses,
+            'analyses' => $analyses,
         ];
     }
 
     /**
-     * @param list<mixed> $sources
-     *
+     * @param  list<mixed>  $sources
      * @return list<array<string,mixed>>
      */
     private static function analyses(
@@ -325,8 +276,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         $result = [];
 
         foreach (
-            self::ANALYSIS_RULES
-            as $rule
+            self::ANALYSIS_RULES as $rule
         ) {
             $result[] =
                 self::analysis(
@@ -339,13 +289,12 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
     }
 
     /**
-     * @param list<mixed> $sources
+     * @param  list<mixed>  $sources
      * @param array{
      *     key:string,
      *     label:string,
      *     signal_key:string
      * } $rule
-     *
      * @return array<string,mixed>
      */
     private static function analysis(
@@ -392,8 +341,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
 
             foreach (
                 $structural['signals']
-                ?? []
-                as $signal
+                ?? [] as $signal
             ) {
                 if (
                     ! is_array($signal)
@@ -409,8 +357,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
 
                 foreach (
                     $signal['columns']
-                    ?? []
-                    as $column
+                    ?? [] as $column
                 ) {
                     if (! is_array($column)) {
                         continue;
@@ -430,27 +377,21 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                         ];
 
                     match ($coverage) {
-                        'complete' =>
-                            $completeColumnCount++,
+                        'complete' => $completeColumnCount++,
 
-                        'partial' =>
-                            $partialColumnCount++,
+                        'partial' => $partialColumnCount++,
 
-                        'empty' =>
-                            $emptyColumnCount++,
+                        'empty' => $emptyColumnCount++,
 
-                        'unprofiled' =>
-                            $unprofiledColumnCount++,
+                        'unprofiled' => $unprofiledColumnCount++,
 
-                        default =>
-                            $otherCoverageColumnCount++,
+                        default => $otherCoverageColumnCount++,
                     };
 
                     foreach (
                         $safeColumn[
                             'observed_type_families'
-                        ]
-                        as $family
+                        ] as $family
                     ) {
                         $observedTypeFamilies[
                             $family
@@ -469,24 +410,21 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                 );
 
             $supportingEvidence[] = [
-                'source_id' =>
-                    $sourceId,
+                'source_id' => $sourceId,
 
-                'display_name' =>
-                    isset(
-                        $source['display_name']
-                    )
+                'display_name' => isset(
+                    $source['display_name']
+                )
                         ? (string) $source[
                             'display_name'
                         ]
                         : null,
 
-                'source_object_name' =>
-                    isset(
-                        $source[
-                            'source_object_name'
-                        ]
-                    )
+                'source_object_name' => isset(
+                    $source[
+                        'source_object_name'
+                    ]
+                )
                         ? (string) $source[
                             'source_object_name'
                         ]
@@ -499,21 +437,17 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                  * and must never be interpreted as assigning the
                  * matched columns to one of these domains.
                  */
-                'declared_domains' =>
-                    self::declaredDomains(
-                        $source
-                    ),
+                'declared_domains' => self::declaredDomains(
+                    $source
+                ),
 
-                'matched_column_count' =>
-                    count(
-                        $matchedColumns
-                    ),
+                'matched_column_count' => count(
+                    $matchedColumns
+                ),
 
-                'coverage_counts' =>
-                    $coverageCounts,
+                'coverage_counts' => $coverageCounts,
 
-                'columns' =>
-                    $matchedColumns,
+                'columns' => $matchedColumns,
             ];
         }
 
@@ -522,8 +456,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
             static fn (
                 array $left,
                 array $right
-            ): int =>
-                ((int) $left['source_id'])
+            ): int => ((int) $left['source_id'])
                 <=>
                 ((int) $right['source_id'])
         );
@@ -533,8 +466,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                 array_map(
                     static fn (
                         array $evidence
-                    ): int =>
-                        (int) $evidence[
+                    ): int => (int) $evidence[
                             'source_id'
                         ],
                     $supportingEvidence
@@ -563,86 +495,67 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         );
 
         return [
-            'key' =>
-                $rule['key'],
+            'key' => $rule['key'],
 
-            'label' =>
-                $rule['label'],
+            'label' => $rule['label'],
 
-            'kind' =>
-                'structural_diagnostic_analysis',
+            'kind' => 'structural_diagnostic_analysis',
 
-            'status' =>
-                $status,
+            'status' => $status,
 
-            'status_basis' =>
-                self::statusBasis(
-                    $status
-                ),
+            'status_basis' => self::statusBasis(
+                $status
+            ),
 
             'required_signal_keys' => [
-                $rule['signal_key'],
+            $rule['signal_key'],
             ],
 
-            'observed_signal_keys' =>
-                $supportingEvidence === []
+            'observed_signal_keys' => $supportingEvidence === []
                     ? []
                     : [
-                        $rule['signal_key'],
-                    ],
+                    $rule['signal_key'],
+                ],
 
-            'supporting_source_ids' =>
-                $supportingSourceIds,
+            'supporting_source_ids' => $supportingSourceIds,
 
-            'supporting_source_count' =>
-                count(
-                    $supportingSourceIds
-                ),
+            'supporting_source_count' => count(
+                $supportingSourceIds
+            ),
 
-            'evidence_column_count' =>
-                $completeColumnCount
+            'evidence_column_count' => $completeColumnCount
                 + $partialColumnCount
                 + $emptyColumnCount
                 + $unprofiledColumnCount
                 + $otherCoverageColumnCount,
 
             'coverage_counts' => [
-                'complete' =>
-                    $completeColumnCount,
+            'complete' => $completeColumnCount,
 
-                'partial' =>
-                    $partialColumnCount,
+            'partial' => $partialColumnCount,
 
-                'empty' =>
-                    $emptyColumnCount,
+            'empty' => $emptyColumnCount,
 
-                'unprofiled' =>
-                    $unprofiledColumnCount,
+            'unprofiled' => $unprofiledColumnCount,
 
-                'other' =>
-                    $otherCoverageColumnCount,
+            'other' => $otherCoverageColumnCount,
             ],
 
-            'observed_type_families' =>
-                $observedTypeFamilies,
+            'observed_type_families' => $observedTypeFamilies,
 
             /*
              * The domain list describes only the declared context of
              * the supporting source assets.
              */
-            'domain_context_scope' =>
-                'supporting_sources_not_field_to_domain_mapping',
+            'domain_context_scope' => 'supporting_sources_not_field_to_domain_mapping',
 
-            'declared_domain_context' =>
-                $domainContext,
+            'declared_domain_context' => $domainContext,
 
-            'supporting_evidence' =>
-                $supportingEvidence,
+            'supporting_evidence' => $supportingEvidence,
 
-            'evidence_note' =>
-                self::evidenceNote(
-                    $status
-                ),
+            'evidence_note' => self::evidenceNote(
+                $status
+            ),
         ];
     }
 
@@ -665,14 +578,11 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         string $status
     ): string {
         return match ($status) {
-            self::STATUS_SUPPORTED =>
-                'complete_structural_signal_coverage',
+            self::STATUS_SUPPORTED => 'complete_structural_signal_coverage',
 
-            self::STATUS_PARTIAL =>
-                'partial_structural_signal_coverage_only',
+            self::STATUS_PARTIAL => 'partial_structural_signal_coverage_only',
 
-            default =>
-                'no_usable_structural_signal_coverage',
+            default => 'no_usable_structural_signal_coverage',
         };
     }
 
@@ -680,20 +590,16 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         string $status
     ): string {
         return match ($status) {
-            self::STATUS_SUPPORTED =>
-                'La entrega evaluada contiene evidencia estructural completa compatible con este análisis.',
+            self::STATUS_SUPPORTED => 'La entrega evaluada contiene evidencia estructural completa compatible con este análisis.',
 
-            self::STATUS_PARTIAL =>
-                'La entrega evaluada contiene evidencia estructural compatible, pero la cobertura observada es parcial.',
+            self::STATUS_PARTIAL => 'La entrega evaluada contiene evidencia estructural compatible, pero la cobertura observada es parcial.',
 
-            default =>
-                'La entrega evaluada no proporciona evidencia estructural utilizable suficiente para sustentar este análisis.',
+            default => 'La entrega evaluada no proporciona evidencia estructural utilizable suficiente para sustentar este análisis.',
         };
     }
 
     /**
-     * @param list<array<string,mixed>> $columns
-     *
+     * @param  list<array<string,mixed>>  $columns
      * @return array{
      *     complete:int,
      *     partial:int,
@@ -706,20 +612,15 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         array $columns
     ): array {
         $result = [
-            'complete' =>
-                0,
+            'complete' => 0,
 
-            'partial' =>
-                0,
+            'partial' => 0,
 
-            'empty' =>
-                0,
+            'empty' => 0,
 
-            'unprofiled' =>
-                0,
+            'unprofiled' => 0,
 
-            'other' =>
-                0,
+            'other' => 0,
         ];
 
         foreach ($columns as $column) {
@@ -749,27 +650,24 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
     }
 
     /**
-     * @param array<string,mixed> $column
-     *
+     * @param  array<string,mixed>  $column
      * @return array<string,mixed>
      */
     private static function safeColumn(
         array $column
     ): array {
         return [
-            'sheet_index' =>
-                isset(
-                    $column['sheet_index']
-                )
+            'sheet_index' => isset(
+                $column['sheet_index']
+            )
                     ? (int) $column[
                         'sheet_index'
                     ]
                     : 0,
 
-            'sheet_name' =>
-                isset(
-                    $column['sheet_name']
-                )
+            'sheet_name' => isset(
+                $column['sheet_name']
+            )
                     ? (
                         $column['sheet_name']
                         !== null
@@ -780,10 +678,9 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                     )
                     : null,
 
-            'column_key' =>
-                isset(
-                    $column['column_key']
-                )
+            'column_key' => isset(
+                $column['column_key']
+            )
                     ? (
                         $column['column_key']
                         !== null
@@ -794,19 +691,17 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                     )
                     : null,
 
-            'column_index' =>
-                isset(
-                    $column['column_index']
-                )
+            'column_index' => isset(
+                $column['column_index']
+            )
                     ? (int) $column[
                         'column_index'
                     ]
                     : 0,
 
-            'header' =>
-                isset(
-                    $column['header']
-                )
+            'header' => isset(
+                $column['header']
+            )
                     ? (
                         $column['header']
                         !== null
@@ -817,10 +712,9 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                     )
                     : null,
 
-            'matched_term' =>
-                isset(
-                    $column['matched_term']
-                )
+            'matched_term' => isset(
+                $column['matched_term']
+            )
                     ? (
                         $column['matched_term']
                         !== null
@@ -831,24 +725,22 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                     )
                     : null,
 
-            'coverage_status' =>
-                strtolower(
-                    trim(
-                        (string) (
-                            $column[
-                                'coverage_status'
-                            ]
-                            ?? ''
-                        )
+            'coverage_status' => strtolower(
+                trim(
+                    (string) (
+                        $column[
+                            'coverage_status'
+                        ]
+                        ?? ''
                     )
-                ),
-
-            'non_empty_percent' =>
-                isset(
-                    $column[
-                        'non_empty_percent'
-                    ]
                 )
+            ),
+
+            'non_empty_percent' => isset(
+                $column[
+                    'non_empty_percent'
+                ]
+            )
                 && is_numeric(
                     $column[
                         'non_empty_percent'
@@ -859,19 +751,16 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
                     ]
                     : null,
 
-            'observed_type_families' =>
-                self::typeFamilies(
-                    $column[
-                        'observed_type_families'
-                    ]
-                    ?? []
-                ),
+            'observed_type_families' => self::typeFamilies(
+                $column[
+                    'observed_type_families'
+                ]
+                ?? []
+            ),
         ];
     }
 
     /**
-     * @param mixed $families
-     *
      * @return list<string>
      */
     private static function typeFamilies(
@@ -909,8 +798,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
     }
 
     /**
-     * @param array<string,mixed> $source
-     *
+     * @param  array<string,mixed>  $source
      * @return list<array{
      *     domain:string,
      *     group:string
@@ -936,8 +824,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         $result = [];
 
         foreach (
-            $declarations
-            as $declaration
+            $declarations as $declaration
         ) {
             if (! is_array($declaration)) {
                 continue;
@@ -977,11 +864,9 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
             }
 
             $result[] = [
-                'domain' =>
-                    $domain,
+                'domain' => $domain,
 
-                'group' =>
-                    $group,
+                'group' => $group,
             ];
         }
 
@@ -989,8 +874,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
     }
 
     /**
-     * @param list<array<string,mixed>> $supportingEvidence
-     *
+     * @param  list<array<string,mixed>>  $supportingEvidence
      * @return list<array{
      *     domain:string,
      *     group:string,
@@ -1003,8 +887,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         $index = [];
 
         foreach (
-            $supportingEvidence
-            as $evidence
+            $supportingEvidence as $evidence
         ) {
             $sourceId =
                 (int) (
@@ -1018,8 +901,7 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
 
             foreach (
                 $evidence['declared_domains']
-                ?? []
-                as $declaration
+                ?? [] as $declaration
             ) {
                 if (! is_array($declaration)) {
                     continue;
@@ -1058,14 +940,11 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
 
                 if (! isset($index[$key])) {
                     $index[$key] = [
-                        'domain' =>
-                            $domain,
+                        'domain' => $domain,
 
-                        'group' =>
-                            $group,
+                        'group' => $group,
 
-                        'source_ids' =>
-                            [],
+                        'source_ids' => [],
                     ];
                 }
 
@@ -1100,14 +979,11 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
             );
 
             $result[] = [
-                'domain' =>
-                    $item['domain'],
+                'domain' => $item['domain'],
 
-                'group' =>
-                    $item['group'],
+                'group' => $item['group'],
 
-                'source_ids' =>
-                    $sourceIds,
+                'source_ids' => $sourceIds,
             ];
         }
 
@@ -1124,75 +1000,57 @@ final class DataTransformationBiDiagnosticAnalysisReadModel
         int $evidenceSchemaVersion
     ): array {
         return [
-            'kind' =>
-                'data_bi_diagnostic_analysis',
+            'kind' => 'data_bi_diagnostic_analysis',
 
-            'schema_version' =>
-                self::SCHEMA_VERSION,
+            'schema_version' => self::SCHEMA_VERSION,
 
-            'scope' =>
-                'evaluated_delivery',
+            'scope' => 'evaluated_delivery',
 
-            'available' =>
-                false,
+            'available' => false,
 
-            'unavailable_reason' =>
-                $reason,
+            'unavailable_reason' => $reason,
 
-            'interpretation_boundary' =>
-                'current_evaluated_evidence_only_not_business_absence_or_production_readiness',
+            'interpretation_boundary' => 'current_evaluated_evidence_only_not_business_absence_or_production_readiness',
 
             'status_semantics' => [
-                self::STATUS_SUPPORTED =>
-                    'complete_compatible_structural_evidence_observed',
+                self::STATUS_SUPPORTED => 'complete_compatible_structural_evidence_observed',
 
-                self::STATUS_PARTIAL =>
-                    'compatible_structural_evidence_observed_with_partial_coverage_only',
+                self::STATUS_PARTIAL => 'compatible_structural_evidence_observed_with_partial_coverage_only',
 
-                self::STATUS_NOT_SUPPORTED =>
-                    'no_usable_compatible_structural_evidence_observed',
+                self::STATUS_NOT_SUPPORTED => 'no_usable_compatible_structural_evidence_observed',
             ],
 
             'evidence' => [
-                'schema_version' =>
-                    $evidenceSchemaVersion,
+                'schema_version' => $evidenceSchemaVersion,
 
-                'evidence_version' =>
-                    max(
-                        0,
-                        $evidenceVersion
-                    ),
+                'evidence_version' => max(
+                    0,
+                    $evidenceVersion
+                ),
 
-                'evidence_sha256' =>
-                    strtolower(
-                        trim(
-                            $evidenceSha256
-                        )
-                    ),
+                'evidence_sha256' => strtolower(
+                    trim(
+                        $evidenceSha256
+                    )
+                ),
             ],
 
-            'source_count' =>
-                0,
+            'source_count' => 0,
 
-            'semantic_diagnostic' =>
-                null,
+            'semantic_diagnostic' => null,
 
-            'domain_coverage' =>
-                null,
+            'domain_coverage' => null,
 
-            'cross_source_relationship_candidates' =>
-                null,
+            'cross_source_relationship_candidates' => null,
 
-            'analysis_count' =>
-                0,
+            'analysis_count' => 0,
 
-            'analyses' =>
-                [],
+            'analyses' => [],
         ];
     }
 
     /**
-     * @param array<string,mixed> $source
+     * @param  array<string,mixed>  $source
      */
     private static function sourceId(
         array $source

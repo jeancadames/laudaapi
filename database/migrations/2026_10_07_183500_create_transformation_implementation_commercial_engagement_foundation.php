@@ -215,8 +215,7 @@ return new class extends Migration
                         'accepted_by_user_id' => 'tice_accepted_by_fk',
                         'rejected_by_user_id' => 'tice_rejected_by_fk',
                         'cancelled_by_user_id' => 'tice_cancelled_by_fk',
-                    ]
-                    as $column => $constraint
+                    ] as $column => $constraint
                 ) {
                     $table->foreign(
                         $column,

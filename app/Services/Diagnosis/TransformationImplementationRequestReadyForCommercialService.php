@@ -24,8 +24,7 @@ final class TransformationImplementationRequestReadyForCommercialService
 
     public function __construct(
         private readonly TransformationImplementationRequestService $requests
-    ) {
-    }
+    ) {}
 
     /**
      * Abre exclusivamente el gate posterior al cierre funcional.
@@ -272,204 +271,143 @@ final class TransformationImplementationRequestReadyForCommercialService
                  */
                 TransformationImplementationRequestEvent::query()
                     ->create([
-                        'transformation_implementation_request_id' =>
-                            $transitioned->id,
+                        'transformation_implementation_request_id' => $transitioned->id,
 
-                        'event_type' =>
-                            self::READY_FOR_COMMERCIAL_EVENT,
+                        'event_type' => self::READY_FOR_COMMERCIAL_EVENT,
 
-                        'from_status' =>
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                        'from_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                        'to_status' =>
-                            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
+                        'to_status' => TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
 
-                        'actor_type' =>
-                            TransformationImplementationRequestService::ACTOR_LAUDA_ADMIN,
+                        'actor_type' => TransformationImplementationRequestService::ACTOR_LAUDA_ADMIN,
 
-                        'actor_user_id' =>
-                            $actor->id,
+                        'actor_user_id' => $actor->id,
 
-                        'notes' =>
-                            'Gate funcional completado sobre Definition V'
+                        'notes' => 'Gate funcional completado sobre Definition V'
                             .(int) $definition->version
                             .'. La etapa comercial permanece separada.',
 
                         'metadata' => [
-                            'request_id' =>
-                                (int) $transitioned->id,
+                            'request_id' => (int) $transitioned->id,
 
-                            'agreement_event_id' =>
-                                (int) $agreementEvent->id,
+                            'agreement_event_id' => (int) $agreementEvent->id,
 
-                            'functional_closure_event_id' =>
-                                (int) $functionalClosureEvent->id,
+                            'functional_closure_event_id' => (int) $functionalClosureEvent->id,
 
-                            'definition_id' =>
-                                (int) $definition->id,
+                            'definition_id' => (int) $definition->id,
 
-                            'definition_version' =>
-                                (int) $definition->version,
+                            'definition_version' => (int) $definition->version,
 
-                            'company_id' =>
-                                (int) $transitioned->company_id,
+                            'company_id' => (int) $transitioned->company_id,
 
-                            'phase_capability_id' =>
-                                (int) $transitioned
-                                    ->transformation_implementation_phase_capability_id,
+                            'phase_capability_id' => (int) $transitioned
+                                ->transformation_implementation_phase_capability_id,
 
-                            'capability_key' =>
-                                (string) $transitioned->capability_key,
+                            'capability_key' => (string) $transitioned->capability_key,
 
-                            'request_from_status' =>
-                                TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                            'request_from_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                            'request_to_status' =>
-                                TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
+                            'request_to_status' => TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
 
-                            'functional_definition_ready' =>
-                                true,
+                            'functional_definition_ready' => true,
 
-                            'definition_status' =>
-                                TransformationImplementationDefinition::STATUS_READY,
+                            'definition_status' => TransformationImplementationDefinition::STATUS_READY,
 
-                            'definition_ready' =>
-                                true,
+                            'definition_ready' => true,
 
-                            'technical_readiness' =>
-                                true,
+                            'technical_readiness' => true,
 
-                            'ready_for_execution' =>
-                                false,
+                            'ready_for_execution' => false,
 
-                            'execution_started' =>
-                                false,
+                            'execution_started' => false,
 
                             /*
                              * Commercial boundary:
                              * this gate is readiness for a separate
                              * commercial stage, not commercial consent.
                              */
-                            'commercial_acceptance' =>
-                                false,
+                            'commercial_acceptance' => false,
 
-                            'commercial_proposal_created' =>
-                                false,
+                            'commercial_proposal_created' => false,
 
-                            'pricing_created' =>
-                                false,
+                            'pricing_created' => false,
 
-                            'contract_accepted' =>
-                                false,
+                            'contract_accepted' => false,
 
-                            'billing_started' =>
-                                false,
+                            'billing_started' => false,
 
-                            'invoice_created' =>
-                                false,
+                            'invoice_created' => false,
 
-                            'payment_created' =>
-                                false,
+                            'payment_created' => false,
 
-                            'subscription_created' =>
-                                false,
+                            'subscription_created' => false,
 
-                            'activation_started' =>
-                                false,
+                            'activation_started' => false,
 
-                            'service_active' =>
-                                false,
+                            'service_active' => false,
 
-                            'actor_user_id' =>
-                                (int) $actor->id,
+                            'actor_user_id' => (int) $actor->id,
                         ],
 
-                        'occurred_at' =>
-                            now(),
+                        'occurred_at' => now(),
                     ]);
 
                 AuditService::log(
                     'transformation_implementation_request_ready_for_commercial_by_lauda',
                     $transitioned,
                     [
-                        'request_id' =>
-                            (int) $transitioned->id,
+                        'request_id' => (int) $transitioned->id,
 
-                        'agreement_event_id' =>
-                            (int) $agreementEvent->id,
+                        'agreement_event_id' => (int) $agreementEvent->id,
 
-                        'functional_closure_event_id' =>
-                            (int) $functionalClosureEvent->id,
+                        'functional_closure_event_id' => (int) $functionalClosureEvent->id,
 
-                        'definition_id' =>
-                            (int) $definition->id,
+                        'definition_id' => (int) $definition->id,
 
-                        'definition_version' =>
-                            (int) $definition->version,
+                        'definition_version' => (int) $definition->version,
 
-                        'company_id' =>
-                            (int) $transitioned->company_id,
+                        'company_id' => (int) $transitioned->company_id,
 
-                        'phase_capability_id' =>
-                            (int) $transitioned
-                                ->transformation_implementation_phase_capability_id,
+                        'phase_capability_id' => (int) $transitioned
+                            ->transformation_implementation_phase_capability_id,
 
-                        'capability_key' =>
-                            (string) $transitioned->capability_key,
+                        'capability_key' => (string) $transitioned->capability_key,
 
-                        'request_from_status' =>
-                            TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
+                        'request_from_status' => TransformationImplementationRequestContract::STATUS_DEFINITION_AGREED,
 
-                        'request_to_status' =>
-                            TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
+                        'request_to_status' => TransformationImplementationRequestContract::STATUS_READY_FOR_COMMERCIAL,
 
-                        'functional_definition_ready' =>
-                            true,
+                        'functional_definition_ready' => true,
 
-                        'definition_ready' =>
-                            true,
+                        'definition_ready' => true,
 
-                        'technical_readiness' =>
-                            true,
+                        'technical_readiness' => true,
 
-                        'ready_for_execution' =>
-                            false,
+                        'ready_for_execution' => false,
 
-                        'execution_started' =>
-                            false,
+                        'execution_started' => false,
 
-                        'commercial_acceptance' =>
-                            false,
+                        'commercial_acceptance' => false,
 
-                        'commercial_proposal_created' =>
-                            false,
+                        'commercial_proposal_created' => false,
 
-                        'pricing_created' =>
-                            false,
+                        'pricing_created' => false,
 
-                        'contract_accepted' =>
-                            false,
+                        'contract_accepted' => false,
 
-                        'billing_started' =>
-                            false,
+                        'billing_started' => false,
 
-                        'invoice_created' =>
-                            false,
+                        'invoice_created' => false,
 
-                        'payment_created' =>
-                            false,
+                        'payment_created' => false,
 
-                        'subscription_created' =>
-                            false,
+                        'subscription_created' => false,
 
-                        'activation_started' =>
-                            false,
+                        'activation_started' => false,
 
-                        'service_active' =>
-                            false,
+                        'service_active' => false,
 
-                        'actor_user_id' =>
-                            (int) $actor->id,
+                        'actor_user_id' => (int) $actor->id,
                     ]
                 );
 

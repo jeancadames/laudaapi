@@ -136,7 +136,7 @@ final class TransformationCapabilityDecisionService
                 ->first();
 
             if (! $record) {
-                $record = new TransformationCapabilityDecision();
+                $record = new TransformationCapabilityDecision;
             }
 
             $recommended =
@@ -166,16 +166,13 @@ final class TransformationCapabilityDecisionService
                 'capability_key' => $capabilityKey,
                 'recommendation_status' => $recommendationStatus,
                 'decision' => $decision,
-                'source_type' =>
-                    TransformationCapabilityActivation::SOURCE_DETAILED_ROADMAP,
+                'source_type' => TransformationCapabilityActivation::SOURCE_DETAILED_ROADMAP,
                 'source_id' => $roadmap->id,
                 'source_version' => $roadmap->version,
                 'source_snapshot' => [
                     'recommended' => $recommended,
-                    'recommendation_basis' =>
-                        $definition['recommendation_basis'] ?? null,
-                    'roadmap_title' =>
-                        $definition['title'] ?? null,
+                    'recommendation_basis' => $definition['recommendation_basis'] ?? null,
+                    'roadmap_title' => $definition['title'] ?? null,
                 ],
                 'decided_by_user_id' => $actor->id,
                 'decided_at' => now(),
@@ -188,8 +185,7 @@ final class TransformationCapabilityDecisionService
                     'company_id' => $company->id,
                     'assessment_id' => $assessment->id,
                     'capability_key' => $capabilityKey,
-                    'recommendation_status' =>
-                        $record->recommendation_status,
+                    'recommendation_status' => $record->recommendation_status,
                     'decision' => $decision,
                     'actor_user_id' => $actor->id,
                     'commercial_acceptance' => false,

@@ -41,7 +41,7 @@ class DiagnosisAccessService
 
     public function workflowFor(ContactRequest $contact): DiagnosisAccessRequest
     {
-        if (!$this->isDiagnosisContact($contact)) {
+        if (! $this->isDiagnosisContact($contact)) {
             abort(404);
         }
 
@@ -53,17 +53,22 @@ class DiagnosisAccessService
 
     public function approve(ContactRequest $contact, User $admin): DiagnosisAccessRequest
     {
-        if (!$this->isDiagnosisContact($contact)) {
+        if (! $this->isDiagnosisContact($contact)) {
             abort(404);
         }
 
         $workflow = DB::transaction(function () use ($contact, $admin): DiagnosisAccessRequest {
+            $candidate = DiagnosisAccessRequest::where('contact_request_id', $contact->id)->first();
+            if (data_get($candidate?->meta, 'source') === InitialDiagnosisCommercialService::SOURCE
+                && ($companyId = data_get($candidate->meta, 'company_id'))) {
+                Company::whereKey($companyId)->lockForUpdate()->first();
+            }
             $workflow = DiagnosisAccessRequest::query()
                 ->where('contact_request_id', $contact->id)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$workflow) {
+            if (! $workflow) {
                 $workflow = DiagnosisAccessRequest::create([
                     'contact_request_id' => $contact->id,
                     'status' => DiagnosisAccessRequest::STATUS_PENDING,
@@ -73,6 +78,11 @@ class DiagnosisAccessService
                     ->whereKey($workflow->id)
                     ->lockForUpdate()
                     ->firstOrFail();
+            }
+
+            if ($workflow->status === DiagnosisAccessRequest::STATUS_ACTIVE
+                && data_get($workflow->meta, 'initial_diagnosis.confirmation_status') === 'self_service') {
+                return $workflow;
             }
 
             if ($workflow->status === DiagnosisAccessRequest::STATUS_REJECTED) {
@@ -132,13 +142,13 @@ class DiagnosisAccessService
                 ->whereRaw('LOWER(email) = ?', [$email])
                 ->first();
 
-            if ($user && !in_array((string) $user->role, ['user', 'subscriber'], true)) {
+            if ($user && ! in_array((string) $user->role, ['user', 'subscriber'], true)) {
                 throw ValidationException::withMessages([
                     'email' => ['Este correo pertenece a una cuenta con un rol incompatible con el acceso de diagnóstico.'],
                 ]);
             }
 
-            if (!$user) {
+            if (! $user) {
                 $user = User::create([
                     'name' => $contact->name ?: 'Cliente LAUDA 360',
                     'email' => $email,
@@ -151,13 +161,11 @@ class DiagnosisAccessService
 
             $assessment = $workflow->assessment;
 
-            if (!$assessment) {
+            if (! $assessment) {
                 $assessment = DiagnosisAssessment::create([
                     'user_id' => $user->id,
-                    'organization_id' =>
-                        $appHubCompany?->id,
-                    'organization_name' =>
-                        $appHubCompany?->name
+                    'organization_id' => $appHubCompany?->id,
+                    'organization_name' => $appHubCompany?->name
                         ?: trim(
                             (string) (
                                 $contact->company
@@ -209,6 +217,11 @@ class DiagnosisAccessService
             return $workflow->fresh(['contactRequest', 'user', 'assessment']);
         });
 
+        if ($workflow->status === DiagnosisAccessRequest::STATUS_ACTIVE
+            && data_get($workflow->meta, 'initial_diagnosis.confirmation_status') === 'self_service') {
+            return $workflow;
+        }
+
         if (
             data_get($workflow->meta, 'source')
             === InitialDiagnosisCommercialService::SOURCE
@@ -237,11 +250,9 @@ class DiagnosisAccessService
                 'diagnosis_initial_apphub_confirmed',
                 $workflow,
                 [
-                    'contact_request_id' =>
-                        $workflow->contact_request_id,
+                    'contact_request_id' => $workflow->contact_request_id,
                     'user_id' => $workflow->user_id,
-                    'diagnosis_assessment_id' =>
-                        $workflow->diagnosis_assessment_id,
+                    'diagnosis_assessment_id' => $workflow->diagnosis_assessment_id,
                     'confirmed_by_user_id' => $admin->id,
                 ],
                 ['user_id' => $admin->id]
@@ -257,7 +268,6 @@ class DiagnosisAccessService
         return $this->sendInvitation($workflow, $admin);
     }
 
-
     private function activateAppHubAssessment(
         DiagnosisAccessRequest $workflow,
         DiagnosisAssessment $assessment,
@@ -265,15 +275,6 @@ class DiagnosisAccessService
         User $user,
         User $admin
     ): void {
-        $linkedAssessmentIds = DiagnosisAccessRequest::query()
-            ->where('meta->source', InitialDiagnosisCommercialService::SOURCE)
-            ->where('meta->company_id', $company->id)
-            ->whereNotNull('diagnosis_assessment_id')
-            ->pluck('diagnosis_assessment_id')
-            ->map(fn ($id): int => (int) $id)
-            ->filter()
-            ->values();
-
         $supersedesAssessmentId = (int) data_get(
             $workflow->meta,
             'supersedes_assessment_id',
@@ -286,18 +287,7 @@ class DiagnosisAccessService
                 ->lockForUpdate()
                 ->first();
 
-            $belongsToCompany = $linkedAssessmentIds->contains(
-                $supersedesAssessmentId
-            );
-
-            $belongsToOrganization = $superseded
-                && (int) ($superseded->organization_id ?? 0)
-                    === (int) $company->id;
-
-            if (
-                ! $superseded
-                || (! $belongsToCompany && ! $belongsToOrganization)
-            ) {
+            if (! $superseded || ! DiagnosisAssessment::forCompany($company)->whereKey($superseded->id)->exists()) {
                 throw ValidationException::withMessages([
                     'assessment' => [
                         'La evaluación anterior indicada no pertenece al tenant actual.',
@@ -305,7 +295,6 @@ class DiagnosisAccessService
                 ]);
             }
 
-            $linkedAssessmentIds->push($supersedesAssessmentId);
         }
 
         /*
@@ -329,8 +318,7 @@ class DiagnosisAccessService
             [
                 'company_id' => $company->id,
                 'assessment_id' => $assessment->id,
-                'supersedes_assessment_id' =>
-                    $supersedesAssessmentId > 0
+                'supersedes_assessment_id' => $supersedesAssessmentId > 0
                         ? $supersedesAssessmentId
                         : null,
                 'requested_by_user_id' => $user->id,
@@ -345,7 +333,7 @@ class DiagnosisAccessService
     {
         $workflow->loadMissing(['contactRequest', 'user', 'assessment']);
 
-        if (!$workflow->user || !$workflow->assessment || !$workflow->contactRequest) {
+        if (! $workflow->user || ! $workflow->assessment || ! $workflow->contactRequest) {
             throw ValidationException::withMessages([
                 'invitation' => ['La solicitud no tiene usuario, contacto y diagnóstico completos para enviar la invitación.'],
             ]);
@@ -415,5 +403,4 @@ class DiagnosisAccessService
 
         return DiagnosisAccessRequest::STATUS_INVITED;
     }
-
 }

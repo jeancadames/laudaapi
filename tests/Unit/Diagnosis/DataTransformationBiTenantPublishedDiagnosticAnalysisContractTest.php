@@ -7,10 +7,10 @@ use App\Services\Diagnosis\DataTransformationBiTenantPublishedEvaluationProjecti
 use Illuminate\Database\Eloquent\Collection;
 use Tests\TestCase;
 
-final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
-    extends TestCase
+final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest extends TestCase
 {
     private string $projectionSource;
+
     private string $tenantUi;
 
     protected function setUp(): void
@@ -37,45 +37,34 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
     public function test_published_projection_exposes_sanitized_frozen_analysis(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
 
-                    'published_at' =>
-                        '2026-09-28 13:11:29',
+                    'published_at' => '2026-09-28 13:11:29',
 
-                    'diagnostic_analysis_schema_version' =>
-                        2,
+                    'diagnostic_analysis_schema_version' => 2,
 
                     'diagnostic_analysis_snapshot' => [
-                        'kind' =>
-                            'data_bi_diagnostic_analysis',
+                        'kind' => 'data_bi_diagnostic_analysis',
 
-                        'schema_version' =>
-                            2,
+                        'schema_version' => 2,
 
-                        'available' =>
-                            true,
+                        'available' => true,
 
                         'evidence' => [
-                            'evidence_sha256' =>
-                                'SECRET_EVIDENCE_HASH',
+                            'evidence_sha256' => 'SECRET_EVIDENCE_HASH',
                         ],
 
                         'analyses' => [
                             [
-                                'key' =>
-                                    'record_identification',
+                                'key' => 'record_identification',
 
-                                'label' =>
-                                    'Identificación de registros',
+                                'label' => 'Identificación de registros',
 
-                                'status' =>
-                                    'supported',
+                                'status' => 'supported',
 
-                                'status_basis' =>
-                                    'INTERNAL_STATUS_BASIS',
+                                'status_basis' => 'INTERNAL_STATUS_BASIS',
 
                                 'required_signal_keys' => [
                                     'identifier',
@@ -89,11 +78,9 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
                                     991,
                                 ],
 
-                                'supporting_source_count' =>
-                                    1,
+                                'supporting_source_count' => 1,
 
-                                'evidence_column_count' =>
-                                    1,
+                                'evidence_column_count' => 1,
 
                                 'coverage_counts' => [
                                     'complete' => 1,
@@ -103,16 +90,13 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
                                     'integer',
                                 ],
 
-                                'domain_context_scope' =>
-                                    'INTERNAL_DOMAIN_SCOPE',
+                                'domain_context_scope' => 'INTERNAL_DOMAIN_SCOPE',
 
                                 'declared_domain_context' => [
                                     [
-                                        'domain' =>
-                                            'Clientes',
+                                        'domain' => 'Clientes',
 
-                                        'group' =>
-                                            'operaciones',
+                                        'group' => 'operaciones',
 
                                         'source_ids' => [
                                             991,
@@ -122,22 +106,17 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
 
                                 'supporting_evidence' => [
                                     [
-                                        'source_id' =>
-                                            991,
+                                        'source_id' => 991,
 
-                                        'display_name' =>
-                                            'Clientes',
+                                        'display_name' => 'Clientes',
 
-                                        'source_object_name' =>
-                                            'Ctes',
+                                        'source_object_name' => 'Ctes',
 
                                         'declared_domains' => [
                                             [
-                                                'domain' =>
-                                                    'Clientes',
+                                                'domain' => 'Clientes',
 
-                                                'group' =>
-                                                    'operaciones',
+                                                'group' => 'operaciones',
 
                                                 'source_ids' => [
                                                     991,
@@ -145,8 +124,7 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
                                             ],
                                         ],
 
-                                        'matched_column_count' =>
-                                            1,
+                                        'matched_column_count' => 1,
 
                                         'coverage_counts' => [
                                             'complete' => 1,
@@ -154,26 +132,19 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
 
                                         'columns' => [
                                             [
-                                                'sheet_index' =>
-                                                    0,
+                                                'sheet_index' => 0,
 
-                                                'sheet_name' =>
-                                                    'Clientes',
+                                                'sheet_name' => 'Clientes',
 
-                                                'column_key' =>
-                                                    'cliente_id',
+                                                'column_key' => 'cliente_id',
 
-                                                'column_index' =>
-                                                    0,
+                                                'column_index' => 0,
 
-                                                'header' =>
-                                                    'ClienteId',
+                                                'header' => 'ClienteId',
 
-                                                'matched_term' =>
-                                                    'cliente',
+                                                'matched_term' => 'cliente',
 
-                                                'coverage_status' =>
-                                                    'complete',
+                                                'coverage_status' => 'complete',
 
                                                 'observed_type_families' => [
                                                     'integer',
@@ -193,11 +164,11 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
 
         $evaluation->setRelation(
             'findings',
-            new Collection()
+            new Collection
         );
 
         $result =
-            (new DataTransformationBiTenantPublishedEvaluationProjection())
+            (new DataTransformationBiTenantPublishedEvaluationProjection)
                 ->project(
                     $evaluation
                 );
@@ -329,28 +300,24 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
     public function test_historical_published_evaluation_remains_visible_without_reconstruction(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
 
-                    'published_at' =>
-                        '2026-09-28 13:11:29',
+                    'published_at' => '2026-09-28 13:11:29',
 
-                    'diagnostic_analysis_schema_version' =>
-                        null,
+                    'diagnostic_analysis_schema_version' => null,
 
-                    'diagnostic_analysis_snapshot' =>
-                        null,
+                    'diagnostic_analysis_snapshot' => null,
                 ]);
 
         $evaluation->setRelation(
             'findings',
-            new Collection()
+            new Collection
         );
 
         $result =
-            (new DataTransformationBiTenantPublishedEvaluationProjection())
+            (new DataTransformationBiTenantPublishedEvaluationProjection)
                 ->project(
                     $evaluation
                 );
@@ -373,31 +340,24 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
     public function test_unknown_future_analysis_schema_fails_closed(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation::STATUS_PUBLISHED,
+                    'status' => DataTransformationBiEvaluation::STATUS_PUBLISHED,
 
-                    'published_at' =>
-                        '2026-09-28 13:11:29',
+                    'published_at' => '2026-09-28 13:11:29',
 
-                    'diagnostic_analysis_schema_version' =>
-                        91,
+                    'diagnostic_analysis_schema_version' => 91,
 
                     'diagnostic_analysis_snapshot' => [
-                        'kind' =>
-                            'data_bi_diagnostic_analysis',
+                        'kind' => 'data_bi_diagnostic_analysis',
 
-                        'schema_version' =>
-                            91,
+                        'schema_version' => 91,
 
-                        'available' =>
-                            true,
+                        'available' => true,
 
                         'analyses' => [
                             [
-                                'key' =>
-                                    'FUTURE_DO_NOT_INTERPRET',
+                                'key' => 'FUTURE_DO_NOT_INTERPRET',
                             ],
                         ],
                     ],
@@ -405,11 +365,11 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
 
         $evaluation->setRelation(
             'findings',
-            new Collection()
+            new Collection
         );
 
         $result =
-            (new DataTransformationBiTenantPublishedEvaluationProjection())
+            (new DataTransformationBiTenantPublishedEvaluationProjection)
                 ->project(
                     $evaluation
                 );
@@ -432,23 +392,18 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
     public function test_unpublished_result_still_fails_closed(): void
     {
         $evaluation =
-            (new DataTransformationBiEvaluation())
+            (new DataTransformationBiEvaluation)
                 ->forceFill([
-                    'status' =>
-                        DataTransformationBiEvaluation::STATUS_READY_FOR_REVIEW,
+                    'status' => DataTransformationBiEvaluation::STATUS_READY_FOR_REVIEW,
 
-                    'diagnostic_analysis_schema_version' =>
-                        2,
+                    'diagnostic_analysis_schema_version' => 2,
 
                     'diagnostic_analysis_snapshot' => [
-                        'kind' =>
-                            'data_bi_diagnostic_analysis',
+                        'kind' => 'data_bi_diagnostic_analysis',
 
-                        'schema_version' =>
-                            2,
+                        'schema_version' => 2,
 
-                        'available' =>
-                            true,
+                        'available' => true,
 
                         'analyses' => [],
                     ],
@@ -456,11 +411,11 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
 
         $evaluation->setRelation(
             'findings',
-            new Collection()
+            new Collection
         );
 
         self::assertNull(
-            (new DataTransformationBiTenantPublishedEvaluationProjection())
+            (new DataTransformationBiTenantPublishedEvaluationProjection)
                 ->project(
                     $evaluation
                 )
@@ -475,8 +430,7 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
                 'DataTransformationBiDiagnosticAnalysisWorkspaceProjection',
                 'DataTransformationBiSourceAsset::query',
                 'DB::',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -505,8 +459,7 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
                 'no asignan columnas a dominios',
                 'LAUDA no reconstruye resultados históricos',
                 'D2D_TENANT_PUBLISHED_DIAGNOSTIC_ANALYSIS_UI',
-            ]
-            as $required
+            ] as $required
         ) {
             self::assertStringContainsString(
                 $required,
@@ -522,8 +475,7 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
                 'readiness_score',
                 'risk_score',
                 'opportunity_score',
-            ]
-            as $forbidden
+            ] as $forbidden
         ) {
             self::assertStringNotContainsString(
                 $forbidden,
@@ -571,5 +523,4 @@ final class DataTransformationBiTenantPublishedDiagnosticAnalysisContractTest
             $block
         );
     }
-
 }

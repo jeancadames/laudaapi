@@ -42,7 +42,7 @@ class DgiiDocumentSequenceService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$seq) {
+            if (! $seq) {
                 throw new RuntimeException("No existe secuencia DGII para {$documentClass} {$documentType} [{$environment}] series='{$series}'.");
             }
 
@@ -58,9 +58,9 @@ class DgiiDocumentSequenceService
                 throw new RuntimeException("Secuencia DGII expirada (expires_at={$seq->expires_at}).");
             }
 
-            $next = max(((int)$seq->last_number) + 1, (int)$seq->start_number);
+            $next = max(((int) $seq->last_number) + 1, (int) $seq->start_number);
 
-            if (!is_null($seq->end_number) && $next > (int)$seq->end_number) {
+            if (! is_null($seq->end_number) && $next > (int) $seq->end_number) {
                 $seq->status = 'exhausted';
                 $seq->save();
 
@@ -71,24 +71,24 @@ class DgiiDocumentSequenceService
 
             // ✅ persistir
             $seq->last_number = $next;
-            $seq->lock_version = ((int)$seq->lock_version) + 1;
+            $seq->lock_version = ((int) $seq->lock_version) + 1;
             $seq->last_issued_at = $now;
             $seq->save();
 
             // ✅ Formato: document_type + series + secuencial padded
             // - Para DO: NCF => 8 dígitos, e-CF => 10 dígitos (por default)
             $prefix = (string) $seq->document_type;
-            if ((string)$seq->series !== '') {
+            if ((string) $seq->series !== '') {
                 $prefix .= (string) $seq->series;
             }
 
-            $formatted = $prefix . str_pad((string)$next, $digits, '0', STR_PAD_LEFT);
+            $formatted = $prefix.str_pad((string) $next, $digits, '0', STR_PAD_LEFT);
 
             return [
                 'sequence_id' => (int) $seq->id,
                 'next_number' => (int) $next,
-                'formatted'   => $formatted,
-                'digits'      => (int) $digits,
+                'formatted' => $formatted,
+                'digits' => (int) $digits,
             ];
         }, 3);
     }
@@ -101,6 +101,6 @@ class DgiiDocumentSequenceService
             return (int) $meta['digits'];
         }
 
-        return strtoupper((string)$seq->document_class) === 'ECF' ? 10 : 8;
+        return strtoupper((string) $seq->document_class) === 'ECF' ? 10 : 8;
     }
 }
