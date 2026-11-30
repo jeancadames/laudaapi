@@ -171,7 +171,6 @@ const disabledClass =
             "
         >
             <article
-                :id="mode === 'client' ? 'informe-diagnostico' : undefined"
                 class="flex flex-col rounded-2xl border bg-background"
                 :class="mode === 'admin' ? 'min-h-[190px] p-4' : 'min-h-[250px] p-5'"
             >
@@ -235,7 +234,7 @@ const disabledClass =
             </article>
 
             <article
-                id="informe-ampliado"
+                :id="mode === 'admin' ? 'informe-ampliado' : undefined"
                 class="flex flex-col rounded-2xl border bg-background"
                 :class="mode === 'admin' ? 'min-h-[190px] p-4' : 'min-h-[250px] p-5'"
             >

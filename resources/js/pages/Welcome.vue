@@ -1,18 +1,12 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowRight,
-    Building2,
     CheckCircle2,
-    Compass,
-    FileText,
     LayoutGrid,
     LoaderCircle,
-    ShieldCheck,
-    TrendingUp,
-    Users,
 } from 'lucide-vue-next';
-import { nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { field, publicButton, surface } from '@/components/public/publicUi';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import {
@@ -36,6 +30,9 @@ import {
 
 withDefaults(defineProps<{ canRegister?: boolean }>(), { canRegister: true });
 
+const page = usePage();
+const hasAccount = computed(() => !!(page.props.auth as { user?: unknown } | undefined)?.user);
+
 const CONTACT_REQUEST_ENDPOINT = '/contact';
 
 /* ----- Cómo se conectan: recorridos entre soluciones que ya existen ----- */
@@ -54,73 +51,6 @@ const journeys = [
         steps: ['bys', 'ecf', 'cumplimiento'],
     },
 ];
-
-/* ----- Transformación 360 ----- */
-
-const serviceModels = [
-    {
-        id: 'guided',
-        title: 'LAUDA 360 Guiado',
-        level: 'LAUDA orienta',
-        description:
-            'Tu equipo ejecuta la ruta con la metodología LAUDA, guías y soporte puntual por correo.',
-        ideal: 'Empresas con capacidad interna para ejecutar y coordinar la transformación.',
-        icon: Compass,
-    },
-    {
-        id: 'assisted',
-        title: 'LAUDA 360 Asistido',
-        level: 'Trabajamos juntos',
-        description:
-            'LAUDA y tu equipo ejecutan juntos, combinando conocimiento del negocio e implementación.',
-        ideal: 'Empresas con responsables internos, sin un equipo especializado de transformación.',
-        icon: Users,
-    },
-    {
-        id: 'managed',
-        title: 'LAUDA 360 Gestionado',
-        level: 'LAUDA lidera',
-        description:
-            'LAUDA dirige y coordina el programa completo como una oficina externa de transformación digital.',
-        ideal: 'Empresas sin la estructura, el tiempo o la experiencia interna para liderar el proceso.',
-        icon: ShieldCheck,
-    },
-];
-
-const transformationProfessionalCapabilities = [
-    {
-        id: 'procedures_guide',
-        title: 'Guía de Procesos y Procedimientos',
-        description:
-            'Documentación, estandarización y mejora de procesos para convertir la operación en una forma de trabajo clara, repetible y medible.',
-        icon: FileText,
-    },
-    {
-        id: 'branding_identity',
-        title: 'Branding e Identidad Digital',
-        description:
-            'Posicionamiento, identidad visual, lineamientos de marca y aplicación consistente en los puntos de contacto prioritarios.',
-        icon: Building2,
-    },
-    {
-        id: 'data_transformation_bi',
-        title: 'Transformación e Inteligencia de Datos para BI',
-        description:
-            'Extracción, limpieza, normalización, relaciones y modelado de datos para crear una base confiable para BI, análisis e inteligencia empresarial.',
-        icon: TrendingUp,
-    },
-];
-
-// Textos de LAUDA 360 que las pruebas de contrato verifican literalmente.
-const copy = {
-    capabilitiesNote:
-        'La recomendación no activa ni ejecuta automáticamente estos trabajos. Su alcance técnico, tiempo y precio se definen y cotizan en la Etapa de Implementación.',
-    modalityNote:
-        'La modalidad no se selecciona durante el Diagnóstico. Se elige al iniciar la implementación, cuando ya existe un alcance definido.',
-    modalityWhen: 'Se selecciona al iniciar la Etapa de Implementación.',
-    deliverables:
-        'Informe Ampliado, Roadmap y Plan de Implementación consultivos.',
-};
 
 /* ----- Diagnóstico LAUDA 360 → POST /contact (PublicDiagnosisIntakeService) ----- */
 
@@ -370,7 +300,7 @@ function askDemo(event: MouseEvent, solution = '') {
                             class="font-semibold text-slate-950 underline underline-offset-4 hover:text-red-700"
                             @click="goTo($event, 'diagnostico')"
                         >
-                            Pide el Diagnóstico LAUDA 360
+                            Conocer LAUDA 360
                         </a>
                     </p>
                 </div>
@@ -487,7 +417,7 @@ function askDemo(event: MouseEvent, solution = '') {
                             Necesito definir la ruta
                         </p>
                         <h3 class="mt-2 text-xl font-semibold text-slate-950">
-                            Empieza con el Diagnóstico LAUDA 360
+                            Evalúa tu empresa con LAUDA 360
                         </h3>
                         <p class="mt-2 flex-1 text-base text-slate-600">
                             Revisamos dónde está tu empresa hoy, priorizamos lo
@@ -500,7 +430,7 @@ function askDemo(event: MouseEvent, solution = '') {
                                 :class="publicButton.dark"
                                 @click="goTo($event, 'diagnostico')"
                             >
-                                Pedir el diagnóstico
+                                Ver la evaluación gratuita
                             </a>
                         </div>
                     </article>
@@ -644,110 +574,6 @@ function askDemo(event: MouseEvent, solution = '') {
             </div>
         </section>
 
-        <!-- TRANSFORMACIÓN 360 -->
-        <section
-            id="transformacion"
-            aria-labelledby="transformacion-titulo"
-            class="scroll-mt-20 py-16 sm:py-20"
-        >
-            <div :class="surface.container">
-                <div class="max-w-3xl">
-                    <p :class="surface.eyebrow">Transformación 360</p>
-                    <h2
-                        id="transformacion-titulo"
-                        :class="[surface.h2, 'mt-2']"
-                    >
-                        Primero definimos la ruta. Después implementamos.
-                    </h2>
-                    <p :class="[surface.lead, 'mt-3']">
-                        El Diagnóstico identifica brechas, prioridades y
-                        capacidades necesarias. Le siguen el Informe Ampliado,
-                        el Roadmap Detallado y el Plan de Implementación.
-                    </p>
-                </div>
-
-                <div class="mt-10">
-                    <h3 class="text-lg font-semibold text-slate-950">
-                        Capacidades profesionales que el Diagnóstico puede
-                        recomendar
-                    </h3>
-                    <p class="mt-1 max-w-3xl text-base text-slate-600">
-                        {{ copy.capabilitiesNote }}
-                    </p>
-                    <div class="mt-5 grid gap-4 md:grid-cols-3">
-                        <article
-                            v-for="capability in transformationProfessionalCapabilities"
-                            :key="capability.id"
-                            class="rounded-2xl border border-slate-200 bg-white p-6"
-                        >
-                            <component
-                                :is="capability.icon"
-                                class="h-6 w-6 text-red-600"
-                                aria-hidden="true"
-                            />
-                            <h4
-                                class="mt-4 text-base font-semibold text-slate-950"
-                            >
-                                {{ capability.title }}
-                            </h4>
-                            <p
-                                class="mt-2 text-sm leading-relaxed text-slate-600"
-                            >
-                                {{ capability.description }}
-                            </p>
-                        </article>
-                    </div>
-                </div>
-
-                <div class="mt-12">
-                    <h3 class="text-lg font-semibold text-slate-950">
-                        Modalidades de implementación: Guiado, Asistido o
-                        Gestionado
-                    </h3>
-                    <p class="mt-1 max-w-3xl text-base text-slate-600">
-                        {{ copy.modalityNote }}
-                    </p>
-                    <div class="mt-5 grid gap-4 md:grid-cols-3">
-                        <article
-                            v-for="model in serviceModels"
-                            :key="model.id"
-                            class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6"
-                        >
-                            <div class="flex items-center gap-3">
-                                <component
-                                    :is="model.icon"
-                                    class="h-5 w-5 text-slate-700"
-                                    aria-hidden="true"
-                                />
-                                <p class="text-sm font-semibold text-slate-600">
-                                    {{ model.level }}
-                                </p>
-                            </div>
-                            <h4
-                                class="mt-3 text-lg font-semibold text-slate-950"
-                            >
-                                {{ model.title }}
-                            </h4>
-                            <p
-                                class="mt-2 text-sm leading-relaxed text-slate-600"
-                            >
-                                {{ model.description }}
-                            </p>
-                            <p
-                                class="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-700"
-                            >
-                                <span class="font-semibold">Ideal para:</span>
-                                {{ model.ideal }}
-                            </p>
-                            <p class="mt-auto pt-4 text-sm text-slate-500">
-                                {{ copy.modalityWhen }}
-                            </p>
-                        </article>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- DIAGNÓSTICO LAUDA 360 -->
         <section
             id="diagnostico"
@@ -761,63 +587,18 @@ function askDemo(event: MouseEvent, solution = '') {
                 ]"
             >
                 <div>
-                    <p :class="surface.eyebrow">Diagnóstico LAUDA 360</p>
-                    <h2 id="diagnostico-titulo" :class="[surface.h2, 'mt-2']">
-                        Cuéntanos dónde está tu empresa hoy
-                    </h2>
-                    <p :class="[surface.lead, 'mt-3 max-w-md']">
-                        Revisamos tu contexto, identificamos el punto de partida
-                        y te indicamos los próximos pasos para construir tu ruta
-                        de transformación. Solicitarlo no tiene costo.
-                    </p>
-                    <ul class="mt-6 space-y-3">
-                        <li
-                            class="flex items-start gap-3 text-base text-slate-700"
-                        >
-                            <CheckCircle2
-                                class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
-                                aria-hidden="true"
-                            />
-                            Diagnóstico de madurez y brechas.
-                        </li>
-                        <li
-                            class="flex items-start gap-3 text-base text-slate-700"
-                        >
-                            <CheckCircle2
-                                class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
-                                aria-hidden="true"
-                            />
-                            Priorización y roadmap.
-                        </li>
-                        <li
-                            class="flex items-start gap-3 text-base text-slate-700"
-                        >
-                            <CheckCircle2
-                                class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
-                                aria-hidden="true"
-                            />
-                            {{ copy.deliverables }}
-                        </li>
-                    </ul>
-                    <ol
-                        class="mt-8 space-y-2 border-l-2 border-slate-200 pl-4 text-sm text-slate-600"
-                    >
-                        <li>
-                            <span class="font-semibold text-slate-900">1.</span>
-                            Envías este formulario.
-                        </li>
-                        <li>
-                            <span class="font-semibold text-slate-900">2.</span>
-                            Te llega un correo para crear tu acceso.
-                        </li>
-                        <li>
-                            <span class="font-semibold text-slate-900">3.</span>
-                            Completas el diagnóstico desde tu portal.
-                        </li>
+                    <p id="transformacion" :class="surface.eyebrow">Gratuito · Autogestionado · Sin compromiso</p>
+                    <h2 id="diagnostico-titulo" :class="[surface.h2, 'mt-2']">LAUDA 360 — Diagnóstico y Transformación Digital</h2>
+                    <p :class="[surface.lead, 'mt-3']">Conoce la madurez digital de tu empresa y descubre qué soluciones pueden ayudarte a alcanzar tus objetivos.</p>
+                    <ol class="mt-6 space-y-4 text-slate-700">
+                        <li><strong class="block text-slate-950">Diagnóstico empresarial</strong> Evalúa tus capacidades y descarga tu informe de madurez.</li>
+                        <li><strong class="block text-slate-950">Ruta de Transformación opcional</strong> Declara tus sistemas, necesidades y objetivos. Recibe recomendaciones y una secuencia de adopción con informes descargables.</li>
                     </ol>
+                    <a href="/app/diagnostico-360/entrada" :class="[publicButton.primary, 'mt-6']">Iniciar o continuar mi evaluación <ArrowRight class="h-4 w-4" /></a>
+                    <p class="mt-4 text-sm text-slate-600">¿Ya sabes qué necesitas? <Link href="/servicios" class="font-semibold underline">Explorar soluciones directamente</Link></p>
                 </div>
 
-                <div :class="[surface.card, 'bg-[#FCFCFB]']">
+                <div v-if="!hasAccount" :class="[surface.card, 'bg-[#FCFCFB]']">
                     <div
                         v-if="diagnosisDone"
                         data-diagnosis-confirmation
@@ -857,6 +638,7 @@ function askDemo(event: MouseEvent, solution = '') {
                         class="p-6 sm:p-8"
                         @submit.prevent="submitDiagnosis"
                     >
+                        <h3 class="mb-2 text-xl font-semibold">Crear acceso a la evaluación</h3>
                         <p class="text-sm text-slate-600">
                             Los campos con
                             <span :class="field.required">*</span> son

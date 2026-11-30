@@ -112,6 +112,8 @@ class DigitalDiagnosisController extends Controller
                         ])
                     : null,
             'endpoints' => [
+                'adoption_label' => !empty($assessment->adoption_context['completed_at']) ? 'Consultar mi ruta y documentos'
+                    : ($assessment->adoption_context ? 'Retomar mi ruta guardada' : 'Continuar a la Ruta de Transformación'),
                 'adoption' => $published && Gate::allows('adopt', $assessment) ? route('diagnosis.adoption', $assessment, false) : null,
                 'transformation' => $published && $assessment->organization_id && request()->user()?->role === 'subscriber'
                     ? route('app.transformation.show', [], false) : null,

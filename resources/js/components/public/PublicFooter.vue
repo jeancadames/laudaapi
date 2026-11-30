@@ -79,12 +79,7 @@ const headingClass = 'text-sm font-semibold text-slate-950';
                         <ul class="mt-3">
                             <li>
                                 <a href="/#diagnostico" :class="linkClass"
-                                    >Diagnóstico LAUDA 360</a
-                                >
-                            </li>
-                            <li>
-                                <a href="/#transformacion" :class="linkClass"
-                                    >Transformación 360</a
+                                    >LAUDA 360</a
                                 >
                             </li>
                             <li>

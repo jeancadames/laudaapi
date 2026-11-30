@@ -36,6 +36,7 @@ final class DiagnosisDocument
         if ($type === 'diagnostico') {
             abort_unless($version === 1, 404);
             $sections = app(DiagnosisExpandedReportGenerator::class)->generate($assessment)['sections'];
+            if (filled($assessment->review_summary)) $sections['executive_summary']['body'] = $assessment->review_summary;
             $sections['maturity_interpretation']['maturity']['level'] = $assessment->maturity_level;
             $sections['maturity_interpretation']['urgency']['level'] = $assessment->urgency_level;
 
@@ -61,7 +62,12 @@ final class DiagnosisDocument
         foreach ($document->roadmap['initiatives'] as $step) {
             $items = [];
             foreach ($step['recommendations'] as $row) {
-                $items[] = implode(' · ', array_filter([$row['priority'], $row['availability'], implode(', ', $row['includes'] ?? []), $row['need'], $row['goal'], $row['reason'], $row['prerequisite']]));
+                $items[] = $row['priority'].' · '.$row['availability'];
+                $items[] = 'Necesidad: '.$row['need'];
+                $items[] = 'Objetivo: '.$row['goal'];
+                $items[] = $row['reason'];
+                if (!empty($row['includes'])) $items[] = 'Incluye: '.implode(', ', $row['includes']);
+                if ($row['prerequisite']) $items[] = 'Preparación: '.$row['prerequisite'];
             }
             $sections[] = ['title' => $step['title'], 'items' => $items];
         }
@@ -169,8 +175,13 @@ final class DiagnosisDocument
     {
         $lines = [];
         $walk = function ($values) use (&$walk, &$lines) {
+            if (isset($values['question_id'])) {
+                $answer = isset($values['answer']) ? $values['answer'].'/5' : 'Sin respuesta';
+                $lines[] = trim($values['question_id'].' · '.$answer.' '.($values['note'] ?? ''));
+                return;
+            }
             foreach ($values as $key => $value) {
-                if (in_array($key, ['source_snapshot', 'internal_notes', 'key', 'id', 'empty_message'], true)) {
+                if (in_array($key, ['source_snapshot', 'internal_notes', 'key', 'id', 'empty_message', 'classification'], true)) {
                     continue;
                 }
                 if (is_array($value)) {

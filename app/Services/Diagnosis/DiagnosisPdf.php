@@ -19,7 +19,12 @@ final class DiagnosisPdf
                 array_push($wrapped, ...explode("\n", wordwrap($print($paragraph), 78, "\n", true)));
             }
         }
+        while ($wrapped && end($wrapped) === '') array_pop($wrapped);
         $pages = array_chunk($wrapped ?: [''], 46);
+        $last = count($pages) - 1;
+        if ($last > 0 && count($pages[$last]) < 5) {
+            $pages[$last] = [...array_splice($pages[$last-1], -5), ...$pages[$last]];
+        }
         $objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>', 2 => '', 3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>'];
         $kids = [];
         foreach ($pages as $index => $page) {

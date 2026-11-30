@@ -108,14 +108,16 @@ function submit(finish: boolean) {
 
 <template>
     <Head title="Ruta de Transformación · LAUDA 360" />
-    <main class="mx-auto max-w-3xl space-y-7 px-5 py-10">
+    <main class="mx-auto max-w-3xl space-y-7 px-5 py-10 [overflow-wrap:anywhere]">
         <Link :href="base" class="underline">Volver al diagnóstico</Link>
         <header>
+            <p class="mb-2 text-sm font-semibold text-red-700">LAUDA 360 · {{ context?.completed_at ? 'Ruta completada' : context ? 'Borrador guardado' : 'Etapa opcional' }}</p>
             <h1 class="text-3xl font-bold">Ruta de Transformación</h1>
             <p>{{ company }}</p>
             <p v-if="activity">{{ activity }}</p>
+            <a v-if="context?.completed_at" href="#mis-documentos" class="mt-3 inline-block underline">Ir a mis documentos</a>
         </header>
-        <p role="status">{{ notice }}</p>
+        <p v-if="notice" role="status">{{ notice }}</p>
         <form
             v-if="!context?.completed_at"
             class="space-y-6"
@@ -283,17 +285,27 @@ function submit(finish: boolean) {
                     type="submit"
                     variant="outline"
                     :disabled="form.processing"
-                    >Guardar borrador</Button
+                    >{{ form.processing && !form.finish ? 'Guardando…' : 'Guardar borrador' }}</Button
                 >
                 <Button
                     type="button"
                     :disabled="form.processing"
                     @click="submit(true)"
-                    >Finalizar y generar documentos</Button
+                    >{{ form.processing && form.finish ? 'Generando documentos…' : 'Finalizar y generar documentos' }}</Button
                 >
             </div>
         </form>
-        <section v-else>
+        <section v-else class="space-y-5">
+            <div class="rounded-xl border p-5">
+                <h2 class="font-semibold">Objetivos de {{ company }}</h2>
+                <ol class="list-decimal pl-5"><li v-for="item in context.input.goals" :key="item">{{ item }}</li></ol>
+                <h2 class="mt-4 font-semibold">Sistemas y necesidades</h2>
+                <ul><li v-for="row in context.input.systems" :key="row.area" class="mt-2">
+                    <strong>{{ areas[row.area] }}</strong> · {{ states[row.state ?? ''] }}
+                    <span v-if="row.name"> · {{ row.name }}</span>
+                    <span v-if="row.need"> · {{ row.need }}</span>
+                </li></ul>
+            </div>
             <h2 class="text-xl font-semibold">Adopción recomendada</h2>
             <p v-if="!context.recommendations?.length">
                 Actualmente no hay soluciones disponibles que coincidan con sus
@@ -308,8 +320,8 @@ function submit(finish: boolean) {
                 </li>
             </ol>
         </section>
-        <section>
-            <h2 class="text-xl font-semibold">Documentos disponibles</h2>
+        <section id="mis-documentos" class="rounded-xl border p-5">
+            <h2 class="text-xl font-semibold">Mis documentos</h2>
             <div v-for="(numbers, type) in versions" :key="type">
                 <Link
                     v-if="numbers.length"

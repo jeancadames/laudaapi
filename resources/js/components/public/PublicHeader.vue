@@ -38,7 +38,7 @@ const items = computed<NavItem[]>(() => [
         active: path.value.startsWith('/servicios'),
     },
     {
-        label: 'Diagnóstico LAUDA 360',
+        label: 'LAUDA 360',
         href: '/#diagnostico',
         section: path.value === '/' ? 'diagnostico' : undefined,
         active: false,

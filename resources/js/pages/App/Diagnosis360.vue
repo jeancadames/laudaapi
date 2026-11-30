@@ -170,11 +170,11 @@ onMounted(() => {
                             </div>
 
                             <h1 class="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl dark:text-white">
-                                Diagnóstico 360
+                                LAUDA 360 — Diagnóstico y Transformación Digital
                             </h1>
 
                             <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-500 sm:text-base dark:text-slate-400">
-                                Evalúa la situación digital de {{ props.company.name }} y continúa todo el proceso dentro de tu App Hub.
+                                Evalúa la madurez digital de {{ props.company.name }}. Descarga el resultado y decide si quieres continuar hacia una ruta de adopción.
                             </p>
                         </div>
 
@@ -321,9 +321,10 @@ onMounted(() => {
 
                             <div>
                                 <h2 class="font-black text-slate-950 dark:text-white">
-                                    Diagnóstico habilitado
+                                    {{ props.state.assessment?.published_at ? 'Diagnóstico publicado' : 'Diagnóstico en curso' }}
                                 </h2>
                                 <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                    <span v-if="props.state.historical">Evaluación histórica vinculada a esta empresa.</span>
                                     Abre el diagnóstico de tu empresa para consultar su progreso o resultado.
                                 </p>
                             </div>

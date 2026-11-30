@@ -213,7 +213,7 @@ function declineBranding(): void {
                             <h1
                                 class="mt-4 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl dark:text-white"
                             >
-                                Transformación Digital 360
+                                Ruta de Transformación
                             </h1>
 
                             <p
@@ -221,8 +221,7 @@ function declineBranding(): void {
                             >
                                 Sigue el recorrido de
                                 {{ props.company.name }} desde el diagnóstico
-                                inicial hasta sus tres entregables consultivos
-                                gratuitos.
+                                hasta las recomendaciones y los documentos de su ruta opcional.
                             </p>
                         </div>
 

@@ -79,6 +79,7 @@ interface BusinessProfileOptions {
 
 interface Endpoints {
     adoption: string | null;
+    adoption_label: string;
     transformation: string | null;
     implementation_plan_url: string | null;
 
@@ -505,7 +506,7 @@ function loadSavedDraft() {
                             <p
                                 class="text-xs font-semibold tracking-widest text-muted-foreground uppercase"
                             >
-                                LAUDA Transformación Digital 360
+                                LAUDA 360
                             </p>
                             <Badge variant="outline">
                                 {{ statusLabel }}
@@ -515,7 +516,7 @@ function loadSavedDraft() {
                         <h1
                             class="mt-1 text-2xl font-black tracking-tight sm:text-3xl"
                         >
-                            Diagnóstico Digital 360
+                            Diagnóstico empresarial
                         </h1>
 
                         <div
@@ -555,7 +556,8 @@ function loadSavedDraft() {
         <main
             class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
-            <div class="mb-8 space-y-6">
+            <details v-if="isReviewed" class="mb-5 space-y-4">
+                <summary class="cursor-pointer font-medium">Ver etapas y capacidades opcionales</summary>
                 <TransformationProgressChecklist
                     :progress="transformation_progress"
                 />
@@ -565,7 +567,7 @@ function loadSavedDraft() {
                     :progress="transformation_progress"
                     :implementation-plan-url="endpoints.implementation_plan_url"
                 />
-            </div>
+            </details>
 
             <Card v-if="isEditable" class="mb-6">
                 <CardContent class="space-y-5 p-5 sm:p-6">
@@ -857,7 +859,7 @@ function loadSavedDraft() {
                                 />
                                 <div>
                                     <p class="text-lg font-black">
-                                        Resultado del Diagnóstico LAUDA 360
+                                        Diagnóstico empresarial · Resultado
                                     </p>
                                     <p
                                         class="mt-2 text-sm leading-7 text-muted-foreground"
@@ -866,7 +868,7 @@ function loadSavedDraft() {
                                     </p>
                                     <a :href="`/diagnostico/${assessment.id}/documentos/diagnostico/1/pdf`" class="mr-5 underline">Descargar diagnóstico en PDF</a>
                                     <Link v-if="endpoints.adoption" :href="endpoints.adoption" class="mt-3 inline-block underline">
-                                        Continuar a la Ruta de Transformación
+                                        {{ endpoints.adoption_label }}
                                     </Link>
                                 </div>
                             </div>

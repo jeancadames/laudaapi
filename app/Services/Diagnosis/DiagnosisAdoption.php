@@ -26,7 +26,7 @@ final class DiagnosisAdoption
     public function catalog(Company $company, User $actor): array
     {
         $catalog = [];
-        $version = Schema::hasTable('service_catalogs') && Schema::hasTable('service_catalog_versions')
+        $version = config('business_commercial.enabled') && Schema::hasTable('service_catalogs') && Schema::hasTable('service_catalog_versions')
             ? app(BusinessCatalogService::class)->current() : null;
         if ($version) {
             $published = app(BusinessPackagePricing::class)->catalog($version, $company);
