@@ -17,6 +17,7 @@ use App\Models\Subscription;
 use App\Models\TransformationImplementationPlan;
 use App\Models\User;
 use App\Services\Diagnosis\DiagnosisBusinessProfileService;
+use App\Services\Diagnosis\DiagnosisAdoption;
 use App\Services\Diagnosis\DiagnosisDraftRevision;
 use App\Services\Diagnosis\Lauda360ScoringService;
 use Illuminate\Contracts\Console\Kernel;
@@ -43,6 +44,8 @@ use Tests\TestCase;
 #[Group('lauda360-f1-dev-rollback')]
 final class Lauda360PhaseOneDevTest extends TestCase
 {
+    use PhaseThreeCatalog;
+
     private const DATABASE = 'laudaapi_dev';
 
     // Trusted DEV identity recorded in F1-P2A-Q2-R4; never inferred from the connection under test.
@@ -57,6 +60,8 @@ final class Lauda360PhaseOneDevTest extends TestCase
     private array $created = [];
 
     private array $checkedTables = [];
+
+    private ?int $adoptionFixture = null;
 
     private string $csrf;
 
@@ -106,7 +111,8 @@ final class Lauda360PhaseOneDevTest extends TestCase
                 if (!\Illuminate\Support\Facades\Schema::hasColumn('diagnosis_assessments', 'adoption_context')) {
                     (require database_path('migrations/2026_11_30_000001_add_adoption_context_to_diagnosis_assessments.php'))->up();
                 }
-                if (!\Illuminate\Support\Facades\Schema::hasTable('service_catalogs')) {
+                if (getenv('LAUDA360_F3_QA')!=='1' && !\Illuminate\Support\Facades\Schema::hasTable('service_catalogs')) {
+                    config(['business_commercial.enabled'=>true]);
                     DB::statement('CREATE TABLE service_catalogs (id integer primary key, code text)');
                     DB::statement('CREATE TABLE service_catalog_versions (id integer primary key, service_catalog_id integer, published_at text, effective_at text, status text, version integer, payload text)');
                     $pos = \App\Models\Service::forceCreate(['title'=>'POS sintético','slug'=>'qa-pos','service_key'=>'pos','active'=>true,'billable'=>true]);
@@ -117,7 +123,25 @@ final class Lauda360PhaseOneDevTest extends TestCase
                         'published_at'=>'2020-01-01','effective_at'=>'2020-01-01','payload'=>json_encode($payload)]);
                 }
             }
-            $tenant = $this->newUser($run.'-owner', 'user');
+            if (getenv('LAUDA360_F3_QA')==='1') {
+                $this->get('/servicios')->assertOk();
+                $password = Str::random(30).'!a9';
+                $email = $run.'-owner@qa.invalid';
+                $session = ['_token'=>$this->csrf];
+                $this->withSession($session)->postJson('/register',['_token'=>$this->csrf,'name'=>$run.'-owner','email'=>$email,
+                    'password'=>$password,'password_confirmation'=>$password,'terms'=>true])->assertCreated();
+                $tenant = User::where('email',$email)->sole();
+                $this->assertAuthenticatedAs($tenant);
+                $this->withSession($session)->post('/logout',['_token'=>$this->csrf]);
+                $this->withSession($session)->postJson('/login',['_token'=>$this->csrf,'email'=>$email,'password'=>$password])->assertOk();
+                $this->assertAuthenticatedAs($tenant);
+                $verify = \Illuminate\Support\Facades\URL::temporarySignedRoute('verification.verify',now()->addMinutes(5),
+                    ['id'=>$tenant->id,'hash'=>sha1($email)]);
+                $this->get($verify)->assertRedirect();
+                self::assertTrue($tenant->refresh()->hasVerifiedEmail());
+            } else {
+                $tenant = $this->newUser($run.'-owner', 'user');
+            }
             $admin = $this->newUser($run.'-admin', 'admin');
             $outsider = $this->newUser($run.'-other', 'subscriber');
             $invited = $this->newUser($run.'-invited', 'user');
@@ -228,7 +252,17 @@ final class Lauda360PhaseOneDevTest extends TestCase
                 ->assertUnprocessable();
 
             if ($phaseTwo) {
-                $this->assertVoluntaryAdoption($tenant,$outsider,$assessment);
+                $this->adoptionFixture = (int)$assessment->id;
+                try {
+                    $scenario = fn()=>$this->assertVoluntaryAdoption($tenant,$outsider,$assessment);
+                    if (getenv('LAUDA360_F3_QA')==='1') {
+                        $this->withPhaseThreeCatalog($company,$tenant,$scenario);
+                    } else {
+                        $scenario();
+                    }
+                } finally {
+                    $this->adoptionFixture = null;
+                }
                 $afterAdoption = $assessment->fresh()->getAttributes();
                 $changed = array_keys(array_diff_assoc($afterAdoption,$history));
                 self::assertSame([],array_diff($changed,['adoption_context','updated_at']));
@@ -245,6 +279,16 @@ final class Lauda360PhaseOneDevTest extends TestCase
                 foreach (['diagnostico'=>1,'ampliado'=>3,'roadmap'=>3,'plan'=>3] as $type=>$v) {
                     $this->requestAs($tenant,'GET',"$url/documentos/$type/$v/pdf")->assertForbidden();
                 }
+            }
+            if (getenv('LAUDA360_F3_QA')==='1') {
+                self::assertFalse(DiagnosisAssessment::forCompany($sister)->exists());
+                $this->withPhaseThreeCatalog($sister,$tenant,function() use ($tenant) {
+                    $direct = $this->requestAs($tenant,'GET',route('business.package.build',[],false))
+                        ->assertOk()->assertJsonPath('component','Business/Package/Build')
+                        ->assertJsonPath('props.configurator.availability','available');
+                    self::assertNotEmpty($direct->json('props.configurator.catalog.products'));
+                });
+                self::assertFalse(DiagnosisAssessment::forCompany($sister)->exists());
             }
             $this->requestAs($tenant, 'POST', $startUrl, ['company_id' => $company->id])->assertStatus(409);
             $this->requestAs($tenant, 'GET', $url)->assertForbidden();
@@ -326,13 +370,26 @@ final class Lauda360PhaseOneDevTest extends TestCase
     {
         $base = route('diagnosis.show',$assessment,false);
         $url = $base.'/ruta';
-        $data = ['goals'=>['Vender en línea'],'systems'=>[['area'=>'shop','state'=>'manual','intent'=>'explore','goal'=>'Vender en línea','need'=>'Pedidos por teléfono']],
+        $catalog = app(DiagnosisAdoption::class)->catalog(Company::findOrFail($assessment->organization_id),$owner);
+        $areas = ['pos'=>'shop','ecf'=>'fiscal','bys'=>'buy','cumplimiento'=>'compliance','tesoreria'=>'cash',
+            'crm'=>'crm','rrhh'=>'hr','asistente'=>'support','social'=>'social'];
+        $key = collect(array_keys($areas))->first(fn($code)=>isset($catalog[$code]));
+        $area = $areas[$key] ?? 'shop';
+        $goal = $area === 'shop' ? 'Vender en línea' : 'Automatizar el área declarada';
+        $coveredArea = $area === 'fiscal' ? 'sales' : 'fiscal';
+        $data = ['goals'=>[$goal,'Conservar los sistemas satisfactorios'],'systems'=>[
+            ['area'=>$area,'state'=>'limited','intent'=>(getenv('LAUDA360_F3_QA')==='1' ? 'replace' : 'explore'),'goal'=>$goal,'need'=>'Operación con pasos manuales'],
+            ['area'=>$coveredArea,'state'=>'covered','intent'=>'keep','goal'=>'Conservar los sistemas satisfactorios','name'=>'Sistema QA satisfactorio']],
             'information'=>'Ventas por canal','indicators'=>'Pedidos confirmados','revision'=>0,'finish'=>false];
+        $this->requestAs($owner,'GET',$base.'/documentos/diagnostico/1/pdf')->assertOk()->assertHeader('content-type','application/pdf');
         $this->requestAs($outsider,'POST',$url,$data)->assertForbidden();
         $this->requestAs($owner,'GET',$url)->assertOk()->assertJsonPath('props.activity',$assessment->business_activity_description);
         $this->requestAs($owner,'POST',$url,$data)->assertRedirect();
-        $this->requestAs($owner,'GET',$url)->assertOk()->assertJsonPath('props.context.input.goals.0','Vender en línea')
-            ->assertJsonPath('props.context.input.systems.0.area','shop')->assertJsonPath('props.context.revision',1);
+        $this->requestAs($owner,'GET',$url)->assertOk()->assertJsonPath('props.context.input.goals.0',$goal)
+            ->assertJsonPath('props.context.input.goals.1',$data['goals'][1])
+            ->assertJsonPath('props.context.input.systems.0.need',$data['systems'][0]['need'])
+            ->assertJsonPath('props.context.input.systems.1.intent','keep')
+            ->assertJsonPath('props.context.input.systems.0.area',$area)->assertJsonPath('props.context.revision',1);
         $this->requestAs($owner,'POST',$url,$data)->assertUnprocessable();
         $this->requestAs($owner,'GET',$base.'/documentos/plan/3/pdf')->assertNotFound();
         $finish = [...$data,'finish'=>true,'revision'=>1];
@@ -340,12 +397,30 @@ final class Lauda360PhaseOneDevTest extends TestCase
         $this->requestAs($owner,'POST',$url,$finish)->assertRedirect();
         $this->requestAs($owner,'POST',$url,$finish)->assertRedirect();
         $assessment->refresh();
+        $this->requestAs($owner,'GET',$url)->assertOk();
         self::assertSame(2,$assessment->adoption_context['revision']);
         self::assertSame(100,$assessment->maturity_score);
-        if ($this->connection->getDriverName()==='sqlite') {
-            self::assertSame('POS con e-commerce',$assessment->adoption_context['recommendations'][0]['solution']);
+        $matches = $assessment->adoption_context['recommendations'];
+        self::assertCount($key === null ? 0 : 1,$matches);
+        if ($key !== null) {
+            self::assertSame($key,$matches[0]['key']);
+            self::assertSame($goal,$matches[0]['goal']);
+            self::assertSame('Prioritaria',$matches[0]['priority']);
+            self::assertSame($catalog[$key]['name'],$matches[0]['solution']);
         }
+        self::assertNotContains(DiagnosisAdoption::AREAS[$coveredArea],array_column($matches,'area'));
+        fwrite(STDOUT, PHP_EOL.($key === null ? 'Catálogo DEV sin oferta aplicable: ruta sin recomendaciones comerciales.' : 'Solución elegible verificada: '.$key).PHP_EOL);
         $routeData = $assessment->detailedRoadmaps()->where('version',3)->sole()->roadmap;
+        if (getenv('LAUDA360_F3_QA')==='1') {
+            self::assertNotNull($key);
+            $row = $routeData['initiatives'][0]['recommendations'][0];
+            self::assertSame($matches[0]['solution'],$row['solution']);
+            self::assertSame('Prioritaria',$row['priority']);
+            self::assertStringContainsString('Preferencia declarada',$row['reason']);
+            self::assertStringContainsString('migrar',$row['prerequisite']);
+            $steps = TransformationImplementationPlan::where('diagnosis_assessment_id',$assessment->id)->where('version',3)->sole()->source_snapshot['adoption_steps'];
+            self::assertSame($row['solution'],$steps[0]['title']);
+        }
         self::assertArrayHasKey('branding_identity',$routeData['transformation_capabilities']);
         self::assertArrayHasKey('data_transformation_bi',$routeData['transformation_capabilities']);
         foreach (['diagnosis.expanded_report.show','diagnosis.detailed_roadmap.show','diagnosis.implementation_plan.show'] as $route) {
@@ -402,10 +477,11 @@ final class Lauda360PhaseOneDevTest extends TestCase
         self::assertFalse($this->pdo->inTransaction());
 
         config(['cache.default' => 'array', 'session.driver' => 'array', 'queue.default' => 'sync',
-            'mail.default' => 'array', 'telescope.enabled' => false, 'pulse.enabled' => false, 'nightwatch.enabled' => false]);
+            'broadcasting.default' => 'null', 'mail.default' => 'array', 'telescope.enabled' => false, 'pulse.enabled' => false, 'nightwatch.enabled' => false]);
         Mail::fake();
         Notification::fake();
         Bus::fake();
+        \Illuminate\Support\Facades\Queue::fake();
         Http::preventStrayRequests();
         foreach (DB::getConnections() as $connection) {
             self::assertSame($this->connection, $connection, 'Only the existing DEV connection is permitted.');
@@ -452,7 +528,7 @@ final class Lauda360PhaseOneDevTest extends TestCase
             $model = $models[0];
             self::assertTrue(isset($this->created[$model->getTable()][$model->getKey()]), 'QA cannot update an existing model.');
         });
-        $this->connection->beforeExecuting(function (string $sql): void {
+        $this->connection->beforeExecuting(function (string $sql, array $bindings): void {
             if (preg_match('/^\s*(?:alter|create|drop|truncate|rename|grant|revoke|commit|use)\b/i', $sql)) {
                 throw new RuntimeException('Schema/administrative/commit SQL is forbidden in this QA.');
             }
@@ -464,8 +540,23 @@ final class Lauda360PhaseOneDevTest extends TestCase
             self::assertGreaterThanOrEqual(1, $this->connection->transactionLevel());
             self::assertTrue($this->pdo->inTransaction());
             $table = $match[1];
+            if ($this->adoptionFixture !== null) {
+                if ($table === 'diagnosis_assessments') {
+                    self::assertMatchesRegularExpression('/^update `diagnosis_assessments` set .* where `id` = \?$/is',$sql);
+                    self::assertSame($this->adoptionFixture,(int)end($bindings));
+                } else {
+                    self::assertContains($table,['diagnosis_expanded_reports','diagnosis_detailed_roadmaps','transformation_implementation_plans']);
+                    self::assertSame(1,preg_match('/^insert into `[a-z_]+` \(([^)]+)\) values \([?, ]+\)$/i',$sql,$insert));
+                    $fields = array_map(fn($field)=>trim($field,' `'),explode(',',$insert[1]));
+                    $owner = array_search('diagnosis_assessment_id',$fields,true);
+                    self::assertNotFalse($owner);
+                    self::assertSame($this->adoptionFixture,(int)$bindings[$owner]);
+                }
+            }
             self::assertNotContains($table, ['invoices', 'invoice_items', 'payments', 'subscriptions', 'migrations']);
             if (! isset($this->checkedTables[$table])) {
+                self::assertFalse($this->connection->table('information_schema.TRIGGERS')->where('TRIGGER_SCHEMA',self::DATABASE)
+                    ->where('EVENT_OBJECT_TABLE',$table)->exists(),'Revisar triggers antes de escribir fixtures.');
                 $engine = $this->connection->selectOne('SELECT ENGINE AS engine FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [self::DATABASE, $table]);
                 self::assertSame('InnoDB', $engine?->engine, 'Rollback requires transactional fixture tables.');
                 $this->checkedTables[$table] = true;
@@ -481,8 +572,21 @@ final class Lauda360PhaseOneDevTest extends TestCase
             $headers['X-Inertia-Version'] = (new HandleInertiaRequests)->version(Request::create($url)) ?? '';
         }
 
-        return $this->actingAs($actor->fresh(), 'web')->withSession(['_token' => $this->csrf])
+        $response = $this->actingAs($actor->fresh(), 'web')->withSession(['_token' => $this->csrf])
             ->json($method, $url, ['_token' => $this->csrf, ...$data], $headers);
+        if (getenv('LAUDA360_F3_VISUAL')==='1' && $this->connection->getDriverName()==='sqlite' && $method==='GET' && $response->isOk()) {
+            $page = json_decode($response->getContent(),true);
+            if (is_array($page) && in_array($page['component'] ?? '', ['Diagnosis/Adoption','Diagnosis/Show','App/Diagnosis360'],true)) {
+                $stage = match($page['component']) {
+                    'Diagnosis/Adoption'=>empty($page['props']['context']['completed_at']) ? 'draft' : 'route',
+                    'Diagnosis/Show'=>empty($page['props']['result']) ? 'wizard' : 'result',
+                    default=>'portal',
+                };
+                $path = realpath(getenv('LAUDA360_QA_ROOT')).'/f3-'.$stage.'.json';
+                if ($stage!=='result' || !empty($page['props']['endpoints']['adoption'])) file_put_contents($path,json_encode($page,JSON_THROW_ON_ERROR));
+            }
+        }
+        return $response;
     }
 
     private function newUser(string $name, string $role): User

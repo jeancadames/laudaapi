@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 
 const MIG = '2026_11_29_230000_allow_multiple_companies_per_subscriber';
+const F2_MIG = '2026_11_30_000001_add_adoption_context_to_diagnosis_assessments';
 const UUID_DEV = '59fbd6ae-a5d5-11ee-9572-227890cb77b1';
 const DOCS = ['diagnosis_expanded_reports','diagnosis_detailed_roadmaps','transformation_implementation_plans'];
 const TABLES = ['audit_logs','diagnosis_access_requests','diagnosis_assessments','contact_requests','companies','subscriber_user','subscribers','users'];
@@ -33,9 +34,9 @@ function recordId(string $table, int $id): void {
     check(in_array($table,TABLES,true) && $id>0,'Tabla o ID inesperado');
     check(file_put_contents(fileQA('ids.jsonl'),json_encode([$table,$id]).PHP_EOL,FILE_APPEND|LOCK_EX)!==false,'No se pudo registrar ID');
 }
-function digest(string $table): array {
+function digest(string $table, array $columns=['*']): array {
     $hash=hash_init('sha256'); $count=0;
-    foreach(DB::table($table)->orderBy('id')->lazyById(250) as $row) {
+    foreach(DB::table($table)->select($columns)->orderBy('id')->lazyById(250) as $row) {
         hash_update($hash,serialize((array)$row)); ++$count;
     }
     return [$count,hash_final($hash)];
@@ -63,26 +64,64 @@ function backup(): void {
     $state=snapshot(); indexes($state,true);
     check(!DB::table('migrations')->where('migration',MIG)->exists(),'La migración ya está registrada');
     check(!DB::table('companies as c')->leftJoin('subscribers as s','s.id','=','c.subscriber_id')->whereNotNull('c.subscriber_id')->whereNull('s.id')->exists(),'Empresas sin suscriptor válido');
+    $state['backup_sha256']=backupTable('companies',$state['data']['companies']);
+    saveQA('before.json',$state);
+}
+function backupTable(string $table, array $expected): string {
+    check(in_array($table,['companies','diagnosis_assessments'],true),'Tabla de respaldo inválida');
+    check(!file_exists(fileQA($table.'.sql')),'Usar un directorio nuevo para el respaldo');
     $pdo=DB::connection()->getPdo();
-    $tmp=fileQA('companies.sql.partial');
+    $tmp=fileQA($table.'.sql.partial');
     $fh=fopen($tmp,'xb'); check($fh!==false,'Respaldo previo existente');
     $write=static function(string $line) use ($fh) {check(fwrite($fh,$line)===strlen($line),'Respaldo incompleto');};
-    DB::transaction(function () use ($write,$pdo,$state) {
-        $cols=collect(Schema::getColumns('companies'))->reject(fn($c)=>!empty($c['generation']))->pluck('name')->all();
+    DB::transaction(function () use ($write,$pdo,$table,$expected) {
+        $cols=collect(Schema::getColumns($table))->reject(fn($c)=>!empty($c['generation']))->pluck('name')->all();
         $names=implode(',',array_map(fn($c)=>DB::connection()->getQueryGrammar()->wrap($c),$cols));
-        $ddl=(array)DB::selectOne('SHOW CREATE TABLE companies');
+        $ddl=(array)DB::selectOne("SHOW CREATE TABLE `$table`");
         $settings=DB::selectOne('SELECT @@session.sql_mode mode, @@session.time_zone tz, @@character_set_connection charset');
         check($settings->charset==='utf8mb4','Se requiere utf8mb4 para respaldo lógico');
         $write("SET NAMES utf8mb4;\nSET SESSION sql_mode=".$pdo->quote($settings->mode).";\nSET SESSION time_zone=".$pdo->quote($settings->tz).";\n".$ddl['Create Table'].";\n");
-        foreach(DB::table('companies')->select($cols)->lazyById(250) as $row) {
+        // Los ciclos históricos pueden referenciar un sucesor con ID mayor.
+        if ($table==='diagnosis_assessments') $write("SET @qa_old_fk=@@SESSION.foreign_key_checks; SET SESSION foreign_key_checks=0; START TRANSACTION;\n");
+        foreach(DB::table($table)->select($cols)->lazyById(250) as $row) {
             $values=array_map(fn($v)=>$v===null?'NULL':$pdo->quote((string)$v),array_values((array)$row));
-            $write("INSERT INTO companies ($names) VALUES (".implode(',',$values).");\n");
+            $write("INSERT INTO `$table` ($names) VALUES (".implode(',',$values).");\n");
         }
-        check(digest('companies')===$state['data']['companies'],'companies cambió durante el respaldo');
+        if ($table==='diagnosis_assessments') $write("COMMIT; SET SESSION foreign_key_checks=@qa_old_fk;\n");
+        check(digest($table)===$expected,'La tabla cambió durante el respaldo');
     });
-    check(fflush($fh) && fclose($fh) && rename($tmp,fileQA('companies.sql')),'Cierre del respaldo');
-    $state['backup_sha256']=hash_file('sha256',fileQA('companies.sql'));
-    saveQA('before.json',$state);
+    check(fflush($fh) && fclose($fh) && rename($tmp,fileQA($table.'.sql')),'Cierre del respaldo');
+    return hash_file('sha256',fileQA($table.'.sql'));
+}
+
+function phaseTwoState(): array {
+    $table = 'diagnosis_assessments';
+    $count = DB::table('migrations')->where('migration',F2_MIG)->count();
+    $schema = Schema::getColumns($table);
+    $names = array_column($schema,'name');
+    $column = collect($schema)->firstWhere('name','adoption_context');
+    check($count === ($column ? 1 : 0),'Estado parcial de F2: revisar columna y registro de migración');
+    if ($column) check($column['type_name']==='json' && $column['nullable'],'Columna F2 incompatible');
+    $legacy = array_values(array_diff($names,['adoption_context']));
+    return ['applied'=>(bool)$count,'schema'=>$schema,'indexes'=>Schema::getIndexes($table),'foreign'=>Schema::getForeignKeys($table),
+        'historical_rows'=>digest($table,$legacy),'all_rows'=>digest($table),
+        'saved_contexts'=>$column ? DB::table($table)->whereNotNull('adoption_context')->count() : 0,
+        'documents'=>array_map('digest',DOCS)];
+}
+function verifyPhaseTwoBackup(): array {
+    $baseline = readQA('f2-before.json');
+    check(hash_file('sha256',fileQA('diagnosis_assessments.sql'))===$baseline['sha256'],'Respaldo incompleto o alterado');
+    $current = DB::transaction(fn()=>phaseTwoState());
+    foreach (['historical_rows','saved_contexts','indexes','foreign','documents'] as $key) {
+        check($current[$key]===$baseline[$key],"Cambió $key desde la inspección; revisar actividad concurrente");
+    }
+    if ($baseline['applied'] || !$current['applied']) {
+        check($current['all_rows']===$baseline['all_rows'] && $current['schema']===$baseline['schema'],'Cambios de estructura o contenido desde el respaldo');
+    } else {
+        $legacy = array_values(array_filter($current['schema'],fn($c)=>$c['name']!=='adoption_context'));
+        check($legacy===$baseline['schema'],'Estructura histórica diferente');
+    }
+    return $current;
 }
 function post(): void {
     $before=readQA('before.json'); $now=snapshot(); indexes($now,false);
@@ -235,6 +274,7 @@ try {
         check(!$db->getConfig('read') && !$db->getConfig('write') && $db->getDatabaseName()==='laudaapi_dev','Conexión DEV única requerida');
         $info=$db->selectOne('SELECT DATABASE() db, @@hostname host, @@server_uuid uuid, VERSION() version, @@session.transaction_isolation isolation_level, CONNECTION_ID() connection_id');
         check($info->db==='laudaapi_dev' && $info->uuid===UUID_DEV && $info->isolation_level==='REPEATABLE-READ','Identidad/aislamiento incorrectos');
+        if (str_starts_with($mode,'f2-') || str_starts_with($mode,'f3-')) check(preg_match('/^8\.0\.46(?:-|$)/',$info->version)===1,'Versión MySQL DEV inesperada');
         foreach([...TABLES,...DOCS,'migrations'] as $t) {
             check($db->selectOne('SELECT ENGINE engine FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',[$t])?->engine==='InnoDB',"Motor inesperado: $t");
         }
@@ -260,8 +300,34 @@ try {
     $app->make(Kernel::class)->bootstrap();
     $artisan=app(Kernel::class);
     switch($mode) {
+        case 'f3-pre':
+            check(!file_exists(fileQA('f3-before.json')),'Utilizar un directorio nuevo');
+            $state = DB::transaction(fn()=>phaseTwoState());
+            check($state['applied'],'Fase 2A pendiente');
+            saveQA('f3-before.json',$state);
+            break;
+        case 'f3-post':
+            $before = readQA('f3-before.json');
+            $after = DB::transaction(fn()=>phaseTwoState());
+            check($after===$before,'Cambios desde el control previo: revisar actividad concurrente');
+            saveQA('f3-after.json',$after);
+            break;
+        case 'f2-pre':
+            check(DB::table('migrations')->where('migration',MIG)->count()===1,'Fase 1A pendiente');
+            $state = DB::transaction(fn()=>phaseTwoState());
+            echo 'Migración '.F2_MIG.': '.($state['applied']?'ya aplicada':'pendiente').PHP_EOL;
+            echo 'Columnas: '.implode(', ',array_column($state['schema'],'name')).PHP_EOL;
+            $state['sha256'] = backupTable('diagnosis_assessments',$state['all_rows']);
+            saveQA('f2-before.json',$state);
+            break;
+        case 'f2-post':
+            $state = verifyPhaseTwoBackup();
+            check($state['applied'],'Migración F2 pendiente');
+            saveQA('f2-after.json',$state);
+            break;
         case 'f2-migrate':
-            $migration = '2026_11_30_000001_add_adoption_context_to_diagnosis_assessments';
+            verifyPhaseTwoBackup();
+            $migration = F2_MIG;
             check(DB::table('migrations')->where('migration',MIG)->count()===1,'Fase 1A pendiente');
             $applied = DB::table('migrations')->where('migration',$migration)->exists();
             check($applied === Schema::hasColumn('diagnosis_assessments','adoption_context'),'Estado parcial de la migración; requiere revisión');

@@ -104,9 +104,7 @@ final class AppTransformation360SeparateSectionContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            '$transformation360 = '
-            .'$transformationControlPanelService'
-            .'->forCompany($company);',
+            "'transformation360' => ". '$transformationControlPanelService->forCompany($company, $user)',
             $source
         );
 
@@ -168,7 +166,7 @@ final class AppTransformation360SeparateSectionContractTest extends TestCase
         $source = preg_replace('/\s+/', ' ', $source);
 
         foreach ([
-            'Transformación Digital 360',
+            'Ruta de Transformación',
             'props.transformation360',
             'Etapa {{ index + 1 }}',
             'optionalBranding',

@@ -53,21 +53,48 @@ Las muestras proceden de las respuestas de descarga del escenario HTTP. Antes de
 
 La única migración incorpora diagnosis_assessments.adoption_context, JSON nullable. Guarda sistemas, objetivos, revisión de borrador y recomendaciones del ciclo. Los ciclos previos conservan NULL. No requiere relleno de datos ni tablas nuevas. La reversión rechaza eliminar la columna si hay rutas guardadas. Ejecutar en período de baja actividad por el posible bloqueo de metadatos de ALTER TABLE.
 
-El modo f2-migrate del ejecutor existente verifica entorno, driver, base, UUID, aislamiento, motores, migración de Fase 1A y consistencia entre la columna y el registro de migración. Aplica exclusivamente el archivo de Fase 2 y comprueba el tipo JSON y su nulabilidad. La prueba posterior requiere una sola conexión, bloquea escrituras fuera de la transacción y revierte las empresas sintéticas al terminar. Lee el catálogo vigente del VPS. Las tablas de catálogo de la prueba SQLite se preparan únicamente en el modo aislado SQLite.
+### Ejecución manual de Fase 2A
+
+Ejecutar los cuatro bloques en la misma terminal SSH del VPS, durante una ventana sin ediciones en diagnósticos o entregables. El ejecutor contrasta filas completas mediante conteos y SHA-256. Una edición legítima concurrente también puede producir una diferencia y requiere revisión.
+
+**1. Inspección y respaldo.** El ejecutor verifica entorno, servidor, versión, UUID, aislamiento e InnoDB. Registra columnas, índices, claves foráneas, estado de la migración, conteos y huellas. Escribe el DDL y los INSERT de la tabla en un archivo privado. Conservar el directorio comunicado por la terminal.
 
 ```bash
 cd /home/laudaerp/laravel/laudaapi
 set -euo pipefail
 umask 077
 export QA_DIR="$(mktemp -d /var/tmp/QA_LAUDA360_F2_XXXXXXXX)"
-php docs/qa/lauda360-f1a.php f2-migrate | tee "$QA_DIR/migration.log"
-LAUDA360_F1_P3_QA=rollback-only LAUDA360_F2_QA=1 \
-  php vendor/bin/phpunit --no-configuration --do-not-cache-result \
-  --bootstrap vendor/autoload.php tests/Feature/Diagnosis/Lauda360PhaseOneDevTest.php \
-  2>&1 | tee "$QA_DIR/http.log"
+echo "$QA_DIR"
+php docs/qa/lauda360-f1a.php f2-pre 2>&1 | tee "$QA_DIR/pre.log"
 ```
 
-Para el cierre, registrar el PASS f2-migrate y la línea final de PHPUnit. El número de aserciones de MySQL puede variar por las comprobaciones adicionales de identidad, motor y rollback. Si alguna falla, conservar ambos logs para revisar el punto exacto. El resultado local tampoco sustituye una revisión visual del formulario en un navegador del VPS.
+**2. Migración específica.** El ejecutor verifica el checksum del respaldo y la línea base antes de invocar migrate con el path exclusivo de 2026_11_30_000001_add_adoption_context_to_diagnosis_assessments.php. Una migración íntegra ya registrada se valida sin repetir el DDL. Si se encuentra aplicada desde la primera inspección, esa línea base acredita únicamente la conservación desde la inspección.
+
+```bash
+php docs/qa/lauda360-f1a.php f2-migrate 2>&1 | tee "$QA_DIR/migration.log"
+```
+
+**3. Validación posterior.** Comprueba el registro único, el tipo JSON nullable, la estructura histórica, los índices, las FK y las huellas de los diagnósticos y de los tres tipos de documento histórico. Al partir de una migración pendiente debe haber cero contextos de adopción informados.
+
+```bash
+php docs/qa/lauda360-f1a.php f2-post 2>&1 | tee "$QA_DIR/post.log"
+```
+
+**4. Escenario HTTP y verificación tras rollback.** Ejecuta un único escenario PHPUnit en modo MySQL rollback-only. Valida el guardado y la reanudación con dos objetivos ordenados, una necesidad y un sistema satisfactorio que se desea conservar. La fase de adopción solo permite escrituras en el ciclo sintético y en los tres documentos asociados. Los correos, notificaciones, colas y bus están simulados, el broadcasting desactivado y el cliente HTTP bloquea envíos externos. La prueba comprueba idempotencia por repetición secuencial y versión obsoleta. No mide concurrencia entre conexiones independientes.
+
+```bash
+LAUDA360_F1_P3_QA=rollback-only LAUDA360_F2_QA=1 \
+  php vendor/bin/phpunit --no-configuration --do-not-cache-result --fail-on-skipped --fail-on-incomplete \
+  --bootstrap vendor/autoload.php tests/Feature/Diagnosis/Lauda360PhaseOneDevTest.php \
+  2>&1 | tee "$QA_DIR/http.log"
+php docs/qa/lauda360-f1a.php f2-post 2>&1 | tee "$QA_DIR/post-qa.log"
+```
+
+**Resultados esperados.** PASS f2-pre, PASS f2-migrate, PASS f2-post, PHPUnit OK (1 test) y PASS f2-post tras el QA. La prueba compara una recomendación con una solución elegible del catálogo real cuando existe. Si el catálogo carece de una oferta aplicable, comprueba la ruta vacía e informa esa condición. En ese caso queda pendiente observar la recomendación positiva con el catálogo DEV. La prueba local con catálogo sintético sí cubrió ese caso.
+
+**Evidencias.** En QA_DIR quedan pre.log, migration.log, post.log, http.log, post-qa.log, f2-before.json, f2-after.json y diagnosis_assessments.sql. Compartir las líneas PASS, la línea sobre disponibilidad del catálogo, el resumen PHPUnit y cualquier error pertinente con datos sensibles redactados. El SQL contiene datos empresariales y se conserva privado en el VPS.
+
+**Interrupciones.** Si el respaldo no terminó, conservar los archivos parciales y repetir desde el paso 1 con otro directorio. Si ya existe f2-before.json y el respaldo definitivo, recuperar QA_DIR con su ruta exacta y reanudar el paso pendiente. El paso 2 detecta la discrepancia entre DDL y registro de migración. Ante una discrepancia o cambio de huellas, detenerse y conservar las evidencias para conciliación. Evitar registrar manualmente la migración o importar el SQL sobre la tabla compartida. Si se corta el escenario HTTP, su conexión InnoDB libera la transacción al terminar el proceso. Confirmar que PHPUnit terminó, ejecutar el paso 3 y repetir el paso 4. Un salto de AUTO_INCREMENT por inserciones revertidas es normal. No hay limpieza por prefijo ni rollback del esquema. Si fuera necesaria una recuperación, el SQL aporta la definición y filas de la tabla en el instante del respaldo; un administrador deberá conciliar las referencias y cambios posteriores antes de una restauración autorizada.
 
 ## Archivos de la adecuación
 
@@ -80,3 +107,7 @@ Para el cierre, registrar el PASS f2-migrate y la línea final de PHPUnit. El n�
 | Pruebas y procedimiento | tests/Unit/Diagnosis/DiagnosisAdoptionTest.php, tests/Feature/Diagnosis/Lauda360PhaseOneDevTest.php, docs/qa/lauda360-f1a.php, este informe y las cuatro muestras |
 
 La unificación visual general y el Welcome corresponden a Fase 3. Una evolución futura puede incorporar fuentes comerciales adicionales cuando exista un estado de disponibilidad verificable para cada solución.
+
+## Cierre de Fase 2A
+
+El administrador confirmó PASS f2-pre, PASS f2-migrate, PASS f2-post, PHPUnit OK (1 prueba, 1.030 aserciones) y PASS f2-post tras rollback. La migración 2026_11_30_000001_add_adoption_context_to_diagnosis_assessments.php quedó aplicada en laudaapi_dev, Laravel local, MySQL 8.0.46, InnoDB, REPEATABLE-READ, UUID 59fbd6ae-a5d5-11ee-9572-227890cb77b1. Evidencias comunicadas en /var/tmp/QA_LAUDA360_F2_wNEquEgn. La constancia procede del administrador. La sesión de desarrollo no inspeccionó esos archivos. Fase 2A cerrada, GO autorizado para Fase 3. La ejecución produjo una ruta sin oferta comercial aplicable; el escenario positivo se verifica por separado en Fase 3.

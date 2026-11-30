@@ -121,7 +121,7 @@ final class DiagnosisTransformationDeliverablesUxContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            'mb-8 space-y-6',
+            'Ver etapas y capacidades opcionales',
             $client
         );
 
