@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Compass } from 'lucide-vue-
 import { computed } from 'vue';
 import { publicButton, surface } from '@/components/public/publicUi';
 import PublicLayout from '@/layouts/PublicLayout.vue';
+import { formatMoney } from '@/lib/portalFormat';
 import { requestContact } from '@/lib/publicRequests';
 import {
     sectorSolutions,
@@ -23,6 +24,21 @@ const props = withDefaults(
         /** Catálogo histórico de Laravel. */
         catalog?: unknown[];
         selectedSolution?: { key: string; visibility: 'main' | 'on_request' };
+        publicPrices?: {
+            currency: string;
+            products: Record<
+                string,
+                {
+                    name: string;
+                    tiers: {
+                        name: string;
+                        monthly: number;
+                        yearly: number | null;
+                        setup: number | null;
+                    }[];
+                }
+            >;
+        } | null;
     }>(),
     { canRegister: true, catalog: () => [] },
 );
@@ -38,6 +54,15 @@ const onRequestSolution = computed(() =>
         : undefined,
 );
 const detail = computed(() => mainSolution.value ?? onRequestSolution.value);
+const pricedProducts = computed(() => {
+    const products = props.publicPrices?.products ?? {};
+    return Object.entries(products).filter(
+        ([key]) =>
+            !props.selectedSolution ||
+            key === props.selectedSolution.key ||
+            (props.selectedSolution.key === 'ecf' && key === 'facil'),
+    );
+});
 const visibleAreas = computed(() =>
     props.selectedSolution
         ? solutionAreas.filter((area) => area.key === mainSolution.value?.area)
@@ -113,8 +138,72 @@ function askInfo(event: MouseEvent, key: string) {
                                 Bajo solicitud
                             </a>
                         </li>
+                        <li v-if="pricedProducts.length">
+                            <a
+                                href="#precios"
+                                class="inline-flex min-h-10 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
+                            >
+                                Precios
+                            </a>
+                        </li>
                     </ul>
                 </nav>
+            </div>
+        </section>
+
+        <section
+            v-if="pricedProducts.length"
+            id="precios"
+            aria-labelledby="precios-titulo"
+            class="scroll-mt-20 py-8 sm:py-10"
+        >
+            <div :class="surface.container">
+                <div class="border-b border-slate-200 pb-4">
+                    <h2
+                        id="precios-titulo"
+                        class="text-xl font-semibold text-slate-950 sm:text-2xl"
+                    >
+                        Precios
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-600">
+                        Por empresa, antes de impuestos. Las anualidades se pagan por adelantado.
+                    </p>
+                </div>
+                <div class="divide-y divide-slate-200">
+                    <div
+                        v-for="[key, product] in pricedProducts"
+                        :key="key"
+                        class="grid gap-3 py-5 sm:grid-cols-[minmax(9rem,1fr)_2fr] sm:gap-6"
+                    >
+                        <h3 class="text-base font-semibold text-slate-950">
+                            {{ product.name }}
+                        </h3>
+                        <ul class="space-y-3">
+                            <li
+                                v-for="tier in product.tiers"
+                                :key="tier.name"
+                                class="text-sm"
+                            >
+                                <p class="text-slate-800">{{ tier.name }}</p>
+                                <p class="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
+                                    <span class="font-semibold text-slate-950">
+                                        {{
+                                            tier.monthly === 0
+                                                ? 'Gratis'
+                                                : `${formatMoney(tier.monthly, publicPrices?.currency)} / mes`
+                                        }}
+                                    </span>
+                                    <span v-if="tier.yearly" class="text-slate-600">
+                                        {{ formatMoney(tier.yearly, publicPrices?.currency) }} / año
+                                    </span>
+                                    <span v-if="tier.setup" class="text-slate-600">
+                                        Puesta en marcha {{ formatMoney(tier.setup, publicPrices?.currency) }}
+                                    </span>
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
 

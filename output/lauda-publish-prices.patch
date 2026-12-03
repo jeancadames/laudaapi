@@ -1,0 +1,416 @@
+diff --git a/app/Http/Controllers/Marketing/ServiceCatalogController.php b/app/Http/Controllers/Marketing/ServiceCatalogController.php
+index 4f0ea81..6653357 100644
+--- a/app/Http/Controllers/Marketing/ServiceCatalogController.php
++++ b/app/Http/Controllers/Marketing/ServiceCatalogController.php
+@@ -4,6 +4,7 @@
+ 
+ use App\Http\Controllers\Controller;
+ use App\Models\Service;
++use App\Services\Billing\PublicPriceCatalog;
+ use Inertia\Inertia;
+ use Laravel\Fortify\Features;
+ 
+@@ -34,6 +35,7 @@ public function __invoke()
+             return Inertia::render('Marketplace/Index', [
+                 'canRegister' => Features::enabled(Features::registration()),
+                 'catalog' => [],
++                'publicPrices' => PublicPriceCatalog::current()?->payload,
+             ]);
+         }
+ 
+@@ -87,6 +89,7 @@ public function __invoke()
+         return Inertia::render('Marketplace/Index', [
+             'canRegister' => Features::enabled(Features::registration()),
+             'catalog' => $catalog,
++            'publicPrices' => PublicPriceCatalog::current()?->payload,
+         ]);
+     }
+ 
+@@ -98,6 +101,7 @@ public function show(string $clave)
+         return Inertia::render('Marketplace/Index', [
+             'canRegister' => Features::enabled(Features::registration()),
+             'selectedSolution' => ['key' => $clave, 'visibility' => $solutions[$clave]],
++            'publicPrices' => PublicPriceCatalog::current()?->payload,
+         ]);
+     }
+ }
+diff --git a/resources/js/pages/Marketplace/Index.vue b/resources/js/pages/Marketplace/Index.vue
+index e80c516..9be4434 100644
+--- a/resources/js/pages/Marketplace/Index.vue
++++ b/resources/js/pages/Marketplace/Index.vue
+@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Compass } from 'lucide-vue-
+ import { computed } from 'vue';
+ import { publicButton, surface } from '@/components/public/publicUi';
+ import PublicLayout from '@/layouts/PublicLayout.vue';
++import { formatMoney } from '@/lib/portalFormat';
+ import { requestContact } from '@/lib/publicRequests';
+ import {
+     sectorSolutions,
+@@ -23,6 +24,21 @@ const props = withDefaults(
+         /** Catálogo histórico de Laravel. */
+         catalog?: unknown[];
+         selectedSolution?: { key: string; visibility: 'main' | 'on_request' };
++        publicPrices?: {
++            currency: string;
++            products: Record<
++                string,
++                {
++                    name: string;
++                    tiers: {
++                        name: string;
++                        monthly: number;
++                        yearly: number | null;
++                        setup: number | null;
++                    }[];
++                }
++            >;
++        } | null;
+     }>(),
+     { canRegister: true, catalog: () => [] },
+ );
+@@ -38,6 +54,15 @@ const onRequestSolution = computed(() =>
+         : undefined,
+ );
+ const detail = computed(() => mainSolution.value ?? onRequestSolution.value);
++const pricedProducts = computed(() => {
++    const products = props.publicPrices?.products ?? {};
++    return Object.entries(products).filter(
++        ([key]) =>
++            !props.selectedSolution ||
++            key === props.selectedSolution.key ||
++            (props.selectedSolution.key === 'ecf' && key === 'facil'),
++    );
++});
+ const visibleAreas = computed(() =>
+     props.selectedSolution
+         ? solutionAreas.filter((area) => area.key === mainSolution.value?.area)
+@@ -113,11 +138,75 @@ function askInfo(event: MouseEvent, key: string) {
+                                 Bajo solicitud
+                             </a>
+                         </li>
++                        <li v-if="pricedProducts.length">
++                            <a
++                                href="#precios"
++                                class="inline-flex min-h-10 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
++                            >
++                                Precios
++                            </a>
++                        </li>
+                     </ul>
+                 </nav>
+             </div>
+         </section>
+ 
++        <section
++            v-if="pricedProducts.length"
++            id="precios"
++            aria-labelledby="precios-titulo"
++            class="scroll-mt-20 py-8 sm:py-10"
++        >
++            <div :class="surface.container">
++                <div class="border-b border-slate-200 pb-4">
++                    <h2
++                        id="precios-titulo"
++                        class="text-xl font-semibold text-slate-950 sm:text-2xl"
++                    >
++                        Precios
++                    </h2>
++                    <p class="mt-1 text-sm text-slate-600">
++                        Por empresa, antes de impuestos. Las anualidades se pagan por adelantado.
++                    </p>
++                </div>
++                <div class="divide-y divide-slate-200">
++                    <div
++                        v-for="[key, product] in pricedProducts"
++                        :key="key"
++                        class="grid gap-3 py-5 sm:grid-cols-[minmax(9rem,1fr)_2fr] sm:gap-6"
++                    >
++                        <h3 class="text-base font-semibold text-slate-950">
++                            {{ product.name }}
++                        </h3>
++                        <ul class="space-y-3">
++                            <li
++                                v-for="tier in product.tiers"
++                                :key="tier.name"
++                                class="text-sm"
++                            >
++                                <p class="text-slate-800">{{ tier.name }}</p>
++                                <p class="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
++                                    <span class="font-semibold text-slate-950">
++                                        {{
++                                            tier.monthly === 0
++                                                ? 'Gratis'
++                                                : `${formatMoney(tier.monthly, publicPrices?.currency)} / mes`
++                                        }}
++                                    </span>
++                                    <span v-if="tier.yearly" class="text-slate-600">
++                                        {{ formatMoney(tier.yearly, publicPrices?.currency) }} / año
++                                    </span>
++                                    <span v-if="tier.setup" class="text-slate-600">
++                                        Puesta en marcha {{ formatMoney(tier.setup, publicPrices?.currency) }}
++                                    </span>
++                                </p>
++                            </li>
++                        </ul>
++                    </div>
++                </div>
++            </div>
++        </section>
++
+         <section
+             v-for="area in visibleAreas"
+             :id="area.key"
+diff --git a/app/Console/Commands/PublishPublicPrices.php b/app/Console/Commands/PublishPublicPrices.php
+new file mode 100644
+index 0000000..2aca74c
+--- /dev/null
++++ b/app/Console/Commands/PublishPublicPrices.php
+@@ -0,0 +1,144 @@
++<?php
++
++namespace App\Console\Commands;
++
++use App\Models\AuditLog;
++use App\Models\Service;
++use App\Models\ServiceCatalog;
++use App\Models\ServiceCatalogVersion;
++use App\Models\ServicePlan;
++use App\Services\Billing\PublicPriceCatalog;
++use Illuminate\Console\Command;
++use Illuminate\Support\Facades\DB;
++use RuntimeException;
++
++final class PublishPublicPrices extends Command
++{
++    protected $signature = 'lauda:publish-prices
++        {--apply : Publicar el tarifario y actualizar los planes identificados}';
++
++    protected $description = 'Muestra o publica el tarifario de LAUDA en pesos dominicanos';
++
++    public function handle(): int
++    {
++        $apply = (bool) $this->option('apply');
++        if ($apply && ! app()->isProduction()) {
++            $this->error('La publicación del tarifario requiere el entorno production.');
++
++            return self::FAILURE;
++        }
++
++        $this->line(sprintf('%s · %s · %s', $apply ? 'Publicación' : 'Vista previa', app()->environment(), DB::connection()->getDatabaseName()));
++        $payload = PublicPriceCatalog::payload();
++
++        try {
++            [$rows, $version] = DB::transaction(function () use ($apply, $payload): array {
++                $catalog = $apply ? ServiceCatalog::firstOrCreate(['code' => PublicPriceCatalog::CODE]) : null;
++                if ($catalog) {
++                    ServiceCatalog::whereKey($catalog->id)->lockForUpdate()->firstOrFail();
++                }
++
++                $rows = $this->syncPlans($apply);
++                $current = PublicPriceCatalog::current();
++
++                if (! $apply || $current?->payload == $payload) {
++                    return [$rows, $current?->version];
++                }
++
++                $now = now('UTC');
++                $version = ServiceCatalogVersion::create([
++                    'service_catalog_id' => $catalog->id,
++                    'version' => ServiceCatalogVersion::where('service_catalog_id', $catalog->id)->max('version') + 1,
++                    'status' => 'published',
++                    'payload' => $payload,
++                    'published_at' => $now,
++                    'effective_at' => $now,
++                ]);
++
++                AuditLog::create([
++                    'event' => 'public-prices.published',
++                    'model_type' => ServiceCatalogVersion::class,
++                    'model_id' => $version->id,
++                    'data' => ['previous_version' => $current?->version, 'version' => $version->version],
++                ]);
++
++                return [$rows, $version->version];
++            }, 3);
++        } catch (RuntimeException $e) {
++            $this->error($e->getMessage());
++
++            return self::FAILURE;
++        }
++
++        $this->table(['Producto', 'Plan', 'Mensual DOP', 'Anual DOP', 'Tienda'], $rows);
++        if ($apply) {
++            $this->info("Tarifario público vigente v{$version}. Los planes de compra requieren una coincidencia exacta.");
++        }
++
++        return self::SUCCESS;
++    }
++
++    private function syncPlans(bool $apply): array
++    {
++        $services = Service::whereIn('service_key', array_keys(PublicPriceCatalog::PRODUCTS))
++            ->where('active', true)->orderBy('id')->when($apply, fn ($query) => $query->lockForUpdate())->get()->groupBy('service_key');
++        $plans = ServicePlan::whereIn('service_id', $services->flatten(1)->pluck('id'))
++            ->where('active', true)->orderBy('id')->when($apply, fn ($query) => $query->lockForUpdate())->get()->groupBy('service_id');
++
++        $rows = [];
++        $matched = [];
++        foreach (PublicPriceCatalog::PRODUCTS as $key => [$name, $tiers]) {
++            $candidates = $services->get($key, collect());
++            $service = $candidates->count() === 1 ? $candidates->first() : null;
++            foreach ($tiers as [$label, $monthly, $yearly, $keys]) {
++                $status = 'Solo tarifario';
++                if ($keys !== [] && $candidates->count() > 1) {
++                    throw new RuntimeException("Hay más de un servicio activo para {$key}.");
++                }
++                $matches = $plans->get($service?->id ?? 0, collect())
++                    ->filter(fn (ServicePlan $plan) => in_array($plan->source_plan_key, $keys, true) || in_array($plan->code, $keys, true));
++                if ($matches->count() > 1 || ($matches->count() === 1 && isset($matched[$matches->first()->id]))) {
++                    throw new RuntimeException("Hay más de una correspondencia para {$key} · {$label}.");
++                }
++                if ($matches->count() === 1) {
++                    $plan = $matches->first();
++                    $matched[$plan->id] = true;
++                    $status = $this->syncPlan($plan, $monthly, $yearly, $apply);
++                }
++                $rows[] = [$name, $label, $monthly, $yearly ?? '—', $status];
++            }
++        }
++
++        return $rows;
++    }
++
++    private function syncPlan(ServicePlan $plan, int $monthly, int $yearly, bool $apply): string
++    {
++        $label = "#{$plan->id} {$plan->code}";
++        if ($plan->currency !== 'DOP' || $plan->billing_model !== 'flat') {
++            return "{$label} · requiere revisión de moneda o modalidad";
++        }
++        if ($monthly === 0) {
++            return (string) $plan->monthly_price === '0.00' ? "{$label} · gratis" : "{$label} · revisar precio de Starter";
++        }
++
++        $before = $plan->only(['monthly_price', 'yearly_price']);
++        $plan->monthly_price = $monthly;
++        $plan->yearly_price = $yearly;
++        if (! $plan->isDirty(['monthly_price', 'yearly_price'])) {
++            return "{$label} · vigente";
++        }
++
++        if ($apply) {
++            $plan->save();
++            AuditLog::create([
++                'event' => 'public-prices.plan-updated',
++                'model_type' => ServicePlan::class,
++                'model_id' => $plan->id,
++                'data' => ['before' => $before, 'after' => $plan->only(['monthly_price', 'yearly_price'])],
++            ]);
++        }
++
++        return "{$label} · {$before['monthly_price']}/{$before['yearly_price']} → {$monthly}/{$yearly}";
++    }
++}
+diff --git a/app/Services/Billing/PublicPriceCatalog.php b/app/Services/Billing/PublicPriceCatalog.php
+new file mode 100644
+index 0000000..2a4ba28
+--- /dev/null
++++ b/app/Services/Billing/PublicPriceCatalog.php
+@@ -0,0 +1,98 @@
++<?php
++
++namespace App\Services\Billing;
++
++use App\Models\ServiceCatalog;
++use App\Models\ServiceCatalogVersion;
++
++final class PublicPriceCatalog
++{
++    public const CODE = 'public-prices';
++
++    // Plan keys identify existing standalone plans. An empty list publishes a
++    // reference price without provisioning a plan or changing checkout access.
++    public const PRODUCTS = [
++        'ecf' => ['e-CF API', [
++            ['Básico · 500 comprobantes al mes', 1500, 14400, ['basico']],
++            ['Profesional · 5,000 comprobantes al mes', 4500, 43200, ['profesional']],
++            ['Empresarial', 12000, 115200, ['empresarial']],
++        ]],
++        'pos' => ['POS', [
++            ['Contado o Servicios', 1500, 15000, ['retail']],
++            ['Comercial', 4500, 45000, ['business']],
++        ]],
++        'cumplimiento' => ['Cumplimiento', [
++            ['Básico', 1500, 15000, ['basico', 'cumplimiento-basico']],
++            ['Pro', 3000, 30000, ['pro', 'cumplimiento-pro']],
++            ['Empresarial', 6000, 60000, ['empresarial', 'cumplimiento-empresarial']],
++        ]],
++        'bys' => ['Bienes y Servicios', [
++            ['Starter', 0, 0, ['starter']],
++            ['Profesional', 1800, 18000, ['profesional']],
++            ['Business', 5200, 52000, ['business']],
++        ]],
++        'social' => ['Social', [
++            ['Starter', 0, 0, ['starter']],
++            ['Growth', 1900, 19000, ['growth']],
++            ['Scale · conexión con CRM', 4900, 49000, ['scale']],
++        ]],
++        'crm' => ['CRM', [
++            ['Una empresa, un pipeline y hasta 5 usuarios', 2500, 25000, []],
++        ]],
++        'tesoreria' => ['Tesorería', [
++            ['Hasta 5 usuarios y 2 cuentas bancarias', 3500, 35000, []],
++        ]],
++        'asistente' => ['Asistente', [
++            ['Complemento para un canal y un flujo', 1500, 15000, []],
++        ]],
++        'rrhh' => ['RRHH', [
++            ['Hasta 15 empleados activos', 2500, 25000, []],
++            ['Hasta 40 empleados activos', 4500, 45000, []],
++            ['Hasta 100 empleados activos', 7900, 79000, []],
++        ]],
++        'facil' => ['Fácil e-CF', [
++            ['Servicios · 1 sucursal y 5 usuarios', 6000, 60000, [], 15000],
++            ['Comercial · 1 sucursal y 10 usuarios', 10000, 100000, [], 25000],
++            ['Comercial y Servicios · 1 sucursal y 10 usuarios', 12000, 120000, [], 30000],
++            ['Complemento de Proyectos', 2500, 25000, [], 10000],
++            ['Complemento de Eventos y Catering', 2500, 25000, [], 10000],
++            ['Complemento de Producción', 2500, 25000, [], 10000],
++        ]],
++        'business' => ['Paquetes Business · referencia del nivel Inicial', [
++            ['Fiscal · e-CF y Cumplimiento', 2000, null, []],
++            ['Comercial · e-CF y POS', 2500, null, []],
++            ['Business · e-CF, POS, Cumplimiento y ByS', 3500, null, []],
++        ]],
++    ];
++
++    public static function payload(): array
++    {
++        $products = [];
++        foreach (self::PRODUCTS as $key => [$name, $tiers]) {
++            $products[$key] = [
++                'name' => $name,
++                'tiers' => array_map(fn (array $tier) => [
++                    'name' => $tier[0],
++                    'monthly' => $tier[1],
++                    'yearly' => $tier[2],
++                    'setup' => $tier[4] ?? null,
++                ], $tiers),
++            ];
++        }
++
++        return ['currency' => 'DOP', 'products' => $products];
++    }
++
++    public static function current(): ?ServiceCatalogVersion
++    {
++        $version = ServiceCatalogVersion::query()
++            ->where('service_catalog_id', ServiceCatalog::where('code', self::CODE)->select('id'))
++            ->whereNotNull('published_at')
++            ->where('effective_at', '<=', now('UTC'))
++            ->orderByDesc('effective_at')
++            ->orderByDesc('version')
++            ->first();
++
++        return $version?->status === 'published' ? $version : null;
++    }
++}

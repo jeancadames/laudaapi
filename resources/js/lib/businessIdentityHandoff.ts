@@ -29,9 +29,16 @@ export function captureBusinessIdentityHandoff(): void {
         token &&
         token.length <= 16384 &&
         ['request', 'proof', 'activation', 'ready', 'launch'].includes(stage) &&
-        ['ecf', 'pos', 'bys', 'cumplimiento', 'social', 'crm', 'rrhh'].includes(
-            service,
-        );
+        [
+            'ecf',
+            'pos',
+            'bys',
+            'cumplimiento',
+            'social',
+            'crm',
+            'rrhh',
+            'tesoreria',
+        ].includes(service);
     const transfer = valid
         ? {
               stage,

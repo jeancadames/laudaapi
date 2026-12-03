@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Marketing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Service;
+use App\Services\Billing\PublicPriceCatalog;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
@@ -34,6 +35,7 @@ class ServiceCatalogController extends Controller
             return Inertia::render('Marketplace/Index', [
                 'canRegister' => Features::enabled(Features::registration()),
                 'catalog' => [],
+                'publicPrices' => PublicPriceCatalog::current()?->payload,
             ]);
         }
 
@@ -87,6 +89,7 @@ class ServiceCatalogController extends Controller
         return Inertia::render('Marketplace/Index', [
             'canRegister' => Features::enabled(Features::registration()),
             'catalog' => $catalog,
+            'publicPrices' => PublicPriceCatalog::current()?->payload,
         ]);
     }
 
@@ -98,6 +101,7 @@ class ServiceCatalogController extends Controller
         return Inertia::render('Marketplace/Index', [
             'canRegister' => Features::enabled(Features::registration()),
             'selectedSolution' => ['key' => $clave, 'visibility' => $solutions[$clave]],
+            'publicPrices' => PublicPriceCatalog::current()?->payload,
         ]);
     }
 }
