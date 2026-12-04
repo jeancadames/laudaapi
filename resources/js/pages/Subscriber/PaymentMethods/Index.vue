@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import {
+    ChevronDown,
+    Pencil,
+    Plus,
+    Trash2,
+    WalletCards,
+} from 'lucide-vue-next';
+import { computed, nextTick, ref, watch } from 'vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
+import FilterPills from '@/components/panel/FilterPills.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
 import { portalButton } from '@/components/portal/buttons';
 import PortalPage from '@/components/portal/PortalPage.vue';
-import SectionCard from '@/components/SectionCard.vue';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import Select from '@/components/ui/select/Select.vue';
-import SelectContent from '@/components/ui/select/SelectContent.vue';
-import SelectGroup from '@/components/ui/select/SelectGroup.vue';
-import SelectItem from '@/components/ui/select/SelectItem.vue';
-import SelectTrigger from '@/components/ui/select/SelectTrigger.vue';
-import SelectValue from '@/components/ui/select/SelectValue.vue';
-import Textarea from '@/components/ui/textarea/Textarea.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { plainError } from '@/lib/portalErrors';
 import type { BreadcrumbItem } from '@/types';
 
 type CompanyPayload = {
@@ -65,23 +67,57 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Métodos de pago', href: '/subscriber/payment-methods' },
 ];
 
+const TYPES: { value: PaymentMethod['type']; label: string }[] = [
+    { value: 'gateway', label: 'Pasarela de pago' },
+    { value: 'bank_transfer', label: 'Transferencia' },
+    { value: 'cash', label: 'Efectivo' },
+    { value: 'check', label: 'Cheque' },
+    { value: 'other', label: 'Otro' },
+];
+
+const providerPresets = [
+    { value: 'azul', label: 'Banco Popular Azul' },
+    { value: 'visanet', label: 'VisaNet' },
+    { value: 'cardnet', label: 'CardNet' },
+    { value: 'mio', label: 'MIO' },
+    { value: 'stripe', label: 'Stripe' },
+];
+
+/** Opción del desplegable para escribir un proveedor que no está en la lista. */
+const OTHER_PROVIDER = '__otro';
+const providerChoice = ref('');
+
 // -------------------------
-// Flash toasts
-// -------------------------
-// -------------------------
-// UI state + filters
+// Filtros: solo aparecen cuando la lista es larga
 // -------------------------
 const q = ref('');
 const fType = ref<'all' | PaymentMethod['type']>('all');
-const fStatus = ref<'all' | PaymentMethod['status']>('all');
-const fMode = ref<'all' | PaymentMethod['mode']>('all');
+
+const allMethods = computed(() => props.paymentMethods ?? []);
+
+const typeOptions = computed(() => {
+    const present = TYPES.filter((type) =>
+        allMethods.value.some((m) => m.type === type.value),
+    );
+
+    return [
+        {
+            value: 'all' as const,
+            label: 'Todos',
+            count: allMethods.value.length,
+        },
+        ...present.map((type) => ({
+            value: type.value,
+            label: type.label,
+            count: allMethods.value.filter((m) => m.type === type.value).length,
+        })),
+    ];
+});
 
 const filtered = computed(() => {
     const term = q.value.trim().toLowerCase();
-    return (props.paymentMethods ?? []).filter((m) => {
+    return allMethods.value.filter((m) => {
         if (fType.value !== 'all' && m.type !== fType.value) return false;
-        if (fStatus.value !== 'all' && m.status !== fStatus.value) return false;
-        if (fMode.value !== 'all' && m.mode !== fMode.value) return false;
 
         if (!term) return true;
         const hay = [
@@ -121,7 +157,9 @@ function openCreate() {
     form.name = '';
     form.provider = '';
     form.instructions = '';
+    providerChoice.value = '';
     isOpen.value = true;
+    focusForm();
 }
 
 function openEdit(m: PaymentMethod) {
@@ -154,7 +192,25 @@ function openEdit(m: PaymentMethod) {
     form.instructions = m.instructions ?? '';
     form.config = m.config ?? null;
 
+    providerChoice.value = providerPresets.some(
+        (preset) => preset.value === (m.provider ?? ''),
+    )
+        ? (m.provider ?? '')
+        : OTHER_PROVIDER;
+    deletingId.value = null;
     isOpen.value = true;
+    focusForm();
+}
+
+/** El formulario se abre en el lugar del método: se lleva la vista y el foco ahí. */
+function focusForm() {
+    nextTick(() => {
+        const formElement = document.getElementById('payment-method-form');
+        formElement?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        formElement?.querySelector<HTMLElement>('input, select')?.focus({
+            preventScroll: true,
+        });
+    });
 }
 
 function closeForm() {
@@ -193,9 +249,22 @@ const isSaving = computed(() => form.processing);
 const isBank = computed(() => form.type === 'bank_transfer');
 const isGateway = computed(() => form.type === 'gateway');
 
+/** Un error deja de mostrarse en cuanto la persona corrige ese dato. */
+watch(
+    () => form.data(),
+    (now, before) => {
+        for (const key of Object.keys(now) as Array<keyof typeof now>) {
+            if (now[key] !== before[key] && form.errors[key]) {
+                form.clearErrors(key);
+            }
+        }
+    },
+);
+
 function fieldError(path: string): string | null {
-    // "@ts-expect-error"
-    return (form.errors as any)?.[path] ?? null;
+    const message = (form.errors as Record<string, string | undefined>)[path];
+
+    return message ? plainError(message) : null;
 }
 
 function submit() {
@@ -227,24 +296,23 @@ function submit() {
     // NOTA: credentials no lo estamos manejando aún por UI (por seguridad).
     // Cuando lo implementes, agrega campos y envía "credentials" como objeto.
 
+    // Se envía con el formulario para que los errores del servidor lleguen
+    // a `form.errors` y aparezcan junto a su campo.
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => {
+            closeForm();
+        },
+    };
+    const request = form.transform(() => payload);
+
     if (editingId.value) {
-        router.patch(
+        request.patch(
             `/subscriber/payment-methods/${editingId.value}`,
-            payload,
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    closeForm();
-                },
-            },
+            options,
         );
     } else {
-        router.post('/subscriber/payment-methods', payload, {
-            preserveScroll: true,
-            onSuccess: () => {
-                closeForm();
-            },
-        });
+        request.post('/subscriber/payment-methods', options);
     }
 }
 
@@ -267,30 +335,68 @@ function destroyMethod(m: PaymentMethod) {
 // helpers UI
 // -------------------------
 function typeLabel(t: PaymentMethod['type']) {
-    if (t === 'gateway') return 'Pasarela de pago';
-    if (t === 'bank_transfer') return 'Transferencia';
-    if (t === 'cash') return 'Efectivo';
-    if (t === 'check') return 'Cheque';
-    return 'Otro';
+    return TYPES.find((type) => type.value === t)?.label ?? 'Otro';
 }
 
-function statusBadgeVariant(s: PaymentMethod['status']) {
-    return s === 'active' ? 'secondary' : 'destructive';
+function providerLabel(provider?: string | null) {
+    if (!provider) return '';
+
+    return (
+        providerPresets.find((preset) => preset.value === provider)?.label ??
+        provider
+    );
 }
 
-// se comenta porque no se usa actualmente
-// function modeBadgeVariant(m: PaymentMethod[ 'mode' ]) {
-//     return m === 'live' ? 'secondary' : 'secondary'
-// }
+/** Lo que distingue al método, en una línea: tipo, proveedor o banco y moneda. */
+function summaryLine(m: PaymentMethod) {
+    const parts = [typeLabel(m.type)];
+    if (m.provider) parts.push(providerLabel(m.provider));
+    if (m.type === 'bank_transfer' && m.bank_name) parts.push(m.bank_name);
+    if (m.currency && m.currency !== props.company.currency) {
+        parts.push(`en ${m.currency}`);
+    }
 
-const providerPresets = [
-    { value: '', label: '—' },
-    { value: 'azul', label: 'Banco Popular Azul' },
-    { value: 'visanet', label: 'VisaNet' },
-    { value: 'cardnet', label: 'CardNet' },
-    { value: 'mio', label: 'MIO' },
-    { value: 'stripe', label: 'Stripe' },
-];
+    return parts.join(' · ');
+}
+
+/** Lista con el formulario en su sitio: arriba al crear, en su fila al editar. */
+const entries = computed(() => {
+    const rows = filtered.value.map((method) => ({
+        key: `method-${method.id}`,
+        method,
+        editing: isOpen.value && editingId.value === method.id,
+    }));
+
+    return isOpen.value && !editingId.value
+        ? [{ key: 'new', method: null, editing: true }, ...rows]
+        : rows;
+});
+
+/** «Activo» dicho como lo que es: si los clientes lo ven o no. */
+const shown = computed({
+    get: () => form.status === 'active',
+    set: (value: boolean) => {
+        form.status = value ? 'active' : 'inactive';
+    },
+});
+
+const currencyOptions = computed(() => {
+    const known = [
+        { value: 'DOP', label: 'Pesos dominicanos (DOP)' },
+        { value: 'USD', label: 'Dólares (USD)' },
+        { value: 'EUR', label: 'Euros (EUR)' },
+    ];
+    const current = String(form.currency || '').toUpperCase();
+
+    return current && !known.some((option) => option.value === current)
+        ? [...known, { value: current, label: current }]
+        : known;
+});
+
+function setProviderChoice(value: string) {
+    providerChoice.value = value;
+    form.provider = value === OTHER_PROVIDER ? '' : value;
+}
 </script>
 
 <template>
@@ -302,593 +408,584 @@ const providerPresets = [
             title="Métodos de pago"
             description="Las formas en que tus clientes te pagan: pasarela de pago, transferencia u otras."
         >
-            <template #actions>
+            <template v-if="!isOpen && allMethods.length" #actions>
                 <button
                     type="button"
-                    :class="portalButton.dark"
+                    :class="panelButton.dark"
                     @click="openCreate"
                 >
+                    <Plus class="size-4" aria-hidden="true" />
                     Agregar método
                 </button>
             </template>
 
-            <!-- Filters -->
-            <SectionCard
-                title="Buscar"
-                description="Filtra tus métodos por tipo o estado."
+            <div
+                v-if="allMethods.length > 4"
+                class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
             >
-                <div class="grid gap-3 md:grid-cols-4">
-                    <div class="space-y-1 md:col-span-2">
-                        <label class="text-sm font-medium">Buscar</label>
-                        <input
-                            v-model="q"
-                            type="text"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            placeholder="Nombre, proveedor, banco o cuenta"
-                        />
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Tipo</label>
-                        <Select v-model="fType">
-                            <SelectTrigger
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            >
-                                <SelectValue placeholder="Todos" />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="all">Todos</SelectItem>
-                                    <SelectItem value="gateway"
-                                        >Pasarela de pago</SelectItem
-                                    >
-                                    <SelectItem value="bank_transfer"
-                                        >Transferencia</SelectItem
-                                    >
-                                    <SelectItem value="cash"
-                                        >Efectivo</SelectItem
-                                    >
-                                    <SelectItem value="check"
-                                        >Cheque</SelectItem
-                                    >
-                                    <SelectItem value="other">Otro</SelectItem>
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Estado</label>
-                        <Select v-model="fStatus">
-                            <SelectTrigger
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            >
-                                <SelectValue placeholder="Todos" />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="all">Todos</SelectItem>
-                                    <SelectItem value="active"
-                                        >Activo</SelectItem
-                                    >
-                                    <SelectItem value="inactive"
-                                        >Inactivo</SelectItem
-                                    >
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Cobros</label>
-                        <Select v-model="fMode">
-                            <SelectTrigger
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            >
-                                <SelectValue placeholder="Todos" />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="all">Todos</SelectItem>
-                                    <SelectItem value="test"
-                                        >Pruebas</SelectItem
-                                    >
-                                    <SelectItem value="live"
-                                        >Cobros reales</SelectItem
-                                    >
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-            </SectionCard>
-
-            <!-- Create/Edit form -->
-            <SectionCard
-                v-if="isOpen"
-                :title="editingId ? 'Editar método' : 'Nuevo método'"
-                description="Solo puede haber un método principal por empresa."
-            >
-                <div class="grid gap-4 md:grid-cols-2">
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Tipo</label>
-                        <Select v-model="form.type">
-                            <SelectTrigger
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            >
-                                <SelectValue placeholder="Selecciona el tipo" />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="gateway"
-                                        >Pasarela de pago</SelectItem
-                                    >
-                                    <SelectItem value="bank_transfer"
-                                        >Transferencia bancaria</SelectItem
-                                    >
-                                    <SelectItem value="cash"
-                                        >Efectivo</SelectItem
-                                    >
-                                    <SelectItem value="check"
-                                        >Cheque</SelectItem
-                                    >
-                                    <SelectItem value="other">Otro</SelectItem>
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                        <div
-                            v-if="fieldError('type')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('type') }}
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Nombre</label>
-                        <input
-                            v-model="form.name"
-                            type="text"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            placeholder="Ej: Azul - Tarjeta / Banco Popular - Transferencia"
-                        />
-                        <div
-                            v-if="fieldError('name')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('name') }}
-                        </div>
-                    </div>
-
-                    <div class="space-y-1" v-if="isGateway">
-                        <label class="text-sm font-medium">Proveedor</label>
-                        <Select v-model="form.provider">
-                            <SelectTrigger
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            >
-                                <SelectValue
-                                    placeholder="Selecciona un proveedor"
-                                />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem
-                                        v-for="p in providerPresets"
-                                        :key="p.value"
-                                        :value="p.value"
-                                    >
-                                        {{ p.label }}
-                                    </SelectItem>
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                        <div class="mt-1 text-xs text-muted-foreground">
-                            Si necesitas uno custom, puedes escribirlo abajo.
-                        </div>
-                        <input
-                            v-model="form.provider"
-                            type="text"
-                            class="mt-2 w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            placeholder="azul / visanet / cardnet / mio / stripe"
-                        />
-                        <div
-                            v-if="fieldError('provider')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('provider') }}
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Moneda</label>
-                        <input
-                            v-model="form.currency"
-                            type="text"
-                            maxlength="3"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm uppercase"
-                            placeholder="USD"
-                        />
-                        <div
-                            v-if="fieldError('currency')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('currency') }}
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Estado</label>
-                        <Select v-model="form.status">
-                            <SelectTrigger
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            >
-                                <SelectValue
-                                    placeholder="Selecciona el estado"
-                                />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="active"
-                                        >Activo</SelectItem
-                                    >
-                                    <SelectItem value="inactive"
-                                        >Inactivo</SelectItem
-                                    >
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                        <div
-                            v-if="fieldError('status')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('status') }}
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium">Cobros</label>
-                        <Select v-model="form.mode">
-                            <SelectTrigger
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            >
-                                <SelectValue placeholder="Selecciona el modo" />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="test"
-                                        >Pruebas</SelectItem
-                                    >
-                                    <SelectItem value="live"
-                                        >Cobros reales</SelectItem
-                                    >
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                        <div
-                            v-if="fieldError('mode')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('mode') }}
-                        </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-medium"
-                            >Orden en la lista</label
-                        >
-                        <input
-                            v-model="form.sort_order"
-                            type="number"
-                            min="0"
-                            step="1"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            placeholder="0"
-                        />
-                        <div
-                            v-if="fieldError('sort_order')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('sort_order') }}
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2 md:col-span-2">
-                        <input
-                            id="is_default"
-                            v-model="form.is_default"
-                            type="checkbox"
-                            class="h-4 w-4"
-                        />
-                        <label for="is_default" class="text-sm"
-                            >Usar como método principal</label
-                        >
-                        <div
-                            v-if="fieldError('is_default')"
-                            class="text-xs text-rose-600"
-                        >
-                            {{ fieldError('is_default') }}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bank transfer fields -->
-                <div v-if="isBank" class="mt-6">
-                    <div class="mb-2 text-sm font-semibold">
-                        Datos bancarios
-                    </div>
-                    <div class="grid gap-4 md:grid-cols-2">
-                        <div class="space-y-1">
-                            <label class="text-sm font-medium">Banco</label>
-                            <input
-                                v-model="form.bank_name"
-                                type="text"
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            />
-                            <div
-                                v-if="fieldError('bank_name')"
-                                class="text-xs text-rose-600"
-                            >
-                                {{ fieldError('bank_name') }}
-                            </div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label class="text-sm font-medium">Titular</label>
-                            <input
-                                v-model="form.bank_account_holder"
-                                type="text"
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            />
-                            <div
-                                v-if="fieldError('bank_account_holder')"
-                                class="text-xs text-rose-600"
-                            >
-                                {{ fieldError('bank_account_holder') }}
-                            </div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label class="text-sm font-medium"
-                                >Número de cuenta</label
-                            >
-                            <input
-                                v-model="form.bank_account_number"
-                                type="text"
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            />
-                            <div
-                                v-if="fieldError('bank_account_number')"
-                                class="text-xs text-rose-600"
-                            >
-                                {{ fieldError('bank_account_number') }}
-                            </div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label class="text-sm font-medium"
-                                >Tipo de cuenta</label
-                            >
-                            <input
-                                v-model="form.bank_account_type"
-                                type="text"
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                                placeholder="Ahorro / Corriente"
-                            />
-                            <div
-                                v-if="fieldError('bank_account_type')"
-                                class="text-xs text-rose-600"
-                            >
-                                {{ fieldError('bank_account_type') }}
-                            </div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label class="text-sm font-medium">Sucursal</label>
-                            <input
-                                v-model="form.bank_branch"
-                                type="text"
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            />
-                            <div
-                                v-if="fieldError('bank_branch')"
-                                class="text-xs text-rose-600"
-                            >
-                                {{ fieldError('bank_branch') }}
-                            </div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label class="text-sm font-medium">SWIFT</label>
-                            <input
-                                v-model="form.bank_swift"
-                                type="text"
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            />
-                            <div
-                                v-if="fieldError('bank_swift')"
-                                class="text-xs text-rose-600"
-                            >
-                                {{ fieldError('bank_swift') }}
-                            </div>
-                        </div>
-
-                        <div class="space-y-1 md:col-span-2">
-                            <label class="text-sm font-medium">IBAN</label>
-                            <input
-                                v-model="form.bank_iban"
-                                type="text"
-                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                            />
-                            <div
-                                v-if="fieldError('bank_iban')"
-                                class="text-xs text-rose-600"
-                            >
-                                {{ fieldError('bank_iban') }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-6 space-y-1">
-                    <label class="text-sm font-medium"
-                        >Instrucciones (opcional)</label
-                    >
-                    <Textarea
-                        v-model="form.instructions"
-                        rows="4"
-                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                        placeholder="Ej: Enviar comprobante al correo billing@..., referencia..., etc."
+                <FilterPills
+                    v-model="fType"
+                    label="Filtrar por tipo"
+                    :options="typeOptions"
+                />
+                <label class="panel-form w-full lg:w-72">
+                    <span class="sr-only">Buscar un método</span>
+                    <input
+                        v-model="q"
+                        type="search"
+                        class="!mt-0"
+                        placeholder="Buscar por nombre o banco"
                     />
-                    <div
-                        v-if="fieldError('instructions')"
-                        class="text-xs text-rose-600"
-                    >
-                        {{ fieldError('instructions') }}
-                    </div>
-                </div>
+                </label>
+            </div>
 
-                <div class="mt-6 flex justify-end gap-2">
-                    <Button
-                        variant="outline"
-                        :disabled="isSaving"
-                        @click="closeForm"
-                        >Cancelar</Button
-                    >
-                    <Button :disabled="isSaving" @click="submit">
-                        <span v-if="isSaving">Guardando...</span>
-                        <span v-else>{{
-                            editingId ? 'Actualizar' : 'Crear'
-                        }}</span>
-                    </Button>
-                </div>
-            </SectionCard>
-
-            <!-- List -->
-            <SectionCard
-                title="Tus métodos"
-                description="Así aparecen para tus clientes."
+            <EmptyState
+                v-if="!allMethods.length && !isOpen"
+                :icon="WalletCards"
+                title="Todavía no tienes métodos de pago"
+                text="Agrega la primera forma en que tus clientes pueden pagarte."
             >
-                <div
-                    v-if="filtered.length === 0"
-                    class="text-sm text-muted-foreground"
+                <button
+                    type="button"
+                    :class="panelButton.dark"
+                    @click="openCreate"
                 >
-                    No hay métodos de pago para mostrar.
-                </div>
+                    <Plus class="size-4" aria-hidden="true" />
+                    Agregar método
+                </button>
+            </EmptyState>
 
-                <div v-else class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                    <div
-                        v-for="m in filtered"
-                        :key="m.id"
-                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950"
+            <EmptyState
+                v-else-if="!entries.length"
+                :icon="WalletCards"
+                title="No hay métodos así"
+                text="Prueba con otro tipo o cambia la búsqueda."
+            />
+
+            <ul
+                v-else
+                :class="[
+                    panelCard,
+                    'divide-y divide-slate-200/80 dark:divide-slate-800',
+                ]"
+            >
+                <li v-for="entry in entries" :key="entry.key">
+                    <form
+                        v-if="entry.editing"
+                        id="payment-method-form"
+                        aria-labelledby="payment-method-form-title"
+                        class="panel-form space-y-6 bg-slate-50/70 p-5 sm:p-6 dark:bg-slate-900/40"
+                        @submit.prevent="submit"
                     >
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="text-sm font-semibold break-words">
-                                    {{ m.name }}
-                                </div>
-
-                                <div class="mt-1 text-xs text-muted-foreground">
-                                    {{ typeLabel(m.type) }}
-                                    <span v-if="m.provider">
-                                        · {{ m.provider }}</span
-                                    >
-                                    · {{ m.currency }}
-                                </div>
-
-                                <div
-                                    v-if="
-                                        m.type === 'bank_transfer' &&
-                                        (m.bank_name || m.bank_account_number)
-                                    "
-                                    class="mt-2 space-y-1 text-xs text-muted-foreground"
-                                >
-                                    <div v-if="m.bank_name">
-                                        Banco: {{ m.bank_name }}
-                                    </div>
-                                    <div v-if="m.bank_account_holder">
-                                        Titular: {{ m.bank_account_holder }}
-                                    </div>
-                                    <div v-if="m.bank_account_number">
-                                        Cuenta: {{ m.bank_account_number }}
-                                    </div>
-                                </div>
-
-                                <div
-                                    v-if="m.instructions"
-                                    class="mt-2 line-clamp-2 text-xs text-muted-foreground"
-                                >
-                                    {{ m.instructions }}
-                                </div>
-                            </div>
-
-                            <div class="flex flex-col items-end gap-2">
-                                <Badge :variant="statusBadgeVariant(m.status)">
-                                    {{
-                                        m.status === 'active'
-                                            ? 'Activo'
-                                            : 'Inactivo'
-                                    }}
-                                </Badge>
-
-                                <Badge variant="secondary">
-                                    {{
-                                        m.mode === 'live'
-                                            ? 'Cobros reales'
-                                            : 'Pruebas'
-                                    }}
-                                </Badge>
-
-                                <Badge v-if="m.is_default" variant="secondary">
-                                    Principal
-                                </Badge>
-                            </div>
-                        </div>
-
-                        <div
-                            class="mt-4 flex items-center justify-between gap-2"
-                        >
-                            <div class="text-xs text-muted-foreground">
-                                Posición {{ m.sort_order ?? 0 }}
-                            </div>
-
-                            <div class="flex gap-2">
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    @click="openEdit(m)"
-                                    >Editar</Button
-                                >
-                                <Button
-                                    v-if="deletingId !== m.id"
-                                    size="sm"
-                                    variant="outline"
-                                    @click="destroyMethod(m)"
-                                    >Eliminar</Button
-                                >
-                            </div>
-                        </div>
-
-                        <div
-                            v-if="deletingId === m.id"
-                            role="alert"
-                            class="mt-3 space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900/60 dark:bg-amber-950/30"
-                        >
-                            <p>
-                                ¿Eliminar «{{ m.name }}»? Tus clientes ya no lo
-                                verán.
+                        <div>
+                            <h2
+                                id="payment-method-form-title"
+                                class="text-lg font-semibold text-slate-950 dark:text-white"
+                            >
+                                {{
+                                    entry.method
+                                        ? `Editar «${entry.method.name}»`
+                                        : 'Nuevo método de pago'
+                                }}
+                            </h2>
+                            <p class="hint mt-1">
+                                Tus clientes lo verán con estos datos al momento
+                                de pagar.
                             </p>
-                            <div class="flex flex-wrap gap-2">
+                        </div>
+
+                        <fieldset>
+                            <legend class="group-label">
+                                ¿Cómo te pagan con este método?
+                            </legend>
+                            <div class="mt-2 flex flex-wrap gap-2">
+                                <label
+                                    v-for="type in TYPES"
+                                    :key="type.value"
+                                    class="chip"
+                                >
+                                    <input
+                                        v-model="form.type"
+                                        type="radio"
+                                        name="payment-method-type"
+                                        :value="type.value"
+                                        class="size-4 accent-[#F53003]"
+                                    />
+                                    {{ type.label }}
+                                </label>
+                            </div>
+                            <p v-if="fieldError('type')" class="field-error">
+                                {{ fieldError('type') }}
+                            </p>
+                        </fieldset>
+
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <div>
+                                <label>
+                                    Nombre
+                                    <input
+                                        v-model="form.name"
+                                        type="text"
+                                        placeholder="Ej. Tarjeta de crédito o débito"
+                                    />
+                                </label>
+                                <p class="hint mt-1">
+                                    Así lo verán tus clientes.
+                                </p>
+                                <p
+                                    v-if="fieldError('name')"
+                                    class="field-error"
+                                >
+                                    {{ fieldError('name') }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <label>
+                                    Moneda
+                                    <select v-model="form.currency">
+                                        <option
+                                            v-for="option in currencyOptions"
+                                            :key="option.value"
+                                            :value="option.value"
+                                        >
+                                            {{ option.label }}
+                                        </option>
+                                    </select>
+                                </label>
+                                <p
+                                    v-if="fieldError('currency')"
+                                    class="field-error"
+                                >
+                                    {{ fieldError('currency') }}
+                                </p>
+                            </div>
+
+                            <div v-if="isGateway">
+                                <label>
+                                    Empresa que procesa el pago
+                                    <select
+                                        :value="providerChoice"
+                                        @change="
+                                            setProviderChoice(
+                                                (
+                                                    $event.target as HTMLSelectElement
+                                                ).value,
+                                            )
+                                        "
+                                    >
+                                        <option value="">Sin elegir</option>
+                                        <option
+                                            v-for="preset in providerPresets"
+                                            :key="preset.value"
+                                            :value="preset.value"
+                                        >
+                                            {{ preset.label }}
+                                        </option>
+                                        <option :value="OTHER_PROVIDER">
+                                            Otra…
+                                        </option>
+                                    </select>
+                                </label>
+                                <p
+                                    v-if="fieldError('provider')"
+                                    class="field-error"
+                                >
+                                    {{ fieldError('provider') }}
+                                </p>
+                            </div>
+
+                            <label
+                                v-if="
+                                    isGateway &&
+                                    providerChoice === OTHER_PROVIDER
+                                "
+                            >
+                                Nombre de esa empresa
+                                <input
+                                    v-model="form.provider"
+                                    type="text"
+                                    maxlength="50"
+                                />
+                            </label>
+                        </div>
+
+                        <fieldset v-if="isBank">
+                            <legend class="group-label">
+                                Cuenta donde recibes las transferencias
+                            </legend>
+                            <div class="mt-2 grid gap-4 md:grid-cols-2">
+                                <div>
+                                    <label>
+                                        Banco
+                                        <input
+                                            v-model="form.bank_name"
+                                            type="text"
+                                        />
+                                    </label>
+                                    <p
+                                        v-if="fieldError('bank_name')"
+                                        class="field-error"
+                                    >
+                                        {{ fieldError('bank_name') }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label>
+                                        Titular de la cuenta
+                                        <input
+                                            v-model="form.bank_account_holder"
+                                            type="text"
+                                        />
+                                    </label>
+                                    <p
+                                        v-if="fieldError('bank_account_holder')"
+                                        class="field-error"
+                                    >
+                                        {{ fieldError('bank_account_holder') }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label>
+                                        Número de cuenta
+                                        <input
+                                            v-model="form.bank_account_number"
+                                            type="text"
+                                            inputmode="numeric"
+                                        />
+                                    </label>
+                                    <p
+                                        v-if="fieldError('bank_account_number')"
+                                        class="field-error"
+                                    >
+                                        {{ fieldError('bank_account_number') }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label>
+                                        Tipo de cuenta
+                                        <input
+                                            v-model="form.bank_account_type"
+                                            type="text"
+                                            placeholder="Ahorro o corriente"
+                                        />
+                                    </label>
+                                    <p
+                                        v-if="fieldError('bank_account_type')"
+                                        class="field-error"
+                                    >
+                                        {{ fieldError('bank_account_type') }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <details
+                                class="group mt-4"
+                                :open="
+                                    !!(
+                                        form.bank_branch ||
+                                        form.bank_swift ||
+                                        form.bank_iban ||
+                                        fieldError('bank_branch') ||
+                                        fieldError('bank_swift') ||
+                                        fieldError('bank_iban')
+                                    )
+                                "
+                            >
+                                <summary
+                                    class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-[15px] font-semibold text-slate-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:text-slate-200 [&::-webkit-details-marker]:hidden"
+                                >
+                                    <ChevronDown
+                                        class="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
+                                        aria-hidden="true"
+                                    />
+                                    Agregar sucursal o datos para transferencias
+                                    desde otro país (opcional)
+                                </summary>
+                                <div class="mt-2 grid gap-4 md:grid-cols-3">
+                                    <div>
+                                        <label>
+                                            Sucursal
+                                            <input
+                                                v-model="form.bank_branch"
+                                                type="text"
+                                            />
+                                        </label>
+                                        <p
+                                            v-if="fieldError('bank_branch')"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('bank_branch') }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label>
+                                            Código SWIFT
+                                            <input
+                                                v-model="form.bank_swift"
+                                                type="text"
+                                            />
+                                        </label>
+                                        <p
+                                            v-if="fieldError('bank_swift')"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('bank_swift') }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label>
+                                            IBAN
+                                            <input
+                                                v-model="form.bank_iban"
+                                                type="text"
+                                            />
+                                        </label>
+                                        <p
+                                            v-if="fieldError('bank_iban')"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('bank_iban') }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </details>
+                        </fieldset>
+
+                        <div>
+                            <label>
+                                Instrucciones para tu cliente (opcional)
+                                <textarea
+                                    v-model="form.instructions"
+                                    rows="3"
+                                    placeholder="Ej. Envía el comprobante de la transferencia a nuestro correo."
+                                ></textarea>
+                            </label>
+                            <p
+                                v-if="fieldError('instructions')"
+                                class="field-error"
+                            >
+                                {{ fieldError('instructions') }}
+                            </p>
+                        </div>
+
+                        <div class="grid gap-x-4 gap-y-3 md:grid-cols-2">
+                            <div>
+                                <label class="check">
+                                    <input v-model="shown" type="checkbox" />
+                                    Mostrarlo a mis clientes
+                                </label>
+                                <p
+                                    v-if="fieldError('status')"
+                                    class="field-error"
+                                >
+                                    {{ fieldError('status') }}
+                                </p>
+                            </div>
+                            <div>
+                                <label class="check">
+                                    <input
+                                        v-model="form.is_default"
+                                        type="checkbox"
+                                    />
+                                    Usarlo como método principal
+                                </label>
+                                <p
+                                    v-if="fieldError('is_default')"
+                                    class="field-error"
+                                >
+                                    {{ fieldError('is_default') }}
+                                </p>
+                            </div>
+                            <div>
+                                <label>
+                                    ¿Ya está listo para cobrar?
+                                    <select v-model="form.mode">
+                                        <option value="test">
+                                            Todavía no: está en pruebas
+                                        </option>
+                                        <option value="live">
+                                            Sí: cobra de verdad
+                                        </option>
+                                    </select>
+                                </label>
+                                <p
+                                    v-if="fieldError('mode')"
+                                    class="field-error"
+                                >
+                                    {{ fieldError('mode') }}
+                                </p>
+                            </div>
+                            <div>
+                                <label>
+                                    Orden en la lista
+                                    <input
+                                        v-model="form.sort_order"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                    />
+                                </label>
+                                <p class="hint mt-1">
+                                    El número más bajo aparece primero.
+                                </p>
+                                <p
+                                    v-if="fieldError('sort_order')"
+                                    class="field-error"
+                                >
+                                    {{ fieldError('sort_order') }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2 sm:flex-row">
+                            <button
+                                type="submit"
+                                :disabled="isSaving"
+                                :class="panelButton.dark"
+                            >
+                                {{
+                                    isSaving
+                                        ? 'Guardando…'
+                                        : entry.method
+                                          ? 'Guardar cambios'
+                                          : 'Agregar método'
+                                }}
+                            </button>
+                            <button
+                                type="button"
+                                :disabled="isSaving"
+                                :class="panelButton.secondary"
+                                @click="closeForm"
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+
+                    <article v-else-if="entry.method" class="px-4 py-4 sm:px-5">
+                        <div
+                            class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6"
+                        >
+                            <div class="min-w-0">
+                                <div
+                                    class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5"
+                                >
+                                    <h2
+                                        class="text-base leading-6 font-semibold break-words text-slate-950 dark:text-white"
+                                    >
+                                        {{ entry.method.name }}
+                                    </h2>
+                                    <StatusPill
+                                        v-if="entry.method.status !== 'active'"
+                                        tone="neutral"
+                                        >Oculto</StatusPill
+                                    >
+                                    <StatusPill
+                                        v-else-if="entry.method.mode !== 'live'"
+                                        tone="waiting"
+                                        >En pruebas</StatusPill
+                                    >
+                                    <StatusPill v-else tone="good"
+                                        >Activo</StatusPill
+                                    >
+                                    <span
+                                        v-if="entry.method.is_default"
+                                        class="rounded-full bg-slate-100 px-2.5 py-1 text-[13px] leading-none font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                        >Principal</span
+                                    >
+                                </div>
+                                <p
+                                    class="mt-0.5 text-sm leading-6 text-slate-600 dark:text-slate-400"
+                                >
+                                    {{ summaryLine(entry.method) }}
+                                </p>
+                                <p
+                                    v-if="
+                                        entry.method.type === 'bank_transfer' &&
+                                        (entry.method.bank_account_number ||
+                                            entry.method.bank_account_holder)
+                                    "
+                                    class="text-sm leading-6 text-slate-600 dark:text-slate-400"
+                                >
+                                    <template
+                                        v-if="entry.method.bank_account_number"
+                                        >Cuenta
+                                        {{
+                                            entry.method.bank_account_number
+                                        }}</template
+                                    >
+                                    <template
+                                        v-if="
+                                            entry.method.bank_account_number &&
+                                            entry.method.bank_account_holder
+                                        "
+                                    >
+                                        ·
+                                    </template>
+                                    <template
+                                        v-if="entry.method.bank_account_holder"
+                                        >a nombre de
+                                        {{
+                                            entry.method.bank_account_holder
+                                        }}</template
+                                    >
+                                </p>
+                                <p
+                                    v-if="entry.method.instructions"
+                                    class="mt-1 line-clamp-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400"
+                                >
+                                    {{ entry.method.instructions }}
+                                </p>
+                            </div>
+
+                            <div
+                                v-if="deletingId !== entry.method.id"
+                                class="flex gap-2 lg:shrink-0"
+                            >
                                 <button
                                     type="button"
-                                    :class="portalButton.dark"
-                                    @click="destroyMethod(m)"
+                                    :class="panelButton.secondary"
+                                    @click="openEdit(entry.method)"
+                                >
+                                    <Pencil class="size-4" aria-hidden="true" />
+                                    Editar
+                                    <span class="sr-only">{{
+                                        entry.method.name
+                                    }}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    :class="panelButton.secondary"
+                                    @click="destroyMethod(entry.method)"
+                                >
+                                    <Trash2 class="size-4" aria-hidden="true" />
+                                    Eliminar
+                                    <span class="sr-only">{{
+                                        entry.method.name
+                                    }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            v-if="deletingId === entry.method.id"
+                            role="alert"
+                            class="mt-3 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:bg-amber-950/30"
+                        >
+                            <p
+                                class="text-[15px] leading-6 text-slate-900 dark:text-slate-100"
+                            >
+                                ¿Eliminar «{{ entry.method.name }}»? Tus
+                                clientes ya no lo verán.
+                            </p>
+                            <div
+                                class="flex flex-col gap-2 sm:shrink-0 sm:flex-row"
+                            >
+                                <button
+                                    type="button"
+                                    :class="panelButton.dark"
+                                    @click="destroyMethod(entry.method)"
                                 >
                                     Sí, eliminar
                                 </button>
@@ -901,9 +998,9 @@ const providerPresets = [
                                 </button>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </SectionCard>
+                    </article>
+                </li>
+            </ul>
         </PortalPage>
     </AppLayout>
 </template>

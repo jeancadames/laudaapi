@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
+import { ChevronDown, LifeBuoy, MessageSquare } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { portalButton } from '@/components/portal/buttons';
+import DataList from '@/components/panel/DataList.vue';
+import DataRow from '@/components/panel/DataRow.vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
+import FilterPills from '@/components/panel/FilterPills.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard, type PanelTone } from '@/components/panel/ui';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import PortalSection from '@/components/portal/PortalSection.vue';
-import Textarea from '@/components/ui/textarea/Textarea.vue';
 import { useToast } from '@/components/ui/toast/use-toast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { SUPPORT_PATH } from '@/lib/portalApps';
+import { plainError } from '@/lib/portalErrors';
 import { formatDay } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
 
@@ -24,7 +30,6 @@ type SupportTicket = {
     subject: string;
     status: TicketStatus;
     priority?: TicketPriority | null;
-    category?: string | null;
     last_reply_at?: string | null;
     created_at?: string | null;
 };
@@ -39,14 +44,10 @@ type FaqItem = {
 };
 
 const props = defineProps<{
+    company?: { id: number; name: string } | null;
     /** Laravel la envía como `faq` (SubscriberSupportController). */
     faq: FaqItem[];
     tickets: SupportTicket[];
-    // opcional si quieres que el backend mande filtros actuales
-    filters?: {
-        q?: string | null;
-        status?: TicketStatus | 'all' | null;
-    };
 }>();
 
 /**
@@ -59,40 +60,63 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 /**
- * Helpers UI
+ * Estados en palabras del cliente. «Abierta» y «pendiente» significan lo
+ * mismo para quien escribe: todavía espera la respuesta de LAUDA.
  */
-function statusLabel(st: TicketStatus): string {
-    if (st === 'open') return 'Abierto';
-    if (st === 'pending') return 'Pendiente';
-    if (st === 'answered') return 'Respondido';
-    if (st === 'closed') return 'Cerrado';
-    return st;
+type TicketGroup = 'waiting' | 'answered' | 'closed';
+
+function groupOf(st: TicketStatus): TicketGroup {
+    if (st === 'answered') return 'answered';
+    if (st === 'closed') return 'closed';
+    return 'waiting';
 }
+
+const GROUP_LABEL: Record<TicketGroup, string> = {
+    waiting: 'Esperando respuesta',
+    answered: 'Respondida',
+    closed: 'Cerrada',
+};
 
 /** Ámbar = espera respuesta de soporte · verde = respondida · gris = cerrada. */
-function statusTone(st: TicketStatus): string {
-    if (st === 'answered')
-        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300';
-    if (st === 'closed')
-        return 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300';
-    return 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200';
-}
-
-function priorityLabel(p?: TicketPriority | null): string {
-    if (!p) return 'Normal';
-    if (p === 'low') return 'Baja';
-    if (p === 'normal') return 'Normal';
-    if (p === 'high') return 'Alta';
-    if (p === 'urgent') return 'Urgente';
-    return p;
-}
+const GROUP_TONE: Record<TicketGroup, PanelTone> = {
+    waiting: 'waiting',
+    answered: 'good',
+    closed: 'neutral',
+};
 
 /**
- * Filtros (locales + opcional sync a URL)
- * Si prefieres server-side: en applyFilters() haces router.get() con query params
+ * Filtros: todo se filtra aquí mismo, sin recargar la página.
  */
-const q = ref<string>(props.filters?.q ?? '');
-const status = ref<TicketStatus | 'all'>(props.filters?.status ?? 'all');
+const q = ref('');
+const status = ref<TicketGroup | 'all'>('all');
+
+const allTickets = computed(() => props.tickets ?? []);
+
+const statusOptions = computed(() => {
+    const count = (group: TicketGroup) =>
+        allTickets.value.filter((t) => groupOf(t.status) === group).length;
+
+    return [
+        {
+            value: 'all' as const,
+            label: 'Todas',
+            count: allTickets.value.length,
+        },
+        {
+            value: 'waiting' as const,
+            label: 'Esperando respuesta',
+            count: count('waiting'),
+        },
+        {
+            value: 'answered' as const,
+            label: 'Respondidas',
+            count: count('answered'),
+        },
+        { value: 'closed' as const, label: 'Cerradas', count: count('closed') },
+    ];
+});
+
+const searching = computed(() => !!q.value.trim());
 
 const filteredFaqs = computed(() => {
     const term = q.value.trim().toLowerCase();
@@ -106,35 +130,21 @@ const filteredFaqs = computed(() => {
 
 const filteredTickets = computed(() => {
     const term = q.value.trim().toLowerCase();
-    return (props.tickets ?? []).filter((t) => {
+    return allTickets.value.filter((t) => {
         const matchesStatus =
-            status.value === 'all' ? true : t.status === status.value;
-        const hay = `${t.subject} ${t.category ?? ''}`.toLowerCase();
-        const matchesQ = !term ? true : hay.includes(term);
+            status.value === 'all' || groupOf(t.status) === status.value;
+        const matchesQ = !term || t.subject.toLowerCase().includes(term);
         return matchesStatus && matchesQ;
     });
 });
 
-function applyFilters() {
-    // ✅ Si quieres que el backend filtre y la URL mantenga estado:
-    router.get(
-        SUPPORT_PATH,
-        {
-            q: q.value?.trim() || null,
-            status: status.value === 'all' ? null : status.value,
-        },
-        { preserveScroll: true, preserveState: true, replace: true },
-    );
-}
-
 /**
- * Nuevo ticket (creación)
+ * Nueva solicitud
  */
 const showNew = ref(false);
 
 const form = useForm({
     subject: '',
-    category: '',
     priority: 'normal' as TicketPriority,
     message: '',
 });
@@ -166,111 +176,91 @@ function createTicket() {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <PortalPage
+            :eyebrow="props.company?.name ?? null"
             title="Soporte"
             description="Busca una respuesta rápida o escríbenos. Te respondemos aquí mismo."
         >
-            <template #actions>
+            <template v-if="!showNew" #actions>
                 <button
                     type="button"
-                    :class="
-                        showNew ? portalButton.secondary : portalButton.dark
-                    "
-                    :aria-expanded="showNew"
-                    @click="showNew = !showNew"
+                    :class="panelButton.dark"
+                    @click="showNew = true"
                 >
-                    {{ showNew ? 'Cerrar' : 'Escribir a soporte' }}
+                    <MessageSquare class="size-4" aria-hidden="true" />
+                    Escribir a soporte
                 </button>
             </template>
 
             <form
                 v-if="showNew"
-                class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:grid-cols-2 dark:border-slate-800 dark:bg-slate-950"
+                aria-labelledby="new-ticket-title"
+                :class="[panelCard, 'panel-form space-y-5 p-5 sm:p-6']"
                 @submit.prevent="createTicket"
             >
-                <h2
-                    class="font-semibold text-slate-950 md:col-span-2 dark:text-white"
-                >
-                    Nueva solicitud
-                </h2>
-                <label class="block text-sm md:col-span-2">
-                    <span class="font-medium text-slate-700 dark:text-slate-300"
-                        >Asunto</span
+                <div>
+                    <h2
+                        id="new-ticket-title"
+                        class="text-lg font-semibold text-slate-950 dark:text-white"
                     >
-                    <input
-                        v-model="form.subject"
-                        type="text"
-                        class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                        placeholder="Ej. No puedo abrir una aplicación"
-                    />
-                    <span
-                        v-if="form.errors.subject"
-                        class="mt-1 block text-red-600"
-                        >{{ form.errors.subject }}</span
-                    >
-                </label>
-                <label class="block text-sm">
-                    <span class="font-medium text-slate-700 dark:text-slate-300"
-                        >Tema (opcional)</span
-                    >
-                    <input
-                        v-model="form.category"
-                        type="text"
-                        class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                        placeholder="Ej. Facturación, aplicaciones, cuenta"
-                    />
-                    <span
-                        v-if="form.errors.category"
-                        class="mt-1 block text-red-600"
-                        >{{ form.errors.category }}</span
-                    >
-                </label>
-                <label class="block text-sm">
-                    <span class="font-medium text-slate-700 dark:text-slate-300"
-                        >¿Qué tan urgente es?</span
-                    >
-                    <select
-                        v-model="form.priority"
-                        class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                    >
-                        <option value="low">Puede esperar</option>
-                        <option value="normal">Normal</option>
-                        <option value="high">Me afecta el trabajo</option>
-                        <option value="urgent">No puedo trabajar</option>
-                    </select>
-                    <span
-                        v-if="form.errors.priority"
-                        class="mt-1 block text-red-600"
-                        >{{ form.errors.priority }}</span
-                    >
-                </label>
-                <label class="block text-sm md:col-span-2">
-                    <span class="font-medium text-slate-700 dark:text-slate-300"
-                        >Mensaje</span
-                    >
-                    <Textarea
-                        v-model="form.message"
-                        rows="5"
-                        class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-800 dark:bg-slate-950"
-                        placeholder="Cuéntanos qué pasó y qué esperabas que pasara."
-                    />
-                    <span
-                        v-if="form.errors.message"
-                        class="mt-1 block text-red-600"
-                        >{{ form.errors.message }}</span
-                    >
-                </label>
-                <div class="flex flex-col gap-2 sm:flex-row md:col-span-2">
+                        Escribir a soporte
+                    </h2>
+                    <p class="hint mt-1">
+                        Cuéntanos qué necesitas. Te respondemos en esta misma
+                        página.
+                    </p>
+                </div>
+                <div>
+                    <label>
+                        Asunto
+                        <input
+                            v-model="form.subject"
+                            type="text"
+                            placeholder="Ej. No puedo abrir una aplicación"
+                        />
+                    </label>
+                    <p v-if="form.errors.subject" class="field-error">
+                        {{ plainError(form.errors.subject) }}
+                    </p>
+                </div>
+                <div>
+                    <label>
+                        Mensaje
+                        <textarea
+                            v-model="form.message"
+                            rows="5"
+                            placeholder="Cuéntanos qué pasó y qué esperabas que pasara."
+                        ></textarea>
+                    </label>
+                    <p v-if="form.errors.message" class="field-error">
+                        {{ plainError(form.errors.message) }}
+                    </p>
+                </div>
+                <div class="sm:max-w-xs">
+                    <label>
+                        ¿Qué tan urgente es?
+                        <select v-model="form.priority">
+                            <option value="low">Puede esperar</option>
+                            <option value="normal">Normal</option>
+                            <option value="high">Me afecta el trabajo</option>
+                            <option value="urgent">No puedo trabajar</option>
+                        </select>
+                    </label>
+                    <p v-if="form.errors.priority" class="field-error">
+                        {{ plainError(form.errors.priority) }}
+                    </p>
+                </div>
+                <div class="flex flex-col gap-2 sm:flex-row">
                     <button
                         type="submit"
                         :disabled="isSaving"
-                        :class="portalButton.dark"
+                        :class="panelButton.dark"
                     >
-                        {{ isSaving ? 'Enviando…' : 'Enviar solicitud' }}
+                        {{ isSaving ? 'Enviando…' : 'Enviar' }}
                     </button>
                     <button
                         type="button"
                         :disabled="isSaving"
-                        :class="portalButton.link"
+                        :class="panelButton.secondary"
                         @click="showNew = false"
                     >
                         Cancelar
@@ -278,134 +268,117 @@ function createTicket() {
                 </div>
             </form>
 
-            <label class="block max-w-xl">
+            <label
+                v-if="allTickets.length || (props.faq ?? []).length"
+                class="panel-form block max-w-xl"
+            >
                 <span class="sr-only">Buscar en preguntas y solicitudes</span>
                 <input
                     v-model="q"
                     type="search"
-                    class="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm shadow-sm dark:border-slate-800 dark:bg-slate-950"
-                    placeholder="Buscar en preguntas frecuentes y en tus solicitudes"
-                    @keydown.enter.prevent="applyFilters"
+                    class="!mt-0 !min-h-12 !px-4 !text-base"
+                    placeholder="Buscar en tus solicitudes y en las preguntas frecuentes"
                 />
             </label>
 
             <PortalSection
                 heading-id="tickets-title"
                 title="Tus solicitudes"
-                :count="filteredTickets.length"
+                :count="allTickets.length"
             >
-                <template #aside>
-                    <label class="text-sm">
-                        <span class="sr-only">Estado</span>
-                        <select
-                            v-model="status"
-                            class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                            @change="applyFilters"
-                        >
-                            <option value="all">Todas</option>
-                            <option value="open">Abiertas</option>
-                            <option value="pending">Pendientes</option>
-                            <option value="answered">Respondidas</option>
-                            <option value="closed">Cerradas</option>
-                        </select>
-                    </label>
-                </template>
-                <p
+                <FilterPills
+                    v-if="allTickets.length > 1"
+                    v-model="status"
+                    label="Filtrar por estado"
+                    :options="statusOptions"
+                />
+                <EmptyState
                     v-if="filteredTickets.length === 0"
-                    class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
-                >
-                    {{
-                        (props.tickets ?? []).length
-                            ? 'No hay solicitudes con esta búsqueda.'
-                            : 'Todavía no nos has escrito. Si necesitas ayuda, pulsa «Escribir a soporte».'
-                    }}
-                </p>
-                <ul
-                    v-else
-                    class="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950"
-                >
-                    <li
+                    :icon="LifeBuoy"
+                    :title="
+                        allTickets.length
+                            ? 'No hay solicitudes así'
+                            : 'Todavía no nos has escrito'
+                    "
+                    :text="
+                        allTickets.length
+                            ? 'Prueba con otro estado o cambia la búsqueda.'
+                            : 'Si necesitas ayuda, pulsa «Escribir a soporte».'
+                    "
+                />
+                <DataList v-else>
+                    <DataRow
                         v-for="t in filteredTickets"
                         :key="t.id"
-                        class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                        :href="`${SUPPORT_PATH}/tickets/${t.id}`"
                     >
-                        <div class="min-w-0 space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3
-                                    class="font-semibold break-words text-slate-950 dark:text-white"
-                                >
-                                    {{ t.subject }}
-                                </h3>
-                                <span
-                                    class="rounded-full px-2 py-0.5 text-xs font-medium"
-                                    :class="statusTone(t.status)"
-                                    >{{ statusLabel(t.status) }}</span
-                                >
-                            </div>
-                            <p
-                                class="text-sm text-slate-600 dark:text-slate-400"
+                        <template #title>{{ t.subject }}</template>
+                        <template #meta>
+                            <template v-if="t.last_reply_at">
+                                Último mensaje el
+                                {{ formatDay(t.last_reply_at) }}
+                            </template>
+                            <template v-else-if="t.created_at">
+                                Enviada el {{ formatDay(t.created_at) }}
+                            </template>
+                            <template
+                                v-if="
+                                    t.priority === 'high' ||
+                                    t.priority === 'urgent'
+                                "
                             >
-                                <template v-if="t.category"
-                                    >{{ t.category }} · </template
-                                >Prioridad
-                                {{ priorityLabel(t.priority).toLowerCase() }}
-                                <template v-if="t.last_reply_at">
-                                    · Última respuesta
-                                    {{ formatDay(t.last_reply_at) }}</template
-                                >
-                                <template v-else-if="t.created_at">
-                                    · Enviada
-                                    {{ formatDay(t.created_at) }}</template
-                                >
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            :class="portalButton.secondary"
-                            @click="
-                                router.get(
-                                    `${SUPPORT_PATH}/tickets/${t.id}`,
-                                )
-                            "
-                        >
-                            Ver conversación
-                        </button>
-                    </li>
-                </ul>
+                                ·
+                                {{
+                                    t.priority === 'urgent'
+                                        ? 'Urgente'
+                                        : 'Afecta el trabajo'
+                                }}
+                            </template>
+                        </template>
+                        <template #aside>
+                            <StatusPill :tone="GROUP_TONE[groupOf(t.status)]">
+                                {{ GROUP_LABEL[groupOf(t.status)] }}
+                            </StatusPill>
+                        </template>
+                    </DataRow>
+                </DataList>
             </PortalSection>
 
             <PortalSection
+                v-if="(props.faq ?? []).length"
                 heading-id="faq-title"
                 title="Preguntas frecuentes"
-                :count="filteredFaqs.length"
+                :count="searching ? filteredFaqs.length : null"
             >
-                <p
+                <EmptyState
                     v-if="filteredFaqs.length === 0"
-                    class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
-                >
-                    No encontramos preguntas con esa búsqueda.
-                </p>
+                    :icon="LifeBuoy"
+                    title="No encontramos preguntas con esa búsqueda"
+                    text="Escríbenos y te ayudamos."
+                />
                 <div
                     v-else
-                    class="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950"
+                    :class="[
+                        panelCard,
+                        'divide-y divide-slate-200/80 dark:divide-slate-800',
+                    ]"
                 >
                     <details
                         v-for="f in filteredFaqs"
                         :key="f.id"
-                        class="group p-4 sm:p-5"
+                        class="group"
                     >
                         <summary
-                            class="flex cursor-pointer list-none items-start justify-between gap-3 font-medium text-slate-950 dark:text-white"
+                            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-base font-semibold text-slate-950 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-500 sm:px-5 dark:text-white dark:hover:bg-slate-900 [&::-webkit-details-marker]:hidden"
                         >
                             {{ f.question }}
-                            <span
-                                class="shrink-0 text-slate-500 transition-transform group-open:rotate-45"
+                            <ChevronDown
+                                class="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
                                 aria-hidden="true"
-                                >+</span
-                            >
+                            />
                         </summary>
                         <p
-                            class="mt-2 text-sm leading-6 whitespace-pre-wrap text-slate-600 dark:text-slate-400"
+                            class="px-4 pb-4 text-[15px] leading-7 whitespace-pre-wrap text-slate-700 sm:px-5 dark:text-slate-300"
                         >
                             {{ f.answer }}
                         </p>

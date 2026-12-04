@@ -9,17 +9,16 @@
  * El servidor decide quién ve cada herramienta (Certificación solo para
  * quien administra) y vuelve a comprobarlo al abrir.
  */
-import { Link } from '@inertiajs/vue3';
 import {
     BadgeCheck,
     CalendarDays,
-    ChevronRight,
     ClipboardCheck,
     FileText,
     Wrench,
 } from 'lucide-vue-next';
 import type { Component } from 'vue';
-import { portalButton } from '@/components/portal/buttons';
+import DataList from '@/components/panel/DataList.vue';
+import DataRow from '@/components/panel/DataRow.vue';
 import PortalSection from '@/components/portal/PortalSection.vue';
 
 type Tool = {
@@ -49,49 +48,28 @@ const iconFor = (key: string) => icons[key] ?? Wrench;
         :count="tools.length"
         description="Se abren aquí, dentro de tu portal."
     >
-        <ul
-            class="divide-y divide-slate-200/80 rounded-2xl border border-slate-200/80 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950"
-        >
-            <li
+        <DataList>
+            <DataRow
                 v-for="tool in tools"
                 :key="tool.key"
-                class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                :href="tool.launch_url"
             >
-                <div class="flex min-w-0 items-start gap-3">
+                <template #lead>
                     <span
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                         <component
                             :is="iconFor(tool.key)"
-                            class="h-5 w-5"
+                            class="size-5"
                             aria-hidden="true"
                         />
                     </span>
-                    <span class="min-w-0">
-                        <span
-                            class="block font-semibold break-words text-slate-950 dark:text-white"
-                        >
-                            {{ tool.title }}
-                        </span>
-                        <span
-                            v-if="tool.description"
-                            class="block text-sm leading-6 text-slate-600 dark:text-slate-400"
-                        >
-                            {{ tool.description }}
-                        </span>
-                    </span>
-                </div>
-                <Link
-                    v-if="tool.launch_url"
-                    :href="tool.launch_url"
-                    class="w-full shrink-0 sm:w-auto"
-                    :class="portalButton.secondary"
-                    :aria-label="`Abrir ${tool.title}`"
-                >
-                    Abrir
-                    <ChevronRight class="h-4 w-4" aria-hidden="true" />
-                </Link>
-            </li>
-        </ul>
+                </template>
+                <template #title>{{ tool.title }}</template>
+                <template v-if="tool.description" #meta>{{
+                    tool.description
+                }}</template>
+            </DataRow>
+        </DataList>
     </PortalSection>
 </template>

@@ -129,11 +129,36 @@ Catálogo y tarifas y Servicios eran mosaicos de tarjetas con el formulario siem
 - Filtros a la vista con conteo; alta de opción en un formulario con errores junto a cada campo.
 - Se conservan los textos que exigen `ServiceBundleAdminContractTest` y `ServicePricingTierContractTest` («Bundle comercial», «+ Componente», «+ Regla», «Reglas comerciales», «Rangos de usuarios», «No configurado»).
 
+## Portal del cliente (tanda 1)
+
+Las pantallas del cliente ya usaban el marco del portal. Ahora comparten también listas, estados, botones y formularios con los paneles (4 de diciembre de 2026):
+
+- **Botones**: `portalButton` reutiliza `panelButton`; las veinte pantallas que lo usan pasan a 44 px y 15 px sin tocarlas una por una.
+- **Errores en español sencillo**: `lib/portalErrors.ts` convierte los mensajes de validación por defecto del servidor, que llegan en inglés («The name field is required.» pasa a «Falta este dato.»). Un mensaje que ya viene en español se muestra tal cual. Se aplica en Métodos de pago, Usuarios, Soporte y Seguridad.
+- **Ayuda y error fuera de la etiqueta**: la etiqueta envuelve solo el nombre y el control; la ayuda y el error van debajo. Así el nombre accesible es exactamente el que se lee.
+- **Avisos del servidor sin detalles técnicos**: `GlobalFlashToasts` conserva la frase inicial («No se pudo actualizar») y envía el resto a la consola. Vale para todos los paneles.
+
+| Pantalla | Qué cambió |
+|---|---|
+| Mis aplicaciones (antes «Panel de control») | Título y migas dicen «Mis aplicaciones» para todos. La nota de conexión nombra las aplicaciones («Para abrir BYS solo falta conectar tu cuenta») en lugar de explicar etiquetas entre comillas. Estado con `StatusPill`. Herramientas fiscales como filas que se abren completas. `Hub.vue` conserva su estructura: Codex lo está editando. |
+| Pagos | Filtros a la vista (Todos, Recibidos, En revisión), filas con título en palabras («Pago por transferencia»), monto y estado. |
+| Detalle de pago | Estado con `StatusPill`. |
+| Detalle de factura | Encabezado con una frase que dice cuánto falta y para cuándo. Si no hay enlace de pago, un aviso lleva a Soporte. Totales sobre fondo claro (el fondo oscuro no se imprimía), tipo de comprobante con nombre («Factura de crédito fiscal» en vez de «31») y, en el teléfono, una ficha por línea. Al imprimir sale solo el documento. |
+| Métodos de pago | Lista de lectura con Editar y Eliminar; un solo formulario, arriba al crear y en su fila al editar. Tipo como opciones visibles, datos bancarios poco usados en un desplegable, «Mostrarlo a mis clientes» como casilla. Los errores del servidor ahora aparecen junto al campo y se borran al corregirlo. |
+| Suscripción | Una frase de estado («Tu suscripción está activa»), datos solo si existen y «Incluye» como lista. |
+| Mis servicios | Solicitadas, Por pagar, Activas y Canceladas en ese orden; filtros solo si hay más de un estado. «Cancelar» es un enlace discreto con confirmación en la misma fila. |
+| Categoría de servicios | Filas con precio y estado; el botón aparece solo cuando se puede pedir o quitar. Un único aviso explica por qué no se puede pedir. |
+| Uso | Períodos con nombre (Últimos 7 días, Últimos 30 días, Este mes, Otras fechas), totales con su unidad y tabla día por día. En el teléfono, una ficha por día. |
+| Datos de la empresa | Campos de 44 px y 15 px, ayudas de 14 px, botón de guardar del ancho de su texto en escritorio. `CompanyProfileForm` conserva sus campos nativos y nombres. |
+| Usuarios | Alta en un formulario que se abre con «Agregar a una persona»; cada persona es una fila con «Opciones» (rol, reenviar acceso, desactivar con confirmación). |
+| Seguridad | Dos campos, «Mostrar lo que escribo» y una frase que dice qué pasa al guardar. |
+| Soporte | Estados agrupados (Esperando respuesta, Respondida, Cerrada), filtros con conteo y formulario sin el campo «Tema». La respuesta se vacía al enviarla. |
+
 ## Plan para extenderlo
 
 | Tanda | Pantallas | Esfuerzo sugerido |
 |---|---|---|
-| 1 · Cliente | Pagos, Métodos de pago, Suscripción, Servicios, Uso, Datos, Usuarios, Seguridad, Soporte y «Mis aplicaciones» (hoy Panel de control). Ya usan el marco del portal: es aplicar filas, estados y botones. | Alto |
+| 1 · Cliente (hecha) | Pagos, Métodos de pago, Suscripción, Servicios, Uso, Datos, Usuarios, Seguridad, Soporte, «Mis aplicaciones» y los detalles de factura, pago y categoría. | Alto |
 | 2 · Superadmin, listas y detalles | Facturas, Empresas, Suscripciones, Solicitudes de activación, Contactos, Auditoría, Errores y sus detalles. | Alto |
 | 3 · Superadmin, edición | Suscriptores (de tarjeta-formulario a fila con edición aparte). Catálogo y tarifas y Servicios ya están hechos. | Alto |
 | 4 · LAUDA 360 | Diagnósticos, Transformación y Branding: encabezados, lenguaje y listas. Las dos pantallas gigantes (`ImplementationRequests/Show.vue` y `DataTransformationBi.vue`) solo en encabezado y textos visibles. | Medio |
@@ -156,6 +181,16 @@ Catálogo y tarifas y Servicios eran mosaicos de tarjetas con el formulario siem
    - Una opción recién creada no aparecía hasta recargar; ahora se suma a la lista al llegar en `children`.
    - Las etiquetas decían «(USD)»; ahora muestran la moneda de la opción.
 10. **«Bundle comercial».** Se dejó el término porque lo exige la prueba de contrato. Si se quiere otro nombre para el usuario («Paquete con descuento»), hay que cambiar la prueba.
+11. **Mensajes de validación en inglés.** No existe `lang/es` y `APP_LOCALE` es `en`: toda validación responde en inglés. El portal traduce los más comunes en `lib/portalErrors.ts`; la solución de fondo es añadir las traducciones del servidor.
+12. **Métodos de pago.**
+    - Al fallar, el servidor adjunta el error de la base de datos al aviso («No se pudo actualizar: SQLSTATE…», con ruta y consulta). La interfaz ya no lo muestra, pero sigue viajando en la respuesta.
+    - El índice único `(company_id, name)` cuenta los métodos eliminados: no se puede reutilizar el nombre de uno borrado.
+    - `mode` (`test`/`live`) se exige también para transferencia o efectivo y por defecto es `test`. La pantalla lo pregunta como «¿Ya está listo para cobrar?».
+13. **Soporte.** El aviso dice «Ticket creado»; el portal habla de «solicitudes». `storeTicket` no guarda `category`, por eso se quitó el campo «Tema». `last_reply_at` se llena al crear la solicitud.
+14. **Uso.** `by_service.unit_name` llega vacío; la unidad se toma de los registros del período.
+15. **Suscripción.** El estado de los elementos de Business llega como frase («Incluido en Business», «Business: …»). La pantalla lo convierte en «Incluida» o «Por revisar».
+16. **Textos fijados por pruebas.** «Ciclo de facturación» y «Ciclo independiente para esta solución» (Mis servicios), «Balance pendiente» y «Comprobante fiscal» (factura), y el nombre «Panel de control» en `navigationByRole.ts` siguen ahí porque los exigen las pruebas de contrato. La pantalla ya se titula «Mis aplicaciones».
+17. **`Hub.vue`.** Solo cambian tres líneas (miga, título y título de la primera sección, ahora «Las que ya tienes»), lejos de los cambios sin confirmar del checkout principal. «Apps disponibles» queda como estaba para que se resuelva con el cambio a «Catálogo de aplicaciones».
 
 ## Verificación
 
@@ -167,4 +202,6 @@ Catálogo y tarifas y Servicios eran mosaicos de tarjetas con el formulario siem
 - Catálogo y tarifas, flujo real en el entorno sintético (`arnes/catalogo-flujo.mjs`): editar un producto, agregar un descuento, ver el error del servidor sin fechas, guardar, publicar, comprobar que la versión vigente no ofrece edición, calcular una cotización con los selectores de la prueba de Codex y revisar el historial. Capturas de cada sección en escritorio y móvil (`catalogo/final/`).
 - Servicios (`arnes/servicios.mjs`): editar precio, activar el bundle con dos componentes y una regla, guardar, crear una opción y verla aparecer, filtrar por estado.
 - Tras estos cambios, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
+- Portal del cliente (`arnes/cliente-flujo.mjs`, en 1365 y 390 px): crear un método de pago sin nombre y ver el error junto al campo, crearlo, editarlo y eliminarlo; abrir el alta y las opciones de un usuario; enviar una solicitud de soporte, abrirla y responder; cambiar de período en Uso; ver el error de confirmación en Seguridad; abrir y cerrar la confirmación de cancelar en Mis servicios. Sin errores de consola ni desbordamiento. Capturas de las quince pantallas en `tanda1/despues/`.
+- Tras la tanda 1, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
 - No comprobado: la prueba de navegador del punto 2, `transition.mjs` (solo se reprodujeron sus selectores del cotizador; emitir quedó deshabilitado porque la transición Business no está activa en el entorno sintético), las pruebas de funcionalidad con base de datos y las pantallas de `/erp` y de compra más allá de que cargan con el nuevo marco.

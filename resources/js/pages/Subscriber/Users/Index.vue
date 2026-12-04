@@ -1,12 +1,24 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { KeyRound, Mail, RefreshCw, UserPlus, UserX } from 'lucide-vue-next';
+import {
+    ChevronDown,
+    KeyRound,
+    RefreshCw,
+    UserPlus,
+    UsersRound,
+    UserX,
+    X,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import EmptyState from '@/components/panel/EmptyState.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
 import { portalButton } from '@/components/portal/buttons';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import PortalSection from '@/components/portal/PortalSection.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { plainError } from '@/lib/portalErrors';
 import type { BreadcrumbItem } from '@/types';
 
 type RoleValue = 'owner' | 'admin' | 'member';
@@ -84,15 +96,57 @@ const roleDescription = (role: RoleValue) =>
     props.role_options.find((option) => option.value === role)?.description ??
     '';
 
+/** El formulario de alta se abre con el botón; así la lista queda a la vista. */
+const adding = ref(false);
+
 const submit = () => {
     form.post('/subscriber/users', {
         preserveScroll: true,
         onSuccess: () => {
             form.reset();
             form.role = 'member';
+            adding.value = false;
         },
     });
 };
+
+const cancelAdding = () => {
+    form.reset();
+    form.clearErrors();
+    form.role = 'member';
+    adding.value = false;
+};
+
+/** Persona cuyas opciones están abiertas: una a la vez. */
+const openId = ref<number | null>(null);
+
+const toggleOptions = (member: Member) => {
+    confirmingId.value = null;
+    roleDrafts.value[member.id] = member.role;
+    openId.value = openId.value === member.id ? null : member.id;
+};
+
+const initials = (name: string) =>
+    name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('') || '?';
+
+const teamSummary = computed(() => {
+    const { active, admins } = props.summary;
+    const enter =
+        active === 1
+            ? '1 persona puede entrar'
+            : `${active} personas pueden entrar`;
+    const manage =
+        admins === 1
+            ? '1 administra la cuenta'
+            : `${admins} administran la cuenta`;
+
+    return `${enter} · ${manage}.`;
+});
 
 const updateRole = (member: Member) => {
     const role = roleDrafts.value[member.id] ?? member.role;
@@ -139,230 +193,251 @@ const resendAccess = (member: Member) => {
             title="Usuarios"
             description="Decide quién de tu equipo entra a LAUDA. Lo que cada persona puede hacer dentro de una aplicación se ajusta en esa aplicación."
         >
-            <template #actions>
-                <dl
-                    class="flex gap-2 text-center"
-                    aria-label="Resumen del equipo"
+            <template v-if="!adding" #actions>
+                <button
+                    type="button"
+                    :class="panelButton.dark"
+                    @click="adding = true"
                 >
-                    <div
-                        v-for="item in [
-                            { label: 'En total', value: props.summary.total },
-                            { label: 'Activos', value: props.summary.active },
-                            {
-                                label: 'Administran',
-                                value: props.summary.admins,
-                            },
-                        ]"
-                        :key="item.label"
-                        class="min-w-20 rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-950"
-                    >
-                        <dd
-                            class="text-lg font-semibold text-slate-950 tabular-nums dark:text-white"
-                        >
-                            {{ item.value }}
-                        </dd>
-                        <dt class="text-xs text-slate-600 dark:text-slate-400">
-                            {{ item.label }}
-                        </dt>
-                    </div>
-                </dl>
+                    <UserPlus class="size-4" aria-hidden="true" />
+                    Agregar a una persona
+                </button>
             </template>
 
-            <PortalSection
-                heading-id="add-user-title"
-                title="Agregar a alguien"
-                description="Si la persona aún no tiene cuenta, la creamos y le enviamos un correo para que elija su contraseña."
+            <form
+                v-if="adding"
+                aria-labelledby="add-user-title"
+                :class="[panelCard, 'panel-form space-y-5 p-5 sm:p-6']"
+                @submit.prevent="submit"
             >
-                <form
-                    class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:grid-cols-[1fr_1fr_12rem_auto] md:items-start dark:border-slate-800 dark:bg-slate-950"
-                    @submit.prevent="submit"
-                >
-                    <label class="block">
-                        <span
-                            class="text-sm font-medium text-slate-700 dark:text-slate-300"
-                        >
+                <div>
+                    <h2
+                        id="add-user-title"
+                        class="text-lg font-semibold text-slate-950 dark:text-white"
+                    >
+                        Agregar a una persona
+                    </h2>
+                    <p class="hint mt-1">
+                        Si aún no tiene cuenta, la creamos y le enviamos un
+                        correo para que elija su contraseña.
+                    </p>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label>
                             Nombre
-                        </span>
-                        <input
-                            v-model="form.name"
-                            type="text"
-                            autocomplete="name"
-                            class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm transition outline-none focus:border-slate-400 dark:border-slate-800 dark:bg-slate-950"
-                            placeholder="Nombre y apellido"
-                        />
-                        <p
-                            v-if="form.errors.name"
-                            class="mt-1 text-sm text-red-600"
-                        >
-                            {{ form.errors.name }}
+                            <input
+                                v-model="form.name"
+                                type="text"
+                                autocomplete="name"
+                                placeholder="Nombre y apellido"
+                            />
+                        </label>
+                        <p v-if="form.errors.name" class="field-error">
+                            {{ plainError(form.errors.name) }}
                         </p>
-                    </label>
+                    </div>
 
-                    <label class="block">
-                        <span
-                            class="text-sm font-medium text-slate-700 dark:text-slate-300"
-                        >
+                    <div>
+                        <label>
                             Correo
-                        </span>
-                        <input
-                            v-model="form.email"
-                            type="email"
-                            autocomplete="email"
-                            class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm transition outline-none focus:border-slate-400 dark:border-slate-800 dark:bg-slate-950"
-                            placeholder="persona@empresa.com"
-                        />
-                        <p
-                            v-if="form.errors.email"
-                            class="mt-1 text-sm text-red-600"
-                        >
-                            {{ form.errors.email }}
+                            <input
+                                v-model="form.email"
+                                type="email"
+                                autocomplete="email"
+                                placeholder="persona@empresa.com"
+                            />
+                        </label>
+                        <p v-if="form.errors.email" class="field-error">
+                            {{ plainError(form.errors.email) }}
                         </p>
-                    </label>
+                    </div>
+                </div>
 
-                    <label class="block">
-                        <span
-                            class="text-sm font-medium text-slate-700 dark:text-slate-300"
+                <fieldset>
+                    <legend class="group-label">Qué podrá hacer</legend>
+                    <div class="mt-2 grid gap-3 md:grid-cols-3">
+                        <label
+                            v-for="option in props.role_options"
+                            :key="option.value"
+                            class="flex cursor-pointer items-start gap-3 rounded-xl border p-4"
+                            :class="
+                                form.role === option.value
+                                    ? 'border-slate-950 bg-slate-50 dark:border-white dark:bg-slate-900'
+                                    : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950'
+                            "
                         >
-                            Rol
-                        </span>
-                        <select
-                            v-model="form.role"
-                            class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm transition outline-none focus:border-slate-400 dark:border-slate-800 dark:bg-slate-950"
-                        >
-                            <option
-                                v-for="option in props.role_options"
-                                :key="option.value"
+                            <input
+                                v-model="form.role"
+                                type="radio"
+                                name="new-member-role"
                                 :value="option.value"
-                            >
-                                {{ option.label }}
-                            </option>
-                        </select>
-                        <p
-                            v-if="form.errors.role"
-                            class="mt-1 text-sm text-red-600"
-                        >
-                            {{ form.errors.role }}
-                        </p>
-                    </label>
+                                class="mt-1 size-4 shrink-0 accent-slate-950 dark:accent-white"
+                            />
+                            <span>
+                                <span
+                                    class="block text-[15px] font-semibold text-slate-950 dark:text-white"
+                                    >{{ option.label }}</span
+                                >
+                                <span class="hint block">{{
+                                    option.description
+                                }}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <p v-if="form.errors.role" class="field-error">
+                        {{ plainError(form.errors.role) }}
+                    </p>
+                </fieldset>
 
+                <div class="flex flex-col gap-2 sm:flex-row">
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="md:mt-7"
-                        :class="portalButton.dark"
+                        :class="panelButton.dark"
                     >
                         <UserPlus class="size-4" aria-hidden="true" />
                         {{ form.processing ? 'Agregando…' : 'Agregar' }}
                     </button>
-
-                    <p
-                        class="text-sm leading-6 text-slate-600 md:col-span-4 dark:text-slate-400"
+                    <button
+                        type="button"
+                        :class="panelButton.secondary"
+                        @click="cancelAdding"
                     >
-                        <span
-                            class="font-medium text-slate-800 dark:text-slate-200"
-                            >{{ roleLabel(form.role) }}:</span
-                        >
-                        {{ roleDescription(form.role) }}
-                    </p>
-                </form>
-            </PortalSection>
+                        Cancelar
+                    </button>
+                </div>
+            </form>
 
             <PortalSection
                 heading-id="team-title"
                 title="Tu equipo"
                 :count="props.members.length"
-                :description="`${props.summary.owners} ${props.summary.owners === 1 ? 'propietario activo' : 'propietarios activos'}.`"
+                :description="teamSummary"
             >
                 <template v-if="props.members.length > 4" #aside>
-                    <label class="w-full sm:w-64">
+                    <label class="panel-form w-full sm:w-72">
                         <span class="sr-only">Buscar en tu equipo</span>
                         <input
                             v-model="query"
                             type="search"
                             placeholder="Buscar por nombre o correo"
-                            class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm transition outline-none focus:border-slate-400 dark:border-slate-800 dark:bg-slate-950"
+                            class="!mt-0"
                         />
                     </label>
                 </template>
 
+                <EmptyState
+                    v-if="!filteredMembers.length"
+                    :icon="UsersRound"
+                    title="No encontramos a nadie con esa búsqueda"
+                    text="Revisa cómo está escrito el nombre o el correo."
+                />
+
                 <ul
-                    class="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950"
+                    v-else
+                    :class="[
+                        panelCard,
+                        'divide-y divide-slate-200/80 dark:divide-slate-800',
+                    ]"
                 >
-                    <li
-                        v-for="member in filteredMembers"
-                        :key="member.id"
-                        class="p-4 sm:p-5"
-                    >
+                    <li v-for="member in filteredMembers" :key="member.id">
                         <div
-                            class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+                            class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
                         >
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex min-w-0 flex-1 items-start gap-3">
+                                <span
+                                    class="flex size-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[15px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    aria-hidden="true"
+                                    >{{ initials(member.name) }}</span
+                                >
+                                <div class="min-w-0">
                                     <h3
-                                        class="font-semibold break-words text-slate-950 dark:text-white"
+                                        class="flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-6 font-semibold break-words text-slate-950 dark:text-white"
                                     >
                                         {{ member.name }}
+                                        <span
+                                            v-if="
+                                                member.id ===
+                                                props.current_user_id
+                                            "
+                                            class="rounded-full bg-slate-100 px-2 py-0.5 text-[13px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                            >Tú</span
+                                        >
                                     </h3>
-                                    <span
-                                        v-if="
-                                            member.id === props.current_user_id
-                                        "
-                                        class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                                    <p
+                                        class="text-sm leading-6 break-all text-slate-600 dark:text-slate-400"
                                     >
-                                        Tú
-                                    </span>
-                                    <span
-                                        class="rounded-full px-2 py-0.5 text-xs font-medium"
-                                        :class="
-                                            member.active
-                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                                : 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300'
-                                        "
+                                        {{ member.email }}
+                                    </p>
+                                    <p
+                                        class="text-sm leading-6 text-slate-600 dark:text-slate-400"
                                     >
-                                        {{
-                                            member.active
-                                                ? 'Activo'
-                                                : 'Inactivo'
-                                        }}
-                                    </span>
+                                        <span
+                                            class="font-semibold text-slate-800 dark:text-slate-200"
+                                            >{{ roleLabel(member.role) }}</span
+                                        >
+                                        · {{ roleDescription(member.role) }}
+                                    </p>
                                 </div>
-                                <p
-                                    class="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400"
-                                >
-                                    <Mail
-                                        class="size-3.5 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                    <span class="break-all">{{
-                                        member.email
-                                    }}</span>
-                                </p>
-                                <p
-                                    class="mt-1 text-sm text-slate-600 dark:text-slate-400"
-                                >
-                                    <span
-                                        class="font-medium text-slate-800 dark:text-slate-200"
-                                        >{{ roleLabel(member.role) }}</span
-                                    >
-                                    · {{ roleDescription(member.role) }}
-                                </p>
                             </div>
 
                             <div
-                                v-if="member.id !== props.current_user_id"
-                                class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0 lg:justify-end"
+                                class="flex flex-wrap items-center gap-3 sm:shrink-0 sm:justify-end"
                             >
-                                <div class="flex gap-2">
-                                    <label
-                                        class="min-w-0 flex-1 sm:w-40 sm:flex-none"
+                                <StatusPill v-if="!member.active" tone="neutral"
+                                    >Inactivo</StatusPill
+                                >
+                                <StatusPill
+                                    v-else-if="!member.email_verified"
+                                    tone="waiting"
+                                    >Correo sin confirmar</StatusPill
+                                >
+                                <StatusPill v-else tone="good"
+                                    >Activo</StatusPill
+                                >
+                                <button
+                                    v-if="member.id !== props.current_user_id"
+                                    type="button"
+                                    :class="panelButton.secondary"
+                                    :aria-expanded="openId === member.id"
+                                    :aria-controls="`member-options-${member.id}`"
+                                    @click="toggleOptions(member)"
+                                >
+                                    <component
+                                        :is="
+                                            openId === member.id
+                                                ? X
+                                                : ChevronDown
+                                        "
+                                        class="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    {{
+                                        openId === member.id
+                                            ? 'Cerrar'
+                                            : 'Opciones'
+                                    }}
+                                    <span class="sr-only"
+                                        >de {{ member.name }}</span
                                     >
-                                        <span class="sr-only"
-                                            >Rol de {{ member.name }}</span
-                                        >
-                                        <select
-                                            v-model="roleDrafts[member.id]"
-                                            class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none dark:border-slate-800 dark:bg-slate-950"
-                                        >
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            v-if="openId === member.id"
+                            :id="`member-options-${member.id}`"
+                            class="panel-form divide-y divide-slate-200/80 border-t border-slate-200/80 bg-slate-50/70 px-4 sm:px-5 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/40"
+                        >
+                            <div
+                                class="flex flex-col gap-3 py-4 sm:flex-row sm:items-end sm:justify-between"
+                            >
+                                <div class="min-w-0 sm:max-w-sm sm:flex-1">
+                                    <label>
+                                        Rol de {{ member.name }}
+                                        <select v-model="roleDrafts[member.id]">
                                             <option
                                                 v-for="option in props.role_options"
                                                 :key="option.value"
@@ -372,21 +447,44 @@ const resendAccess = (member: Member) => {
                                             </option>
                                         </select>
                                     </label>
-                                    <button
-                                        v-if="
-                                            roleDrafts[member.id] !==
-                                            member.role
-                                        "
-                                        type="button"
-                                        :class="portalButton.dark"
-                                        @click="updateRole(member)"
-                                    >
-                                        Guardar
-                                    </button>
+                                    <p class="hint mt-1">
+                                        {{
+                                            roleDescription(
+                                                roleDrafts[member.id] ??
+                                                    member.role,
+                                            )
+                                        }}
+                                    </p>
                                 </div>
                                 <button
                                     type="button"
-                                    :class="portalButton.secondary"
+                                    :disabled="
+                                        roleDrafts[member.id] === member.role
+                                    "
+                                    class="sm:shrink-0"
+                                    :class="panelButton.dark"
+                                    @click="updateRole(member)"
+                                >
+                                    Guardar rol
+                                </button>
+                            </div>
+
+                            <div
+                                class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                                <div class="min-w-0">
+                                    <p class="group-label">
+                                        ¿No le llegó el correo para entrar?
+                                    </p>
+                                    <p class="hint">
+                                        Se lo enviamos otra vez a
+                                        {{ member.email }}.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="sm:shrink-0"
+                                    :class="panelButton.secondary"
                                     @click="resendAccess(member)"
                                 >
                                     <KeyRound
@@ -395,10 +493,32 @@ const resendAccess = (member: Member) => {
                                     />
                                     Reenviar acceso
                                 </button>
+                            </div>
+
+                            <div
+                                v-if="confirmingId !== member.id"
+                                class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                                <div class="min-w-0">
+                                    <p class="group-label">
+                                        {{
+                                            member.active
+                                                ? 'Quitarle la entrada'
+                                                : 'Devolverle la entrada'
+                                        }}
+                                    </p>
+                                    <p class="hint">
+                                        {{
+                                            member.active
+                                                ? 'Ya no podrá entrar a LAUDA con esta empresa. Puedes volver a activarlo cuando quieras.'
+                                                : 'Podrá entrar otra vez a LAUDA con esta empresa.'
+                                        }}
+                                    </p>
+                                </div>
                                 <button
-                                    v-if="confirmingId !== member.id"
                                     type="button"
-                                    :class="portalButton.secondary"
+                                    class="sm:shrink-0"
+                                    :class="panelButton.secondary"
                                     @click="toggleActive(member)"
                                 >
                                     <UserX
@@ -417,52 +537,38 @@ const resendAccess = (member: Member) => {
                                 </button>
                             </div>
 
-                            <p
-                                v-else
-                                class="text-sm text-slate-600 lg:max-w-xs lg:text-right dark:text-slate-400"
-                            >
-                                No puedes cambiar tu propio rol ni desactivarte.
-                            </p>
-                        </div>
-
-                        <div
-                            v-if="confirmingId === member.id"
-                            role="alert"
-                            class="mt-4 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:bg-amber-950/30"
-                        >
-                            <p
-                                class="text-sm leading-6 text-slate-800 dark:text-slate-200"
-                            >
-                                {{ member.name }} ya no podrá entrar a LAUDA con
-                                esta empresa. Puedes volver a activarlo cuando
-                                quieras.
-                            </p>
                             <div
-                                class="flex flex-col gap-2 sm:shrink-0 sm:flex-row"
+                                v-else
+                                role="alert"
+                                class="my-4 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:bg-amber-950/30"
                             >
-                                <button
-                                    type="button"
-                                    :class="portalButton.dark"
-                                    @click="toggleActive(member)"
+                                <p
+                                    class="text-[15px] leading-6 text-slate-900 dark:text-slate-100"
                                 >
-                                    Sí, desactivar
-                                </button>
-                                <button
-                                    type="button"
-                                    :class="portalButton.link"
-                                    @click="confirmingId = null"
+                                    {{ member.name }} ya no podrá entrar a LAUDA
+                                    con esta empresa. Puedes volver a activarlo
+                                    cuando quieras.
+                                </p>
+                                <div
+                                    class="flex flex-col gap-2 sm:shrink-0 sm:flex-row"
                                 >
-                                    Cancelar
-                                </button>
+                                    <button
+                                        type="button"
+                                        :class="panelButton.dark"
+                                        @click="toggleActive(member)"
+                                    >
+                                        Sí, desactivar
+                                    </button>
+                                    <button
+                                        type="button"
+                                        :class="portalButton.link"
+                                        @click="confirmingId = null"
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </li>
-
-                    <li
-                        v-if="!filteredMembers.length"
-                        class="px-4 py-10 text-center text-sm text-slate-600"
-                    >
-                        No encontramos a nadie con esa búsqueda.
                     </li>
                 </ul>
             </PortalSection>

@@ -28,6 +28,7 @@ defineProps<{
             <Link
                 v-if="back"
                 :href="back.href"
+                data-portal-head
                 class="-mb-4 inline-flex min-h-10 items-center gap-1.5 self-start rounded-md text-sm font-medium text-slate-600 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-400 dark:hover:text-white"
             >
                 <ArrowLeft class="size-4" aria-hidden="true" />
@@ -35,6 +36,7 @@ defineProps<{
             </Link>
             <header
                 v-if="title"
+                data-portal-head
                 class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
             >
                 <div class="min-w-0">

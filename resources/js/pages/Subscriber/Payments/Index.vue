@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { Head, router, Link } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
+import { Banknote } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import DataList from '@/components/panel/DataList.vue';
+import DataRow from '@/components/panel/DataRow.vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
+import FilterPills from '@/components/panel/FilterPills.vue';
+import Pager from '@/components/panel/Pager.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
 import { portalButton } from '@/components/portal/buttons';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatDay, formatMoney, pageLabel } from '@/lib/portalFormat';
+import { formatDay, formatMoney } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
 
 type PaymentRow = {
@@ -52,7 +60,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 // local state (synced with server filters)
 // -------------------------
 const method = ref(props.filters.method ?? 'all');
-const status = ref(props.filters.status ?? 'all'); // all | paid | unpaid
+const status = ref<PaidFilter>((props.filters.status as PaidFilter) ?? 'all');
 const q = ref(props.filters.q ?? '');
 const from = ref(props.filters.from ?? '');
 const to = ref(props.filters.to ?? '');
@@ -68,31 +76,23 @@ function norm(s: any) {
         .trim();
 }
 
-function methodLabel(m: string) {
+/** Qué es la fila, en palabras: «Pago con tarjeta», «Pago por transferencia»… */
+function paymentTitle(m: string) {
     const x = norm(m);
-    if (x === 'card') return 'Tarjeta';
-    if (x === 'bank_transfer') return 'Transferencia';
-    if (x === 'cash') return 'Efectivo';
-    if (x === 'check') return 'Cheque';
-    if (x === 'other') return 'Otro';
-    return m || '—';
+    if (x === 'card') return 'Pago con tarjeta';
+    if (x === 'bank_transfer') return 'Pago por transferencia';
+    if (x === 'cash') return 'Pago en efectivo';
+    if (x === 'check') return 'Pago con cheque';
+    return 'Pago';
 }
 
-function paidLabel(p: PaymentRow) {
-    return p.paid_at ? 'Recibido' : 'En revisión';
-}
+type PaidFilter = 'all' | 'paid' | 'unpaid';
 
-function paidTone(p: PaymentRow) {
-    return p.paid_at
-        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-        : 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200';
-}
-
-const statusTabs = [
-    ['all', 'Todos'],
-    ['paid', 'Recibidos'],
-    ['unpaid', 'En revisión'],
-] as const;
+const statusOptions: { value: PaidFilter; label: string }[] = [
+    { value: 'all', label: 'Todos' },
+    { value: 'paid', label: 'Recibidos' },
+    { value: 'unpaid', label: 'En revisión' },
+];
 
 const rows = computed(() => props.payments?.data ?? []);
 
@@ -132,15 +132,19 @@ function clearFilters() {
     applyFilters();
 }
 
-function setPaidStatus(s: 'all' | 'paid' | 'unpaid') {
+function setPaidStatus(s: PaidFilter) {
     status.value = s;
     applyFilters(); // tab = aplica inmediato
 }
 
-function goTo(url: string | null) {
-    if (!url) return;
-    router.visit(url, { preserveScroll: true, preserveState: true });
-}
+// Laravel envía «Anterior», los números de página y «Siguiente».
+const pageLinks = computed(() => props.payments?.links ?? []);
+const currentPage = computed(
+    () => Number(pageLinks.value.find((l) => l.active)?.label) || 1,
+);
+const lastPage = computed(
+    () => Number(pageLinks.value[pageLinks.value.length - 2]?.label) || 1,
+);
 </script>
 
 <template>
@@ -156,31 +160,16 @@ function goTo(url: string | null) {
                 <div
                     class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
                 >
-                    <div
-                        class="flex flex-wrap gap-2"
-                        role="group"
-                        aria-label="Filtrar por estado"
-                    >
-                        <button
-                            v-for="[value, label] in statusTabs"
-                            :key="value"
-                            type="button"
-                            class="min-h-10 rounded-full border px-4 text-sm font-medium transition-colors"
-                            :class="
-                                status === value
-                                    ? 'border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950'
-                                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200'
-                            "
-                            :aria-pressed="status === value"
-                            @click="setPaidStatus(value)"
-                        >
-                            {{ label }}
-                        </button>
-                    </div>
+                    <FilterPills
+                        label="Filtrar por estado"
+                        :options="statusOptions"
+                        :model-value="status"
+                        @update:model-value="setPaidStatus"
+                    />
                     <div class="flex flex-wrap gap-2">
                         <button
                             type="button"
-                            :class="portalButton.secondary"
+                            :class="panelButton.secondary"
                             :aria-expanded="showAdvanced"
                             @click="showAdvanced = !showAdvanced"
                         >
@@ -199,18 +188,15 @@ function goTo(url: string | null) {
 
                 <form
                     v-if="showAdvanced"
-                    class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_2fr_1fr_1fr_auto] md:items-end dark:border-slate-800 dark:bg-slate-950"
+                    :class="[
+                        panelCard,
+                        'panel-form grid gap-4 p-5 md:grid-cols-[1fr_2fr_1fr_1fr_auto] md:items-end',
+                    ]"
                     @submit.prevent="applyFilters"
                 >
-                    <label class="block text-sm">
-                        <span
-                            class="font-medium text-slate-700 dark:text-slate-300"
-                            >Forma de pago</span
-                        >
-                        <select
-                            v-model="method"
-                            class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                        >
+                    <label>
+                        Forma de pago
+                        <select v-model="method">
                             <option value="all">Todas</option>
                             <option value="card">Tarjeta</option>
                             <option value="bank_transfer">Transferencia</option>
@@ -219,140 +205,76 @@ function goTo(url: string | null) {
                             <option value="other">Otra</option>
                         </select>
                     </label>
-                    <label class="block text-sm">
-                        <span
-                            class="font-medium text-slate-700 dark:text-slate-300"
-                            >Referencia o número de factura</span
-                        >
-                        <input
-                            v-model="q"
-                            type="search"
-                            class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                        />
+                    <label>
+                        Referencia o número de factura
+                        <input v-model="q" type="search" />
                     </label>
-                    <label class="block text-sm">
-                        <span
-                            class="font-medium text-slate-700 dark:text-slate-300"
-                            >Pagado desde</span
-                        >
-                        <input
-                            v-model="from"
-                            type="date"
-                            class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                        />
+                    <label>
+                        Pagado desde
+                        <input v-model="from" type="date" />
                     </label>
-                    <label class="block text-sm">
-                        <span
-                            class="font-medium text-slate-700 dark:text-slate-300"
-                            >Hasta</span
-                        >
-                        <input
-                            v-model="to"
-                            type="date"
-                            class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                        />
+                    <label>
+                        Hasta
+                        <input v-model="to" type="date" />
                     </label>
-                    <button type="submit" :class="portalButton.dark">
+                    <button type="submit" :class="panelButton.dark">
                         Buscar
                     </button>
                 </form>
             </div>
 
-            <div
+            <EmptyState
                 v-if="rows.length === 0"
-                class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-950"
-            >
-                <h2 class="font-semibold text-slate-950 dark:text-white">
-                    {{
-                        hasActiveFilters
-                            ? 'No hay pagos con estos filtros'
-                            : 'Todavía no hay pagos registrados'
-                    }}
-                </h2>
-                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                    {{
-                        hasActiveFilters
-                            ? 'Prueba con otro estado o quita los filtros.'
-                            : 'Cuando pagues una factura, el pago aparecerá aquí.'
-                    }}
-                </p>
-            </div>
+                :icon="Banknote"
+                :title="
+                    hasActiveFilters
+                        ? 'No hay pagos con estos filtros'
+                        : 'Todavía no hay pagos registrados'
+                "
+                :text="
+                    hasActiveFilters
+                        ? 'Prueba con otro estado o quita los filtros.'
+                        : 'Cuando pagues una factura, el pago aparecerá aquí.'
+                "
+            />
 
-            <ul
-                v-else
-                class="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950"
-            >
-                <li
+            <DataList v-else>
+                <DataRow
                     v-for="p in rows"
                     :key="p.id"
-                    class="grid gap-3 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
+                    :href="`/subscriber/payments/${p.id}`"
                 >
-                    <div class="min-w-0 space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2
-                                class="font-semibold text-slate-950 tabular-nums dark:text-white"
-                            >
-                                {{ formatMoney(p.amount, p.currency) }}
-                            </h2>
-                            <span
-                                class="rounded-full px-2 py-0.5 text-xs font-medium"
-                                :class="paidTone(p)"
-                                >{{ paidLabel(p) }}</span
-                            >
-                        </div>
-                        <p class="text-sm text-slate-600 dark:text-slate-400">
-                            {{ methodLabel(p.method) }}
-                            <template v-if="p.paid_at">
-                                · {{ formatDay(p.paid_at) }}</template
-                            >
-                            <template v-if="p.reference">
-                                · Referencia {{ p.reference }}</template
-                            >
-                        </p>
-                        <p
-                            v-if="p.invoice"
-                            class="text-sm break-all text-slate-800 dark:text-slate-200"
+                    <template #title>{{ paymentTitle(p.method) }}</template>
+                    <template #meta>
+                        <template v-if="p.paid_at">{{
+                            formatDay(p.paid_at)
+                        }}</template>
+                        <template v-else>Lo estamos revisando</template>
+                        <template v-if="p.invoice">
+                            · Factura {{ p.invoice.number }}</template
                         >
-                            Factura {{ p.invoice.number }}
-                        </p>
-                    </div>
-                    <div class="flex flex-col gap-2 sm:flex-row md:justify-end">
-                        <Link
-                            v-if="p.invoice"
-                            :href="`/subscriber/invoices/${p.invoice.id}`"
-                            :class="portalButton.link"
-                            >Ver factura</Link
+                        <template v-if="p.reference">
+                            · Referencia {{ p.reference }}</template
                         >
-                        <Link
-                            :href="`/subscriber/payments/${p.id}`"
-                            :class="portalButton.secondary"
-                            >Ver pago</Link
+                    </template>
+                    <template #aside>
+                        <span
+                            class="text-lg font-bold text-slate-950 tabular-nums dark:text-white"
+                            >{{ formatMoney(p.amount, p.currency) }}</span
                         >
-                    </div>
-                </li>
-            </ul>
+                        <StatusPill :tone="p.paid_at ? 'good' : 'waiting'">
+                            {{ p.paid_at ? 'Recibido' : 'En revisión' }}
+                        </StatusPill>
+                    </template>
+                </DataRow>
+            </DataList>
 
-            <nav
-                v-if="props.payments.links?.length > 3"
-                aria-label="Páginas de pagos"
-                class="flex flex-wrap gap-2"
-            >
-                <button
-                    v-for="l in props.payments.links"
-                    :key="l.label"
-                    type="button"
-                    class="min-h-10 min-w-10 rounded-xl border px-3 text-sm"
-                    :class="
-                        l.active
-                            ? 'border-slate-950 bg-slate-950 text-white'
-                            : 'border-slate-200 bg-white text-slate-700 disabled:opacity-40'
-                    "
-                    :disabled="!l.url"
-                    @click="goTo(l.url)"
-                >
-                    {{ pageLabel(l.label) }}
-                </button>
-            </nav>
+            <Pager
+                :current="currentPage"
+                :last="lastPage"
+                :prev-url="pageLinks[0]?.url ?? null"
+                :next-url="pageLinks[pageLinks.length - 1]?.url ?? null"
+            />
         </PortalPage>
     </AppLayout>
 </template>

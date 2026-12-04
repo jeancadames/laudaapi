@@ -1,23 +1,12 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
-import { LockKeyhole, ShieldAlert } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { ShieldAlert } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
-import InputError from '@/components/InputError.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
 import PortalPage from '@/components/portal/PortalPage.vue';
-
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { plainError } from '@/lib/portalErrors';
 import { type BreadcrumbItem } from '@/types';
 
 const props = defineProps<{
@@ -29,10 +18,25 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Seguridad', href: '/subscriber/security' },
 ];
 
+const page = usePage();
+const companyName = computed(
+    () =>
+        (page.props.activeCompany as { name?: string | null } | null)?.name ??
+        null,
+);
+const accountEmail = computed(
+    () =>
+        (page.props.auth as { user?: { email?: string | null } | null })?.user
+            ?.email ?? null,
+);
+
 const form = useForm({
     password: '',
     password_confirmation: '',
 });
+
+/** Ver lo que se escribe evita equivocarse dos veces sin saber dónde. */
+const visible = ref(false);
 
 const isSubmitDisabled = computed(() => {
     return form.processing || !form.password || !form.password_confirmation;
@@ -56,99 +60,125 @@ function submit() {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <PortalPage
+            :eyebrow="companyName"
             title="Seguridad"
             description="Cambia la contraseña con la que entras a LAUDA."
-            width="narrow"
         >
-            <div class="space-y-6">
-                <Alert
+            <div class="max-w-2xl space-y-6">
+                <div
                     v-if="props.mustChangePassword"
-                    class="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100"
+                    role="alert"
+                    class="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/30"
                 >
-                    <ShieldAlert class="h-4 w-4" />
-                    <AlertTitle>Cambio de contraseña requerido</AlertTitle>
-                    <AlertDescription class="mt-2 leading-6">
-                        Estás usando una contraseña temporal generada durante la
-                        activación. Debes definir una nueva contraseña para
-                        continuar usando tu cuenta con seguridad.
-                    </AlertDescription>
-                </Alert>
+                    <ShieldAlert
+                        class="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-300"
+                        aria-hidden="true"
+                    />
+                    <div>
+                        <p
+                            class="text-base font-semibold text-slate-950 dark:text-white"
+                        >
+                            Elige tu propia contraseña para continuar
+                        </p>
+                        <p
+                            class="mt-1 text-[15px] leading-6 text-slate-800 dark:text-slate-200"
+                        >
+                            Entraste con una contraseña temporal. Por tu
+                            seguridad, cámbiala ahora por una que solo tú
+                            conozcas.
+                        </p>
+                    </div>
+                </div>
 
-                <Card class="rounded-2xl border-slate-200 shadow-sm">
-                    <CardHeader>
-                        <div class="flex items-center gap-3">
-                            <div class="rounded-xl border p-2">
-                                <LockKeyhole class="h-5 w-5" />
-                            </div>
+                <form
+                    :class="[panelCard, 'panel-form space-y-5 p-5 sm:p-6']"
+                    @submit.prevent="submit"
+                >
+                    <div>
+                        <h2
+                            class="text-lg font-semibold text-slate-950 dark:text-white"
+                        >
+                            Nueva contraseña
+                        </h2>
+                        <p class="hint mt-1">
+                            Usa al menos 12 caracteres, con mayúsculas,
+                            minúsculas, números y símbolos.
+                            <template v-if="accountEmail">
+                                Es la contraseña de {{ accountEmail }}.
+                            </template>
+                        </p>
+                    </div>
 
-                            <div>
-                                <CardTitle>Nueva contraseña</CardTitle>
-                                <CardDescription class="mt-1">
-                                    {{
-                                        props.mustChangePassword
-                                            ? 'Elige tu propia contraseña. La temporal dejará de funcionar.'
-                                            : 'Usa al menos 12 caracteres, con mayúsculas, minúsculas, números y símbolos.'
-                                    }}
-                                </CardDescription>
-                            </div>
-                        </div>
-                    </CardHeader>
+                    <div>
+                        <label for="password">
+                            Nueva contraseña
+                            <input
+                                id="password"
+                                v-model="form.password"
+                                :type="visible ? 'text' : 'password'"
+                                autocomplete="new-password"
+                                :aria-invalid="
+                                    !!form.errors.password || undefined
+                                "
+                            />
+                        </label>
+                        <p v-if="form.errors.password" class="field-error">
+                            {{ plainError(form.errors.password) }}
+                        </p>
+                    </div>
 
-                    <CardContent>
-                        <form class="space-y-6" @submit.prevent="submit">
-                            <div class="grid gap-2">
-                                <Label for="password">Nueva contraseña</Label>
-                                <Input
-                                    id="password"
-                                    v-model="form.password"
-                                    type="password"
-                                    autocomplete="new-password"
-                                    placeholder="Ingresa tu nueva contraseña"
-                                />
-                                <InputError :message="form.errors.password" />
-                            </div>
+                    <div>
+                        <label for="password_confirmation">
+                            Escríbela otra vez
+                            <input
+                                id="password_confirmation"
+                                v-model="form.password_confirmation"
+                                :type="visible ? 'text' : 'password'"
+                                autocomplete="new-password"
+                                :aria-invalid="
+                                    !!form.errors.password_confirmation ||
+                                    undefined
+                                "
+                            />
+                        </label>
+                        <p
+                            v-if="form.errors.password_confirmation"
+                            class="field-error"
+                        >
+                            {{ plainError(form.errors.password_confirmation) }}
+                        </p>
+                    </div>
 
-                            <div class="grid gap-2">
-                                <Label for="password_confirmation"
-                                    >Confirmar nueva contraseña</Label
-                                >
-                                <Input
-                                    id="password_confirmation"
-                                    v-model="form.password_confirmation"
-                                    type="password"
-                                    autocomplete="new-password"
-                                    placeholder="Confirma tu nueva contraseña"
-                                />
-                                <InputError
-                                    :message="form.errors.password_confirmation"
-                                />
-                            </div>
+                    <label class="check">
+                        <input v-model="visible" type="checkbox" />
+                        Mostrar lo que escribo
+                    </label>
 
-                            <div
-                                class="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                                <p class="text-sm text-muted-foreground">
-                                    {{
-                                        props.mustChangePassword
-                                            ? 'Al guardar, la contraseña temporal deja de funcionar.'
-                                            : 'Al guardar, usarás la nueva contraseña la próxima vez que entres.'
-                                    }}
-                                </p>
+                    <div
+                        class="flex flex-col gap-3 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800"
+                    >
+                        <p class="hint">
+                            {{
+                                props.mustChangePassword
+                                    ? 'Al guardar, la contraseña temporal deja de funcionar.'
+                                    : 'Al guardar, usarás la nueva contraseña la próxima vez que entres.'
+                            }}
+                        </p>
 
-                                <Button
-                                    type="submit"
-                                    :disabled="isSubmitDisabled"
-                                >
-                                    {{
-                                        form.processing
-                                            ? 'Guardando...'
-                                            : 'Actualizar contraseña'
-                                    }}
-                                </Button>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                        <button
+                            type="submit"
+                            :disabled="isSubmitDisabled"
+                            class="w-full shrink-0 sm:w-auto"
+                            :class="panelButton.primary"
+                        >
+                            {{
+                                form.processing
+                                    ? 'Guardando…'
+                                    : 'Cambiar contraseña'
+                            }}
+                        </button>
+                    </div>
+                </form>
             </div>
         </PortalPage>
     </AppLayout>

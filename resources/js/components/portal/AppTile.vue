@@ -4,6 +4,8 @@
  * Conexiones Business: sigla, nombre, estado, descripción y acciones al pie.
  */
 import { computed } from 'vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import type { PanelTone } from '@/components/panel/ui';
 
 type Tone = 'active' | 'pending' | 'neutral';
 
@@ -27,23 +29,16 @@ const initials = computed(() =>
         .padEnd(1, '?'),
 );
 
-const toneClass = computed(
+/** El estado usa la misma pastilla que el resto de los paneles. */
+const pillTone = computed<PanelTone>(
     () =>
-        ({
-            active: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-950/40 dark:text-emerald-300',
-            pending:
-                'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-950/40 dark:text-amber-200',
-            neutral:
-                'bg-slate-100 text-slate-600 ring-slate-500/10 dark:bg-slate-800 dark:text-slate-300',
-        })[props.tone ?? 'neutral'],
-);
-const dotClass = computed(
-    () =>
-        ({
-            active: 'bg-emerald-500',
-            pending: 'bg-amber-500',
-            neutral: 'bg-slate-400',
-        })[props.tone ?? 'neutral'],
+        (
+            ({
+                active: 'good',
+                pending: 'waiting',
+                neutral: 'neutral',
+            }) as const
+        )[props.tone ?? 'neutral'],
 );
 </script>
 
@@ -69,18 +64,9 @@ const dotClass = computed(
                 >
                     {{ title }}
                 </h3>
-                <span
-                    v-if="status"
-                    class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
-                    :class="toneClass"
-                >
-                    <span
-                        class="h-1.5 w-1.5 rounded-full"
-                        :class="dotClass"
-                        aria-hidden="true"
-                    />
+                <StatusPill v-if="status" :tone="pillTone" class="mt-1.5">
                     {{ status }}
-                </span>
+                </StatusPill>
             </div>
         </div>
 
