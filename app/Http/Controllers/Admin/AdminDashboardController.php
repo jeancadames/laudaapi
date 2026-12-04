@@ -3,9 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivationRequest;
+use App\Models\Company;
 use App\Models\ContactRequest;
 use App\Models\DiagnosisAccessRequest;
 use App\Models\DiagnosisAssessment;
+use App\Models\ErrorLog;
+use App\Models\Invoice;
+use App\Models\Payment;
+use App\Services\Billing\BusinessTransferProofs;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +31,57 @@ class AdminDashboardController extends Controller
         return Inertia::render('Admin/Dashboard', [
             'stats' => $this->getStats(),
             'recentRequests' => $this->recentRequests(),
+            'overview' => $this->overview(),
         ]);
+    }
+
+    /**
+     * Pendientes y resumen de la operación para la pantalla de Inicio.
+     *
+     * Puente del rediseño de paneles (Claude), pendiente de revisión de Codex:
+     * solo conteos y sumas de lectura. Los textos y enlaces los pone la
+     * interfaz; los montos nunca mezclan monedas.
+     */
+    protected function overview(): array
+    {
+        $today = now()->startOfDay();
+        $openInvoices = Invoice::query()->whereIn('status', ['issued', 'overdue']);
+        $byCurrency = fn ($query, string $sum) => $query
+            ->selectRaw("COALESCE(currency, 'DOP') as currency, COUNT(*) as count, SUM({$sum}) as total")
+            ->groupByRaw("COALESCE(currency, 'DOP')")
+            ->orderBy('currency')
+            ->get()
+            ->map(fn ($row): array => [
+                'currency' => (string) $row->currency,
+                'count' => (int) $row->count,
+                'total' => (string) ($row->total ?? 0),
+            ])
+            ->all();
+
+        return [
+            'attention' => [
+                'transfer_proofs' => BusinessTransferProofs::available()
+                    ? DB::table('business_transfer_proofs')->where('status', 'pending')->count()
+                    : 0,
+                'activation_requests' => ActivationRequest::query()
+                    ->where('status', ActivationRequest::STATUS_PENDING)
+                    ->count(),
+                'unread_contacts' => ContactRequest::query()
+                    ->whereNull('read_at')
+                    ->whereNotIn('id', $this->diagnosisContactsQuery()->select('id'))
+                    ->count(),
+                'overdue_invoices' => (clone $openInvoices)->whereDate('due_on', '<', $today)->count(),
+                'errors_today' => ErrorLog::query()->where('last_seen_at', '>=', $today)->count(),
+            ],
+            'summary' => [
+                'active_companies' => Company::query()->where('active', true)->count(),
+                'receivable' => $byCurrency(clone $openInvoices, 'total - COALESCE(amount_paid, 0)'),
+                'collected_month' => $byCurrency(
+                    Payment::query()->where('paid_at', '>=', now()->startOfMonth()),
+                    'amount'
+                ),
+            ],
+        ];
     }
 
     protected function getStats(): array
