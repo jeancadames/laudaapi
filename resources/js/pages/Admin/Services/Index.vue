@@ -1,26 +1,24 @@
 <!-- resources/js/Pages/Admin/Services/Index.vue -->
 <script setup lang="ts">
+/**
+ * Servicios (administración): las opciones de una categoría y sus precios.
+ *
+ * Cada opción se lee como ficha —estado, forma de cobro y precio— y sus
+ * campos se abren con «Editar». La lógica de guardado, rangos y bundle es la
+ * misma; cambia la presentación.
+ */
 import { Head, router } from '@inertiajs/vue3'
+import { Boxes, CircleAlert, Plus, Search, Trash2 } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-
-import {
-    DropdownMenu,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
-import Select from '@/components/ui/select/Select.vue'
-import SelectContent from '@/components/ui/select/SelectContent.vue'
-import SelectGroup from '@/components/ui/select/SelectGroup.vue'
-import SelectItem from '@/components/ui/select/SelectItem.vue'
-import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
-import SelectValue from '@/components/ui/select/SelectValue.vue'
+import EditCard from '@/components/panel/EditCard.vue'
+import EmptyState from '@/components/panel/EmptyState.vue'
+import FilterPills from '@/components/panel/FilterPills.vue'
+import StatusPill from '@/components/panel/StatusPill.vue'
+import { panelButton, panelCard } from '@/components/panel/ui'
+import PortalPage from '@/components/portal/PortalPage.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
+import { formatMoney } from '@/lib/portalFormat'
 import { dashboard } from '@/routes'
 import services from '@/routes/admin/services'
 import type { BreadcrumbItem } from '@/types'
@@ -91,6 +89,7 @@ type ServiceRow = {
     billable: boolean
     type: 'core' | 'addon' | 'usage' | 'external'
     billing_model: BillingModel
+    currency: string
 
     monthly_price: string | number
     yearly_price: string | number
@@ -123,7 +122,7 @@ const props = defineProps<{
 }>()
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Panel', href: dashboard().url },
+    { title: 'Inicio', href: dashboard().url },
     { title: 'Servicios', href: services.index({ parent: DEFAULT_PARENT }).url },
     { title: props.parent.title, href: services.index({ parent: props.parent.slug }).url },
 ]
@@ -143,22 +142,26 @@ const search = ref('')
 const status = ref<StatusFilter>('all')
 const filterBilling = ref<BillingModel | 'all'>('all')
 
-// Dropdown options
-const statusOptions = computed(() => ([
-    { value: 'all' as const, label: 'Todos' },
-    { value: 'active' as const, label: 'Activos' },
-    { value: 'inactive' as const, label: 'Inactivos' },
-]))
-const currentStatus = computed(() => statusOptions.value.find(o => o.value === status.value) ?? statusOptions.value[ 0 ])
-
-const billingOptions = computed(() => ([
-    { value: 'all' as const, label: 'Facturación: todos' },
-    { value: 'flat' as const, label: 'flat' },
-    { value: 'per_user' as const, label: 'per_user' },
-    { value: 'seat_block' as const, label: 'seat_block' },
-    { value: 'usage' as const, label: 'usage' },
-]))
-const currentBilling = computed(() => billingOptions.value.find(o => o.value === filterBilling.value) ?? billingOptions.value[ 0 ])
+/** Formas de cobro, con el nombre que se muestra y una frase de ayuda. */
+const billingModels: Record<BillingModel, { label: string; help: string }> = {
+    flat: {
+        label: 'Precio fijo',
+        help: 'Un precio por la opción, sin importar cuántas personas la usen.',
+    },
+    per_user: {
+        label: 'Por usuario',
+        help: 'El precio mensual y el anual son por cada usuario.',
+    },
+    seat_block: {
+        label: 'Por rangos de usuarios',
+        help: 'El precio depende del rango en el que cae la cantidad de usuarios.',
+    },
+    usage: {
+        label: 'Por consumo',
+        help: 'Incluye una cantidad de unidades y cobra cada unidad adicional.',
+    },
+}
+const billingKeys = Object.keys(billingModels) as BillingModel[]
 
 // Helpers
 function normalizeRow(c: any): ServiceRow {
@@ -176,6 +179,7 @@ function normalizeRow(c: any): ServiceRow {
         billable: c.billable ?? true,
         type: (c.type ?? 'addon') as ServiceRow[ 'type' ],
         billing_model: (c.billing_model ?? 'flat') as BillingModel,
+        currency: String(c.currency ?? 'DOP').toUpperCase(),
 
         monthly_price: c.monthly_price ?? '',
         yearly_price: c.yearly_price ?? '',
@@ -263,6 +267,7 @@ function snapshotRow(row: ServiceRow): ServiceRow {
         billable: row.billable,
         type: row.type,
         billing_model: row.billing_model,
+        currency: row.currency,
 
         monthly_price: row.monthly_price,
         yearly_price: row.yearly_price,
@@ -275,6 +280,8 @@ function snapshotRow(row: ServiceRow): ServiceRow {
         block_size: row.block_size,
         pricing_tiers: row.pricing_tiers.map((tier) => ({
             ...tier,
+        })),
+        // El bundle va en la fila: así «Deshacer cambios» también lo restaura.
         bundle: {
             enabled: Boolean(row.bundle.enabled),
             items: row.bundle.items.map((item) => ({
@@ -294,8 +301,6 @@ function snapshotRow(row: ServiceRow): ServiceRow {
                 active: Boolean(rule.active),
             })),
         },
-
-        })),
         sort_order: row.sort_order,
     }
 }
@@ -341,12 +346,61 @@ const filteredRows = computed(() => {
         .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
 })
 
-const headerSubtitle = computed(() => {
-    const total = rows.length
-    const shown = filteredRows.value.length
-    const activeCount = rows.filter(r => r.active).length
-    return `Mostrando ${shown} de ${total} • Activos: ${activeCount}${isLoading.value ? ' • Cargando...' : ''}`
+const statusOptions = computed(() => ([
+    { value: 'all' as const, label: 'Todas', count: rows.length },
+    { value: 'active' as const, label: 'Activas', count: rows.filter((r) => r.active).length },
+    { value: 'inactive' as const, label: 'Inactivas', count: rows.filter((r) => !r.active).length },
+]))
+
+const hasFilters = computed(() =>
+    !!search.value.trim() || status.value !== 'all' || filterBilling.value !== 'all',
+)
+
+function clearFilters() {
+    search.value = ''
+    status.value = 'all'
+    filterBilling.value = 'all'
+}
+
+// Una opción creada llega en `children`: se suma a la lista sin perder lo
+// que se esté editando en las demás.
+watch(() => props.children, (children) => {
+    for (const child of children ?? []) {
+        if (rows.some((row) => row.id === child.id)) continue
+        const row = normalizeRow(child)
+        rows.push(row)
+        originalById.set(row.id, snapshotRow(row))
+    }
 })
+
+/** Fichas abiertas para editar. */
+const openIds = ref(new Set<number>())
+function toggleOpen(id: number) {
+    const next = new Set(openIds.value)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    openIds.value = next
+}
+
+/** Hay cambios en la ficha que todavía no se guardaron. */
+function isDirty(row: ServiceRow): boolean {
+    const original = originalById.get(row.id)
+
+    return !!original && JSON.stringify(snapshotRow(row)) !== JSON.stringify(original)
+}
+
+const plural = (word: string) =>
+    /[aeiouáéíóú]$/i.test(word) ? `${word}s` : `${word}es`
+
+const hasPrice = (value: string | number | null | undefined) =>
+    value !== null && value !== undefined && String(value).trim() !== ''
+
+/** «1 a 5 usuarios», «16 usuarios o más». */
+function tierRange(tier: PricingTier): string {
+    return tier.max_quantity === null || String(tier.max_quantity).trim() === ''
+        ? `${tier.min_quantity} usuarios o más`
+        : `${tier.min_quantity} a ${tier.max_quantity} usuarios`
+}
 
 // Actions
 function addPricingTier(
@@ -483,7 +537,7 @@ function bundleSummary(row: ServiceRow): string {
         (rule) => rule.active,
     ).length
 
-    return `${row.bundle.items.length} componentes · ${required} required · ${activeRules} reglas activas`
+    return `${row.bundle.items.length} componentes · ${required} obligatorios · ${activeRules} reglas activas`
 }
 
 function toggleActive(row: ServiceRow) {
@@ -680,514 +734,832 @@ function createChild() {
 </script>
 
 <template>
-
     <Head :title="`Servicios • ${props.parent.title}`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
+        <PortalPage
+            eyebrow="Servicios"
+            :title="props.parent.title"
+            description="Las opciones que se venden dentro de este servicio, con su precio y su forma de cobro."
+        >
+            <template #actions>
+                <button
+                    type="button"
+                    :class="panelButton.primary"
+                    :aria-expanded="showCreate"
+                    @click="showCreate = !showCreate"
+                >
+                    <Plus class="size-4" aria-hidden="true" />
+                    {{ showCreate ? 'Cerrar' : 'Agregar opción' }}
+                </button>
+            </template>
 
-            <!-- Header -->
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                <div class="space-y-1 min-w-0">
-                    <div class="flex flex-col gap-1">
-                        <h1 class="text-2xl font-semibold tracking-tight leading-tight truncate">
-                            {{ props.parent.title }}
-                        </h1>
+            <div class="panel-form flex flex-col gap-6">
+                <!-- Nueva opción -->
+                <form
+                    v-if="showCreate"
+                    :class="[panelCard, 'space-y-4 p-5']"
+                    @submit.prevent="createChild"
+                >
+                    <h2
+                        class="text-lg font-semibold text-slate-950 dark:text-white"
+                    >
+                        Nueva opción
+                    </h2>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div>
+                            <label
+                                >Nombre<input
+                                    v-model="create.title"
+                                    :aria-invalid="!!createErrors.title"
+                            /></label>
+                            <p v-if="createErrors.title" class="field-error">
+                                {{ createErrors.title }}
+                            </p>
+                        </div>
+                        <div>
+                            <label
+                                >Identificador<input
+                                    v-model="create.slug"
+                                    placeholder="pos-basico"
+                                    :aria-invalid="!!createErrors.slug"
+                            /></label>
+                            <p v-if="createErrors.slug" class="field-error">
+                                {{ createErrors.slug }}
+                            </p>
+                            <p v-else class="hint mt-1">
+                                En minúsculas y sin espacios. No se cambia
+                                después.
+                            </p>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label
+                                >Descripción corta<input
+                                    v-model="create.short_description"
+                                    maxlength="160"
+                                    placeholder="Resumen de una línea"
+                                    :aria-invalid="
+                                        !!createErrors.short_description
+                                    "
+                            /></label>
+                            <p
+                                v-if="createErrors.short_description"
+                                class="field-error"
+                            >
+                                {{ createErrors.short_description }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="grid items-end gap-4 md:grid-cols-3">
+                        <label
+                            >Forma de cobro<select
+                                v-model="create.billing_model"
+                            >
+                                <option
+                                    v-for="key in billingKeys"
+                                    :key="key"
+                                    :value="key"
+                                >
+                                    {{ billingModels[key].label }}
+                                </option>
+                            </select></label
+                        ><label
+                            >Mensual (DOP)<input
+                                v-model="create.monthly_price"
+                                inputmode="decimal"
+                                placeholder="1500.00" /></label
+                        ><label
+                            >Anual (DOP)<input
+                                v-model="create.yearly_price"
+                                inputmode="decimal"
+                                placeholder="15000.00"
+                        /></label>
+                    </div>
+                    <p class="hint">
+                        {{ billingModels[create.billing_model].help }} Los
+                        rangos y el consumo se configuran después, en la ficha.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            type="submit"
+                            :class="panelButton.dark"
+                            :disabled="creating"
+                        >
+                            {{ creating ? 'Creando…' : 'Crear' }}
+                        </button>
+                        <button
+                            type="button"
+                            :class="panelButton.secondary"
+                            @click="resetCreate"
+                        >
+                            Limpiar
+                        </button>
+                    </div>
+                </form>
 
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-xs text-muted-foreground">slug:</span>
-                            <span class="font-mono text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md max-w-full truncate" :title="props.parent.slug">
-                                {{ props.parent.slug }}
+                <!-- Filtros -->
+                <div
+                    v-if="rows.length"
+                    class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"
+                >
+                    <FilterPills
+                        v-model="status"
+                        label="Filtrar por estado"
+                        :options="statusOptions"
+                    />
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <label
+                            >Forma de cobro<select v-model="filterBilling">
+                                <option value="all">Todas</option>
+                                <option
+                                    v-for="key in billingKeys"
+                                    :key="key"
+                                    :value="key"
+                                >
+                                    {{ billingModels[key].label }}
+                                </option>
+                            </select></label
+                        >
+                        <label
+                            >Buscar
+                            <span class="relative block">
+                                <Search
+                                    class="pointer-events-none absolute top-1/2 left-3 mt-[3px] size-4 -translate-y-1/2 text-slate-500"
+                                    aria-hidden="true"
+                                />
+                                <input
+                                    v-model="search"
+                                    type="search"
+                                    placeholder="Nombre o descripción"
+                                    class="pl-9 sm:w-64"
+                                />
                             </span>
-                        </div>
-                    </div>
-
-                    <div class="text-sm text-muted-foreground">
-                        {{ headerSubtitle }}
+                        </label>
                     </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
-                    <!-- Status dropdown -->
-                    <DropdownMenu>
-                        <DropdownMenuTrigger as-child>
-                            <Button type="button" variant="outline" size="sm" class="gap-2">
-                                <span>{{ currentStatus.label }}</span>
-                            </Button>
-                        </DropdownMenuTrigger>
+                <!-- Sin opciones -->
+                <EmptyState
+                    v-if="filteredRows.length === 0"
+                    :icon="Boxes"
+                    :title="
+                        hasFilters
+                            ? 'Ninguna opción coincide'
+                            : 'Este servicio todavía no tiene opciones'
+                    "
+                    :text="
+                        hasFilters
+                            ? 'Prueba con otra búsqueda o quita los filtros.'
+                            : 'Agrega la primera opción para poder ponerle precio.'
+                    "
+                >
+                    <button
+                        v-if="hasFilters"
+                        type="button"
+                        :class="panelButton.secondary"
+                        @click="clearFilters"
+                    >
+                        Quitar filtros
+                    </button>
+                    <button
+                        v-else-if="!showCreate"
+                        type="button"
+                        :class="panelButton.secondary"
+                        @click="showCreate = true"
+                    >
+                        Agregar opción
+                    </button>
+                </EmptyState>
 
-                        <DropdownMenuContent align="start" class="min-w-45">
-                            <DropdownMenuItem v-for="opt in statusOptions" :key="opt.value" :class="status === opt.value ? 'bg-muted' : ''" @click="status = opt.value">
-                                {{ opt.label }}
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                <!-- Opciones -->
+                <div v-else class="flex flex-col gap-4">
+                    <EditCard
+                        v-for="row in filteredRows"
+                        :key="row.id"
+                        :title="row.title"
+                        :caption="`Identificador: ${row.slug}`"
+                        editable
+                        :open="openIds.has(row.id)"
+                        @toggle="toggleOpen(row.id)"
+                    >
+                        <template #pill>
+                            <StatusPill :tone="row.active ? 'good' : 'neutral'">
+                                {{ row.active ? 'Activa' : 'Inactiva' }}
+                            </StatusPill>
+                            <StatusPill tone="info">
+                                {{ billingModels[row.billing_model].label }}
+                            </StatusPill>
+                            <StatusPill v-if="isDirty(row)" tone="waiting">
+                                Cambios sin guardar
+                            </StatusPill>
+                        </template>
 
-                    <!-- Billing dropdown -->
-                    <DropdownMenu>
-                        <DropdownMenuTrigger as-child>
-                            <Button type="button" variant="outline" size="sm" class="gap-2">
-                                <span>{{ currentBilling.label }}</span>
-                            </Button>
-                        </DropdownMenuTrigger>
+                        <template #summary>
+                            <p
+                                class="text-[15px] leading-6 text-slate-700 dark:text-slate-300"
+                            >
+                                {{
+                                    row.short_description || 'Sin descripción.'
+                                }}
+                            </p>
 
-                        <DropdownMenuContent align="start" class="min-w-45">
-                            <DropdownMenuItem v-for="opt in billingOptions" :key="opt.value" :class="filterBilling === opt.value ? 'bg-muted' : ''" @click="filterBilling = opt.value">
-                                {{ opt.label }}
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <Input v-model="search" placeholder="Buscar por título, slug o descripción..." class="w-full sm:w-72" />
-
-                    <Button variant="default" @click="showCreate = !showCreate">
-                        {{ showCreate ? 'Cerrar' : 'Agregar opción' }}
-                    </Button>
-                </div>
-            </div>
-
-            <!-- Create box -->
-            <div v-if="showCreate" class="rounded-xl border p-4">
-                <div class="text-sm font-semibold">Nueva opción (hijo)</div>
-
-                <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-                    <div>
-                        <div class="text-xs text-muted-foreground">Título</div>
-                        <Input v-model="create.title" />
-                        <div v-if="createErrors.title" class="text-xs text-red-600 mt-1">{{ createErrors.title }}</div>
-                    </div>
-
-                    <div>
-                        <div class="text-xs text-muted-foreground">Slug</div>
-                        <Input v-model="create.slug" />
-                        <div v-if="createErrors.slug" class="text-xs text-red-600 mt-1">{{ createErrors.slug }}</div>
-                    </div>
-
-                    <div class="lg:col-span-2">
-                        <div class="text-xs text-muted-foreground">Descripción corta</div>
-                        <Input v-model="create.short_description" placeholder="Resumen corto (1 línea)" />
-                        <div v-if="createErrors.short_description" class="text-xs text-red-600 mt-1">{{ createErrors.short_description }}</div>
-                    </div>
-
-                    <div>
-                        <div class="text-xs text-muted-foreground">Facturación</div>
-                        <Select v-model="create.billing_model">
-                            <SelectTrigger class="mt-1 w-full">
-                                <SelectValue placeholder="Selecciona un modelo" />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="flat">Flat</SelectItem>
-                                    <SelectItem value="per_user">Por usuario</SelectItem>
-                                    <SelectItem value="seat_block">Seat Block</SelectItem>
-                                    <SelectItem value="usage">Usage</SelectItem>
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div>
-                        <div class="text-xs text-muted-foreground">Mensual (USD)</div>
-                        <Input v-model="create.monthly_price" placeholder="29.00" />
-                    </div>
-
-                    <div>
-                        <div class="text-xs text-muted-foreground">Anual (USD)</div>
-                        <Input v-model="create.yearly_price" placeholder="290.00" />
-                    </div>
-                </div>
-
-                <div class="mt-4 flex justify-end gap-2">
-                    <Button variant="outline" type="button" @click="resetCreate">Limpiar</Button>
-                    <Button :disabled="creating" type="button" @click="createChild">
-                        {{ creating ? 'Creando...' : 'Crear' }}
-                    </Button>
-                </div>
-            </div>
-
-            <!-- Empty state -->
-            <div v-if="filteredRows.length === 0" class="rounded-xl border p-8 text-center">
-                <div class="text-lg font-semibold">Sin resultados</div>
-                <div class="mt-1 text-sm text-muted-foreground">
-                    No hay servicios que coincidan con tu filtro o búsqueda.
-                </div>
-            </div>
-
-            <!-- Cards -->
-            <div v-else class="grid gap-6 grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(360px,1fr))]">
-                <Card v-for="row in filteredRows" :key="row.id" class="min-w-0 border border-border/40 rounded-xl hover:shadow-md transition-all">
-                    <CardHeader>
-                        <div class="flex items-center justify-between gap-3">
-                            <CardTitle class="text-base font-semibold truncate">
-                                {{ row.title }}
-                            </CardTitle>
-
-                            <div class="flex items-center gap-2">
-                                <Badge :variant="row.active ? 'default' : 'secondary'">
-                                    {{ row.active ? 'Activo' : 'Inactivo' }}
-                                </Badge>
-                                <Badge v-if="row.billing_model" variant="outline" class="capitalize">
-                                    {{ row.billing_model }}
-                                </Badge>
-                            </div>
-                        </div>
-
-                        <CardDescription class="text-xs mt-1">
-                            <span class="font-mono">{{ row.slug }}</span>
-                            <span class="text-muted-foreground" v-if="row.href"> • {{ row.href }}</span>
-                        </CardDescription>
-                    </CardHeader>
-
-                    <CardContent class="space-y-3 text-sm">
-                        <div>
-                            <div class="text-xs text-muted-foreground">Descripción corta</div>
-                            <Input v-model="row.short_description" placeholder="Resumen corto para catálogo" />
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="text-xs text-muted-foreground">Mensual (USD)</div>
-                                <Input v-model="row.monthly_price" placeholder="—" />
-                            </div>
-                            <div>
-                                <div class="text-xs text-muted-foreground">Anual (USD)</div>
-                                <Input v-model="row.yearly_price" placeholder="—" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="text-xs text-muted-foreground">Modelo de Facturación</div>
-                            <Select v-model="row.billing_model">
-                                <SelectTrigger class="mt-1 w-full">
-                                    <SelectValue placeholder="Selecciona un modelo" />
-                                </SelectTrigger>
-
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectItem value="flat">Flat</SelectItem>
-                                    <SelectItem value="per_user">Por usuario</SelectItem>
-                                        <SelectItem value="seat_block">Seat Block</SelectItem>
-                                        <SelectItem value="usage">Usage</SelectItem>
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="text-xs text-muted-foreground">Orden</div>
-                                <Input v-model.number="row.sort_order" />
-                            </div>
-
-                            <div v-if="row.billing_model === 'seat_block'" class="col-span-2">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <div class="text-xs font-semibold">
-                                            Rangos de usuarios
-                                        </div>
-                                        <div class="text-xs text-muted-foreground">
-                                            El precio sale del tier del ciclo y cantidad actual.
-                                        </div>
-                                    </div>
-
-                                    <div class="flex gap-2">
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            @click="addPricingTier(row, 'monthly')"
-                                        >
-                                            + Mensual
-                                        </Button>
-
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            @click="addPricingTier(row, 'yearly')"
-                                        >
-                                            + Anual
-                                        </Button>
-                                    </div>
-                                </div>
-
-                                <div
-                                    v-if="row.pricing_tiers.length"
-                                    class="mt-3 space-y-2"
+                            <!-- Precio, según la forma de cobro -->
+                            <ul
+                                v-if="row.billing_model === 'seat_block'"
+                                class="mt-3 grid max-w-md gap-y-1"
+                            >
+                                <li
+                                    v-for="(tier, tierIndex) in row.pricing_tiers"
+                                    :key="tierIndex"
+                                    class="flex items-baseline justify-between gap-3 text-[15px]"
+                                    :class="
+                                        tier.active
+                                            ? 'text-slate-800 dark:text-slate-200'
+                                            : 'text-slate-500 line-through'
+                                    "
                                 >
-                                    <div
-                                        v-for="(tier, tierIndex) in row.pricing_tiers"
-                                        :key="`${row.id}-${tier.billing_cycle}-${tierIndex}`"
-                                        class="rounded-lg border p-3"
+                                    <span>{{ tierRange(tier) }}</span>
+                                    <span class="tabular-nums">
+                                        <strong class="font-semibold">{{
+                                            hasPrice(tier.price)
+                                                ? formatMoney(
+                                                      tier.price,
+                                                      tier.currency,
+                                                  )
+                                                : 'Sin precio'
+                                        }}</strong>
+                                        {{
+                                            tier.billing_cycle === 'yearly'
+                                                ? 'al año'
+                                                : 'al mes'
+                                        }}
+                                    </span>
+                                </li>
+                                <li
+                                    v-if="!row.pricing_tiers.length"
+                                    class="text-[15px] font-semibold text-amber-800 dark:text-amber-300"
+                                >
+                                    Sin rangos de precio.
+                                </li>
+                            </ul>
+                            <p
+                                v-else
+                                class="mt-3 text-[15px] leading-7 text-slate-700 dark:text-slate-300"
+                            >
+                                <template v-if="hasPrice(row.monthly_price)">
+                                    <strong
+                                        class="text-xl font-bold text-slate-950 tabular-nums dark:text-white"
+                                        >{{
+                                            formatMoney(
+                                                row.monthly_price,
+                                                row.currency,
+                                            )
+                                        }}</strong
                                     >
-                                        <div class="grid gap-2 sm:grid-cols-6">
-                                            <div>
-                                                <div class="text-xs text-muted-foreground">
-                                                    Ciclo
-                                                </div>
-                                                <Select v-model="tier.billing_cycle">
-                                                    <SelectTrigger class="mt-1 w-full">
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectGroup>
-                                                            <SelectItem value="monthly">
-                                                                Mensual
-                                                            </SelectItem>
-                                                            <SelectItem value="yearly">
-                                                                Anual
-                                                            </SelectItem>
-                                                        </SelectGroup>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-
-                                            <div>
-                                                <div class="text-xs text-muted-foreground">
-                                                    Desde
-                                                </div>
-                                                <Input v-model.number="tier.min_quantity" type="number" min="1" />
-                                            </div>
-
-                                            <div>
-                                                <div class="text-xs text-muted-foreground">
-                                                    Hasta
-                                                </div>
-                                                <Input
-                                                    v-model.number="tier.max_quantity"
-                                                    type="number"
-                                                    min="1"
-                                                    placeholder="Sin límite"
-                                                />
-                                            </div>
-
-                                            <div>
-                                                <div class="text-xs text-muted-foreground">
-                                                    Precio
-                                                </div>
-                                                <Input v-model="tier.price" placeholder="0.00" />
-                                            </div>
-
-                                            <div>
-                                                <div class="text-xs text-muted-foreground">
-                                                    Moneda
-                                                </div>
-                                                <Input v-model="tier.currency" maxlength="3" />
-                                            </div>
-
-                                            <div class="flex items-end gap-2">
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    :variant="tier.active ? 'default' : 'outline'"
-                                                    @click="tier.active = !tier.active"
-                                                >
-                                                    {{ tier.active ? 'Activo' : 'Inactivo' }}
-                                                </Button>
-
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="outline"
-                                                    @click="removePricingTier(row, tierIndex)"
-                                                >
-                                                    Quitar
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div
+                                    al
+                                    mes{{
+                                        row.billing_model === 'per_user'
+                                            ? ' por usuario'
+                                            : ''
+                                    }}
+                                </template>
+                                <span
                                     v-else
-                                    class="mt-3 rounded-lg border border-dashed p-3 text-xs text-muted-foreground"
+                                    class="font-semibold text-amber-800 dark:text-amber-300"
+                                    >Sin precio mensual</span
                                 >
-                                    Sin tiers. Un Service seat_block no podrá activarse
-                                    hasta tener un rango válido para la cantidad actual.
-                                </div>
-                            </div>
+                                <template v-if="hasPrice(row.yearly_price)">
+                                    ·
+                                    {{
+                                        formatMoney(
+                                            row.yearly_price,
+                                            row.currency,
+                                        )
+                                    }}
+                                    al año
+                                </template>
+                            </p>
+                            <p
+                                v-if="row.billing_model === 'usage'"
+                                class="hint mt-1"
+                            >
+                                Incluye {{ row.included_units || 0 }}
+                                {{ row.unit_name ? plural(row.unit_name) : 'unidades' }}<template
+                                    v-if="hasPrice(row.overage_unit_price)"
+                                    >; cada {{ row.unit_name || 'unidad' }} adicional cuesta
+                                    {{
+                                        formatMoney(
+                                            row.overage_unit_price,
+                                            row.currency,
+                                        )
+                                    }}</template
+                                >.
+                            </p>
+                            <p v-if="row.bundle.enabled" class="hint mt-2">
+                                Bundle comercial: {{ bundleSummary(row) }}.
+                            </p>
+                            <p
+                                v-if="rowErrors[row.id]"
+                                role="alert"
+                                class="field-error mt-2"
+                            >
+                                {{ rowErrors[row.id] }}
+                            </p>
+                        </template>
 
-                            <div v-else-if="row.billing_model === 'usage'">
-                                <div class="text-xs text-muted-foreground">Unidad</div>
-                                <Input v-model="row.unit_name" placeholder="units" />
-                            </div>
+                        <!-- Campos -->
+                        <div
+                            class="grid gap-4 md:grid-cols-[minmax(0,1fr)_8rem]"
+                        >
+                            <label
+                                >Descripción corta<input
+                                    v-model="row.short_description"
+                                    maxlength="160"
+                                    placeholder="Resumen corto para catálogo" /></label
+                            ><label
+                                >Orden<input
+                                    v-model.number="row.sort_order"
+                                    type="number"
+                                    min="0"
+                            /></label>
                         </div>
 
-                        <div v-if="row.billing_model === 'usage'" class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="text-xs text-muted-foreground">Incluidos</div>
-                                <Input v-model="row.included_units" placeholder="0" />
-                            </div>
-                            <div>
-                                <div class="text-xs text-muted-foreground">Precio excedente</div>
-                                <Input v-model="row.overage_unit_price" placeholder="0.0000" />
-                            </div>
+                        <div class="grid items-end gap-4 md:grid-cols-3">
+                            <label
+                                >Forma de cobro<select
+                                    v-model="row.billing_model"
+                                >
+                                    <option
+                                        v-for="key in billingKeys"
+                                        :key="key"
+                                        :value="key"
+                                    >
+                                        {{ billingModels[key].label }}
+                                    </option>
+                                </select></label
+                            >
+                            <template v-if="row.billing_model !== 'seat_block'">
+                                <label
+                                    >Mensual ({{ row.currency }})<input
+                                        v-model="row.monthly_price"
+                                        inputmode="decimal"
+                                        placeholder="Sin precio" /></label
+                                ><label
+                                    >Anual ({{ row.currency }})<input
+                                        v-model="row.yearly_price"
+                                        inputmode="decimal"
+                                        placeholder="Sin precio"
+                                /></label>
+                            </template>
                         </div>
-
-                        <p v-if="rowErrors[ row.id ]" class="text-xs text-red-600">
-                            {{ rowErrors[ row.id ] }}
+                        <p class="hint -mt-2">
+                            {{ billingModels[row.billing_model].help }}
                         </p>
 
-                        <div class="col-span-2 rounded-lg border p-4 space-y-4">
-                            <div class="flex items-center justify-between gap-3">
+                        <!-- Rangos de usuarios -->
+                        <div
+                            v-if="row.billing_model === 'seat_block'"
+                            role="group"
+                            aria-label="Rangos de usuarios"
+                            class="space-y-3"
+                        >
+                            <div
+                                class="flex flex-wrap items-end justify-between gap-3"
+                            >
                                 <div>
-                                    <div class="font-medium">Bundle comercial</div>
-                                    <div class="text-xs text-muted-foreground">
-                                        { bundleSummary(row) }
-                                    </div>
+                                    <p class="group-label">
+                                        Rangos de usuarios
+                                    </p>
+                                    <p class="hint">
+                                        El precio sale del rango que
+                                        corresponde al ciclo y a la cantidad de
+                                        usuarios.
+                                    </p>
                                 </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        :class="panelButton.secondary"
+                                        @click="addPricingTier(row, 'monthly')"
+                                    >
+                                        + Rango mensual
+                                    </button>
+                                    <button
+                                        type="button"
+                                        :class="panelButton.secondary"
+                                        @click="addPricingTier(row, 'yearly')"
+                                    >
+                                        + Rango anual
+                                    </button>
+                                </div>
+                            </div>
 
-                                <Button
-                                    size="sm"
-                                    :variant="row.bundle.enabled ? 'default' : 'outline'"
-                                    type="button"
-                                    @click="toggleBundleEnabled(row)"
+                            <div
+                                v-if="row.pricing_tiers.length"
+                                class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950"
+                            >
+                                <div
+                                    class="hidden grid-cols-[1.1fr_0.8fr_0.8fr_1fr_0.7fr_auto_auto] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-600 lg:grid dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+                                    aria-hidden="true"
                                 >
-                                    { row.bundle.enabled ? 'Bundle habilitado' : 'Configurar como bundle' }
-                                </Button>
+                                    <span>Ciclo</span>
+                                    <span>Desde</span>
+                                    <span>Hasta</span>
+                                    <span>Precio</span>
+                                    <span>Moneda</span>
+                                    <span class="w-24">Estado</span>
+                                    <span class="w-11"></span>
+                                </div>
+                                <div
+                                    v-for="(tier, tierIndex) in row.pricing_tiers"
+                                    :key="`${row.id}-${tier.billing_cycle}-${tierIndex}`"
+                                    class="grid grid-cols-2 items-end gap-3 border-b border-slate-200 px-4 py-3 last:border-b-0 lg:grid-cols-[1.1fr_0.8fr_0.8fr_1fr_0.7fr_auto_auto] lg:items-center dark:border-slate-700"
+                                >
+                                    <label
+                                        ><span class="lg:sr-only">Ciclo</span
+                                        ><select v-model="tier.billing_cycle">
+                                            <option value="monthly">
+                                                Mensual
+                                            </option>
+                                            <option value="yearly">
+                                                Anual
+                                            </option>
+                                        </select></label
+                                    ><label
+                                        ><span class="lg:sr-only">Desde</span
+                                        ><input
+                                            v-model.number="tier.min_quantity"
+                                            type="number"
+                                            min="1" /></label
+                                    ><label
+                                        ><span class="lg:sr-only">Hasta</span
+                                        ><input
+                                            v-model.number="tier.max_quantity"
+                                            type="number"
+                                            min="1"
+                                            placeholder="Sin límite" /></label
+                                    ><label
+                                        ><span class="lg:sr-only">Precio</span
+                                        ><input
+                                            v-model="tier.price"
+                                            inputmode="decimal"
+                                            placeholder="0.00" /></label
+                                    ><label
+                                        ><span class="lg:sr-only">Moneda</span
+                                        ><input
+                                            v-model="tier.currency"
+                                            maxlength="3" /></label
+                                    ><label class="check lg:w-24"
+                                        ><input
+                                            v-model="tier.active"
+                                            type="checkbox"
+                                        />Activo</label
+                                    >
+                                    <button
+                                        type="button"
+                                        class="inline-flex size-11 items-center justify-center justify-self-end rounded-xl text-slate-600 hover:bg-slate-100 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        :aria-label="`Quitar el rango ${tierIndex + 1}`"
+                                        @click="
+                                            removePricingTier(row, tierIndex)
+                                        "
+                                    >
+                                        <Trash2
+                                            class="size-4"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                </div>
+                            </div>
+                            <p
+                                v-else
+                                class="rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm leading-6 text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                            >
+                                Sin rangos. Esta opción no podrá activarse
+                                hasta tener un rango válido para la cantidad
+                                de usuarios del cliente.
+                            </p>
+                        </div>
+
+                        <!-- Consumo -->
+                        <div
+                            v-if="row.billing_model === 'usage'"
+                            class="grid items-end gap-4 md:grid-cols-3"
+                        >
+                            <label
+                                >Unidad<input
+                                    v-model="row.unit_name"
+                                    placeholder="documento" /></label
+                            ><label
+                                >Incluidos<input
+                                    v-model="row.included_units"
+                                    inputmode="numeric"
+                                    placeholder="0" /></label
+                            ><label
+                                >Precio excedente<input
+                                    v-model="row.overage_unit_price"
+                                    inputmode="decimal"
+                                    placeholder="0.0000"
+                            /></label>
+                        </div>
+
+                        <!-- Bundle -->
+                        <div
+                            class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-950"
+                        >
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-3"
+                            >
+                                <div>
+                                    <p
+                                        class="text-base font-semibold text-slate-950 dark:text-white"
+                                    >
+                                        Bundle comercial
+                                    </p>
+                                    <p class="hint">
+                                        Varios servicios que se venden juntos
+                                        con descuento.
+                                        {{ bundleSummary(row) }}.
+                                    </p>
+                                </div>
+                                <label class="check"
+                                    ><input
+                                        type="checkbox"
+                                        :checked="row.bundle.enabled"
+                                        @change="toggleBundleEnabled(row)"
+                                    />Vender como bundle</label
+                                >
                             </div>
 
                             <template v-if="row.bundle.enabled">
-                                <div class="space-y-2">
-                                    <div class="flex items-center justify-between">
+                                <div class="space-y-3">
+                                    <div
+                                        class="flex flex-wrap items-end justify-between gap-3"
+                                    >
                                         <div>
-                                            <div class="text-sm font-medium">Componentes</div>
-                                            <div class="text-xs text-muted-foreground">
-                                                Una regla activa requiere al menos 2 componentes required.
-                                            </div>
+                                            <p class="group-label">
+                                                Componentes
+                                            </p>
+                                            <p class="hint">
+                                                Una regla activa necesita al
+                                                menos 2 componentes
+                                                obligatorios.
+                                            </p>
                                         </div>
-                                        <Button size="sm" variant="outline" type="button" @click="addBundleItem(row)">
+                                        <button
+                                            type="button"
+                                            :class="panelButton.secondary"
+                                            @click="addBundleItem(row)"
+                                        >
                                             + Componente
-                                        </Button>
+                                        </button>
                                     </div>
 
                                     <div
-                                        v-for="(item, itemIndex) in row.bundle.items"
+                                        v-for="(item, itemIndex) in row.bundle
+                                            .items"
                                         :key="`bundle-item-${row.id}-${itemIndex}`"
-                                        class="grid grid-cols-12 gap-2 items-center"
+                                        class="flex flex-wrap items-end gap-3"
                                     >
-                                        <div class="col-span-7">
-                                            <Select v-model="item.service_id">
-                                                <SelectTrigger><SelectValue placeholder="Service" /></SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem
-                                                        v-for="candidate in availableBundleCandidates(row, itemIndex)"
-                                                        :key="candidate.id"
-                                                        :value="candidate.id"
-                                                    >
-                                                        { candidate.title } · { candidate.currency }
-                                                        { candidate.active ? '' : '· inactivo' }
-                                                    </SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <div class="col-span-3">
-                                            <Button
-                                                size="sm"
-                                                :variant="item.required ? 'default' : 'outline'"
-                                                type="button"
-                                                class="w-full"
-                                                @click="item.required = !item.required"
+                                        <label class="min-w-0 flex-1 basis-56"
+                                            ><span class="sr-only"
+                                                >Servicio del componente
+                                                {{ itemIndex + 1 }}</span
+                                            ><select
+                                                v-model.number="item.service_id"
                                             >
-                                                { item.required ? 'Required' : 'Opcional' }
-                                            </Button>
-                                        </div>
-                                        <div class="col-span-2">
-                                            <Button size="sm" variant="ghost" type="button" class="w-full" @click="removeBundleItem(row, itemIndex)">
-                                                Quitar
-                                            </Button>
-                                        </div>
+                                                <option
+                                                    v-for="candidate in availableBundleCandidates(
+                                                        row,
+                                                        itemIndex,
+                                                    )"
+                                                    :key="candidate.id"
+                                                    :value="candidate.id"
+                                                >
+                                                    {{ candidate.title }} ·
+                                                    {{ candidate.currency
+                                                    }}{{
+                                                        candidate.active
+                                                            ? ''
+                                                            : ' · inactivo'
+                                                    }}
+                                                </option>
+                                            </select></label
+                                        ><label class="check"
+                                            ><input
+                                                v-model="item.required"
+                                                type="checkbox"
+                                            />Obligatorio</label
+                                        >
+                                        <button
+                                            type="button"
+                                            class="inline-flex size-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:text-slate-300 dark:hover:bg-slate-800"
+                                            :aria-label="`Quitar el componente ${itemIndex + 1}`"
+                                            @click="
+                                                removeBundleItem(row, itemIndex)
+                                            "
+                                        >
+                                            <Trash2
+                                                class="size-4"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
                                     </div>
-
-                                    <div v-if="!row.bundle.items.length" class="text-xs text-muted-foreground">
+                                    <p
+                                        v-if="!row.bundle.items.length"
+                                        class="hint"
+                                    >
                                         Sin componentes configurados.
-                                    </div>
+                                    </p>
                                 </div>
 
-                                <div class="border-t pt-4 space-y-3">
-                                    <div class="flex items-center justify-between">
+                                <div
+                                    class="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700"
+                                >
+                                    <div
+                                        class="flex flex-wrap items-end justify-between gap-3"
+                                    >
                                         <div>
-                                            <div class="text-sm font-medium">Reglas comerciales</div>
-                                            <div class="text-xs text-muted-foreground">
-                                                El motor aplica una sola regla ganadora; no hay stacking.
-                                            </div>
+                                            <p class="group-label">
+                                                Reglas comerciales
+                                            </p>
+                                            <p class="hint">
+                                                Se aplica una sola regla, la de
+                                                mayor prioridad. No se
+                                                acumulan.
+                                            </p>
                                         </div>
-                                        <Button size="sm" variant="outline" type="button" @click="addBundleRule(row)">
+                                        <button
+                                            type="button"
+                                            :class="panelButton.secondary"
+                                            @click="addBundleRule(row)"
+                                        >
                                             + Regla
-                                        </Button>
+                                        </button>
                                     </div>
 
                                     <div
-                                        v-for="(rule, ruleIndex) in row.bundle.rules"
+                                        v-for="(rule, ruleIndex) in row.bundle
+                                            .rules"
                                         :key="`bundle-rule-${row.id}-${rule.id ?? ruleIndex}`"
-                                        class="rounded-md border p-3 space-y-3"
+                                        class="space-y-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700"
                                     >
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <Input v-model="rule.code" placeholder="BUNDLE-CRM-DIGITAL" />
-                                            <Input v-model="rule.name" placeholder="Nombre comercial" />
+                                        <div class="grid gap-4 md:grid-cols-2">
+                                            <label
+                                                >Código<input
+                                                    v-model="rule.code"
+                                                    placeholder="BUNDLE-CRM-DIGITAL" /></label
+                                            ><label
+                                                >Nombre comercial<input
+                                                    v-model="rule.name"
+                                                    placeholder="Nombre comercial"
+                                            /></label>
                                         </div>
-
-                                        <div class="grid grid-cols-5 gap-2">
-                                            <Select
-                                                v-model="rule.discount_type"
-                                                @update:model-value="normalizeBundleRuleCurrency(row, rule)"
+                                        <div
+                                            class="grid grid-cols-2 items-end gap-4 md:grid-cols-4"
+                                        >
+                                            <label
+                                                >Tipo de descuento<select
+                                                    v-model="rule.discount_type"
+                                                    @change="
+                                                        normalizeBundleRuleCurrency(
+                                                            row,
+                                                            rule,
+                                                        )
+                                                    "
+                                                >
+                                                    <option value="percentage">
+                                                        Porcentaje
+                                                    </option>
+                                                    <option
+                                                        value="fixed_amount"
+                                                    >
+                                                        Monto fijo
+                                                    </option>
+                                                </select></label
+                                            ><label
+                                                >Valor<input
+                                                    v-model="rule.discount_value"
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    placeholder="10" /></label
+                                            ><label
+                                                >Moneda<input
+                                                    v-model="rule.currency"
+                                                    maxlength="3"
+                                                    :disabled="
+                                                        rule.discount_type ===
+                                                        'percentage'
+                                                    "
+                                                    :placeholder="
+                                                        rule.discount_type ===
+                                                        'percentage'
+                                                            ? 'No aplica'
+                                                            : row.currency
+                                                    " /></label
+                                            ><label
+                                                >Prioridad<input
+                                                    v-model="rule.priority"
+                                                    type="number"
+                                                    step="1"
+                                                    placeholder="0"
+                                            /></label>
+                                        </div>
+                                        <div
+                                            class="flex flex-wrap items-center justify-between gap-3"
+                                        >
+                                            <label class="check"
+                                                ><input
+                                                    v-model="rule.active"
+                                                    type="checkbox"
+                                                />Regla activa</label
                                             >
-                                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="percentage">Porcentaje</SelectItem>
-                                                    <SelectItem value="fixed_amount">Monto fijo</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-
-                                            <Input v-model="rule.discount_value" type="number" min="0" step="0.01" placeholder="10" />
-                                            <Input
-                                                v-model="rule.currency"
-                                                maxlength="3"
-                                                :disabled="rule.discount_type === 'percentage'"
-                                                :placeholder="rule.discount_type === 'percentage' ? 'N/A' : row.currency"
-                                            />
-                                            <Input v-model="rule.priority" type="number" step="1" placeholder="0" />
-                                            <Button
-                                                size="sm"
-                                                :variant="rule.active ? 'default' : 'outline'"
+                                            <button
                                                 type="button"
-                                                @click="rule.active = !rule.active"
+                                                :class="panelButton.secondary"
+                                                @click="
+                                                    removeBundleRule(
+                                                        row,
+                                                        ruleIndex,
+                                                    )
+                                                "
                                             >
-                                                { rule.active ? 'Activa' : 'Inactiva' }
-                                            </Button>
-                                        </div>
-
-                                        <div class="flex justify-end">
-                                            <Button size="sm" variant="ghost" type="button" @click="removeBundleRule(row, ruleIndex)">
+                                                <Trash2
+                                                    class="size-4"
+                                                    aria-hidden="true"
+                                                />
                                                 Quitar regla
-                                            </Button>
+                                            </button>
                                         </div>
                                     </div>
-
-                                    <div v-if="!row.bundle.rules.length" class="text-xs text-muted-foreground">
-                                        Sin reglas. Puede guardar la composición como borrador.
-                                    </div>
+                                    <p
+                                        v-if="!row.bundle.rules.length"
+                                        class="hint"
+                                    >
+                                        Sin reglas. Puedes guardar la
+                                        composición y agregar las reglas
+                                        después.
+                                    </p>
                                 </div>
                             </template>
                         </div>
 
-                        <div class="pt-2 flex justify-end gap-2">
-                            <Button size="sm" variant="outline" :disabled="busyIds.has(row.id)" @click="toggleActive(row)">
-                                {{ busyIds.has(row.id) ? '...' : (row.active ? 'Desactivar' : 'Activar') }}
-                            </Button>
+                        <p
+                            v-if="rowErrors[row.id]"
+                            role="alert"
+                            class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-6 text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-100"
+                        >
+                            <CircleAlert
+                                class="mt-0.5 size-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                            {{ rowErrors[row.id] }}
+                        </p>
 
-                            <Button size="sm" variant="default" :disabled="busyIds.has(row.id)" @click="saveRow(row)">
-                                {{ busyIds.has(row.id) ? 'Guardando...' : 'Guardar' }}
-                            </Button>
-
-                            <Button size="sm" variant="outline" :disabled="busyIds.has(row.id)" @click="resetRow(row.id)">
-                                Reiniciar
-                            </Button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                :class="panelButton.dark"
+                                :disabled="busyIds.has(row.id)"
+                                @click="saveRow(row)"
+                            >
+                                {{
+                                    busyIds.has(row.id)
+                                        ? 'Guardando…'
+                                        : 'Guardar'
+                                }}
+                            </button>
+                            <button
+                                type="button"
+                                :class="panelButton.secondary"
+                                :disabled="
+                                    busyIds.has(row.id) || !isDirty(row)
+                                "
+                                @click="resetRow(row.id)"
+                            >
+                                Deshacer cambios
+                            </button>
+                            <button
+                                type="button"
+                                :class="[panelButton.secondary, 'sm:ml-auto']"
+                                :disabled="busyIds.has(row.id)"
+                                @click="toggleActive(row)"
+                            >
+                                {{ row.active ? 'Desactivar' : 'Activar' }}
+                            </button>
                         </div>
-                    </CardContent>
-                </Card>
+                    </EditCard>
+                </div>
+
+                <p
+                    v-if="isLoading"
+                    class="hint"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Guardando…
+                </p>
             </div>
-        </div>
+        </PortalPage>
     </AppLayout>
 </template>

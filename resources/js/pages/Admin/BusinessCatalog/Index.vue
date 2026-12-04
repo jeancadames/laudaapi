@@ -838,7 +838,7 @@ function changes(
             title="Catálogo y tarifas"
             description="Lo que vende LAUDA Business y a qué precio. Los importes van en pesos dominicanos, antes de impuestos."
         >
-            <div class="business-catalog flex flex-col gap-6">
+            <div class="panel-form business-catalog flex flex-col gap-6">
                 <div
                     v-if="errors.length || notice"
                     ref="messages"
@@ -3502,71 +3502,8 @@ function changes(
 <style scoped>
 @reference '../../../../css/app.css';
 
-/* Campos: etiqueta arriba, control de 44 px y letra de 15 px. */
-.business-catalog label {
-    @apply block text-sm font-semibold text-slate-800 dark:text-slate-200;
-}
-.business-catalog input:not([type='checkbox']),
-.business-catalog select,
-.business-catalog textarea {
-    @apply mt-1.5 block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[15px] font-normal text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:bg-slate-100 disabled:text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:disabled:bg-slate-900;
-}
-.business-catalog .check {
-    @apply flex min-h-11 cursor-pointer items-center gap-2.5 font-medium;
-}
-.business-catalog input[type='checkbox'] {
-    @apply size-5 shrink-0 accent-slate-950 dark:accent-white;
-}
+/* Los campos usan `.panel-form` (resources/css/app.css). */
 .business-catalog .transition-consent {
     @apply flex items-start gap-3 font-normal;
-}
-.business-catalog .hint {
-    @apply text-sm leading-6 font-normal text-slate-600 dark:text-slate-400;
-}
-.business-catalog .group-label {
-    @apply text-sm font-semibold text-slate-800 dark:text-slate-200;
-}
-
-/* Opción marcable con forma de pastilla. */
-.business-catalog .chip {
-    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-[15px] font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200;
-}
-.business-catalog .chip:has(input:checked) {
-    @apply border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950;
-}
-.business-catalog .chip input[type='checkbox'] {
-    @apply accent-[#F53003];
-}
-.business-catalog .tag {
-    @apply inline-flex min-h-8 items-center rounded-full bg-slate-100 px-3 text-sm font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200;
-}
-
-/* Datos sueltos: nombre pequeño y valor grande. */
-.business-catalog .facts > div {
-    @apply bg-white px-5 py-4 dark:bg-slate-950;
-}
-.business-catalog .facts dt {
-    @apply text-sm font-semibold text-slate-600 dark:text-slate-400;
-}
-.business-catalog .facts dd {
-    @apply mt-1 text-xl leading-7 font-bold text-slate-950 tabular-nums dark:text-white;
-}
-
-.business-catalog .data-table {
-    @apply w-full text-left text-[15px];
-}
-.business-catalog .data-table th,
-.business-catalog .data-table td {
-    @apply border-b border-slate-200/80 px-5 py-3 align-top dark:border-slate-800;
-}
-.business-catalog .data-table thead th {
-    @apply bg-slate-50 text-sm font-semibold text-slate-600 dark:bg-slate-900 dark:text-slate-400;
-}
-.business-catalog .data-table tbody th {
-    @apply font-semibold text-slate-950 dark:text-white;
-}
-.business-catalog .data-table tbody tr:last-child th,
-.business-catalog .data-table tbody tr:last-child td {
-    @apply border-b-0;
 }
 </style>

@@ -1,8 +1,8 @@
 # Rediseño de los paneles: superadmin y portal del cliente
 
-3 de diciembre de 2026 · rama `claude/diseno-paneles` · **propuesta de dirección, pendiente de aprobación**.
+3 de diciembre de 2026 · rama `claude/diseno-paneles` · **dirección aprobada el 4 de diciembre de 2026**. El dueño del producto autorizó extenderla al resto de pantallas sin pedir aprobación de diseño en cada una.
 
-Continúa [`diseno-portal-cliente.md`](diseno-portal-cliente.md). Cuando se apruebe, sustituye lo que ese documento dice del menú lateral y del panel de administración.
+Continúa [`diseno-portal-cliente.md`](diseno-portal-cliente.md) y sustituye lo que ese documento dice del menú lateral y del panel de administración.
 
 ## Para quién y para qué
 
@@ -96,8 +96,38 @@ Sigue lo acordado para el portal y se extiende al superadmin: español en todo, 
 | Pagos de superadmin | `pages/Admin/Payments/Index.vue` |
 | Inicio del cliente | `pages/App/Home.vue` |
 | Facturas del cliente | `pages/Subscriber/Invoices/Index.vue` |
+| Catálogo y tarifas | `pages/Admin/BusinessCatalog/Index.vue`, `components/admin/OfferPriceGrid.vue` |
+| Servicios | `pages/Admin/Services/Index.vue` |
+| Fichas y formularios | `components/panel/EditCard.vue`, estilos `.panel-form` en `resources/css/app.css` |
 
 El marco se aplica a todas las pantallas a la vez: las que aún no se rehacen ya tienen el menú por áreas, las pestañas y la barra inferior.
+
+## Fichas que se leen antes de editarse
+
+Catálogo y tarifas y Servicios eran mosaicos de tarjetas con el formulario siempre abierto. Ahora siguen un mismo patrón (4 de diciembre de 2026):
+
+- **Ficha de lectura** (`EditCard`): nombre, estado y lo esencial en palabras («RD$1,500.00 al mes», «por cada 500 documentos»). Los campos aparecen al pulsar «Editar» y se cierran con «Cerrar».
+- **Campos** con `.panel-form`: etiqueta arriba, control de 44 px, una frase de ayuda debajo cuando hace falta. La etiqueta sigue envolviendo su control, así su nombre accesible no cambia.
+- **Tablas para lo que se compara**: niveles de capacidad, precios por nivel y rangos de usuarios. En el teléfono cada fila se apila con sus etiquetas.
+- **Opciones marcables como pastillas** para elegir productos u ofertas.
+- **Sin precio se dice con palabras** («Precio pendiente», «No se ofrece»), nunca con un cero.
+
+### Catálogo y tarifas
+
+- **Resumen**, la sección inicial: precios por oferta y nivel, lo que incluye cada nivel, adicionales, implementación y condiciones. En un borrador muestra «Antes de publicar», con lo que falta según las reglas de publicación de `BusinessCatalogRules`.
+- **Estado de la versión en una frase** (Borrador, Vigente, Programada, Publicada, Retirada) con sus acciones al lado.
+- **Secciones en un menú lateral** agrupado: Lo que se vende, Reglas y Herramientas. En el teléfono es una tira que se desplaza. Los nombres de las secciones no cambiaron.
+- **Versión publicada**: solo fichas de lectura y un aviso de cómo editarla.
+- **Cambios sin guardar** siempre a la vista, en un aviso flotante con «Guardar ahora».
+- **Errores del servidor** con el lugar dicho en los nombres de la pantalla: «Descuentos › Promoción de lanzamiento › Empieza: Falta la fecha.».
+- El cotizador conserva los nombres que usa `tests/Fixtures/BusinessQuotes/transition.mjs`: botón «Cotizador», etiquetas «Buscar empresa», «Empresa…» e «Implementación…», botones «Buscar», «Calcular cotización» y «Emitir cotización con estas condiciones», y los ids `transition-target` y `transition-confirmed`.
+
+### Servicios
+
+- Cada opción muestra estado, forma de cobro en español (Precio fijo, Por usuario, Por rangos de usuarios, Por consumo) y su precio en la moneda de la opción.
+- La pastilla «Cambios sin guardar» marca la ficha que se editó. «Deshacer cambios» sustituye a «Reiniciar».
+- Filtros a la vista con conteo; alta de opción en un formulario con errores junto a cada campo.
+- Se conservan los textos que exigen `ServiceBundleAdminContractTest` y `ServicePricingTierContractTest` («Bundle comercial», «+ Componente», «+ Regla», «Reglas comerciales», «Rangos de usuarios», «No configurado»).
 
 ## Plan para extenderlo
 
@@ -105,7 +135,7 @@ El marco se aplica a todas las pantallas a la vez: las que aún no se rehacen ya
 |---|---|---|
 | 1 · Cliente | Pagos, Métodos de pago, Suscripción, Servicios, Uso, Datos, Usuarios, Seguridad, Soporte y «Mis aplicaciones» (hoy Panel de control). Ya usan el marco del portal: es aplicar filas, estados y botones. | Alto |
 | 2 · Superadmin, listas y detalles | Facturas, Empresas, Suscripciones, Solicitudes de activación, Contactos, Auditoría, Errores y sus detalles. | Alto |
-| 3 · Superadmin, edición | Suscriptores (de tarjeta-formulario a fila con edición aparte), Servicios y Catálogo y tarifas. | Alto |
+| 3 · Superadmin, edición | Suscriptores (de tarjeta-formulario a fila con edición aparte). Catálogo y tarifas y Servicios ya están hechos. | Alto |
 | 4 · LAUDA 360 | Diagnósticos, Transformación y Branding: encabezados, lenguaje y listas. Las dos pantallas gigantes (`ImplementationRequests/Show.vue` y `DataTransformationBi.vue`) solo en encabezado y textos visibles. | Medio |
 | 5 · Cierre | Migas coherentes («Inicio»), insignias de pendientes en el menú y revisión completa en móvil. | Medio |
 
@@ -118,6 +148,15 @@ El marco se aplica a todas las pantallas a la vez: las que aún no se rehacen ya
 5. **Insignias en el menú.** Conteos compartidos y baratos (comprobantes, solicitudes, mensajes) permitirían marcar el área que tiene pendientes.
 6. **`BusinessTransferReview.vue`.** Se conserva tal cual dentro de la nueva pantalla de Pagos; su formulario aún usa letra y botones anteriores.
 
+7. **Listas vacías del catálogo.** `discounts` y `addons.*.capacity` llegan como `[]` cuando están vacías. La pantalla las trata como objeto para poder agregar el primer elemento; antes «Añadir» en Descuentos no hacía nada. Conviene que el servidor las envíe como objeto.
+8. **Mensajes de `BusinessCatalogRules`.** La pantalla traduce la ruta («discounts.codigo.starts_at») y tres mensajes genéricos. Los demás se muestran tal cual; algunos son técnicos («Se requiere una colección.»).
+9. **Servicios, correcciones de comportamiento.** Se arreglaron tres fallos de la pantalla anterior, para revisión:
+   - El bloque del bundle mostraba el código literal («{ bundleSummary(row) }») por usar una sola llave.
+   - `snapshotRow` guardaba `bundle` dentro de cada rango, así que «Reiniciar» no lo restauraba.
+   - Una opción recién creada no aparecía hasta recargar; ahora se suma a la lista al llegar en `children`.
+   - Las etiquetas decían «(USD)»; ahora muestran la moneda de la opción.
+10. **«Bundle comercial».** Se dejó el término porque lo exige la prueba de contrato. Si se quiere otro nombre para el usuario («Paquete con descuento»), hay que cambiar la prueba.
+
 ## Verificación
 
 - Entorno sintético con SQLite y datos de prueba: `/home/laudaerp/laravel/capturas/paneles-2026-12-03/arnes/` (`env.sh`, `migrate.php`, `seed.php`, `seed-extra.php`, `seed-proofs.php`, `serve.sh`, `shots.mjs`, `estados.mjs`).
@@ -125,4 +164,7 @@ El marco se aplica a todas las pantallas a la vez: las que aún no se rehacen ya
 - Recorrido comprobado en móvil: Menú → LAUDA 360 → pestañas; barra inferior → Empresa → Usuarios.
 - `vue-tsc` sin errores en los archivos tocados, ESLint limpio, Prettier en los archivos nuevos y en los que ya lo cumplían, Pint en el controlador.
 - Pruebas de contrato que leen archivos de interfaz: 197 archivos, 159 pasan y 38 fallan. Las 38 fallan igual en una copia sin cambios de `ffcf7f5`: no hay regresiones.
-- No comprobado: la prueba de navegador del punto 2, las pruebas de funcionalidad con base de datos y las pantallas de `/erp` y de compra más allá de que cargan con el nuevo marco.
+- Catálogo y tarifas, flujo real en el entorno sintético (`arnes/catalogo-flujo.mjs`): editar un producto, agregar un descuento, ver el error del servidor sin fechas, guardar, publicar, comprobar que la versión vigente no ofrece edición, calcular una cotización con los selectores de la prueba de Codex y revisar el historial. Capturas de cada sección en escritorio y móvil (`catalogo/final/`).
+- Servicios (`arnes/servicios.mjs`): editar precio, activar el bundle con dos componentes y una regla, guardar, crear una opción y verla aparecer, filtrar por estado.
+- Tras estos cambios, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
+- No comprobado: la prueba de navegador del punto 2, `transition.mjs` (solo se reprodujeron sus selectores del cotizador; emitir quedó deshabilitado porque la transición Business no está activa en el entorno sintético), las pruebas de funcionalidad con base de datos y las pantallas de `/erp` y de compra más allá de que cargan con el nuevo marco.
