@@ -1,174 +1,192 @@
 <script setup lang="ts">
-import { Head, router, usePage } from '@inertiajs/vue3'
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { dashboard } from '@/routes'
-import contacts from '@/routes/admin/contacts'
-import { type BreadcrumbItem } from '@/types'
+/**
+ * Detalle de una solicitud de contacto (administración): primero el mensaje,
+ * después cómo responderle y lo demás que contó en el formulario.
+ */
+import { Head, router, usePage } from '@inertiajs/vue3';
+import { Check } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import FactList, { type Fact } from '@/components/panel/FactList.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
+import PortalSection from '@/components/portal/PortalSection.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { adminDateTime, endSentence } from '@/lib/adminLabels';
+import { dashboard } from '@/routes';
+import contacts from '@/routes/admin/contacts';
+import { type BreadcrumbItem } from '@/types';
 
 type ContactRequest = {
-    id: number
-    name: string
-    email: string
-    phone: string | null
-    company: string | null
-    topic: string | null
-    message: string | null
-    terms: boolean
-    metadata: Record<string, unknown> | null
-    read_at: string | null
-    created_at?: string
-}
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+    company: string | null;
+    topic: string | null;
+    message: string | null;
+    terms: boolean;
+    metadata: Record<string, unknown> | null;
+    read_at: string | null;
+    created_at?: string;
+};
 
-const props = defineProps<{ contact: ContactRequest }>()
+const props = defineProps<{ contact: ContactRequest }>();
 
-const page = usePage()
+const page = usePage();
 
-/**
- * Back URL preservando filtros/página:
- * - Index genera /admin/contacts/:id?search=&status=&page=
- * - Aquí reconstruimos /admin/contacts?search=&status=&page=
- */
+/** Vuelve a la lista con el mismo filtro, búsqueda y página. */
 const backUrl = computed(() => {
-    const q = page.url.split('?')[ 1 ]
-    const base = contacts.index().url
-    return q ? `${base}?${q}` : base
-})
+    const q = page.url.split('?')[1];
+    const base = contacts.index().url;
+
+    return q ? `${base}?${q}` : base;
+});
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: 'Panel', href: dashboard().url },
-    { title: 'Solicitudes de Contacto', href: backUrl.value },
+    { title: 'Inicio', href: dashboard().url },
+    { title: 'Solicitudes de contacto', href: backUrl.value },
     { title: props.contact.name, href: page.url },
-])
+]);
 
-const isLoading = ref(false)
-const isMarking = ref(false)
+const description = computed(() => {
+    const wrote = props.contact.created_at
+        ? `Escribió el ${endSentence(adminDateTime(props.contact.created_at))}`
+        : '';
+    const read = props.contact.read_at
+        ? ` Se marcó como leída el ${endSentence(adminDateTime(props.contact.read_at))}`
+        : '';
 
-function safeTel(phone: string) {
-    return phone.trim().replace(/[^\d+]/g, '')
-}
+    return `${wrote}${read}`.trim() || null;
+});
+
+const reach = computed<Fact[]>(() => [
+    {
+        label: 'Correo',
+        value: props.contact.email,
+        href: `mailto:${props.contact.email}`,
+    },
+    {
+        label: 'Teléfono',
+        value: props.contact.phone,
+        href: props.contact.phone
+            ? `tel:${props.contact.phone.trim().replace(/[^\d+]/g, '')}`
+            : null,
+    },
+    { label: 'Empresa', value: props.contact.company },
+    { label: 'Asunto', value: props.contact.topic },
+    {
+        label: 'Aceptó los términos',
+        value: props.contact.terms ? 'Sí' : 'No',
+    },
+]);
+
+/** Lo que el formulario guarda aparte, con el nombre que entiende una persona. */
+const META_LABELS: Record<string, string> = {
+    rnc: 'RNC',
+    company_size: 'Tamaño de la empresa',
+    main_challenge: 'Su principal reto',
+    assistance_level: 'Acompañamiento que busca',
+};
+
+const asText = (value: unknown) =>
+    value !== null && typeof value === 'object'
+        ? JSON.stringify(value)
+        : String(value ?? '');
+
+const extra = computed<Fact[]>(() =>
+    Object.entries(props.contact.metadata ?? {})
+        .filter(([key]) => key in META_LABELS)
+        .map(([key, value]) => ({
+            label: META_LABELS[key],
+            value: asText(value),
+        })),
+);
+
+const technical = computed<Fact[]>(() =>
+    Object.entries(props.contact.metadata ?? {})
+        .filter(([key]) => !(key in META_LABELS))
+        .map(([key, value]) => ({
+            label: key,
+            value: asText(value),
+            code: true,
+        })),
+);
+
+const isMarking = ref(false);
 
 function markAsRead() {
-    if (isMarking.value) return
-    isMarking.value = true
+    if (isMarking.value) return;
+    isMarking.value = true;
 
-    router.post(`/admin/contacts/${props.contact.id}/read`, {}, {
-        preserveScroll: true,
-        preserveState: true,
-        // Como el backend hace back(), Inertia recarga el show; el badge se actualiza sin reload manual.
-        onFinish: () => {
-            isMarking.value = false
+    // El servidor responde con `back()`: la pantalla se recarga ya como leída.
+    router.post(
+        `/admin/contacts/${props.contact.id}/read`,
+        {},
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onFinish: () => (isMarking.value = false),
         },
-    })
+    );
 }
-
-// Loading indicator
-let unsubs: Array<() => void> = []
-onMounted(() => {
-    const start = router.on('start', () => (isLoading.value = true))
-    const finish = router.on('finish', () => (isLoading.value = false))
-    unsubs = [ start, finish ]
-})
-onBeforeUnmount(() => unsubs.forEach((u) => u()))
 </script>
 
 <template>
-
-    <Head :title="`Contacto: ${props.contact.name}`" />
+    <Head :title="`Contacto de ${props.contact.name}`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex flex-col gap-6 p-4">
-            <!-- Header -->
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">Detalle de Solicitud</h1>
-                    <div v-if="isLoading" class="text-sm text-muted-foreground mt-1">Cargando...</div>
-                </div>
+        <PortalPage
+            :eyebrow="props.contact.company || 'Solicitud de contacto'"
+            :title="props.contact.name"
+            :description="description"
+            :back="{ href: backUrl, label: 'Solicitudes de contacto' }"
+        >
+            <template #actions>
+                <StatusPill
+                    :tone="props.contact.read_at ? 'neutral' : 'waiting'"
+                >
+                    {{ props.contact.read_at ? 'Leída' : 'Sin leer' }}
+                </StatusPill>
+                <button
+                    v-if="!props.contact.read_at"
+                    type="button"
+                    :class="panelButton.dark"
+                    :disabled="isMarking"
+                    @click="markAsRead"
+                >
+                    <Check class="size-4" aria-hidden="true" />
+                    {{ isMarking ? 'Marcando…' : 'Marcar como leída' }}
+                </button>
+            </template>
 
-                <Button variant="outline" @click="router.visit(backUrl, { preserveScroll: true })">
-                    Volver
-                </Button>
+            <div class="grid max-w-3xl gap-5">
+                <PortalSection heading-id="contact-message" title="Su mensaje">
+                    <p
+                        :class="[
+                            panelCard,
+                            'p-5 text-[15px] leading-7 break-words whitespace-pre-wrap text-slate-900 dark:text-slate-100',
+                        ]"
+                    >
+                        {{
+                            props.contact.message ||
+                            'No escribió ningún mensaje.'
+                        }}
+                    </p>
+                </PortalSection>
+
+                <FactList title="Cómo responderle" :facts="reach" />
+                <FactList title="Más sobre su solicitud" :facts="extra" />
+
+                <details v-if="technical.length" class="group">
+                    <summary
+                        class="inline-flex min-h-11 cursor-pointer items-center rounded-md text-[15px] font-semibold text-slate-700 underline decoration-slate-400 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:text-slate-300"
+                    >
+                        Datos técnicos de la solicitud
+                    </summary>
+                    <FactList class="mt-3" :facts="technical" />
+                </details>
             </div>
-
-            <Card class="border border-border/40 rounded-xl">
-                <CardHeader>
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <CardTitle class="text-xl font-semibold truncate">
-                                {{ props.contact.name }}
-                            </CardTitle>
-
-                            <CardDescription class="text-sm mt-1 truncate">
-                                <a class="underline underline-offset-2" :href="`mailto:${props.contact.email}`">
-                                    {{ props.contact.email }}
-                                </a>
-                            </CardDescription>
-                        </div>
-
-                        <Badge :variant="props.contact.read_at ? 'secondary' : 'default'" class="capitalize">
-                            {{ props.contact.read_at ? 'Leído' : 'Nuevo' }}
-                        </Badge>
-                    </div>
-                </CardHeader>
-
-                <CardContent class="space-y-5 text-sm">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <span class="font-medium text-muted-foreground">Teléfono:</span>
-                            <template v-if="props.contact.phone">
-                                <a class="ml-1 underline underline-offset-2" :href="`tel:${safeTel(props.contact.phone)}`">
-                                    {{ props.contact.phone }}
-                                </a>
-                            </template>
-                            <span v-else class="ml-1">—</span>
-                        </div>
-
-                        <div>
-                            <span class="font-medium text-muted-foreground">Empresa:</span>
-                            <span class="ml-1">{{ props.contact.company ?? '—' }}</span>
-                        </div>
-
-                        <div>
-                            <span class="font-medium text-muted-foreground">Tema:</span>
-                            <span class="ml-1">{{ props.contact.topic ?? '—' }}</span>
-                        </div>
-
-                        <div>
-                            <span class="font-medium text-muted-foreground">Aceptó términos:</span>
-                            <span class="ml-1">{{ props.contact.terms ? 'Sí' : 'No' }}</span>
-                        </div>
-                    </div>
-
-                    <!-- Message -->
-                    <div>
-                        <h3 class="font-semibold text-base mb-2">Mensaje</h3>
-                        <div class="rounded-lg border border-border/40 bg-muted/20 p-4 text-sm leading-relaxed whitespace-pre-wrap">
-                            {{ props.contact.message ?? 'Sin mensaje' }}
-                        </div>
-                    </div>
-
-                    <!-- Metadata -->
-                    <div v-if="props.contact.metadata">
-                        <h3 class="font-semibold text-base mb-2">Metadata</h3>
-                        <div class="rounded-lg border border-border/40 bg-muted/20 p-4 text-sm space-y-1">
-                            <div v-for="(value, key) in props.contact.metadata" :key="String(key)" class="wrap-break-word">
-                                <span class="font-medium text-muted-foreground capitalize">{{ String(key) }}:</span>
-                                <span class="ml-1">{{ value }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Actions -->
-                    <div class="pt-2 flex justify-end gap-3">
-                        <Button v-if="!props.contact.read_at" variant="default" :disabled="isMarking" @click="markAsRead">
-                            {{ isMarking ? 'Marcando...' : 'Marcar como leído' }}
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
+        </PortalPage>
     </AppLayout>
 </template>

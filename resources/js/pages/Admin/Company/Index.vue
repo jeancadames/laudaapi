@@ -1,182 +1,160 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3'
-import { computed } from 'vue'
-
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { adminTone } from '@/lib/adminLabels'
-import { dashboard } from '@/routes'
-import adminCompany from '@/routes/admin/company'
-import company from '@/routes/admin/company'
-import type { BreadcrumbItem } from '@/types'
+/**
+ * Empresas (administración). Una fila por empresa cliente: nombre, su RNC y
+ * si está activa. Toda la fila abre sus facturas y pagos; desde ahí se llega
+ * a sus datos fiscales.
+ */
+import { Head } from '@inertiajs/vue3';
+import { Building2 } from 'lucide-vue-next';
+import DataList from '@/components/panel/DataList.vue';
+import DataRow from '@/components/panel/DataRow.vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
+import ListCount from '@/components/panel/ListCount.vue';
+import Pager from '@/components/panel/Pager.vue';
+import SearchField from '@/components/panel/SearchField.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
+import { useServerFilters } from '@/composables/useServerFilters';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { dashboard } from '@/routes';
+import adminCompany from '@/routes/admin/company';
+import type { BreadcrumbItem } from '@/types';
 
 type CompanyRow = {
-    id: number
-    name: string
-    active: boolean
-    updated_at: string | null
+    id: number;
+    name: string;
+    active: boolean;
+    updated_at: string | null;
     tax_profile: {
-        exists: boolean
-        legal_name: string | null
-        trade_name: string | null
-        country_code: string
-        tax_id: string | null
-        tax_id_type: string
-        updated_at: string | null
-    }
-    transactions: {
-        total: number
-        pending: number
-    }
-}
+        exists: boolean;
+        legal_name: string | null;
+        trade_name: string | null;
+        country_code: string;
+        tax_id: string | null;
+        tax_id_type: string;
+        updated_at: string | null;
+    };
+};
 
 type Paginator<T> = {
-    data: T[]
-    current_page: number
-    last_page: number
-    total: number
-    prev_page_url: string | null
-    next_page_url: string | null
-}
+    data: T[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+};
 
 const props = defineProps<{
-    companies: Paginator<CompanyRow>
-}>()
+    companies: Paginator<CompanyRow>;
+    filters?: { search?: string | null };
+}>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Panel', href: dashboard().url },
-    { title: 'Clientes', href: adminCompany.index().url }, // ✅ label
-]
+    { title: 'Inicio', href: dashboard().url },
+    { title: 'Empresas', href: adminCompany.index().url },
+];
 
-const dtf = new Intl.DateTimeFormat('es-DO', { dateStyle: 'medium', timeStyle: 'short' })
-function fmtDate(v?: string | null) {
-    if (!v) return '—'
-    const d = new Date(v)
-    return Number.isNaN(d.getTime()) ? '—' : dtf.format(d)
+const { filters, isLoading, hasFilters, clear } = useServerFilters(
+    '/admin/company',
+    { search: props.filters?.search ?? '' },
+    () => props.companies.current_page,
+);
+
+/** Razón social (si difiere del nombre) y RNC; o que aún no los ha dado. */
+function detail(c: CompanyRow): string {
+    const tax = c.tax_profile;
+    if (!tax?.exists) return 'Aún no ha registrado sus datos fiscales';
+
+    const legal =
+        tax.legal_name && tax.legal_name !== c.name ? tax.legal_name : null;
+
+    return (
+        [legal, tax.tax_id ? `${tax.tax_id_type} ${tax.tax_id}` : null]
+            .filter(Boolean)
+            .join(' · ') || 'Datos fiscales registrados, sin RNC'
+    );
 }
-
-const headerSubtitle = computed(() => {
-    return `Mostrando ${props.companies.data.length} • Total: ${props.companies.total}`
-})
-
-function goCompany(id: number) {
-    router.visit(company.transactions.index({ company: id }).url)
-}
-
 </script>
 
 <template>
-
-    <Head title="Clientes" />
+    <Head title="Empresas" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-
-            <!-- Header -->
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                <div class="space-y-1 min-w-0">
-                    <h1 class="text-2xl font-semibold tracking-tight leading-tight truncate">
-                        Clientes
-                    </h1>
-                    <div class="text-sm text-muted-foreground">
-                        {{ headerSubtitle }}
-                    </div>
+        <PortalPage
+            title="Empresas"
+            description="Las empresas que son clientes de LAUDA. Toca una para ver sus facturas, sus pagos y sus datos fiscales."
+        >
+            <div class="space-y-4">
+                <div
+                    class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+                >
+                    <ListCount
+                        :total="props.companies.total"
+                        one="empresa"
+                        many="empresas"
+                        :loading="isLoading"
+                    />
+                    <SearchField
+                        v-model="filters.search"
+                        placeholder="Nombre de la empresa"
+                    />
                 </div>
 
-                <div class="flex gap-2" />
+                <EmptyState
+                    v-if="props.companies.data.length === 0"
+                    :icon="Building2"
+                    :title="
+                        hasFilters
+                            ? 'No hay empresas con ese nombre'
+                            : 'Todavía no hay empresas'
+                    "
+                    :text="
+                        hasFilters
+                            ? 'Revisa cómo está escrito o quita la búsqueda.'
+                            : 'Cuando un cliente active su cuenta, su empresa aparecerá aquí.'
+                    "
+                >
+                    <button
+                        v-if="hasFilters"
+                        type="button"
+                        :class="panelButton.secondary"
+                        @click="clear"
+                    >
+                        Quitar búsqueda
+                    </button>
+                </EmptyState>
+
+                <DataList v-else>
+                    <DataRow
+                        v-for="c in props.companies.data"
+                        :key="c.id"
+                        :href="`/admin/company/${c.id}/transactions`"
+                    >
+                        <template #title>{{ c.name }}</template>
+                        <template #meta>{{ detail(c) }}</template>
+                        <template #aside>
+                            <StatusPill
+                                v-if="!c.tax_profile?.exists"
+                                tone="waiting"
+                            >
+                                Sin datos fiscales
+                            </StatusPill>
+                            <StatusPill :tone="c.active ? 'good' : 'neutral'">
+                                {{ c.active ? 'Activa' : 'Inactiva' }}
+                            </StatusPill>
+                        </template>
+                    </DataRow>
+                </DataList>
+
+                <Pager
+                    :current="props.companies.current_page"
+                    :last="props.companies.last_page"
+                    :prev-url="props.companies.prev_page_url"
+                    :next-url="props.companies.next_page_url"
+                />
             </div>
-
-            <!-- Empty -->
-            <div v-if="props.companies.data.length === 0" class="rounded-xl border p-8 text-center">
-                <div class="text-lg font-semibold">Sin clientes</div>
-                <div class="mt-1 text-sm text-muted-foreground">
-                    Aún no hay registros para mostrar.
-                </div>
-            </div>
-
-            <!-- Cards -->
-            <div v-else class="grid gap-6 grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(360px,1fr))]">
-                <Card v-for="c in props.companies.data" :key="c.id" class="min-w-0 border border-border/40 rounded-xl hover:shadow-md transition-all cursor-pointer" role="button" tabindex="0" @click="goCompany(c.id)" @keydown.enter.prevent="goCompany(c.id)" @keydown.space.prevent="goCompany(c.id)">
-                    <CardHeader>
-                        <div class="flex items-center justify-between gap-3">
-                            <CardTitle class="text-base font-semibold truncate">
-                                {{ c.name }}
-                            </CardTitle>
-
-                            <div class="flex items-center gap-2">
-                                <Badge :class="adminTone(c.active ? 'active' : 'inactive')">
-                                    {{ c.active ? 'Activo' : 'Inactivo' }}
-                                </Badge>
-
-                                <Badge :class="adminTone(c.tax_profile.exists ? 'active' : 'pending')">
-                                    {{ c.tax_profile.exists ? 'Datos fiscales completos' : 'Faltan datos fiscales' }}
-                                </Badge>
-                            </div>
-                        </div>
-
-                        <CardDescription class="text-xs mt-1">
-                            <span class="text-muted-foreground">Actualizado:</span>
-                            <span class="ml-1">{{ fmtDate(c.updated_at) }}</span>
-                        </CardDescription>
-                    </CardHeader>
-
-                    <CardContent class="space-y-4 text-sm">
-                        <div class="grid gap-3 sm:grid-cols-2">
-                            <div>
-                                <div class="text-xs text-muted-foreground">ID de Impuesto</div>
-                                <div class="font-mono">
-                                    {{ c.tax_profile.tax_id ? `${c.tax_profile.tax_id_type}: ${c.tax_profile.tax_id}` : '—' }}
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="text-xs text-muted-foreground">País</div>
-                                <div class="font-mono">{{ c.tax_profile?.country_code }}</div>
-                            </div>
-
-                            <div>
-                                <div class="text-xs text-muted-foreground">Transacciones</div>
-                                <div class="font-mono">{{ c.transactions?.total }}</div>
-                            </div>
-
-                            <div>
-                                <div class="text-xs text-muted-foreground">Pendientes</div>
-                                <div class="font-mono">{{ c.transactions?.pending }}</div>
-                            </div>
-                        </div>
-
-                        <div class="pt-2 flex justify-end gap-2">
-                            <Button size="sm" variant="outline" @click.stop="router.visit(`/admin/company/${c.id}/tax-profile`)">
-                                Perfil de Impuestos
-                            </Button>
-
-                            <Button size="sm" variant="outline" @click.stop="router.visit(`/admin/company/${c.id}/transactions`)">
-                                Transacciones
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            <!-- Pagination -->
-            <div class="flex items-center justify-between mt-4">
-                <div class="text-sm text-muted-foreground">
-                    Página {{ props.companies.current_page }} de {{ props.companies.last_page }}
-                </div>
-
-                <div class="flex gap-2">
-                    <Button size="sm" variant="outline" :disabled="!props.companies.prev_page_url" @click="props.companies.prev_page_url && router.visit(props.companies.prev_page_url, { preserveScroll: true, preserveState: true })">
-                        Anterior
-                    </Button>
-
-                    <Button size="sm" variant="outline" :disabled="!props.companies.next_page_url" @click="props.companies.next_page_url && router.visit(props.companies.next_page_url, { preserveScroll: true, preserveState: true })">
-                        Siguiente
-                    </Button>
-                </div>
-            </div>
-
-        </div>
+        </PortalPage>
     </AppLayout>
 </template>

@@ -154,12 +154,39 @@ Las pantallas del cliente ya usaban el marco del portal. Ahora comparten tambié
 | Seguridad | Dos campos, «Mostrar lo que escribo» y una frase que dice qué pasa al guardar. |
 | Soporte | Estados agrupados (Esperando respuesta, Respondida, Cerrada), filtros con conteo y formulario sin el campo «Tema». La respuesta se vacía al enviarla. |
 
+## Superadmin, listas y detalles (tanda 2)
+
+Las listas del superadmin dejan los mosaicos de tarjetas y pasan al patrón ya aprobado en Pagos: una fila por registro, el estado en una palabra, filtros a la vista y toda la fila abre el detalle. Los detalles dejan de ser un volcado de campos y pasan a fichas que se leen (4 de diciembre de 2026).
+
+Piezas nuevas, compartidas por todas estas pantallas:
+
+- `composables/useServerFilters.ts`: los filtros que resuelve el servidor (vuelve a la página 1, espera a que se deje de escribir, no manda «all» ni vacíos) y `query()` para que el detalle regrese a la misma lista. Sustituye el mismo bloque repetido en siete pantallas.
+- `components/panel/SearchField.vue`, `SelectField.vue` y `ListCount.vue`: búsqueda con etiqueta visible, filtro secundario y «11 facturas» / «Buscando…».
+- `components/panel/FactList.vue`: ficha de solo lectura, un dato por línea; no muestra los datos vacíos.
+- `lib/adminLabels.ts`: `adminPillTone` (el mismo criterio de color para `StatusPill`) y `endSentence` (evita «p. m..»).
+- `lib/activationRequests.ts`, `lib/auditEvents.ts`, `lib/errorLevels.ts` y `lib/fiscalDocuments.ts`: los nombres en español de estados, hechos de auditoría, gravedades y tipos de comprobante. `fiscalDocuments` lo comparte ahora la factura del cliente.
+
+| Pantalla | Qué cambió |
+|---|---|
+| Facturas | Totales por moneda en una tabla breve (Por cobrar, Cobrado, Facturado), filtros por estado con conteo, filas con cliente, número, fechas, monto y estado. Si hay un pago parcial dice cuánto falta. |
+| Factura (detalle) | Una frase dice cómo está («Venció el 23 nov 2026. Faltan RD$9,794.00 por cobrar.»), tres cifras (total, cobrado, por cobrar), lo facturado como tabla (fichas en el teléfono), pagos recibidos como filas que abren el pago y los datos fiscales con el nombre del comprobante. Se fueron «Overdue», «Qty», «Unit», «Hosted invoice» y «Payment link». |
+| Pago (detalle) | «Pago de RD$8,968.00», recibido o sin confirmar, datos con fecha legible, banco, cuenta y nota con su nombre, y la factura que paga como fila. Antes: «Payment #1», «Paid» en rojo, fechas ISO y un bloque JSON. |
+| Empresas | Filas con razón social y RNC, «Sin datos fiscales» solo cuando faltan y búsqueda por nombre (el servidor ya la aceptaba). Se quitaron «Transacciones» y «Pendientes», que salían vacías porque el servidor no las envía. |
+| Empresa: facturas y pagos, datos fiscales | **Pantallas nuevas.** El servidor ya las servía (`Admin/Company/Transactions/Index` y `Admin/Company/TaxProfile`), pero los archivos no existían: la tarjeta y sus dos botones terminaban en un error 500. |
+| Suscripciones | Filas con cliente, fecha que importa (fin de la prueba o del periodo), precio «al mes» o «al año» y estado. Filtros en español («Pago atrasado», «Cada mes»). Las filas no se abren: los botones «Ver» y «Suscriptor» llevaban a rutas que no existen. |
+| Solicitudes de activación | Filas con persona, empresa, lo que pidió, fecha y estado; «Enlace vencido» en rojo solo si sigue pendiente. Siete filtros con conteo en lugar de un menú. |
+| Solicitud de activación (detalle) | El estado explicado en una frase, cómo contactarle, lo que pidió, su mensaje y el enlace. **Acciones nuevas en pantalla**, con las rutas que ya existían: «Enviar recordatorio» (solo si está aceptada; avisa si ya se envió uno en las últimas 12 horas) y «Descartar solicitud» con confirmación. |
+| Solicitudes de contacto | «Sin leer» y «Leídas» con conteo, filas con empresa y asunto, «Marcar todas como leídas» donde el servidor lo permite. |
+| Solicitud de contacto (detalle) | Primero el mensaje, luego cómo responderle; tamaño de empresa, reto y acompañamiento con su nombre. Lo demás queda plegado en «Datos técnicos». |
+| Auditoría | Cada hecho en palabras («Forma de pago agregada» en lugar de `subscriber_payment_method_created`), quién y sobre qué, y «Falló» en rojo cuando el hecho es un intento fallido. Filtros «Qué pasó» y «Sobre qué» con los mismos nombres. |
+| Registro de errores | Mensaje, pantalla, persona, última vez, cuántas veces y gravedad en español. En el detalle, dónde pasó, a quién y cuándo; contexto y rastro quedan plegados y con desplazamiento propio. «Copiar identificador» confirma que copió. |
+
 ## Plan para extenderlo
 
 | Tanda | Pantallas | Esfuerzo sugerido |
 |---|---|---|
 | 1 · Cliente (hecha) | Pagos, Métodos de pago, Suscripción, Servicios, Uso, Datos, Usuarios, Seguridad, Soporte, «Mis aplicaciones» y los detalles de factura, pago y categoría. | Alto |
-| 2 · Superadmin, listas y detalles | Facturas, Empresas, Suscripciones, Solicitudes de activación, Contactos, Auditoría, Errores y sus detalles. | Alto |
+| 2 · Superadmin, listas y detalles (hecha) | Facturas, Empresas, Suscripciones, Solicitudes de activación, Contactos, Auditoría, Errores y sus detalles. | Alto |
 | 3 · Superadmin, edición | Suscriptores (de tarjeta-formulario a fila con edición aparte). Catálogo y tarifas y Servicios ya están hechos. | Alto |
 | 4 · LAUDA 360 | Diagnósticos, Transformación y Branding: encabezados, lenguaje y listas. Las dos pantallas gigantes (`ImplementationRequests/Show.vue` y `DataTransformationBi.vue`) solo en encabezado y textos visibles. | Medio |
 | 5 · Cierre | Migas coherentes («Inicio»), insignias de pendientes en el menú y revisión completa en móvil. | Medio |
@@ -192,6 +219,15 @@ Las pantallas del cliente ya usaban el marco del portal. Ahora comparten tambié
 16. **Textos fijados por pruebas.** «Ciclo de facturación» y «Ciclo independiente para esta solución» (Mis servicios), «Balance pendiente» y «Comprobante fiscal» (factura), y el nombre «Panel de control» en `navigationByRole.ts` siguen ahí porque los exigen las pruebas de contrato. La pantalla ya se titula «Mis aplicaciones».
 17. **`Hub.vue`.** Solo cambian tres líneas (miga, título y título de la primera sección, ahora «Las que ya tienes»), lejos de los cambios sin confirmar del checkout principal. «Apps disponibles» queda como estaba para que se resuelva con el cambio a «Catálogo de aplicaciones».
 
+18. **Empresas.** `AdminCompanyController::transactions` no envía la moneda de cada factura ni de cada pago, ni la fecha, la forma o la referencia del pago. La pantalla muestra el monto sin moneda («2,537.00») para no afirmar una que no consta; ya lee `currency` si llega. La lista tampoco recibe `transactions`, por eso se quitaron esos dos datos.
+19. **Suscripciones.** No hay ruta de detalle (`GET /admin/subscriptions/{id}`) ni de suscriptor (`GET /admin/subscribers/{id}`): los dos botones de cada tarjeta fallaban. Las filas quedan sin enlace hasta que exista una.
+20. **Solicitudes de activación.**
+    - `remind` y `discard` envuelven sus `abort(422, …)` en un `try/catch` que captura `\Throwable`: el motivo («Ya se envió un recordatorio recientemente») se pierde y el aviso dice solo «No se pudo…». La pantalla se adelanta con las mismas reglas (aceptada; 12 horas; no descartar en prueba ni cliente).
+    - Una solicitud pendiente con el enlace vencido no tiene acción en el panel: el reenvío depende de `ActivationsAutoFollowUp`. La pantalla lo dice sin prometer nada.
+    - «Vencida» (`expired`) cubre dos casos distintos, el enlace que caducó y la prueba que terminó; no se pueden distinguir desde la interfaz.
+21. **Solicitudes de contacto.** Abrir una solicitud no la marca como leída; hay que pulsar el botón. `markAllAsRead` solo actúa con `status=unread`. Los avisos dicen «Marcados como leído: N».
+22. **Auditoría y errores.** Los nombres de los hechos viven en `lib/auditEvents.ts`; un hecho nuevo se ve legible aunque no esté en la lista (`invoice_sent` saldría como «Invoice sent»), pero conviene añadirlo en español. Los filtros `user_id` e `ip` solo llegan por la dirección: se conservan y se anuncian, sin campo propio.
+
 ## Verificación
 
 - Entorno sintético con SQLite y datos de prueba: `/home/laudaerp/laravel/capturas/paneles-2026-12-03/arnes/` (`env.sh`, `migrate.php`, `seed.php`, `seed-extra.php`, `seed-proofs.php`, `serve.sh`, `shots.mjs`, `estados.mjs`).
@@ -204,4 +240,6 @@ Las pantallas del cliente ya usaban el marco del portal. Ahora comparten tambié
 - Tras estos cambios, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
 - Portal del cliente (`arnes/cliente-flujo.mjs`, en 1365 y 390 px): crear un método de pago sin nombre y ver el error junto al campo, crearlo, editarlo y eliminarlo; abrir el alta y las opciones de un usuario; enviar una solicitud de soporte, abrirla y responder; cambiar de período en Uso; ver el error de confirmación en Seguridad; abrir y cerrar la confirmación de cancelar en Mis servicios. Sin errores de consola ni desbordamiento. Capturas de las quince pantallas en `tanda1/despues/`.
 - Tras la tanda 1, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
+- Superadmin, listas y detalles (`arnes/admin-listas-flujo.mjs`, en 1365 y 390 px): filtrar facturas por estado, abrir una y volver con el filtro puesto, búsqueda sin resultados y «Quitar filtros»; buscar una empresa y abrir sus dos pantallas nuevas; filtrar suscripciones por ciclo; enviar un recordatorio y comprobar que no deja repetirlo; descartar una solicitud con su confirmación; marcar un contacto como leído; filtrar la auditoría por hecho y volver con el filtro; filtrar errores por gravedad y copiar el identificador. Sin desbordamiento ni errores de consola. Capturas en `capturas/paneles-2026-12-03/tanda2/` (`antes`, `despues`, `flujo`, `oscuro`).
+- Tras la tanda 2, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
 - No comprobado: la prueba de navegador del punto 2, `transition.mjs` (solo se reprodujeron sus selectores del cotizador; emitir quedó deshabilitado porque la transición Business no está activa en el entorno sintético), las pruebas de funcionalidad con base de datos y las pantallas de `/erp` y de compra más allá de que cargan con el nuevo marco.

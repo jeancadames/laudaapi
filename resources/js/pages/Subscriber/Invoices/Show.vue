@@ -6,6 +6,7 @@ import StatusPill from '@/components/panel/StatusPill.vue';
 import { panelButton, type PanelTone } from '@/components/panel/ui';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { fiscalDocumentName } from '@/lib/fiscalDocuments';
 import { SUPPORT_PATH } from '@/lib/portalApps';
 import { formatDay } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
@@ -168,33 +169,9 @@ const owes = computed(
         status.value !== 'draft',
 );
 
-/** «31» o «B01» no dicen nada: se muestra el nombre del comprobante. */
-const documentTypes: Record<string, string> = {
-    '31': 'Factura de crédito fiscal',
-    '32': 'Factura de consumo',
-    '33': 'Nota de débito',
-    '34': 'Nota de crédito',
-    '41': 'Comprobante de compras',
-    '43': 'Gastos menores',
-    '44': 'Régimen especial',
-    '45': 'Comprobante gubernamental',
-    '46': 'Comprobante de exportación',
-    '47': 'Pago al exterior',
-    B01: 'Factura de crédito fiscal',
-    B02: 'Factura de consumo',
-    B03: 'Nota de débito',
-    B04: 'Nota de crédito',
-    B14: 'Régimen especial',
-    B15: 'Comprobante gubernamental',
-};
-
-const documentTypeLabel = computed(() => {
-    const code = String(props.invoice.document_type ?? '')
-        .trim()
-        .toUpperCase();
-
-    return documentTypes[code] ?? props.invoice.document_type ?? '';
-});
+const documentTypeLabel = computed(() =>
+    fiscalDocumentName(props.invoice.document_type),
+);
 
 /** Plan y forma de cobro de cada línea, solo si dicen algo. */
 function itemDetail(item: InvoiceItem): string {
