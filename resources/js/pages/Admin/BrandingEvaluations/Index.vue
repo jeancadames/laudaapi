@@ -1,21 +1,25 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import {
-    ArrowRight,
-    CheckCircle2,
-    CircleDashed,
-    ClipboardCheck,
-} from 'lucide-vue-next';
-
+/**
+ * Evaluaciones de Branding (administración). Las empresas que iniciaron su
+ * evaluación de Branding e Identidad Digital: una fila por empresa, con
+ * cuántas áreas van evaluadas, cuántas requieren atención y en qué estado
+ * está. Toda la fila abre la evaluación.
+ */
+import { Head } from '@inertiajs/vue3';
+import { Palette } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import DataList from '@/components/panel/DataList.vue';
+import DataRow from '@/components/panel/DataRow.vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
+import ListCount from '@/components/panel/ListCount.vue';
+import SearchField from '@/components/panel/SearchField.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { type PanelTone } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Badge } from '@/components/ui/badge';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { formatDay } from '@/lib/portalFormat';
+import { dashboard } from '@/routes';
+import { type BreadcrumbItem } from '@/types';
 
 type EvaluationRow = {
     id: number;
@@ -39,175 +43,116 @@ type EvaluationRow = {
     url: string;
 };
 
-defineProps<{
+const props = defineProps<{
     evaluations: EvaluationRow[];
 }>();
 
-function dateLabel(value: string | null): string {
-    if (!value) return '—';
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Inicio', href: dashboard().url },
+    { title: 'Branding', href: '/admin/branding-evaluations' },
+];
 
-    return new Intl.DateTimeFormat('es-DO', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(value));
+/** Ámbar mientras la empresa espera que LAUDA empiece; verde cuando terminó. */
+const statusTones: Record<string, PanelTone> = {
+    activated: 'waiting',
+    in_progress: 'info',
+    ready_for_review: 'info',
+    validated: 'good',
+    completed: 'good',
+};
+
+// El servidor envía la lista completa; con muchas, se busca aquí mismo.
+const search = ref('');
+const rows = computed(() => {
+    const text = search.value.trim().toLocaleLowerCase('es');
+
+    return text
+        ? props.evaluations.filter((row) =>
+              row.company.name.toLocaleLowerCase('es').includes(text),
+          )
+        : props.evaluations;
+});
+
+/** Desde cuándo y cuánto va evaluado. */
+function detail(row: EvaluationRow): string {
+    const since = row.started_at ?? row.activated_at;
+
+    return [
+        since ? `Iniciada el ${formatDay(since)}` : null,
+        row.summary.total
+            ? `${row.summary.evaluated} de ${row.summary.total} áreas evaluadas`
+            : null,
+    ]
+        .filter(Boolean)
+        .join(' · ');
 }
+
+const attention = (row: EvaluationRow) =>
+    row.summary.requires_attention === 1
+        ? '1 área requiere atención'
+        : `${row.summary.requires_attention} áreas requieren atención`;
 </script>
 
 <template>
-    <AppLayout
-        :breadcrumbs="[
-            { title: 'Administración', href: '/admin' },
-            {
-                title: 'Evaluaciones de Branding',
-                href: '/admin/branding-evaluations',
-            },
-        ]"
-    >
-        <Head title="Evaluaciones de Branding" />
+    <Head title="Evaluaciones de Branding" />
 
-        <div class="space-y-6 p-4 md:p-6">
-            <div
-                class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
-            >
-                <div>
-                    <Badge variant="outline">
-                        LAUDA 360
-                    </Badge>
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <PortalPage
+            title="Evaluaciones de Branding"
+            description="Las empresas que iniciaron su evaluación de Branding e Identidad Digital. Toca una para evaluar sus áreas y anotar lo que requiere atención."
+        >
+            <div class="space-y-4">
+                <SearchField
+                    v-if="props.evaluations.length > 8"
+                    v-model="search"
+                    label="Buscar empresa"
+                    placeholder="Nombre de la empresa"
+                    class="sm:max-w-sm"
+                />
 
-                    <h1
-                        class="mt-3 text-2xl font-black tracking-tight text-slate-950 dark:text-white"
-                    >
-                        Evaluaciones de Branding e Identidad Digital
-                    </h1>
+                <ListCount
+                    v-if="props.evaluations.length"
+                    :total="rows.length"
+                    one="evaluación"
+                    many="evaluaciones"
+                />
 
-                    <p
-                        class="mt-2 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400"
-                    >
-                        Revisa las evaluaciones iniciadas por las empresas,
-                        documenta hallazgos y confirma qué áreas requieren
-                        atención profesional.
-                    </p>
-                </div>
+                <EmptyState
+                    v-if="props.evaluations.length === 0"
+                    :icon="Palette"
+                    title="Todavía no hay evaluaciones de Branding"
+                    text="Cuando una empresa inicie su evaluación de Branding e Identidad Digital, la verás aquí."
+                />
+
+                <EmptyState
+                    v-else-if="rows.length === 0"
+                    :icon="Palette"
+                    title="No hay empresas con ese nombre"
+                    text="Revisa cómo está escrito o borra la búsqueda."
+                />
+
+                <DataList v-else>
+                    <DataRow v-for="row in rows" :key="row.id" :href="row.url">
+                        <template #title>{{ row.company.name }}</template>
+                        <template v-if="detail(row)" #meta>
+                            {{ detail(row) }}
+                        </template>
+                        <template #aside>
+                            <span
+                                v-if="row.summary.requires_attention > 0"
+                                class="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                            >
+                                {{ attention(row) }}
+                            </span>
+                            <StatusPill
+                                :tone="statusTones[row.status] ?? 'neutral'"
+                            >
+                                {{ row.status_label }}
+                            </StatusPill>
+                        </template>
+                    </DataRow>
+                </DataList>
             </div>
-
-            <div
-                v-if="evaluations.length"
-                class="grid gap-4"
-            >
-                <Card
-                    v-for="row in evaluations"
-                    :key="row.id"
-                >
-                    <CardHeader>
-                        <div
-                            class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"
-                        >
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <CardTitle>
-                                        {{ row.company.name }}
-                                    </CardTitle>
-
-                                    <Badge variant="outline">
-                                        {{ row.status_label }}
-                                    </Badge>
-                                </div>
-
-                                <CardDescription class="mt-2">
-                                    Iniciada:
-                                    {{ dateLabel(row.started_at ?? row.activated_at) }}
-                                </CardDescription>
-                            </div>
-
-                            <Link
-                                :href="row.url"
-                                class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950"
-                            >
-                                Abrir evaluación
-                                <ArrowRight class="h-4 w-4" />
-                            </Link>
-                        </div>
-                    </CardHeader>
-
-                    <CardContent>
-                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                            <div
-                                class="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
-                            >
-                                <div class="flex items-center gap-2">
-                                    <ClipboardCheck class="h-4 w-4" />
-                                    <span class="text-xs font-bold uppercase">
-                                        Evaluadas
-                                    </span>
-                                </div>
-
-                                <p class="mt-2 text-2xl font-black">
-                                    {{ row.summary.evaluated }}
-                                    /
-                                    {{ row.summary.total }}
-                                </p>
-                            </div>
-
-                            <div
-                                class="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
-                            >
-                                <div class="flex items-center gap-2">
-                                    <CircleDashed class="h-4 w-4" />
-                                    <span class="text-xs font-bold uppercase">
-                                        Pendientes
-                                    </span>
-                                </div>
-
-                                <p class="mt-2 text-2xl font-black">
-                                    {{ row.summary.pending }}
-                                </p>
-                            </div>
-
-                            <div
-                                class="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
-                            >
-                                <div class="flex items-center gap-2">
-                                    <CheckCircle2 class="h-4 w-4" />
-                                    <span class="text-xs font-bold uppercase">
-                                        Requieren atención
-                                    </span>
-                                </div>
-
-                                <p class="mt-2 text-2xl font-black">
-                                    {{ row.summary.requires_attention }}
-                                </p>
-                            </div>
-
-                            <div
-                                class="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
-                            >
-                                <span class="text-xs font-bold uppercase">
-                                    Adecuadas / no aplica
-                                </span>
-
-                                <p class="mt-2 text-2xl font-black">
-                                    {{
-                                        row.summary.adequate
-                                            + row.summary.not_applicable
-                                    }}
-                                </p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            <Card v-else>
-                <CardHeader>
-                    <CardTitle>
-                        No hay evaluaciones de Branding
-                    </CardTitle>
-                    <CardDescription>
-                        Cuando una empresa inicie una Evaluación de Branding e
-                        Identidad Digital, aparecerá aquí.
-                    </CardDescription>
-                </CardHeader>
-            </Card>
-        </div>
+        </PortalPage>
     </AppLayout>
 </template>

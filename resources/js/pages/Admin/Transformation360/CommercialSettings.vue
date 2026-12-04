@@ -1,25 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+/**
+ * Tarifas de implementación (administración). Precio y duración de cada
+ * parte de la implementación de un plan, por modalidad: una fila por nivel
+ * de esfuerzo de las iniciativas y una por servicio profesional. Se guarda
+ * todo junto. Hoy el panel no calcula cotizaciones con estas tarifas (el
+ * cálculo está reservado en el servidor y nada lo llama), y la pantalla lo
+ * dice así.
+ */
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import {
-    ArrowLeft,
-    CheckCircle2,
-    CircleDollarSign,
-    Clock3,
-    Save,
-    ShieldAlert,
-} from 'lucide-vue-next';
-
+import { computed, nextTick } from 'vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { currencyName } from '@/lib/regionChoices';
+import { dashboard } from '@/routes';
+import { type BreadcrumbItem } from '@/types';
 
 type RateValue = {
     price_amount: number | string | null;
@@ -59,370 +55,339 @@ const props = defineProps<{
     };
 }>();
 
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Inicio', href: dashboard().url },
+    { title: 'Transformación', href: '/admin/transformation-360' },
+    {
+        title: 'Tarifas de implementación',
+        href: '/admin/transformation-360/commercial-settings',
+    },
+];
+
+const clone = (value: Record<string, ModalityMatrix>) =>
+    JSON.parse(JSON.stringify(value)) as Record<string, ModalityMatrix>;
+
 const form = useForm({
-    modalities: JSON.parse(JSON.stringify(props.matrix.modalities)) as Record<
-        string,
-        ModalityMatrix
-    >,
+    modalities: clone(props.matrix.modalities),
 });
 
-const effortKeys = ['low', 'medium', 'high'];
+/** Los dos grupos de filas de cada modalidad, con el nombre de cada fila. */
+const groups = computed(() => [
+    {
+        key: 'initiative_effort' as const,
+        title: 'Iniciativas',
+        hint: 'Lo que suma cada iniciativa del roadmap, según el esfuerzo que requiere.',
+        rows: ['low', 'medium', 'high'].map((key) => ({
+            key,
+            label: props.effort_labels[key] ?? key,
+        })),
+    },
+    {
+        key: 'professional_capabilities' as const,
+        title: 'Servicios profesionales',
+        hint: 'Solo se suman cuando el plan los incluye.',
+        rows: ['procedures_guide', 'branding_identity'].map((key) => ({
+            key,
+            label: props.professional_labels[key] ?? key,
+        })),
+    },
+]);
 
-const professionalKeys = ['procedures_guide', 'branding_identity'];
+const path = (modality: string, group: string, row: string) =>
+    `modalities.${modality}.${group}.${row}`;
 
-const matrixStatus = computed(() =>
-    props.readiness.ready ? 'Lista para cotizar' : 'Configuración incompleta',
+/** Cuántos datos le faltan a una modalidad, según el servidor. */
+const missingIn = (modality: string) =>
+    props.readiness.missing.filter((item) =>
+        item.startsWith(`modalities.${modality}.`),
+    ).length;
+
+const missingLabel = (count: number) =>
+    count === 1 ? 'Falta 1 dato' : `Faltan ${count} datos`;
+
+const errors = computed(
+    () => form.errors as Record<string, string | undefined>,
 );
+const hasErrors = computed(() => Object.keys(form.errors).length > 0);
+
+/** El error de una fila: del par, del precio o de la duración. */
+const rowError = (key: string) =>
+    errors.value[key] ??
+    errors.value[`${key}.price_amount`] ??
+    errors.value[`${key}.duration_days`];
 
 function save() {
     form.patch(props.endpoints.update, {
         preserveScroll: true,
+        onSuccess: () => {
+            // El servidor redondea los precios: se vuelve a leer lo guardado.
+            form.defaults({ modalities: clone(props.matrix.modalities) });
+            form.reset();
+        },
+        onError: () =>
+            nextTick(() =>
+                document
+                    .querySelector('[data-row-error]')
+                    ?.scrollIntoView({ block: 'center' }),
+            ),
     });
 }
 </script>
 
 <template>
-    <Head title="Tarifas Transformación 360" />
+    <Head title="Tarifas de implementación" />
 
-    <AppLayout
-        :breadcrumbs="[
-            { title: 'Administración', href: '/admin' },
-            { title: 'Transformación 360' },
-            { title: 'Matriz comercial' },
-        ]"
-    >
-        <div class="space-y-6 p-4 md:p-6">
-            <div class="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <div class="flex flex-wrap gap-2">
-                        <Badge variant="outline"> Transformación 360 </Badge>
-
-                        <Badge
-                            :variant="readiness.ready ? 'secondary' : 'outline'"
-                        >
-                            {{ matrixStatus }}
-                        </Badge>
-                    </div>
-
-                    <h1 class="mt-3 text-2xl font-black">
-                        Matriz comercial de implementación
-                    </h1>
-
-                    <p
-                        class="mt-1 max-w-4xl text-sm leading-6 text-muted-foreground"
-                    >
-                        Define cuánto cuesta y cuánto tiempo representa cada
-                        unidad de esfuerzo del Plan según la modalidad de
-                        ejecución.
-                    </p>
-                </div>
-
-                <Button as-child variant="outline">
-                    <Link href="/admin/diagnosis-requests">
-                        <ArrowLeft class="mr-2 size-4" />
-                        Volver
-                    </Link>
-                </Button>
-            </div>
-
-            <Card>
-                <CardContent class="pt-6">
-                    <div class="grid gap-4 md:grid-cols-3">
-                        <div>
-                            <p
-                                class="text-xs font-bold text-muted-foreground uppercase"
-                            >
-                                Versión
-                            </p>
-
-                            <p class="mt-1 font-black">
-                                {{ matrix.version }}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p
-                                class="text-xs font-bold text-muted-foreground uppercase"
-                            >
-                                Moneda
-                            </p>
-
-                            <p class="mt-1 font-black">
-                                {{ matrix.currency }}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p
-                                class="text-xs font-bold text-muted-foreground uppercase"
-                            >
-                                Campos pendientes
-                            </p>
-
-                            <p class="mt-1 font-black">
-                                {{ readiness.missing_count }}
-                            </p>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <div class="flex gap-3 rounded-2xl border bg-muted/20 p-4">
-                <ShieldAlert class="mt-0.5 size-5 shrink-0" />
-
-                <div class="text-sm">
-                    <p class="font-bold">
-                        Esta matriz no contiene las mensualidades ni anualidades
-                        de las soluciones LAUDAAPI.
-                    </p>
-
-                    <p class="mt-1 text-muted-foreground">
-                        Social, CRM, POS, ECF y demás soluciones mantienen su
-                        propio catálogo comercial. Aquí solo se cotiza el
-                        trabajo de implementación del Plan.
-                    </p>
-                </div>
-            </div>
-
-            <div
-                v-if="Object.keys(form.errors).length"
-                class="rounded-2xl border border-destructive/40 bg-destructive/5 p-4"
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <PortalPage
+            title="Tarifas de implementación"
+            description="Precio y duración de cada parte de la implementación de un plan, según quién haga el trabajo."
+            :back="{
+                href: '/admin/transformation-360',
+                label: 'Transformación',
+            }"
+        >
+            <form
+                class="panel-form space-y-6"
+                novalidate
+                @submit.prevent="save"
             >
-                <p class="font-bold">No se pudo guardar la matriz.</p>
-
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
-                    <li v-for="(message, key) in form.errors" :key="key">
-                        {{ message }}
-                    </li>
-                </ul>
-            </div>
-
-            <Card v-for="option in modality_options" :key="option.key">
-                <CardHeader>
-                    <div
-                        class="flex flex-wrap items-start justify-between gap-3"
-                    >
-                        <div>
-                            <CardTitle>
-                                {{ option.label }}
-                            </CardTitle>
-
-                            <CardDescription class="mt-1">
-                                {{ option.summary }}
-                            </CardDescription>
-                        </div>
-
-                        <Badge variant="outline">
-                            {{ matrix.currency }}
-                        </Badge>
-                    </div>
-                </CardHeader>
-
-                <CardContent class="space-y-6">
-                    <div>
-                        <div class="mb-3">
-                            <p class="font-black">
-                                Iniciativas por nivel de esfuerzo
-                            </p>
-
-                            <p class="text-sm text-muted-foreground">
-                                Cada iniciativa del Roadmap aporta una unidad
-                                según su effort real.
-                            </p>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full min-w-[650px] text-sm">
-                                <thead>
-                                    <tr class="border-b text-left">
-                                        <th class="py-3 pr-4">Nivel</th>
-
-                                        <th class="px-3 py-3">Precio DOP</th>
-
-                                        <th class="px-3 py-3">Duración</th>
-
-                                        <th class="py-3 pl-3">Unidad</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr
-                                        v-for="effort in effortKeys"
-                                        :key="effort"
-                                        class="border-b last:border-0"
-                                    >
-                                        <td class="py-3 pr-4 font-semibold">
-                                            {{ effort_labels[effort] }}
-                                        </td>
-
-                                        <td class="px-3 py-3">
-                                            <div class="relative max-w-[220px]">
-                                                <CircleDollarSign
-                                                    class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                                                />
-
-                                                <input
-                                                    v-model="
-                                                        form.modalities[
-                                                            option.key
-                                                        ].initiative_effort[
-                                                            effort
-                                                        ].price_amount
-                                                    "
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    placeholder="Sin configurar"
-                                                    class="h-10 w-full rounded-md border bg-background pr-3 pl-9"
-                                                />
-                                            </div>
-                                        </td>
-
-                                        <td class="px-3 py-3">
-                                            <div class="relative max-w-[180px]">
-                                                <Clock3
-                                                    class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                                                />
-
-                                                <input
-                                                    v-model="
-                                                        form.modalities[
-                                                            option.key
-                                                        ].initiative_effort[
-                                                            effort
-                                                        ].duration_days
-                                                    "
-                                                    type="number"
-                                                    min="1"
-                                                    step="1"
-                                                    placeholder="Días"
-                                                    class="h-10 w-full rounded-md border bg-background pr-3 pl-9"
-                                                />
-                                            </div>
-                                        </td>
-
-                                        <td
-                                            class="py-3 pl-3 text-muted-foreground"
-                                        >
-                                            días
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="mb-3">
-                            <p class="font-black">Servicios profesionales</p>
-
-                            <p class="text-sm text-muted-foreground">
-                                Se agregan al cálculo únicamente cuando la
-                                capability profesional forma parte del Plan.
-                            </p>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full min-w-[650px] text-sm">
-                                <thead>
-                                    <tr class="border-b text-left">
-                                        <th class="py-3 pr-4">Capability</th>
-
-                                        <th class="px-3 py-3">Precio DOP</th>
-
-                                        <th class="px-3 py-3">Duración</th>
-
-                                        <th class="py-3 pl-3">Unidad</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr
-                                        v-for="capability in professionalKeys"
-                                        :key="capability"
-                                        class="border-b last:border-0"
-                                    >
-                                        <td class="py-3 pr-4 font-semibold">
-                                            {{
-                                                professional_labels[capability]
-                                            }}
-                                        </td>
-
-                                        <td class="px-3 py-3">
-                                            <input
-                                                v-model="
-                                                    form.modalities[option.key]
-                                                        .professional_capabilities[
-                                                        capability
-                                                    ].price_amount
-                                                "
-                                                type="number"
-                                                min="0"
-                                                step="0.01"
-                                                placeholder="Sin configurar"
-                                                class="h-10 w-full max-w-[220px] rounded-md border bg-background px-3"
-                                            />
-                                        </td>
-
-                                        <td class="px-3 py-3">
-                                            <input
-                                                v-model="
-                                                    form.modalities[option.key]
-                                                        .professional_capabilities[
-                                                        capability
-                                                    ].duration_days
-                                                "
-                                                type="number"
-                                                min="1"
-                                                step="1"
-                                                placeholder="Días"
-                                                class="h-10 w-full max-w-[180px] rounded-md border bg-background px-3"
-                                            />
-                                        </td>
-
-                                        <td
-                                            class="py-3 pl-3 text-muted-foreground"
-                                        >
-                                            días
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardContent
-                    class="flex flex-wrap items-center justify-between gap-4 pt-6"
-                >
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <CheckCircle2
-                                v-if="readiness.ready"
-                                class="size-5"
-                            />
-
-                            <ShieldAlert v-else class="size-5" />
-
-                            <p class="font-black">
-                                {{ matrixStatus }}
-                            </p>
-                        </div>
-
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            El motor no generará estimates comerciales hasta que
-                            todos los campos requeridos estén completos.
+                <div :class="[panelCard, 'space-y-3 px-5 py-4']">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <StatusPill
+                            :tone="props.readiness.ready ? 'good' : 'waiting'"
+                        >
+                            {{
+                                props.readiness.ready
+                                    ? 'Completas'
+                                    : missingLabel(
+                                          props.readiness.missing_count,
+                                      )
+                            }}
+                        </StatusPill>
+                        <p class="hint">
+                            {{
+                                props.readiness.ready
+                                    ? 'Están todos los precios y duraciones.'
+                                    : 'Cada fila lleva su precio y su duración, o los dos vacíos.'
+                            }}
+                            Los precios van en
+                            {{ currencyName(props.matrix.currency) }} ({{
+                                props.matrix.currency
+                            }}).
                         </p>
                     </div>
+                    <p class="hint">
+                        Por ahora estas tarifas solo quedan guardadas: el panel
+                        todavía no calcula cotizaciones de implementación con
+                        ellas. Las mensualidades y anualidades de las
+                        aplicaciones (Social, CRM, POS, ECF y demás) no van
+                        aquí; están en
+                        <Link
+                            href="/admin/business-catalog"
+                            class="font-semibold text-slate-950 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950 dark:text-white"
+                        >
+                            Catálogo, Tarifas</Link
+                        >.
+                    </p>
+                </div>
 
-                    <Button :disabled="form.processing" @click="save">
-                        <Save class="mr-2 size-4" />
-                        Guardar matriz
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
+                <section
+                    v-for="option in props.modality_options"
+                    :key="option.key"
+                    :aria-labelledby="`modality-${option.key}`"
+                    :class="panelCard"
+                >
+                    <div
+                        class="flex flex-col gap-2 border-b border-slate-200/80 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6 dark:border-slate-800"
+                    >
+                        <div class="min-w-0">
+                            <h2
+                                :id="`modality-${option.key}`"
+                                class="text-lg font-bold text-slate-950 dark:text-white"
+                            >
+                                {{ option.label }}
+                            </h2>
+                            <p v-if="option.summary" class="hint mt-0.5">
+                                {{ option.summary }}
+                            </p>
+                        </div>
+                        <StatusPill
+                            :tone="missingIn(option.key) ? 'waiting' : 'good'"
+                            class="shrink-0 self-start"
+                        >
+                            {{
+                                missingIn(option.key)
+                                    ? missingLabel(missingIn(option.key))
+                                    : 'Completa'
+                            }}
+                        </StatusPill>
+                    </div>
+
+                    <template v-if="form.modalities[option.key]">
+                        <div
+                            v-for="group in groups"
+                            :key="group.key"
+                            class="border-b border-slate-200/80 pb-3 last:border-b-0 dark:border-slate-800"
+                        >
+                            <div
+                                class="grid grid-cols-2 gap-x-4 px-5 pt-4 sm:grid-cols-[minmax(0,1fr)_11rem_9rem]"
+                            >
+                                <div class="col-span-2 sm:col-span-1">
+                                    <h3
+                                        class="text-[15px] font-bold text-slate-950 dark:text-white"
+                                    >
+                                        {{ group.title }}
+                                    </h3>
+                                    <p class="hint">{{ group.hint }}</p>
+                                </div>
+                                <p
+                                    class="group-label hidden self-end sm:block"
+                                    aria-hidden="true"
+                                >
+                                    Precio ({{ props.matrix.currency }})
+                                </p>
+                                <p
+                                    class="group-label hidden self-end sm:block"
+                                    aria-hidden="true"
+                                >
+                                    Duración (días)
+                                </p>
+                            </div>
+
+                            <div
+                                v-for="row in group.rows"
+                                :key="row.key"
+                                role="group"
+                                :aria-labelledby="`row-${option.key}-${group.key}-${row.key}`"
+                                class="grid grid-cols-2 gap-x-4 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_11rem_9rem] sm:items-center"
+                            >
+                                <p
+                                    :id="`row-${option.key}-${group.key}-${row.key}`"
+                                    class="col-span-2 text-[15px] font-semibold text-slate-950 sm:col-span-1 dark:text-white"
+                                >
+                                    {{ row.label }}
+                                </p>
+                                <label class="mt-1.5 sm:mt-0">
+                                    <span class="sm:sr-only">
+                                        Precio ({{ props.matrix.currency }})
+                                    </span>
+                                    <input
+                                        v-model="
+                                            form.modalities[option.key][
+                                                group.key
+                                            ][row.key].price_amount
+                                        "
+                                        type="number"
+                                        inputmode="decimal"
+                                        min="0"
+                                        step="0.01"
+                                        class="tabular-nums sm:mt-0"
+                                        :aria-invalid="
+                                            rowError(
+                                                path(
+                                                    option.key,
+                                                    group.key,
+                                                    row.key,
+                                                ),
+                                            )
+                                                ? 'true'
+                                                : undefined
+                                        "
+                                    />
+                                </label>
+                                <label class="mt-1.5 sm:mt-0">
+                                    <span class="sm:sr-only">
+                                        Duración (días)
+                                    </span>
+                                    <input
+                                        v-model="
+                                            form.modalities[option.key][
+                                                group.key
+                                            ][row.key].duration_days
+                                        "
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="1"
+                                        step="1"
+                                        class="tabular-nums sm:mt-0"
+                                        :aria-invalid="
+                                            rowError(
+                                                path(
+                                                    option.key,
+                                                    group.key,
+                                                    row.key,
+                                                ),
+                                            )
+                                                ? 'true'
+                                                : undefined
+                                        "
+                                    />
+                                </label>
+                                <p
+                                    v-if="
+                                        rowError(
+                                            path(
+                                                option.key,
+                                                group.key,
+                                                row.key,
+                                            ),
+                                        )
+                                    "
+                                    data-row-error
+                                    class="field-error col-span-2 sm:col-span-3"
+                                >
+                                    {{
+                                        rowError(
+                                            path(
+                                                option.key,
+                                                group.key,
+                                                row.key,
+                                            ),
+                                        )
+                                    }}
+                                </p>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+
+                <div
+                    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                    <p
+                        v-if="hasErrors"
+                        role="alert"
+                        class="field-error text-[15px]"
+                    >
+                        {{
+                            errors.commercial_matrix ??
+                            'No se guardó nada. Corrige la fila marcada y vuelve a guardar.'
+                        }}
+                    </p>
+                    <p v-else class="hint">
+                        Se guardan todas las modalidades a la vez.
+                    </p>
+                    <button
+                        type="submit"
+                        :class="[panelButton.dark, 'shrink-0']"
+                        :disabled="form.processing || !form.isDirty"
+                    >
+                        {{ form.processing ? 'Guardando…' : 'Guardar tarifas' }}
+                    </button>
+                </div>
+
+                <details class="hint">
+                    <summary
+                        class="inline-flex min-h-11 cursor-pointer items-center font-semibold text-slate-700 dark:text-slate-300"
+                    >
+                        Datos técnicos
+                    </summary>
+                    <p>
+                        Versión de la tabla: {{ props.matrix.version }} ·
+                        Moneda: {{ props.matrix.currency }}
+                    </p>
+                </details>
+            </form>
+        </PortalPage>
     </AppLayout>
 </template>

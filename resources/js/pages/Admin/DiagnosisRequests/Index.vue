@@ -1,38 +1,63 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { Head, Link, router } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
+/**
+ * Diagnósticos (administración). Las empresas que pidieron el diagnóstico
+ * inicial de LAUDA 360: una fila por solicitud, con quién la pidió, el
+ * tamaño de la empresa, la fecha y en qué va. Toda la fila abre el detalle.
+ */
+import { Head } from '@inertiajs/vue3';
+import { ClipboardList } from 'lucide-vue-next';
+import { computed } from 'vue';
+import DataList from '@/components/panel/DataList.vue';
+import DataRow from '@/components/panel/DataRow.vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
+import FilterPills from '@/components/panel/FilterPills.vue';
+import ListCount from '@/components/panel/ListCount.vue';
+import Pager from '@/components/panel/Pager.vue';
+import SearchField from '@/components/panel/SearchField.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, type PanelTone } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
+import { useServerFilters } from '@/composables/useServerFilters';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { formatDay } from '@/lib/portalFormat';
+import { dashboard } from '@/routes';
+import { type BreadcrumbItem } from '@/types';
 
 type Row = {
-    id: number
-    name: string
-    company: string | null
-    email: string
-    phone: string | null
-    company_size: string | null
-    main_challenge: string | null
-    assistance_level: string | null
-    status: string
-    assessment_id: number | null
-    assessment_is_active: boolean | null
-    assessment_inactivated_at: string | null
-    assessment_superseded_by_assessment_id: number | null
-    created_at: string | null
-}
+    id: number;
+    name: string;
+    company: string | null;
+    email: string;
+    phone: string | null;
+    company_size: string | null;
+    main_challenge: string | null;
+    assistance_level: string | null;
+    status: string;
+    assessment_id: number | null;
+    assessment_is_active: boolean | null;
+    assessment_inactivated_at: string | null;
+    assessment_superseded_by_assessment_id: number | null;
+    created_at: string | null;
+};
 
 const props = defineProps<{
     requests: {
-        data: Row[]
-        links: Array<{ url: string | null; label: string; active: boolean }>
-        total: number
-    }
-    filters: { search: string; status: string }
-    counts: Record<string, number>
-    statuses: string[]
-}>()
+        data: Row[];
+        current_page: number;
+        last_page: number;
+        total: number;
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
+    filters: { search: string; status: string };
+    counts: Record<string, number>;
+    statuses: string[];
+}>();
 
-const search = ref(props.filters.search || '')
-const status = ref(props.filters.status || 'all')
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Inicio', href: dashboard().url },
+    { title: 'Diagnósticos', href: '/admin/diagnosis-requests' },
+];
 
 const statusLabels: Record<string, string> = {
     pending: 'Pendiente',
@@ -43,9 +68,21 @@ const statusLabels: Record<string, string> = {
     active: 'Acceso activo',
     inactive: 'Solicitud inactiva',
     rejected: 'Rechazado',
-}
+};
 
-const tabs = computed(() => [
+/** Ámbar donde la empresa espera a LAUDA; lo demás, informativo o cerrado. */
+const statusTones: Record<string, PanelTone> = {
+    pending: 'waiting',
+    under_review: 'info',
+    more_info_required: 'info',
+    approved: 'info',
+    invited: 'info',
+    active: 'good',
+    inactive: 'neutral',
+    rejected: 'neutral',
+};
+
+const tabs = [
     { value: 'all', label: 'Todos' },
     { value: 'pending', label: 'Pendientes' },
     { value: 'under_review', label: 'En revisión' },
@@ -53,112 +90,107 @@ const tabs = computed(() => [
     { value: 'active', label: 'Acceso activo' },
     { value: 'inactive', label: 'Inactivas' },
     { value: 'rejected', label: 'Rechazados' },
-])
+];
 
-function applyFilters() {
-    router.get('/admin/diagnosis-requests', {
-        search: search.value || undefined,
-        status: status.value === 'all' ? undefined : status.value,
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    })
-}
+const { filters, isLoading, query, hasFilters, clear } = useServerFilters(
+    '/admin/diagnosis-requests',
+    {
+        search: props.filters.search ?? '',
+        status: props.filters.status || 'all',
+    },
+    () => props.requests.current_page,
+);
 
-function selectStatus(value: string) {
-    status.value = value
-    applyFilters()
-}
+const statusOptions = computed(() =>
+    tabs.map((tab) => ({ ...tab, count: props.counts[tab.value] ?? 0 })),
+);
 
-const breadcrumbs = [
-    { title: 'Administración', href: '/admin' },
-    { title: 'Diagnósticos 360', href: '/admin/diagnosis-requests' },
-]
+/** Quién la pidió, el tamaño de la empresa y la modalidad que eligió. */
+const detail = (row: Row) =>
+    [row.name, row.company_size, row.assistance_level]
+        .filter(Boolean)
+        .join(' · ');
 </script>
 
 <template>
-    <Head title="Diagnósticos 360" />
+    <Head title="Diagnósticos" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex flex-1 flex-col gap-5 p-4 sm:p-6">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Solicitudes de Diagnóstico LAUDA 360</h1>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Revisa las solicitudes públicas y confirma y habilita el diagnóstico inicial sin costo.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-                <button
-                    v-for="tab in tabs"
-                    :key="tab.value"
-                    type="button"
-                    class="rounded-full border px-3 py-1.5 text-xs font-semibold transition"
-                    :class="status === tab.value ? 'bg-primary text-primary-foreground' : 'bg-background hover:bg-muted'"
-                    @click="selectStatus(tab.value)"
+        <PortalPage
+            title="Solicitudes de diagnóstico"
+            description="Las empresas que pidieron el diagnóstico inicial de LAUDA 360, que no tiene costo. Toca una para revisarla y darle acceso."
+        >
+            <div class="space-y-4">
+                <div
+                    class="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between"
                 >
-                    {{ tab.label }} · {{ props.counts[tab.value] ?? 0 }}
-                </button>
-            </div>
-
-            <div class="flex flex-col gap-2 sm:flex-row">
-                <input
-                    v-model="search"
-                    type="search"
-                    placeholder="Empresa, contacto o correo..."
-                    class="w-full rounded-lg border bg-background px-3 py-2 text-sm sm:max-w-md"
-                    @keydown.enter.prevent="applyFilters"
-                />
-                <button type="button" class="rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-muted" @click="applyFilters">
-                    Buscar
-                </button>
-            </div>
-
-            <div class="overflow-hidden rounded-xl border bg-card">
-                <div v-if="props.requests.data.length === 0" class="p-10 text-center text-sm text-muted-foreground">
-                    No hay solicitudes para los filtros seleccionados.
+                    <FilterPills
+                        v-model="filters.status"
+                        label="Filtrar por estado"
+                        :options="statusOptions"
+                    />
+                    <SearchField
+                        v-model="filters.search"
+                        placeholder="Empresa, contacto o correo"
+                    />
                 </div>
 
-                <div v-else class="divide-y">
-                    <Link
+                <ListCount
+                    :total="props.requests.total"
+                    one="solicitud"
+                    many="solicitudes"
+                    :loading="isLoading"
+                />
+
+                <EmptyState
+                    v-if="props.requests.data.length === 0"
+                    :icon="ClipboardList"
+                    :title="
+                        hasFilters
+                            ? 'No hay solicitudes con ese filtro'
+                            : 'Todavía no hay solicitudes de diagnóstico'
+                    "
+                    :text="
+                        hasFilters
+                            ? 'Prueba con otra búsqueda o quita los filtros.'
+                            : 'Cuando una empresa pida su diagnóstico, la verás aquí.'
+                    "
+                >
+                    <button
+                        v-if="hasFilters"
+                        type="button"
+                        :class="panelButton.secondary"
+                        @click="clear"
+                    >
+                        Quitar filtros
+                    </button>
+                </EmptyState>
+
+                <DataList v-else>
+                    <DataRow
                         v-for="row in props.requests.data"
                         :key="row.id"
-                        :href="`/admin/diagnosis-requests/${row.id}`"
-                        class="grid gap-3 p-4 transition hover:bg-muted/50 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]"
+                        :href="`/admin/diagnosis-requests/${row.id}${query()}`"
                     >
-                        <div class="min-w-0">
-                            <div class="font-semibold">{{ row.company || 'Empresa no indicada' }}</div>
-                            <div class="mt-1 text-sm text-muted-foreground">{{ row.name }} · {{ row.email }}</div>
-                            <div v-if="row.main_challenge" class="mt-2 line-clamp-1 text-xs text-muted-foreground">
-                                {{ row.main_challenge }}
-                            </div>
-                        </div>
-
-                        <div class="text-sm text-muted-foreground">
-                            <div>{{ row.company_size || 'Tamaño no indicado' }}</div>
-                            <div class="mt-1">{{ row.assistance_level || 'Modalidad por recomendar' }}</div>
-                        </div>
-
-                        <div
-                            class="flex flex-wrap items-center gap-2 md:justify-end"
-                        >
+                        <template #title>
+                            {{ row.company || 'Empresa no indicada' }}
+                        </template>
+                        <template v-if="detail(row)" #meta>
+                            {{ detail(row) }}
+                        </template>
+                        <template #aside>
                             <span
-                                class="rounded-full border bg-background px-2.5 py-1 text-xs font-semibold"
+                                v-if="row.created_at"
+                                class="text-sm text-slate-600 tabular-nums dark:text-slate-400"
                             >
-                                {{
-                                    statusLabels[row.status] ||
-                                    row.status
-                                }}
+                                {{ formatDay(row.created_at) }}
                             </span>
-
-                            <span
+                            <StatusPill
                                 v-if="row.assessment_id !== null"
-                                class="rounded-full border px-2.5 py-1 text-xs font-semibold"
-                                :class="
+                                :tone="
                                     row.assessment_is_active
-                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                        : 'border-slate-300 bg-slate-100 text-slate-600'
+                                        ? 'good'
+                                        : 'neutral'
                                 "
                             >
                                 {{
@@ -166,31 +198,23 @@ const breadcrumbs = [
                                         ? 'Diagnóstico vigente'
                                         : 'Diagnóstico inactivo'
                                 }}
-                            </span>
-
-                            <span
-                                v-else
-                                class="rounded-full border bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground"
+                            </StatusPill>
+                            <StatusPill
+                                :tone="statusTones[row.status] ?? 'neutral'"
                             >
-                                Sin diagnóstico
-                            </span>
-                        </div>
-                    </Link>
-                </div>
-            </div>
+                                {{ statusLabels[row.status] || row.status }}
+                            </StatusPill>
+                        </template>
+                    </DataRow>
+                </DataList>
 
-            <div v-if="props.requests.links?.length" class="flex flex-wrap gap-2">
-                <button
-                    v-for="link in props.requests.links"
-                    :key="link.label"
-                    type="button"
-                    :disabled="!link.url"
-                    class="rounded-lg border px-3 py-1.5 text-xs disabled:opacity-40"
-                    :class="link.active ? 'bg-primary text-primary-foreground' : 'bg-background'"
-                    @click="link.url && router.visit(link.url)"
-                    v-html="link.label"
+                <Pager
+                    :current="props.requests.current_page"
+                    :last="props.requests.last_page"
+                    :prev-url="props.requests.prev_page_url"
+                    :next-url="props.requests.next_page_url"
                 />
             </div>
-        </div>
+        </PortalPage>
     </AppLayout>
 </template>
