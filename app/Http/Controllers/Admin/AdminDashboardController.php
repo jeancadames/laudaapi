@@ -84,13 +84,42 @@ class AdminDashboardController extends Controller
         ];
     }
 
-    protected function getStats(): array
+    /**
+     * Pendientes por página del menú, para las insignias del panel.
+     *
+     * Puente del rediseño de paneles (Claude), pendiente de revisión de Codex:
+     * cada clave es la dirección de la página donde se atiende y el número es
+     * el que esa lista muestra como pendiente. Solo conteos de lectura; si
+     * uno falla, el panel sigue funcionando sin insignias.
+     *
+     * @return array<string, int>
+     */
+    public function menuPending(): array
     {
-        $contactBase = $this->diagnosisContactsQuery();
+        try {
+            return array_filter([
+                '/admin/payments' => BusinessTransferProofs::available()
+                    ? DB::table('business_transfer_proofs')->where('status', 'pending')->count()
+                    : 0,
+                '/admin/requests' => ActivationRequest::query()
+                    ->where('status', ActivationRequest::STATUS_PENDING)
+                    ->count(),
+                '/admin/contacts' => ContactRequest::query()->whereNull('read_at')->count(),
+                '/admin/diagnosis-requests' => $this->pendingDiagnosisRequests(),
+            ]);
+        } catch (\Throwable $exception) {
+            report($exception);
 
-        $requestsTotal = (clone $contactBase)->count();
+            return [];
+        }
+    }
 
-        $pending = (clone $contactBase)
+    /**
+     * Solicitudes de diagnóstico que nadie ha revisado todavía.
+     */
+    protected function pendingDiagnosisRequests(): int
+    {
+        return (int) $this->diagnosisContactsQuery()
             ->leftJoin(
                 'diagnosis_access_requests as dar',
                 'dar.contact_request_id',
@@ -103,6 +132,15 @@ class AdminDashboardController extends Controller
                     ->orWhere('dar.status', DiagnosisAccessRequest::STATUS_PENDING);
             })
             ->count('contact_requests.id');
+    }
+
+    protected function getStats(): array
+    {
+        $contactBase = $this->diagnosisContactsQuery();
+
+        $requestsTotal = (clone $contactBase)->count();
+
+        $pending = $this->pendingDiagnosisRequests();
 
         $workflowByStatus = DiagnosisAccessRequest::query()
             ->select('status', DB::raw('COUNT(*) as aggregate'))

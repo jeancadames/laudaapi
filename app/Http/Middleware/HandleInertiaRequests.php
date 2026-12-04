@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Models\Company;
 use App\Models\CompanyTaxProfile;
 use App\Models\DgiiCompanySetting;
@@ -180,6 +181,12 @@ class HandleInertiaRequests extends Middleware
 
             'menu' => ($user && $user->role === 'subscriber')
                 ? fn () => $this->subscriberMenu($user)
+                : null,
+
+            // Puente del rediseño de paneles (Claude), pendiente de revisión de
+            // Codex: pendientes por página para las insignias del menú.
+            'panelPending' => $user?->role === 'admin'
+                ? fn () => app(AdminDashboardController::class)->menuPending()
                 : null,
 
             // ✅ Pasamos $entitlements para evitar re-instancia
