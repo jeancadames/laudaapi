@@ -1,401 +1,829 @@
-<!-- resources/js/Pages/Admin/Subscribers/Index.vue -->
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3'
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-
+/**
+ * Suscriptores (administración). Los clientes de LAUDA: una fila por
+ * suscriptor, con su país, su moneda y su estado. «Editar» abre los campos
+ * debajo de la fila, de uno en uno; activar o desactivar se hace ahí mismo y
+ * desactivar pide confirmación.
+ */
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { CircleCheck, Pencil, UsersRound, X } from 'lucide-vue-next';
+import { computed, nextTick, ref, watch } from 'vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
+import FilterPills from '@/components/panel/FilterPills.vue';
+import ListCount from '@/components/panel/ListCount.vue';
+import Pager from '@/components/panel/Pager.vue';
+import SearchField from '@/components/panel/SearchField.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
+import { useServerFilters } from '@/composables/useServerFilters';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { plainError } from '@/lib/portalErrors';
+import { formatDay } from '@/lib/portalFormat';
 import {
-    DropdownMenu,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
-import Select from '@/components/ui/select/Select.vue'
-import SelectContent from '@/components/ui/select/SelectContent.vue'
-import SelectGroup from '@/components/ui/select/SelectGroup.vue'
-import SelectItem from '@/components/ui/select/SelectItem.vue'
-import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
-import SelectValue from '@/components/ui/select/SelectValue.vue'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { adminTone } from '@/lib/adminLabels'
-import { dashboard } from '@/routes'
-import subscribersRoutes from '@/routes/admin/subscribers'
-import { type BreadcrumbItem } from '@/types'
+    COUNTRY_CHOICES,
+    CURRENCY_CHOICES,
+    TIMEZONE_CHOICES,
+    countryName,
+    currencyName,
+    timezoneName,
+    withSaved,
+} from '@/lib/regionChoices';
+import { dashboard } from '@/routes';
+import subscribersRoutes from '@/routes/admin/subscribers';
+import { type BreadcrumbItem } from '@/types';
 
-type StatusFilter = 'all' | 'active' | 'inactive'
-type ProviderFilter = 'all' | 'stripe'
+type StatusFilter = 'all' | 'active' | 'inactive';
 
-// ✅ UI: NO null para Inputs (usa '')
-type SubscriberRow = {
-    id: number
-    name: string
-    slug: string
-    country_code: string
-    currency: string
-    timezone: string
-    provider: string // ✅ antes: string | null
-    provider_mode: 'live' | 'test'
-    provider_customer_id: string // ✅ antes: string | null
-    active: boolean
-    created_at: string | null
-
-    // UI-only
-    _error?: string
-}
+type Subscriber = {
+    id: number;
+    name: string;
+    slug: string;
+    country_code: string | null;
+    currency: string | null;
+    timezone: string | null;
+    provider: string | null;
+    provider_mode: 'live' | 'test' | null;
+    provider_customer_id: string | null;
+    active: boolean;
+    created_at: string | null;
+};
 
 type Paginator<T> = {
-    data: T[]
-    current_page: number
-    last_page: number
-    total: number
-    prev_page_url: string | null
-    next_page_url: string | null
-}
+    data: T[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+};
 
 const props = defineProps<{
-    subscribers: Paginator<SubscriberRow>
-    filters: { search: string; status: StatusFilter; provider: ProviderFilter }
-    counts: { all: number; active: number; inactive: number }
-}>()
+    subscribers: Paginator<Subscriber>;
+    filters: { search: string; status: string; provider: string };
+    counts: { all: number; active: number; inactive: number };
+}>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Panel', href: dashboard().url },
+    { title: 'Inicio', href: dashboard().url },
     { title: 'Suscriptores', href: subscribersRoutes.index().url },
-]
+];
 
-// Loading indicator
-const isLoading = ref(false)
-let unsubs: Array<() => void> = []
-onMounted(() => {
-    const start = router.on('start', () => (isLoading.value = true))
-    const finish = router.on('finish', () => (isLoading.value = false))
-    unsubs = [ start, finish ]
-})
-onBeforeUnmount(() => unsubs.forEach((u) => u()))
+// ----- Filtros -----
 
-// Filters (server-side)
-const search = ref(props.filters?.search ?? '')
-const status = ref<StatusFilter>(props.filters?.status ?? 'all')
-const provider = ref<ProviderFilter>(props.filters?.provider ?? 'all')
+const initialStatus: StatusFilter =
+    props.filters.status === 'active' || props.filters.status === 'inactive'
+        ? props.filters.status
+        : 'all';
 
-function buildQS(override?: Partial<{ search: string; status: StatusFilter; provider: ProviderFilter; page: number }>) {
-    const params = new URLSearchParams()
+// `provider` solo llega por la dirección; se conserva al filtrar.
+const { filters, isLoading, hasFilters, clear } = useServerFilters(
+    '/admin/subscribers',
+    {
+        search: props.filters.search ?? '',
+        status: initialStatus,
+        provider: props.filters.provider || 'all',
+    },
+    () => props.subscribers.current_page,
+);
 
-    const s = override?.search ?? search.value
-    const st = override?.status ?? status.value
-    const pr = override?.provider ?? provider.value
-    const p = override?.page ?? props.subscribers.current_page
-
-    if (s) params.set('search', s)
-    if (st && st !== 'all') params.set('status', st)
-    if (pr && pr !== 'all') params.set('provider', pr)
-    if (p && p > 1) params.set('page', String(p))
-
-    const qs = params.toString()
-    return qs ? `?${qs}` : ''
-}
-
-function applyFilters(next?: Partial<{ search: string; status: StatusFilter; provider: ProviderFilter }>) {
-    const qs = buildQS({
-        search: next?.search ?? search.value,
-        status: next?.status ?? status.value,
-        provider: next?.provider ?? provider.value,
-        page: 1,
-    })
-
-    router.get(`/admin/subscribers${qs}`, {}, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    })
-}
-
-// Debounce search
-let t: number | null = null
-watch(search, (val) => {
-    if (t) window.clearTimeout(t)
-    t = window.setTimeout(() => applyFilters({ search: val }), 350)
-})
-
-// status/provider changes (instant)
-watch(status, (val) => applyFilters({ status: val }))
-watch(provider, (val) => applyFilters({ provider: val }))
-
-const statusOptions = computed(() => ([
+const statusOptions = computed(() => [
     { value: 'all' as const, label: 'Todos', count: props.counts.all },
     { value: 'active' as const, label: 'Activos', count: props.counts.active },
-    { value: 'inactive' as const, label: 'Inactivos', count: props.counts.inactive },
-]))
-const currentStatus = computed(() => statusOptions.value.find(o => o.value === status.value) ?? statusOptions.value[ 0 ])
+    {
+        value: 'inactive' as const,
+        label: 'Inactivos',
+        count: props.counts.inactive,
+    },
+]);
 
-const providerOptions = computed(() => ([
-    { value: 'all' as const, label: 'Proveedor: todos' },
-    { value: 'stripe' as const, label: 'stripe' },
-]))
-const currentProvider = computed(() => providerOptions.value.find(o => o.value === provider.value) ?? providerOptions.value[ 0 ])
+/** País, moneda y desde cuándo existe. */
+function detail(s: Subscriber): string {
+    return [
+        countryName(s.country_code),
+        s.currency ? `${currencyName(s.currency)} (${s.currency})` : null,
+        s.created_at ? `Creado el ${formatDay(s.created_at)}` : null,
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
 
-// Local editable rows
-const rows = reactive<SubscriberRow[]>(
-    (props.subscribers.data || []).map(r => normalizeRow(r))
-)
+// ----- Editar (un suscriptor a la vez) -----
 
-watch(() => props.subscribers.data, (data) => {
-    rows.splice(0, rows.length, ...((data || []).map(r => normalizeRow(r))))
-})
+const form = useForm({
+    name: '',
+    slug: '',
+    country_code: '',
+    currency: '',
+    timezone: '',
+    provider: '',
+    provider_mode: 'live' as 'live' | 'test',
+    provider_customer_id: '',
+});
 
-function normalizeRow(r: any): SubscriberRow {
-    return {
-        id: r.id,
-        name: r.name ?? '',
-        slug: r.slug ?? '',
-        country_code: r.country_code ?? 'DO',
-        currency: r.currency ?? 'USD',
-        timezone: r.timezone ?? 'America/Santo_Domingo',
+const openId = ref<number | null>(null);
+/** Activar o desactivar: cuál se está enviando, cuál pide confirmación y cuál falló. */
+const busyId = ref<number | null>(null);
+const confirmingId = ref<number | null>(null);
+const toggleError = ref<number | null>(null);
+/** Se intentó abrir otro suscriptor con cambios sin guardar en este. */
+const blocked = ref(false);
+const providerOpen = ref(false);
+/** Lo último que se hizo, dicho en una frase sobre la lista. */
+const notice = ref('');
 
-        // ✅ UI: nunca null
-        provider: r.provider ?? '',
-        provider_mode: (r.provider_mode ?? 'live') as 'live' | 'test',
-        provider_customer_id: r.provider_customer_id ?? '',
+const countryChoices = computed(() =>
+    withSaved(COUNTRY_CHOICES, form.country_code, countryName),
+);
+const currencyChoices = computed(() =>
+    withSaved(CURRENCY_CHOICES, form.currency, currencyName),
+);
+const timezoneChoices = computed(() =>
+    withSaved(TIMEZONE_CHOICES, form.timezone, timezoneName),
+);
 
-        active: !!r.active,
-        created_at: r.created_at ?? null,
+function startEditing(s: Subscriber) {
+    form.defaults({
+        name: s.name ?? '',
+        slug: s.slug ?? '',
+        country_code: s.country_code ?? '',
+        currency: s.currency ?? '',
+        timezone: s.timezone ?? '',
+        provider: s.provider ?? '',
+        provider_mode: s.provider_mode === 'test' ? 'test' : 'live',
+        provider_customer_id: s.provider_customer_id ?? '',
+    });
+    form.reset();
+    form.clearErrors();
+    openId.value = s.id;
+    blocked.value = false;
+    providerOpen.value = false;
+    confirmingId.value = null;
+}
+
+function stopEditing() {
+    openId.value = null;
+    blocked.value = false;
+    confirmingId.value = null;
+    form.clearErrors();
+}
+
+function toggleEditing(s: Subscriber) {
+    if (openId.value === s.id) {
+        stopEditing();
+
+        return;
     }
+
+    // No se pierden cambios sin avisar: primero se guardan o se cancelan.
+    if (openId.value !== null && form.isDirty) {
+        blocked.value = true;
+        nextTick(() =>
+            document
+                .getElementById(`subscriber-panel-${openId.value}`)
+                ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+        );
+
+        return;
+    }
+
+    startEditing(s);
 }
 
-const busyIds = reactive(new Set<number>())
+function save(s: Subscriber) {
+    if (form.processing) return;
+    notice.value = '';
+    blocked.value = false;
 
-function summarizeErrors(errors: any) {
-    if (!errors) return ''
-    const keys = Object.keys(errors)
-    if (!keys.length) return ''
-    const k = keys[ 0 ]
-    const val = errors[ k ]
-    if (Array.isArray(val)) return val[ 0 ]
-    return String(val)
-}
-
-function toggleActive(row: SubscriberRow) {
-    busyIds.add(row.id)
-    row._error = undefined
-
-    router.patch(`/admin/subscribers/toggle/${row.id}`, {}, {
+    form.transform((data) => ({
+        ...data,
+        name: data.name.trim(),
+        slug: data.slug.trim(),
+        // El servidor guarda «sin proveedor» como vacío, no como texto en blanco.
+        provider: data.provider.trim() || null,
+        provider_customer_id: data.provider_customer_id.trim() || null,
+    })).patch(`/admin/subscribers/${s.id}`, {
         preserveScroll: true,
         preserveState: true,
-        onFinish: () => busyIds.delete(row.id),
-        onError: () => (row._error = 'No se pudo cambiar el estado.'),
-        onSuccess: () => (row.active = !row.active),
-    })
+        onSuccess: () => {
+            notice.value = `Se guardaron los cambios de ${form.name.trim()}.`;
+            stopEditing();
+            nextTick(() =>
+                document.getElementById(`subscriber-edit-${s.id}`)?.focus(),
+            );
+        },
+        onError: (errors) => {
+            if (
+                errors.provider ||
+                errors.provider_mode ||
+                errors.provider_customer_id
+            ) {
+                providerOpen.value = true;
+            }
+        },
+    });
 }
 
-function saveRow(row: SubscriberRow) {
-    busyIds.add(row.id)
-    row._error = undefined
+// ----- Activar y desactivar -----
 
-    const payload = {
-        name: row.name,
-        slug: row.slug,
-        country_code: row.country_code,
-        currency: row.currency,
-        timezone: row.timezone,
+function toggleActive(s: Subscriber) {
+    if (busyId.value !== null) return;
+    busyId.value = s.id;
+    notice.value = '';
+    toggleError.value = null;
+    const wasActive = s.active;
 
-        // ✅ backend: '' -> null
-        provider: row.provider.trim() === '' ? null : row.provider.trim(),
-        provider_mode: row.provider_mode,
-        provider_customer_id: row.provider_customer_id.trim() === '' ? null : row.provider_customer_id.trim(),
-
-        active: !!row.active,
-    }
-
-    router.patch(`/admin/subscribers/${row.id}`, payload, {
-        preserveScroll: true,
-        preserveState: true,
-        onFinish: () => busyIds.delete(row.id),
-        onError: (errors) => (row._error = summarizeErrors(errors) || 'No se pudo guardar.'),
-    })
+    router.patch(
+        `/admin/subscribers/toggle/${s.id}`,
+        {},
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                notice.value = wasActive
+                    ? `${s.name} quedó inactivo.`
+                    : `${s.name} quedó activo.`;
+                confirmingId.value = null;
+            },
+            onError: () => (toggleError.value = s.id),
+            onFinish: () => (busyId.value = null),
+        },
+    );
 }
 
-const headerSubtitle = computed(() => {
-    return `Mostrando ${props.subscribers.data.length} • Total: ${props.subscribers.total}${isLoading.value ? ' • Cargando...' : ''}`
-})
+// Si el suscriptor abierto ya no está en la lista (otro filtro), se cierra.
+watch(
+    () => props.subscribers.data,
+    (rows) => {
+        if (
+            openId.value !== null &&
+            !rows.some((row) => row.id === openId.value)
+        ) {
+            stopEditing();
+        }
+    },
+);
+
+const saving = computed(() => form.processing || busyId.value !== null);
+
+const fieldError = (key: keyof typeof form.errors) =>
+    plainError(form.errors[key]);
 </script>
 
 <template>
-
     <Head title="Suscriptores" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-
-            <!-- Header -->
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                <div class="space-y-1 min-w-0">
-                    <h1 class="text-2xl font-semibold tracking-tight leading-tight">
-                        Suscriptores
-                    </h1>
-                    <div class="text-sm text-muted-foreground">
-                        {{ headerSubtitle }}
-                    </div>
+        <PortalPage
+            title="Suscriptores"
+            description="Los clientes de LAUDA. Cada suscriptor reúne a los usuarios y las empresas de un mismo cliente. Toca «Editar» para cambiar sus datos."
+        >
+            <div class="space-y-4">
+                <div
+                    class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"
+                >
+                    <FilterPills
+                        v-model="filters.status"
+                        label="Filtrar por estado"
+                        :options="statusOptions"
+                    />
+                    <SearchField
+                        v-model="filters.search"
+                        placeholder="Nombre o identificador"
+                        class="lg:w-80"
+                    />
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
-                    <!-- Status dropdown -->
-                    <DropdownMenu>
-                        <DropdownMenuTrigger as-child>
-                            <Button type="button" variant="outline" size="sm" class="gap-2">
-                                <span>{{ currentStatus.label }}</span>
-                                <span class="text-muted-foreground">({{ currentStatus.count }})</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" class="min-w-45">
-                            <DropdownMenuItem v-for="opt in statusOptions" :key="opt.value" :class="status === opt.value ? 'bg-muted' : ''" @click="status = opt.value">
-                                <span class="flex-1">{{ opt.label }}</span>
-                                <span class="text-muted-foreground">({{ opt.count }})</span>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                <p
+                    v-if="filters.provider !== 'all'"
+                    class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-700 dark:text-slate-300"
+                >
+                    Viendo solo los suscriptores con el proveedor de pagos «{{
+                        filters.provider
+                    }}».
+                    <button
+                        type="button"
+                        class="inline-flex min-h-11 items-center font-semibold text-slate-950 underline decoration-slate-400 underline-offset-4 dark:text-white"
+                        @click="filters.provider = 'all'"
+                    >
+                        Ver todos
+                    </button>
+                </p>
 
-                    <!-- Provider dropdown -->
-                    <DropdownMenu>
-                        <DropdownMenuTrigger as-child>
-                            <Button type="button" variant="outline" size="sm" class="gap-2">
-                                <span>{{ currentProvider.label }}</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" class="min-w-45">
-                            <DropdownMenuItem v-for="opt in providerOptions" :key="opt.value" :class="provider === opt.value ? 'bg-muted' : ''" @click="provider = opt.value">
-                                {{ opt.label }}
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                <ListCount
+                    :total="props.subscribers.total"
+                    one="suscriptor"
+                    many="suscriptores"
+                    :loading="isLoading && !saving"
+                />
 
-                    <Input v-model="search" placeholder="Buscar por nombre, slug, cliente..." class="w-full sm:w-80" />
-                </div>
+                <p
+                    v-if="notice"
+                    role="status"
+                    class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[15px] font-medium text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+                >
+                    <CircleCheck class="size-5 shrink-0" aria-hidden="true" />
+                    {{ notice }}
+                </p>
+
+                <EmptyState
+                    v-if="props.subscribers.data.length === 0"
+                    :icon="UsersRound"
+                    :title="
+                        hasFilters
+                            ? 'No hay suscriptores con ese filtro'
+                            : 'Todavía no hay suscriptores'
+                    "
+                    :text="
+                        hasFilters
+                            ? 'Prueba con otra búsqueda o quita los filtros.'
+                            : 'Cuando LAUDA tenga clientes, aparecerán aquí.'
+                    "
+                >
+                    <button
+                        v-if="hasFilters"
+                        type="button"
+                        :class="panelButton.secondary"
+                        @click="clear"
+                    >
+                        Quitar filtros
+                    </button>
+                </EmptyState>
+
+                <ul
+                    v-else
+                    :class="[
+                        panelCard,
+                        'divide-y divide-slate-200/80 dark:divide-slate-800',
+                    ]"
+                >
+                    <li v-for="s in props.subscribers.data" :key="s.id">
+                        <div
+                            class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5"
+                        >
+                            <div class="min-w-0">
+                                <h2
+                                    class="text-base leading-6 font-semibold break-words text-slate-950 dark:text-white"
+                                >
+                                    {{ s.name }}
+                                </h2>
+                                <p
+                                    v-if="detail(s)"
+                                    class="mt-0.5 text-sm leading-6 break-words text-slate-600 dark:text-slate-400"
+                                >
+                                    {{ detail(s) }}
+                                </p>
+                            </div>
+                            <div
+                                class="flex shrink-0 flex-wrap items-center gap-3 sm:justify-end"
+                            >
+                                <StatusPill
+                                    :tone="s.active ? 'good' : 'neutral'"
+                                >
+                                    {{ s.active ? 'Activo' : 'Inactivo' }}
+                                </StatusPill>
+                                <button
+                                    :id="`subscriber-edit-${s.id}`"
+                                    type="button"
+                                    :class="panelButton.secondary"
+                                    :aria-expanded="openId === s.id"
+                                    :aria-controls="`subscriber-panel-${s.id}`"
+                                    @click="toggleEditing(s)"
+                                >
+                                    <component
+                                        :is="openId === s.id ? X : Pencil"
+                                        class="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    {{ openId === s.id ? 'Cerrar' : 'Editar' }}
+                                    <span class="sr-only">a {{ s.name }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            v-if="openId === s.id"
+                            :id="`subscriber-panel-${s.id}`"
+                            class="panel-form scroll-mt-4 border-t border-slate-200/80 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/40"
+                        >
+                            <form
+                                class="space-y-5 px-4 py-5 sm:px-5"
+                                novalidate
+                                @submit.prevent="save(s)"
+                            >
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label>
+                                            Nombre
+                                            <input
+                                                v-model="form.name"
+                                                type="text"
+                                                maxlength="255"
+                                                autocomplete="off"
+                                                :aria-invalid="
+                                                    !!form.errors.name
+                                                "
+                                                @input="
+                                                    form.clearErrors('name')
+                                                "
+                                            />
+                                        </label>
+                                        <p
+                                            v-if="form.errors.name"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('name') }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label>
+                                            Identificador
+                                            <input
+                                                v-model="form.slug"
+                                                type="text"
+                                                maxlength="255"
+                                                autocomplete="off"
+                                                autocapitalize="none"
+                                                spellcheck="false"
+                                                :aria-invalid="
+                                                    !!form.errors.slug
+                                                "
+                                                @input="
+                                                    form.clearErrors('slug')
+                                                "
+                                            />
+                                        </label>
+                                        <p
+                                            v-if="form.errors.slug"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('slug') }}
+                                        </p>
+                                        <p v-else class="hint mt-1">
+                                            Nombre corto para reconocer al
+                                            suscriptor. No puede repetirse.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="grid gap-4 sm:grid-cols-3">
+                                    <div>
+                                        <label>
+                                            País
+                                            <select
+                                                v-model="form.country_code"
+                                                :aria-invalid="
+                                                    !!form.errors.country_code
+                                                "
+                                                @change="
+                                                    form.clearErrors(
+                                                        'country_code',
+                                                    )
+                                                "
+                                            >
+                                                <option
+                                                    v-for="[
+                                                        value,
+                                                        label,
+                                                    ] in countryChoices"
+                                                    :key="value"
+                                                    :value="value"
+                                                >
+                                                    {{ label }}
+                                                </option>
+                                            </select>
+                                        </label>
+                                        <p
+                                            v-if="form.errors.country_code"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('country_code') }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label>
+                                            Moneda
+                                            <select
+                                                v-model="form.currency"
+                                                :aria-invalid="
+                                                    !!form.errors.currency
+                                                "
+                                                @change="
+                                                    form.clearErrors('currency')
+                                                "
+                                            >
+                                                <option
+                                                    v-for="[
+                                                        value,
+                                                        label,
+                                                    ] in currencyChoices"
+                                                    :key="value"
+                                                    :value="value"
+                                                >
+                                                    {{ label }} ({{ value }})
+                                                </option>
+                                            </select>
+                                        </label>
+                                        <p
+                                            v-if="form.errors.currency"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('currency') }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label>
+                                            Zona horaria
+                                            <select
+                                                v-model="form.timezone"
+                                                :aria-invalid="
+                                                    !!form.errors.timezone
+                                                "
+                                                @change="
+                                                    form.clearErrors('timezone')
+                                                "
+                                            >
+                                                <option
+                                                    v-for="[
+                                                        value,
+                                                        label,
+                                                    ] in timezoneChoices"
+                                                    :key="value"
+                                                    :value="value"
+                                                >
+                                                    {{ label }}
+                                                </option>
+                                            </select>
+                                        </label>
+                                        <p
+                                            v-if="form.errors.timezone"
+                                            class="field-error"
+                                        >
+                                            {{ fieldError('timezone') }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <p class="hint !mt-2">
+                                    La moneda debe ser la misma que la de su
+                                    empresa. Si no coincide, no podrá aceptar
+                                    cotizaciones.
+                                </p>
+
+                                <details
+                                    :open="providerOpen"
+                                    @toggle="
+                                        providerOpen = (
+                                            $event.target as HTMLDetailsElement
+                                        ).open
+                                    "
+                                >
+                                    <summary
+                                        class="inline-flex min-h-11 cursor-pointer items-center rounded-md text-[15px] font-semibold text-slate-700 underline decoration-slate-400 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:text-slate-300"
+                                    >
+                                        Proveedor de pagos (datos técnicos)
+                                    </summary>
+                                    <p class="hint mt-1">
+                                        Los datos de este suscriptor en el
+                                        proveedor de pagos. Si no estás seguro,
+                                        déjalos como están.
+                                    </p>
+                                    <div class="mt-3 grid gap-4 sm:grid-cols-3">
+                                        <div>
+                                            <label>
+                                                Proveedor
+                                                <input
+                                                    v-model="form.provider"
+                                                    type="text"
+                                                    maxlength="50"
+                                                    autocomplete="off"
+                                                    autocapitalize="none"
+                                                    spellcheck="false"
+                                                    placeholder="Sin proveedor"
+                                                    :aria-invalid="
+                                                        !!form.errors.provider
+                                                    "
+                                                    @input="
+                                                        form.clearErrors(
+                                                            'provider',
+                                                        )
+                                                    "
+                                                />
+                                            </label>
+                                            <p
+                                                v-if="form.errors.provider"
+                                                class="field-error"
+                                            >
+                                                {{ fieldError('provider') }}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <label>
+                                                Modo
+                                                <select
+                                                    v-model="form.provider_mode"
+                                                    :aria-invalid="
+                                                        !!form.errors
+                                                            .provider_mode
+                                                    "
+                                                    @change="
+                                                        form.clearErrors(
+                                                            'provider_mode',
+                                                        )
+                                                    "
+                                                >
+                                                    <option value="live">
+                                                        Real
+                                                    </option>
+                                                    <option value="test">
+                                                        De prueba
+                                                    </option>
+                                                </select>
+                                            </label>
+                                            <p
+                                                v-if="form.errors.provider_mode"
+                                                class="field-error"
+                                            >
+                                                {{
+                                                    fieldError('provider_mode')
+                                                }}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <label>
+                                                Identificador en el proveedor
+                                                <input
+                                                    v-model="
+                                                        form.provider_customer_id
+                                                    "
+                                                    type="text"
+                                                    maxlength="255"
+                                                    autocomplete="off"
+                                                    autocapitalize="none"
+                                                    spellcheck="false"
+                                                    placeholder="Sin identificador"
+                                                    :aria-invalid="
+                                                        !!form.errors
+                                                            .provider_customer_id
+                                                    "
+                                                    @input="
+                                                        form.clearErrors(
+                                                            'provider_customer_id',
+                                                        )
+                                                    "
+                                                />
+                                            </label>
+                                            <p
+                                                v-if="
+                                                    form.errors
+                                                        .provider_customer_id
+                                                "
+                                                class="field-error"
+                                            >
+                                                {{
+                                                    fieldError(
+                                                        'provider_customer_id',
+                                                    )
+                                                }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </details>
+
+                                <p
+                                    v-if="blocked"
+                                    role="alert"
+                                    class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[15px] font-medium text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                                >
+                                    Tienes cambios sin guardar en {{ s.name }}.
+                                    Guárdalos o cancélalos antes de editar a
+                                    otro suscriptor.
+                                </p>
+
+                                <div class="flex flex-col gap-2 sm:flex-row">
+                                    <button
+                                        type="submit"
+                                        :class="panelButton.dark"
+                                        :disabled="!form.isDirty || saving"
+                                    >
+                                        {{
+                                            form.processing
+                                                ? 'Guardando…'
+                                                : 'Guardar cambios'
+                                        }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        :class="panelButton.secondary"
+                                        :disabled="form.processing"
+                                        @click="stopEditing"
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div
+                                class="border-t border-slate-200/80 px-4 py-4 sm:px-5 dark:border-slate-800"
+                            >
+                                <div
+                                    v-if="confirmingId !== s.id"
+                                    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="group-label">
+                                            {{
+                                                s.active
+                                                    ? 'Desactivar a este suscriptor'
+                                                    : 'Activar a este suscriptor'
+                                            }}
+                                        </p>
+                                        <p class="hint">
+                                            {{
+                                                s.active
+                                                    ? 'Mientras esté inactivo no podrá contratar servicios, aceptar cotizaciones ni escribir a soporte. Sus usuarios siguen entrando al portal. No se borra nada y sus suscripciones no se cancelan.'
+                                                    : 'Podrá volver a contratar servicios, aceptar cotizaciones y escribir a soporte.'
+                                            }}
+                                        </p>
+                                        <p
+                                            v-if="toggleError === s.id"
+                                            role="alert"
+                                            class="field-error"
+                                        >
+                                            No se pudo cambiar el estado.
+                                            Inténtalo otra vez.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="sm:shrink-0"
+                                        :class="
+                                            s.active
+                                                ? panelButton.secondary
+                                                : panelButton.dark
+                                        "
+                                        :disabled="saving"
+                                        @click="
+                                            s.active
+                                                ? (confirmingId = s.id)
+                                                : toggleActive(s)
+                                        "
+                                    >
+                                        {{
+                                            s.active
+                                                ? 'Desactivar'
+                                                : busyId === s.id
+                                                  ? 'Activando…'
+                                                  : 'Activar'
+                                        }}
+                                    </button>
+                                </div>
+                                <div v-else role="alert" class="space-y-3">
+                                    <p
+                                        class="text-[15px] leading-6 font-medium text-slate-950 dark:text-white"
+                                    >
+                                        ¿Desactivar a {{ s.name }}? No podrá
+                                        contratar servicios, aceptar
+                                        cotizaciones ni escribir a soporte.
+                                        Puedes volver a activarlo cuando
+                                        quieras.
+                                    </p>
+                                    <div
+                                        class="flex flex-col gap-2 sm:flex-row"
+                                    >
+                                        <button
+                                            type="button"
+                                            :class="panelButton.primary"
+                                            :disabled="saving"
+                                            @click="toggleActive(s)"
+                                        >
+                                            {{
+                                                busyId === s.id
+                                                    ? 'Desactivando…'
+                                                    : 'Sí, desactivar'
+                                            }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            :class="panelButton.secondary"
+                                            :disabled="saving"
+                                            @click="confirmingId = null"
+                                        >
+                                            No, dejarlo activo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+
+                <Pager
+                    :current="props.subscribers.current_page"
+                    :last="props.subscribers.last_page"
+                    :prev-url="props.subscribers.prev_page_url"
+                    :next-url="props.subscribers.next_page_url"
+                />
             </div>
-
-            <!-- Empty -->
-            <div v-if="rows.length === 0" class="rounded-xl border p-8 text-center">
-                <div class="text-lg font-semibold">Sin resultados</div>
-                <div class="mt-1 text-sm text-muted-foreground">
-                    No hay subscribers que coincidan con tu filtro o búsqueda.
-                </div>
-            </div>
-
-            <!-- Cards -->
-            <div v-else class="grid gap-6 grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(360px,1fr))]">
-                <Card v-for="row in rows" :key="row.id" class="min-w-0 border border-border/40 rounded-xl hover:shadow-md transition-all">
-                    <CardHeader>
-                        <div class="flex items-center justify-between gap-3">
-                            <CardTitle class="text-base font-semibold truncate">
-                                {{ row.name }}
-                            </CardTitle>
-
-                            <div class="flex items-center gap-2">
-                                <Badge :class="adminTone(row.active ? 'active' : 'inactive')">
-                                    {{ row.active ? 'Activo' : 'Inactivo' }}
-                                </Badge>
-                                <Badge v-if="row.provider" variant="outline" class="capitalize">
-                                    {{ row.provider }}
-                                </Badge>
-                            </div>
-                        </div>
-
-                        <CardDescription class="text-xs mt-1">
-                            <span class="font-mono">{{ row.slug }}</span>
-                            <span class="text-muted-foreground" v-if="row.provider_customer_id"> • {{ row.provider_customer_id }}</span>
-                        </CardDescription>
-                    </CardHeader>
-
-                    <CardContent class="space-y-3 text-sm">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="text-xs text-muted-foreground">Nombre</div>
-                                <Input v-model="row.name" />
-                            </div>
-                            <div>
-                                <div class="text-xs text-muted-foreground">Slug</div>
-                                <Input v-model="row.slug" />
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2">
-                            <div>
-                                <div class="text-xs text-muted-foreground">País</div>
-                                <Input v-model="row.country_code" placeholder="DO" />
-                            </div>
-                            <div>
-                                <div class="text-xs text-muted-foreground">Moneda</div>
-                                <Input v-model="row.currency" placeholder="USD" />
-                            </div>
-                            <div>
-                                <div class="text-xs text-muted-foreground">Zona Horaria</div>
-                                <Input v-model="row.timezone" placeholder="America/Santo_Domingo" />
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2">
-                            <div>
-                                <div class="text-xs text-muted-foreground">Proveedor</div>
-                                <Input v-model="row.provider" placeholder="stripe" />
-                            </div>
-                            <div>
-                                <div class="text-xs text-muted-foreground">Modo</div>
-                                <Select v-model="row.provider_mode">
-                                    <SelectTrigger class="w-full">
-                                        <SelectValue placeholder="Selecciona el modo" />
-                                    </SelectTrigger>
-
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="live">En vivo</SelectItem>
-                                            <SelectItem value="test">Prueba</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div>
-                                <div class="text-xs text-muted-foreground">ID de Cliente</div>
-                                <Input v-model="row.provider_customer_id" placeholder="cus_xxx" />
-                            </div>
-                        </div>
-
-                        <p v-if="row._error" class="text-xs text-red-600">
-                            {{ row._error }}
-                        </p>
-
-                        <div class="pt-2 flex justify-end gap-2">
-                            <Button size="sm" variant="outline" :disabled="busyIds.has(row.id)" @click="toggleActive(row)">
-                                {{ busyIds.has(row.id) ? '...' : (row.active ? 'Desactivar' : 'Activar') }}
-                            </Button>
-
-                            <Button size="sm" variant="default" :disabled="busyIds.has(row.id)" @click="saveRow(row)">
-                                {{ busyIds.has(row.id) ? 'Guardando...' : 'Guardar' }}
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            <!-- Pagination -->
-            <div class="flex items-center justify-between mt-2">
-                <div class="text-sm text-muted-foreground">
-                    Página {{ props.subscribers.current_page }} de {{ props.subscribers.last_page }}
-                </div>
-
-                <div class="flex gap-2">
-                    <Button variant="outline" :disabled="!props.subscribers.prev_page_url" @click="props.subscribers.prev_page_url && router.visit(props.subscribers.prev_page_url, { preserveScroll: true, preserveState: true })">
-                        Anterior
-                    </Button>
-
-                    <Button variant="outline" :disabled="!props.subscribers.next_page_url" @click="props.subscribers.next_page_url && router.visit(props.subscribers.next_page_url, { preserveScroll: true, preserveState: true })">
-                        Siguiente
-                    </Button>
-                </div>
-            </div>
-
-        </div>
+        </PortalPage>
     </AppLayout>
 </template>

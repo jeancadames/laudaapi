@@ -28,7 +28,13 @@ import {
     StepperTitle,
     StepperTrigger,
 } from '@/components/ui/stepper';
-import { timezoneLabel } from '@/lib/timezoneLabel';
+import {
+    COUNTRY_CHOICES,
+    TIMEZONE_CHOICES,
+    countryName,
+    timezoneName,
+    withSaved,
+} from '@/lib/regionChoices';
 
 export type CompanyProfilePayload = {
     company_name: string;
@@ -262,63 +268,13 @@ function taxpayerLabel(value: string): string {
     return 'Sin especificar';
 }
 
-/** País y zona horaria se eligen por nombre; el valor guardado no cambia de formato. */
-const countryOptions = [
-    ['DO', 'República Dominicana'],
-    ['PR', 'Puerto Rico'],
-    ['US', 'Estados Unidos'],
-    ['PA', 'Panamá'],
-    ['CO', 'Colombia'],
-    ['MX', 'México'],
-    ['ES', 'España'],
-] as const;
-
-const timezoneOptions = [
-    ['America/Santo_Domingo', 'República Dominicana'],
-    ['America/Puerto_Rico', 'Puerto Rico'],
-    ['America/New_York', 'EE. UU., costa este (Miami)'],
-    ['America/Chicago', 'EE. UU., centro (Chicago)'],
-    ['America/Los_Angeles', 'EE. UU., costa oeste'],
-    ['America/Panama', 'Panamá'],
-    ['America/Bogota', 'Colombia (Bogotá)'],
-    ['America/Mexico_City', 'México (Ciudad de México)'],
-    ['Europe/Madrid', 'España (Madrid)'],
-] as const;
-
-function countryName(code: string): string {
-    const known = countryOptions.find(([value]) => value === code)?.[1];
-    if (known) return known;
-    try {
-        return (
-            new Intl.DisplayNames(['es'], { type: 'region' }).of(code) ?? code
-        );
-    } catch {
-        return code;
-    }
-}
-
-/** Un valor guardado fuera de la lista se conserva y se muestra por su nombre. */
+/** País y zona horaria se eligen por nombre; un valor guardado fuera de la lista se conserva. */
 const countryChoices = computed(() =>
-    !formState.country_code ||
-    countryOptions.some(([value]) => value === formState.country_code)
-        ? countryOptions
-        : [
-              ...countryOptions,
-              [formState.country_code, countryName(formState.country_code)] as const,
-          ],
+    withSaved(COUNTRY_CHOICES, formState.country_code, countryName),
 );
 
 const timezoneChoices = computed(() =>
-    !formState.timezone ||
-    timezoneOptions.some(([value]) => value === formState.timezone)
-        ? timezoneOptions
-        : [
-              ...timezoneOptions,
-              [
-                  formState.timezone,
-                  `Otra zona (${timezoneLabel(formState.timezone)})`,
-              ] as const,
-          ],
+    withSaved(TIMEZONE_CHOICES, formState.timezone, timezoneName),
 );
 
 function companySizeLabel(value: string): string {

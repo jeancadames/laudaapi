@@ -181,13 +181,27 @@ Piezas nuevas, compartidas por todas estas pantallas:
 | Auditoría | Cada hecho en palabras («Forma de pago agregada» en lugar de `subscriber_payment_method_created`), quién y sobre qué, y «Falló» en rojo cuando el hecho es un intento fallido. Filtros «Qué pasó» y «Sobre qué» con los mismos nombres. |
 | Registro de errores | Mensaje, pantalla, persona, última vez, cuántas veces y gravedad en español. En el detalle, dónde pasó, a quién y cuándo; contexto y rastro quedan plegados y con desplazamiento propio. «Copiar identificador» confirma que copió. |
 
+## Superadmin, Suscriptores (tanda 3)
+
+Suscriptores era la última pantalla con el formulario siempre abierto: seis tarjetas, nueve campos cada una, y «Guardar» en rojo en todas. Ahora es una lista que se lee, y los campos aparecen solo al pedirlos (4 de diciembre de 2026).
+
+- **Una fila por suscriptor**: nombre, país y moneda por su nombre («República Dominicana · Peso dominicano (DOP)»), desde cuándo existe y el estado en una palabra. Filtros Todos, Activos e Inactivos a la vista, con su conteo, y búsqueda por nombre o identificador.
+- **«Editar» abre los campos debajo de la fila, de uno en uno.** «Guardar cambios» se enciende solo cuando algo cambió. Con cambios sin guardar no se abre otro suscriptor: avisa y deja elegir entre guardar o cancelar.
+- **País, moneda y zona horaria se eligen de una lista** con nombres; antes se escribían a mano como «DO», «DOP» y «America/Santo_Domingo». Un valor guardado que no esté en la lista se conserva como una opción más. Las listas viven en `lib/regionChoices.ts` y las comparte el formulario de Datos de la empresa del cliente.
+- **Los errores del servidor salen junto al campo y en español** («Falta este dato», «Ya está en uso. Escribe otro»). Antes se mostraba solo el primero, en inglés, al pie de la tarjeta.
+- **Los tres datos del proveedor de pagos quedan plegados** en «Proveedor de pagos (datos técnicos)». Si el error está ahí, el bloque se abre solo.
+- **Activar y desactivar están dentro de la ficha**, con lo que implica dicho en una frase. Desactivar pide confirmación ahí mismo; activar no. El texto dice solo lo comprobado en la aplicación (ver el punto 23 de «Para Codex»).
+- **Cada acción confirma lo que pasó** sobre la lista: «Se guardaron los cambios de Panadería Sol.», «Comercial Inactiva quedó inactivo.». El servidor no envía ningún aviso al guardar.
+- Guardar ya no envía el estado: antes «Guardar» mandaba también `active`, así que una pantalla abierta desde antes podía deshacer el cambio de estado hecho por otra persona.
+- El filtro por proveedor solo ofrecía «stripe» y ningún suscriptor creado por el sistema lleva proveedor. Ya no tiene control propio: si llega por la dirección (`?provider=stripe`) se respeta, se anuncia y se quita con «Ver todos».
+
 ## Plan para extenderlo
 
 | Tanda | Pantallas | Esfuerzo sugerido |
 |---|---|---|
 | 1 · Cliente (hecha) | Pagos, Métodos de pago, Suscripción, Servicios, Uso, Datos, Usuarios, Seguridad, Soporte, «Mis aplicaciones» y los detalles de factura, pago y categoría. | Alto |
 | 2 · Superadmin, listas y detalles (hecha) | Facturas, Empresas, Suscripciones, Solicitudes de activación, Contactos, Auditoría, Errores y sus detalles. | Alto |
-| 3 · Superadmin, edición | Suscriptores (de tarjeta-formulario a fila con edición aparte). Catálogo y tarifas y Servicios ya están hechos. | Alto |
+| 3 · Superadmin, edición (hecha) | Suscriptores (de tarjeta-formulario a fila con edición aparte). Catálogo y tarifas y Servicios ya están hechos. | Alto |
 | 4 · LAUDA 360 | Diagnósticos, Transformación y Branding: encabezados, lenguaje y listas. Las dos pantallas gigantes (`ImplementationRequests/Show.vue` y `DataTransformationBi.vue`) solo en encabezado y textos visibles. | Medio |
 | 5 · Cierre | Migas coherentes («Inicio»), insignias de pendientes en el menú y revisión completa en móvil. | Medio |
 
@@ -228,6 +242,10 @@ Piezas nuevas, compartidas por todas estas pantallas:
 21. **Solicitudes de contacto.** Abrir una solicitud no la marca como leída; hay que pulsar el botón. `markAllAsRead` solo actúa con `status=unread`. Los avisos dicen «Marcados como leído: N».
 22. **Auditoría y errores.** Los nombres de los hechos viven en `lib/auditEvents.ts`; un hecho nuevo se ve legible aunque no esté en la lista (`invoice_sent` saldría como «Invoice sent»), pero conviene añadirlo en español. Los filtros `user_id` e `ip` solo llegan por la dirección: se conservan y se anuncian, sin campo propio.
 
+23. **Suscriptores: desactivar no cierra el portal.** Comprobado en el entorno sintético el 4 de diciembre de 2026: con el suscriptor inactivo, sus usuarios siguen entrando y ven Inicio, Mis aplicaciones, Facturas, Pagos, Métodos de pago, Suscripción, Servicios, Uso, Usuarios y Seguridad. Solo responden 403 Datos de la empresa y Soporte, y se rechaza contratar servicios y ver o aceptar cotizaciones. La pantalla lo dice tal cual. Si la intención es cerrar todo el portal, hace falta una comprobación común (y entonces cambia el texto de `Admin/Subscribers/Index.vue`).
+24. **Suscriptores: datos que nadie lee o valida.** `provider`, `provider_mode` y `provider_customer_id` del suscriptor no los lee ningún código de `app/`; solo los escribe esta pantalla. `timezone` se valida como texto de hasta 64 caracteres, no como zona horaria real, y `country_code` y `currency` solo por longitud: la pantalla ya solo ofrece listas, pero el servidor aceptaría cualquier cosa. `update` responde `back()` sin aviso.
+25. **Suscriptores: la moneda no se sincroniza.** Cambiar aquí la moneda no cambia la de sus empresas, y aceptar una cotización exige que las dos coincidan con la cotización (`BusinessQuoteAcceptanceService`, `BusinessCatalogService`). El formulario lo advierte; convendría validarlo en el servidor. También sería útil que la lista recibiera cuántas empresas y usuarios tiene cada suscriptor.
+
 ## Verificación
 
 - Entorno sintético con SQLite y datos de prueba: `/home/laudaerp/laravel/capturas/paneles-2026-12-03/arnes/` (`env.sh`, `migrate.php`, `seed.php`, `seed-extra.php`, `seed-proofs.php`, `serve.sh`, `shots.mjs`, `estados.mjs`).
@@ -242,4 +260,7 @@ Piezas nuevas, compartidas por todas estas pantallas:
 - Tras la tanda 1, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
 - Superadmin, listas y detalles (`arnes/admin-listas-flujo.mjs`, en 1365 y 390 px): filtrar facturas por estado, abrir una y volver con el filtro puesto, búsqueda sin resultados y «Quitar filtros»; buscar una empresa y abrir sus dos pantallas nuevas; filtrar suscripciones por ciclo; enviar un recordatorio y comprobar que no deja repetirlo; descartar una solicitud con su confirmación; marcar un contacto como leído; filtrar la auditoría por hecho y volver con el filtro; filtrar errores por gravedad y copiar el identificador. Sin desbordamiento ni errores de consola. Capturas en `capturas/paneles-2026-12-03/tanda2/` (`antes`, `despues`, `flujo`, `oscuro`).
 - Tras la tanda 2, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
+- Suscriptores (`arnes/admin-suscriptores-flujo.mjs`, en 1365 y 390 px): buscar por identificador, lista vacía y «Quitar filtros»; abrir «Editar» y comprobar que «Guardar cambios» espera a un cambio; ver los errores del servidor junto al campo (nombre vacío, identificador repetido) sin perder lo escrito; intentar abrir otro suscriptor con cambios sin guardar; guardar nombre, zona horaria y datos del proveedor y comprobar que quedaron; filtro por proveedor desde la dirección y «Ver todos»; desactivar con confirmación, ver el conteo y el filtro Inactivos, y volver a activar. El flujo deja la base como estaba. Sin errores de consola ni desbordamiento; modo oscuro abierto en ambos tamaños.
+- Lo que implica desactivar se comprobó entrando como la clienta de prueba con su suscriptor inactivo (trece páginas del portal) y volviendo a activarlo.
+- Tras la tanda 3, las pruebas de contrato dan el mismo resultado: 159 pasan y las mismas 38 fallan.
 - No comprobado: la prueba de navegador del punto 2, `transition.mjs` (solo se reprodujeron sus selectores del cotizador; emitir quedó deshabilitado porque la transición Business no está activa en el entorno sintético), las pruebas de funcionalidad con base de datos y las pantallas de `/erp` y de compra más allá de que cargan con el nuevo marco.
