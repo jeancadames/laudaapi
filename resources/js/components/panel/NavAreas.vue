@@ -4,11 +4,13 @@
  * grandes. El área abierta se marca con fondo, barra roja y texto blanco.
  */
 import { Link } from '@inertiajs/vue3';
+import PendingCount from '@/components/panel/PendingCount.vue';
 import {
     SidebarGroup,
     SidebarMenu,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { usePanelNavigation } from '@/composables/usePanelNavigation';
 import type { PanelArea } from '@/lib/panelAreas';
 
 defineProps<{
@@ -16,6 +18,8 @@ defineProps<{
     activeKey?: string | null;
     label: string;
 }>();
+
+const { areaPending } = usePanelNavigation();
 </script>
 
 <template>
@@ -41,21 +45,33 @@ defineProps<{
                             class="absolute inset-y-2 left-0 w-1 rounded-full bg-[#F53003] group-data-[collapsible=icon]:hidden"
                             aria-hidden="true"
                         />
-                        <component
-                            :is="area.icon"
-                            class="size-5 shrink-0"
-                            :class="
-                                area.key === activeKey
-                                    ? 'text-[#FF6A45]'
-                                    : 'text-white/60 group-hover/area:text-white'
-                            "
-                            aria-hidden="true"
-                        />
+                        <span class="relative shrink-0">
+                            <component
+                                :is="area.icon"
+                                class="size-5"
+                                :class="
+                                    area.key === activeKey
+                                        ? 'text-[#FF6A45]'
+                                        : 'text-white/60 group-hover/area:text-white'
+                                "
+                                aria-hidden="true"
+                            />
+                            <!-- Menú contraído: un punto avisa de que hay pendientes. -->
+                            <span
+                                v-if="areaPending(area) > 0"
+                                class="absolute -top-1 -right-1 hidden size-2.5 rounded-full bg-red-500 ring-2 ring-slate-900 group-data-[collapsible=icon]:block"
+                                aria-hidden="true"
+                            />
+                        </span>
                         <span
-                            class="truncate group-data-[collapsible=icon]:hidden"
+                            class="min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden"
                         >
                             {{ area.title }}
                         </span>
+                        <PendingCount
+                            :count="areaPending(area)"
+                            class="group-data-[collapsible=icon]:hidden"
+                        />
                     </Link>
                 </SidebarMenuItem>
             </SidebarMenu>

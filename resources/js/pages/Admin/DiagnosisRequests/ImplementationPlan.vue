@@ -121,8 +121,9 @@ const isDraft = computed(
 const phases = computed(() => props.plan?.phases ?? []);
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Inicio', href: '/app' },
-    { title: 'Diagnóstico 360', href: `/admin/diagnosis-requests/${props.contact.id}` },
+    { title: 'Inicio', href: '/dashboard' },
+    { title: 'Diagnósticos', href: '/admin/diagnosis-requests' },
+    { title: props.contact.company || props.contact.name, href: `/admin/diagnosis-requests/${props.contact.id}` },
     { title: 'Plan de Implementación', href: `/admin/diagnosis-requests/${props.contact.id}/implementation-plan` },
 ];
 

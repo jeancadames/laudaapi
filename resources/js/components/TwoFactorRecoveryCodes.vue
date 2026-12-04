@@ -1,16 +1,13 @@
 <script setup lang="ts">
+/**
+ * Códigos de respaldo de la verificación en dos pasos: sirven para entrar
+ * cuando no se tiene el teléfono. Están ocultos hasta que la persona los
+ * pide.
+ */
 import { Form } from '@inertiajs/vue3';
-import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-vue-next';
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import AlertError from '@/components/AlertError.vue';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { panelButton, panelCard } from '@/components/panel/ui';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
 
@@ -27,7 +24,10 @@ const toggleRecoveryCodesVisibility = async () => {
 
     if (isRecoveryCodesVisible.value) {
         await nextTick();
-        recoveryCodeSectionRef.value?.scrollIntoView({ behavior: 'smooth' });
+        recoveryCodeSectionRef.value?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+        });
     }
 };
 
@@ -39,85 +39,80 @@ onMounted(async () => {
 </script>
 
 <template>
-    <Card class="w-full">
-        <CardHeader>
-            <CardTitle class="flex gap-3">
-                <LockKeyhole class="size-4" />2FA Recovery Codes
-            </CardTitle>
-            <CardDescription>
-                Recovery codes let you regain access if you lose your 2FA
-                device. Store them in a secure password manager.
-            </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <div
-                class="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between"
-            >
-                <Button @click="toggleRecoveryCodesVisibility" class="w-fit">
-                    <component
-                        :is="isRecoveryCodesVisible ? EyeOff : Eye"
-                        class="size-4"
-                    />
-                    {{ isRecoveryCodesVisible ? 'Hide' : 'View' }} Recovery
-                    Codes
-                </Button>
+    <section
+        aria-labelledby="recovery-codes-title"
+        :class="[panelCard, 'space-y-3 px-5 py-5']"
+    >
+        <h2
+            id="recovery-codes-title"
+            class="text-lg font-bold text-slate-950 dark:text-white"
+        >
+            Códigos de respaldo
+        </h2>
+        <p class="text-[15px] leading-6 text-slate-700 dark:text-slate-300">
+            Si pierdes el teléfono, puedes entrar con uno de estos códigos. Cada
+            código sirve una sola vez. Guárdalos en un lugar seguro.
+        </p>
 
-                <Form
-                    v-if="isRecoveryCodesVisible && recoveryCodesList.length"
-                    v-bind="regenerateRecoveryCodes.form()"
-                    method="post"
-                    :options="{ preserveScroll: true }"
-                    @success="fetchRecoveryCodes"
-                    #default="{ processing }"
-                >
-                    <Button
-                        variant="secondary"
-                        type="submit"
-                        :disabled="processing"
-                    >
-                        <RefreshCw /> Regenerate Codes
-                    </Button>
-                </Form>
-            </div>
-            <div
-                :class="[
-                    'relative overflow-hidden transition-all duration-300',
-                    isRecoveryCodesVisible
-                        ? 'h-auto opacity-100'
-                        : 'h-0 opacity-0',
-                ]"
+        <div class="flex flex-wrap items-center gap-3">
+            <button
+                type="button"
+                :class="panelButton.dark"
+                :aria-expanded="isRecoveryCodesVisible"
+                aria-controls="recovery-codes-list"
+                @click="toggleRecoveryCodesVisibility"
             >
-                <div v-if="errors?.length" class="mt-6">
-                    <AlertError :errors="errors" />
-                </div>
-                <div v-else class="mt-3 space-y-3">
-                    <div
-                        ref="recoveryCodeSectionRef"
-                        class="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
-                    >
-                        <div v-if="!recoveryCodesList.length" class="space-y-2">
-                            <div
-                                v-for="n in 8"
-                                :key="n"
-                                class="h-4 animate-pulse rounded bg-muted-foreground/20"
-                            ></div>
-                        </div>
-                        <div
-                            v-else
+                {{ isRecoveryCodesVisible ? 'Ocultar códigos' : 'Ver códigos' }}
+            </button>
+
+            <Form
+                v-if="isRecoveryCodesVisible && recoveryCodesList.length"
+                v-bind="regenerateRecoveryCodes.form()"
+                method="post"
+                :options="{ preserveScroll: true }"
+                @success="fetchRecoveryCodes"
+                #default="{ processing }"
+            >
+                <button
+                    type="submit"
+                    :class="panelButton.secondary"
+                    :disabled="processing"
+                >
+                    {{ processing ? 'Creando…' : 'Crear códigos nuevos' }}
+                </button>
+            </Form>
+        </div>
+
+        <div v-show="isRecoveryCodesVisible" id="recovery-codes-list">
+            <AlertError v-if="errors?.length" :errors="errors" />
+            <div v-else class="space-y-3">
+                <ul
+                    ref="recoveryCodeSectionRef"
+                    class="grid gap-1.5 rounded-xl bg-slate-100 p-4 font-mono text-[15px] text-slate-950 sm:grid-cols-2 dark:bg-slate-900 dark:text-white"
+                >
+                    <template v-if="!recoveryCodesList.length">
+                        <li
+                            v-for="n in 8"
+                            :key="n"
+                            class="h-5 animate-pulse rounded bg-slate-300/70 dark:bg-slate-700"
+                            aria-hidden="true"
+                        />
+                    </template>
+                    <template v-else>
+                        <li
                             v-for="(code, index) in recoveryCodesList"
                             :key="index"
+                            class="break-all"
                         >
                             {{ code }}
-                        </div>
-                    </div>
-                    <p class="text-xs text-muted-foreground select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click
-                        <span class="font-bold">Regenerate Codes</span> above.
-                    </p>
-                </div>
+                        </li>
+                    </template>
+                </ul>
+                <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    Un código usado deja de servir. Si creas códigos nuevos,
+                    todos los anteriores dejan de servir.
+                </p>
             </div>
-        </CardContent>
-    </Card>
+        </div>
+    </section>
 </template>

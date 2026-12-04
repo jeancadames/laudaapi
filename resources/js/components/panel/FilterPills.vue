@@ -33,7 +33,7 @@ const model = defineModel<T>({ required: true });
             {{ option.label }}
             <span
                 v-if="option.count !== null && option.count !== undefined"
-                class="rounded-full px-1.5 py-0.5 text-xs tabular-nums"
+                class="rounded-full px-1.5 py-0.5 text-[13px] leading-4 tabular-nums"
                 :class="
                     model === option.value
                         ? 'bg-white/20 dark:bg-slate-950/15'

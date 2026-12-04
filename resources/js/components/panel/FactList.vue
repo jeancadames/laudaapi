@@ -58,7 +58,7 @@ const shown = computed(() =>
                     <a
                         v-if="fact.href"
                         :href="fact.href"
-                        class="rounded underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:hover:decoration-white"
+                        class="-my-2.5 inline-flex min-h-11 items-center rounded underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:hover:decoration-white"
                         >{{ fact.value }}</a
                     >
                     <template v-else>{{ fact.value }}</template>

@@ -204,7 +204,7 @@ function declineBranding(): void {
                     >
                         <div>
                             <div
-                                class="inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 dark:border-red-950 dark:bg-red-950/40 dark:text-red-300"
+                                class="inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50 px-3 py-1 text-[13px] font-semibold text-red-700 dark:border-red-950 dark:bg-red-950/40 dark:text-red-300"
                             >
                                 <Sparkles class="h-3.5 w-3.5" />
                                 LAUDA 360
@@ -243,7 +243,7 @@ function declineBranding(): void {
                     >
                         <div>
                             <p
-                                class="text-xs font-black tracking-wide text-red-600 uppercase"
+                                class="text-[13px] font-black tracking-wide text-red-600 uppercase"
                             >
                                 Estado actual
                             </p>
@@ -261,7 +261,7 @@ function declineBranding(): void {
                         <a
                             v-if="props.transformation360.primary_action?.url"
                             :href="props.transformation360.primary_action.url"
-                            class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+                            class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
                         >
                             {{ props.transformation360.primary_action.label }}
                             <ArrowUpRight class="h-4 w-4" />
@@ -309,14 +309,14 @@ function declineBranding(): void {
                                 </div>
 
                                 <span
-                                    class="rounded-full border border-slate-200 bg-white px-2 py-1 text-[10px] font-black text-slate-600 uppercase dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+                                    class="rounded-full border border-slate-200 bg-white px-2 py-1 text-[13px] font-black text-slate-600 uppercase dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
                                 >
                                     {{ stage.status_label }}
                                 </span>
                             </div>
 
                             <p
-                                class="mt-4 text-[10px] font-black tracking-widest text-slate-400 uppercase"
+                                class="mt-4 text-[13px] font-black tracking-widest text-slate-400 uppercase"
                             >
                                 Etapa {{ index + 1 }}
                             </p>
@@ -328,7 +328,7 @@ function declineBranding(): void {
                             </h3>
 
                             <p
-                                class="mt-2 flex-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
+                                class="mt-2 flex-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
                             >
                                 {{ stage.description }}
                             </p>
@@ -336,7 +336,7 @@ function declineBranding(): void {
                             <a
                                 v-if="stage.url && stage.action_label"
                                 :href="stage.url"
-                                class="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-100 dark:hover:bg-slate-900"
+                                class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-[13px] font-bold text-slate-800 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-100 dark:hover:bg-slate-900"
                             >
                                 {{ stage.action_label }}
                                 <ArrowUpRight class="h-3.5 w-3.5" />
@@ -347,7 +347,7 @@ function declineBranding(): void {
                                     stage.key === 'implementation_plan' &&
                                     stage.status_label === 'En preparación'
                                 "
-                                class="mt-4 rounded-xl border border-dashed border-slate-200 px-3 py-2 text-center text-xs font-semibold text-slate-500 dark:border-slate-800"
+                                class="mt-4 rounded-xl border border-dashed border-slate-200 px-3 py-2 text-center text-[13px] font-semibold text-slate-500 dark:border-slate-800"
                             >
                                 Borrador privado de LAUDA
                             </div>
@@ -355,7 +355,7 @@ function declineBranding(): void {
                     </div>
 
                     <div
-                        class="border-t border-slate-100 px-5 py-4 text-xs leading-5 text-slate-500 sm:px-6 dark:border-slate-800"
+                        class="border-t border-slate-100 px-5 py-4 text-[13px] leading-5 text-slate-500 sm:px-6 dark:border-slate-800"
                     >
                         Informe Ampliado, Roadmap Detallado y Plan de
                         Implementación son entregables gratuitos del recorrido
@@ -380,13 +380,13 @@ function declineBranding(): void {
                                     {{ optionalBranding.title }}
                                 </p>
                                 <span
-                                    class="rounded-full border border-slate-200 px-2.5 py-1 text-[10px] font-black text-slate-600 uppercase dark:border-slate-800 dark:text-slate-300"
+                                    class="rounded-full border border-slate-200 px-2.5 py-1 text-[13px] font-black text-slate-600 uppercase dark:border-slate-800 dark:text-slate-300"
                                 >
                                     Opcional
                                 </span>
                                 <span
                                     v-if="optionalBranding.recommended"
-                                    class="rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-black text-red-700 uppercase dark:bg-red-950/30 dark:text-red-300"
+                                    class="rounded-full bg-red-50 px-2.5 py-1 text-[13px] font-black text-red-700 uppercase dark:bg-red-950/30 dark:text-red-300"
                                 >
                                     Recomendado por tu Diagnóstico 360
                                 </span>
@@ -412,7 +412,7 @@ function declineBranding(): void {
 
                             <p
                                 v-if="optionalBranding.decision === 'declined'"
-                                class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                                class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                             >
                                 Marcaste “Ahora no”. Esta decisión quedó
                                 registrada, pero puedes activar Branding cuando
@@ -433,6 +433,7 @@ function declineBranding(): void {
                             <Button
                                 v-else-if="optionalBranding.can_activate"
                                 type="button"
+                                class="min-h-11"
                                 :disabled="activatingBranding"
                                 @click="activateBranding"
                             >
@@ -477,7 +478,7 @@ function declineBranding(): void {
                     <div class="space-y-5">
                         <div>
                             <p
-                                class="text-xs font-black tracking-wide text-red-600 uppercase"
+                                class="text-[13px] font-black tracking-wide text-red-600 uppercase"
                             >
                                 Capacidades profesionales
                             </p>
@@ -520,7 +521,7 @@ function declineBranding(): void {
                                         </p>
 
                                         <span
-                                            class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-black text-blue-700 uppercase dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
+                                            class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[13px] font-black text-blue-700 uppercase dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
                                         >
                                             Servicio profesional · Opcional
                                         </span>
@@ -532,7 +533,7 @@ function declineBranding(): void {
                                                 null ||
                                             capability.data_priority
                                         "
-                                        class="mt-4 inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                                        class="mt-4 inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
                                     >
                                         <span>
                                             Datos e Inteligencia:
@@ -566,7 +567,7 @@ function declineBranding(): void {
 
                                     <p
                                         v-if="capability.recommendation_basis"
-                                        class="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+                                        class="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[13px] leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
                                     >
                                         {{
                                             capability.recommendation_basis
@@ -578,13 +579,13 @@ function declineBranding(): void {
                                         class="mt-5"
                                     >
                                         <p
-                                            class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
+                                            class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
                                         >
                                             Alcance considerado
                                         </p>
 
                                         <ul
-                                            class="mt-3 grid gap-2 text-xs leading-5 text-slate-600 sm:grid-cols-2 dark:text-slate-300"
+                                            class="mt-3 grid gap-2 text-[13px] leading-5 text-slate-600 sm:grid-cols-2 dark:text-slate-300"
                                         >
                                             <li
                                                 v-for="item in capability.includes.slice(
@@ -606,7 +607,7 @@ function declineBranding(): void {
                                         class="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 dark:border-blue-950 dark:bg-blue-950/20"
                                     >
                                         <p
-                                            class="text-xs font-black text-blue-800 dark:text-blue-300"
+                                            class="text-[13px] font-black text-blue-800 dark:text-blue-300"
                                         >
                                             Se define y cotiza en
                                             Implementación.
@@ -614,14 +615,14 @@ function declineBranding(): void {
 
                                         <p
                                             v-if="capability.phase_name"
-                                            class="mt-1 text-xs text-blue-700/80 dark:text-blue-300/80"
+                                            class="mt-1 text-[13px] text-blue-700/80 dark:text-blue-300/80"
                                         >
                                             {{ capability.phase_name }}
                                         </p>
 
                                         <p
                                             v-if="capability.commercial_note"
-                                            class="mt-2 text-xs leading-5 text-blue-700/80 dark:text-blue-300/80"
+                                            class="mt-2 text-[13px] leading-5 text-blue-700/80 dark:text-blue-300/80"
                                         >
                                             {{ capability.commercial_note }}
                                         </p>

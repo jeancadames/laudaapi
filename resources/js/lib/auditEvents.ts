@@ -11,6 +11,16 @@ const EVENTS: Record<string, string> = {
     activation_expired_auto: 'Solicitud de activación vencida',
     activation_reminder_sent: 'Recordatorio de activación enviado',
     contact_created: 'Llegó una solicitud de contacto',
+    diagnosis_access_status_changed:
+        'Estado de una solicitud de diagnóstico cambiado',
+    diagnosis_access_request_inactivated: 'Solicitud de diagnóstico inactivada',
+    diagnosis_access_request_reactivated: 'Solicitud de diagnóstico reactivada',
+    diagnosis_assessment_inactivated: 'Diagnóstico inactivado',
+    diagnosis_assessment_reactivated: 'Diagnóstico reactivado',
+    diagnosis_new_requests_blocked:
+        'Nuevas solicitudes de diagnóstico bloqueadas',
+    diagnosis_new_requests_unblocked:
+        'Nuevas solicitudes de diagnóstico permitidas',
     diagnosis_access_approved: 'Acceso al diagnóstico aprobado',
     diagnosis_access_rejected: 'Acceso al diagnóstico rechazado',
     diagnosis_access_password_created: 'Contraseña del diagnóstico creada',

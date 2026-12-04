@@ -5,7 +5,7 @@ import { Check, Copy, ScanLine } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import AlertError from '@/components/AlertError.vue';
 import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
+import { panelButton } from '@/components/panel/ui';
 import {
     Dialog,
     DialogContent,
@@ -21,6 +21,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { useAppearance } from '@/composables/useAppearance';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
+import { plainError } from '@/lib/portalErrors';
 import { confirm } from '@/routes/two-factor';
 import type { TwoFactorConfigContent } from '@/types';
 
@@ -41,31 +42,43 @@ const { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors } =
 const showVerificationStep = ref(false);
 const code = ref<string>('');
 
+/** El servidor devuelve el error del código dentro de un grupo propio. */
+const codeError = (formErrors: Record<string, unknown>): string => {
+    const group = formErrors?.confirmTwoFactorAuthentication;
+
+    return plainError(
+        typeof group === 'object' && group !== null
+            ? (group as { code?: string }).code
+            : (group as string | undefined),
+    );
+};
+
 const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-Factor Authentication Enabled',
+            title: 'Verificación en dos pasos activada',
             description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+                'Ya está activada. Escanea este cuadro con tu aplicación de códigos o escribe en ella la clave de abajo.',
+            buttonText: 'Cerrar',
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify Authentication Code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: 'Escribe el código',
+            description:
+                'Escribe el código de 6 números que muestra ahora tu aplicación de códigos.',
+            buttonText: 'Continuar',
         };
     }
 
     return {
-        title: 'Enable Two-Factor Authentication',
+        title: 'Activar la verificación en dos pasos',
         description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+            'Abre la aplicación de códigos en tu teléfono y escanea este cuadro con ella. Si no puedes escanearlo, escribe en la aplicación la clave de abajo.',
+        buttonText: 'Continuar',
     };
 });
 
@@ -183,11 +196,13 @@ watch(
                             </div>
                         </div>
 
-                        <div class="flex w-full items-center space-x-5">
-                            <Button class="w-full" @click="handleModalNextStep">
-                                {{ modalConfig.buttonText }}
-                            </Button>
-                        </div>
+                        <button
+                            type="button"
+                            :class="[panelButton.dark, 'w-full']"
+                            @click="handleModalNextStep"
+                        >
+                            {{ modalConfig.buttonText }}
+                        </button>
 
                         <div
                             class="relative flex w-full items-center justify-center"
@@ -195,8 +210,9 @@ watch(
                             <div
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
-                            <span class="relative bg-card px-2 py-1"
-                                >or, enter the code manually</span
+                            <span
+                                class="relative bg-background px-2 py-1 text-sm text-slate-600 dark:text-slate-400"
+                                >o escribe esta clave en la aplicación</span
                             >
                         </div>
 
@@ -216,18 +232,28 @@ watch(
                                     <input
                                         type="text"
                                         readonly
+                                        aria-label="Clave para escribir en la aplicación"
                                         :value="manualSetupKey"
-                                        class="h-full w-full bg-background p-3 text-foreground"
+                                        class="h-full min-h-11 w-full min-w-0 bg-background p-3 font-mono text-[15px] text-foreground"
                                     />
                                     <button
+                                        type="button"
+                                        class="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-border px-3 text-sm font-semibold hover:bg-muted"
                                         @click="copy(manualSetupKey || '')"
-                                        class="relative block h-auto border-l border-border px-3 hover:bg-muted"
                                     >
                                         <Check
                                             v-if="copied"
-                                            class="w-4 text-green-500"
+                                            class="size-4 text-emerald-700 dark:text-emerald-300"
+                                            aria-hidden="true"
                                         />
-                                        <Copy v-else class="w-4" />
+                                        <Copy
+                                            v-else
+                                            class="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        <span aria-live="polite">{{
+                                            copied ? 'Copiada' : 'Copiar'
+                                        }}</span>
                                     </button>
                                 </template>
                             </div>
@@ -265,30 +291,28 @@ watch(
                                         />
                                     </InputOTPGroup>
                                 </InputOTP>
-                                <InputError
-                                    :message="
-                                        errors?.confirmTwoFactorAuthentication?.code
-                                    "
-                                />
+                                <InputError :message="codeError(errors)" />
                             </div>
 
                             <div class="flex w-full items-center space-x-5">
-                                <Button
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    class="w-auto flex-1"
-                                    @click="showVerificationStep = false"
+                                    :class="[
+                                        panelButton.secondary,
+                                        'w-auto flex-1',
+                                    ]"
                                     :disabled="processing"
+                                    @click="showVerificationStep = false"
                                 >
-                                    Back
-                                </Button>
-                                <Button
+                                    Volver
+                                </button>
+                                <button
                                     type="submit"
-                                    class="w-auto flex-1"
+                                    :class="[panelButton.dark, 'w-auto flex-1']"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
-                                </Button>
+                                    {{ processing ? 'Activando…' : 'Activar' }}
+                                </button>
                             </div>
                         </div>
                     </Form>

@@ -137,7 +137,8 @@ function statusLabel(status: Report['status']) {
     <Head title="Informe Ampliado LAUDA 360" />
     <AppLayout
         :breadcrumbs="[
-            { title: 'Diagnósticos 360', href: '/admin/diagnosis-requests' },
+            { title: 'Inicio', href: '/dashboard' },
+            { title: 'Diagnósticos', href: '/admin/diagnosis-requests' },
             { title: assessment.organization_name, href: endpoints.back },
             { title: 'Informe Ampliado' },
         ]"

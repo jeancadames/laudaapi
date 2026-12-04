@@ -7,14 +7,24 @@
 import { Link } from '@inertiajs/vue3';
 import { Menu } from 'lucide-vue-next';
 import { computed } from 'vue';
+import PendingCount from '@/components/panel/PendingCount.vue';
 import { useSidebar } from '@/components/ui/sidebar';
 import { usePanelNavigation } from '@/composables/usePanelNavigation';
 
-const { areas, activeArea } = usePanelNavigation();
+const { areas, activeArea, areaPending } = usePanelNavigation();
 const { toggleSidebar, openMobile } = useSidebar();
 
 const shortcuts = computed(() =>
     areas.value.filter((area) => area.primary).slice(0, 4),
+);
+
+/** Pendientes de las áreas que no caben en la barra: se avisan en «Menú». */
+const menuPending = computed(() =>
+    areas.value
+        .filter(
+            (area) => !shortcuts.value.some((item) => item.key === area.key),
+        )
+        .reduce((sum, area) => sum + areaPending(area), 0),
 );
 
 /** El área abierta no está en la barra: se marca «Menú». */
@@ -54,21 +64,32 @@ const itemClass =
                     class="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-[#F53003]"
                     aria-hidden="true"
                 />
-                <component
-                    :is="area.icon"
-                    class="size-6"
-                    :class="
-                        area.key === activeArea?.key ? 'text-[#E02A00]' : ''
-                    "
-                    aria-hidden="true"
-                />
+                <span class="relative">
+                    <component
+                        :is="area.icon"
+                        class="size-6"
+                        :class="
+                            area.key === activeArea?.key ? 'text-[#E02A00]' : ''
+                        "
+                        aria-hidden="true"
+                    />
+                    <PendingCount
+                        :count="areaPending(area)"
+                        compact
+                        class="absolute -top-1.5 left-3.5 ring-2 ring-white dark:ring-[#0a0a0a]"
+                    />
+                </span>
                 <span class="max-w-full truncate">{{ area.short }}</span>
             </Link>
 
             <button
                 type="button"
                 :aria-expanded="openMobile"
-                aria-label="Abrir el menú completo"
+                :aria-label="
+                    menuPending
+                        ? `Abrir el menú completo, ${menuPending} ${menuPending === 1 ? 'pendiente' : 'pendientes'}`
+                        : 'Abrir el menú completo'
+                "
                 :class="[
                     itemClass,
                     inMenu
@@ -82,11 +103,18 @@ const itemClass =
                     class="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-[#F53003]"
                     aria-hidden="true"
                 />
-                <Menu
-                    class="size-6"
-                    :class="inMenu ? 'text-[#E02A00]' : ''"
-                    aria-hidden="true"
-                />
+                <span class="relative">
+                    <Menu
+                        class="size-6"
+                        :class="inMenu ? 'text-[#E02A00]' : ''"
+                        aria-hidden="true"
+                    />
+                    <PendingCount
+                        :count="menuPending"
+                        compact
+                        class="absolute -top-1.5 left-3.5 ring-2 ring-white dark:ring-[#0a0a0a]"
+                    />
+                </span>
                 <span>Menú</span>
             </button>
         </div>

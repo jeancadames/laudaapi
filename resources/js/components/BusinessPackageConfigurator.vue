@@ -235,6 +235,7 @@ watch(existingPurchaseId, (purchaseId) => {
                             v-for="preset in catalog.presets"
                             :key="preset.code"
                             variant="outline"
+                            class="min-h-11"
                             @click="builder.selectPreset(preset.code)"
                         >
                             {{ preset.name }}

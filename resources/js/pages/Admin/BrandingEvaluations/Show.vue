@@ -852,9 +852,9 @@ function completeEvaluation(): void {
 <template>
     <AppLayout
         :breadcrumbs="[
-            { title: 'Administración', href: '/admin' },
+            { title: 'Inicio', href: '/dashboard' },
             {
-                title: 'Evaluaciones de Branding',
+                title: 'Branding',
                 href: branding.endpoints.index,
             },
             {

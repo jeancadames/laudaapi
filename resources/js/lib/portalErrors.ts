@@ -37,6 +37,15 @@ const rules: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
         /appeared in a data leak/i,
         () => 'Esa contraseña es muy conocida y no es segura. Elige otra.',
     ],
+    [
+        /password (is|was) incorrect/i,
+        () => 'Esa no es tu contraseña actual. Escríbela de nuevo.',
+    ],
+    [
+        /two factor authentication code was invalid|provided code was invalid/i,
+        () =>
+            'Ese código no es correcto o ya venció. Escribe el que sale ahora.',
+    ],
     [/selected .* is invalid/i, () => 'Elige una de las opciones.'],
     [/must be a number|must be an integer/i, () => 'Escribe solo números.'],
     [/must be at least (\d+)/i, (m) => `El mínimo es ${m[1]}.`],

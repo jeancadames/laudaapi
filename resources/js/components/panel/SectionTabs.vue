@@ -7,9 +7,10 @@
  */
 import { Link } from '@inertiajs/vue3';
 import { nextTick, onMounted, ref, watch } from 'vue';
+import PendingCount from '@/components/panel/PendingCount.vue';
 import { usePanelNavigation } from '@/composables/usePanelNavigation';
 
-const { activeArea, activeTab } = usePanelNavigation();
+const { activeArea, activeTab, tabPending } = usePanelNavigation();
 const strip = ref<HTMLElement | null>(null);
 
 async function revealActive() {
@@ -55,6 +56,11 @@ watch(() => activeTab.value?.href, revealActive);
                 "
             >
                 {{ tab.title }}
+                <PendingCount
+                    :count="tabPending(tab.href)"
+                    compact
+                    class="-mr-1.5 ml-2"
+                />
             </Link>
         </div>
     </nav>

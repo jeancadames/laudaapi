@@ -6,15 +6,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import { plainError } from '@/lib/portalErrors';
 import { store } from '@/routes/password/confirm';
 </script>
 
 <template>
     <AuthLayout
         title="Confirma tu contraseña"
-        description="Esta es una zona segura de la aplicación. Confirme su contraseña antes de continuar."
-    >   
-        <Head title="Confirmar Contraseña" />
+        description="Por seguridad, escribe tu contraseña otra vez para continuar."
+    >
+        <Head title="Confirma tu contraseña" />
 
         <Form
             v-bind="store.form()"
@@ -23,28 +24,28 @@ import { store } from '@/routes/password/confirm';
         >
             <div class="space-y-6">
                 <div class="grid gap-2">
-                    <Label htmlFor="password">Contraseña</Label>
+                    <Label for="password">Contraseña</Label>
                     <Input
                         id="password"
                         type="password"
                         name="password"
-                        class="mt-1 block w-full"
+                        class="mt-1 block h-11 w-full"
                         required
                         autocomplete="current-password"
                         autofocus
                     />
 
-                    <InputError :message="errors.password" />
+                    <InputError :message="plainError(errors.password)" />
                 </div>
 
                 <div class="flex items-center">
                     <Button
-                        class="w-full"
+                        class="h-11 w-full"
                         :disabled="processing"
                         data-test="confirm-password-button"
                     >
                         <Spinner v-if="processing" />
-                        Confirmar Contraseña
+                        Continuar
                     </Button>
                 </div>
             </div>

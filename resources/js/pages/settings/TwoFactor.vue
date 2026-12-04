@@ -1,15 +1,19 @@
 <script setup lang="ts">
+/**
+ * Mi cuenta · Verificación en dos pasos: activarla con la aplicación de
+ * códigos del teléfono, ver los códigos de respaldo y desactivarla (con
+ * confirmación, porque deja la cuenta solo con la contraseña).
+ */
 import { Form, Head } from '@inertiajs/vue3';
-import { ShieldBan, ShieldCheck } from 'lucide-vue-next';
 import { onUnmounted, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
+import StatusPill from '@/components/panel/StatusPill.vue';
+import { panelButton, panelCard } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
 import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.vue';
 import TwoFactorSetupModal from '@/components/TwoFactorSetupModal.vue';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { useHomeCrumb } from '@/composables/useHomeCrumb';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
 import AppLayout from '@/layouts/AppLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { disable, enable, show } from '@/routes/two-factor';
 import type { BreadcrumbItem } from '@/types';
 
@@ -24,14 +28,13 @@ withDefaults(defineProps<Props>(), {
 });
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Two-Factor Authentication',
-        href: show.url(),
-    },
+    useHomeCrumb(),
+    { title: 'Verificación en dos pasos', href: show.url() },
 ];
 
 const { hasSetupData, clearTwoFactorAuthData } = useTwoFactorAuth();
 const showSetupModal = ref<boolean>(false);
+const confirmingDisable = ref(false);
 
 onUnmounted(() => {
     clearTwoFactorAuthData();
@@ -39,87 +42,140 @@ onUnmounted(() => {
 </script>
 
 <template>
+    <Head title="Verificación en dos pasos" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
-        <Head title="Two-Factor Authentication" />
-
-        <h1 class="sr-only">Two-Factor Authentication Settings</h1>
-
-        <SettingsLayout>
-            <div class="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Two-Factor Authentication"
-                    description="Manage your two-factor authentication settings"
-                />
-
-                <div
-                    v-if="!twoFactorEnabled"
-                    class="flex flex-col items-start justify-start space-y-4"
-                >
-                    <Badge variant="destructive">Disabled</Badge>
-
-                    <p class="text-muted-foreground">
-                        When you enable two-factor authentication, you will be
-                        prompted for a secure pin during login. This pin can be
-                        retrieved from a TOTP-supported application on your
-                        phone.
-                    </p>
-
-                    <div>
-                        <Button
-                            v-if="hasSetupData"
-                            @click="showSetupModal = true"
-                        >
-                            <ShieldCheck />Continue Setup
-                        </Button>
-                        <Form
-                            v-else
-                            v-bind="enable.form()"
-                            @success="showSetupModal = true"
-                            #default="{ processing }"
-                        >
-                            <Button type="submit" :disabled="processing">
-                                <ShieldCheck />Enable 2FA</Button
-                            ></Form
-                        >
-                    </div>
+        <PortalPage
+            title="Verificación en dos pasos"
+            description="Una protección extra: al entrar, además de tu contraseña, se te pide un código que sale en tu teléfono."
+            width="narrow"
+        >
+            <section
+                aria-labelledby="two-factor-state"
+                :class="[panelCard, 'space-y-4 px-5 py-5']"
+            >
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h2
+                        id="two-factor-state"
+                        class="text-lg font-bold text-slate-950 dark:text-white"
+                    >
+                        Estado
+                    </h2>
+                    <StatusPill :tone="twoFactorEnabled ? 'good' : 'neutral'">
+                        {{ twoFactorEnabled ? 'Activada' : 'Desactivada' }}
+                    </StatusPill>
                 </div>
 
-                <div
+                <template v-if="!twoFactorEnabled">
+                    <p
+                        class="text-[15px] leading-6 text-slate-700 dark:text-slate-300"
+                    >
+                        Para usarla necesitas en tu teléfono una aplicación de
+                        códigos, como Google Authenticator o Microsoft
+                        Authenticator. Al activarla verás un cuadro para
+                        escanear con esa aplicación.
+                    </p>
+
+                    <button
+                        v-if="hasSetupData"
+                        type="button"
+                        :class="panelButton.dark"
+                        @click="showSetupModal = true"
+                    >
+                        Continuar la activación
+                    </button>
+                    <Form
+                        v-else
+                        v-bind="enable.form()"
+                        @success="showSetupModal = true"
+                        #default="{ processing }"
+                    >
+                        <button
+                            type="submit"
+                            :class="panelButton.dark"
+                            :disabled="processing"
+                        >
+                            {{ processing ? 'Activando…' : 'Activar' }}
+                        </button>
+                    </Form>
+                </template>
+
+                <p
                     v-else
-                    class="flex flex-col items-start justify-start space-y-4"
+                    class="text-[15px] leading-6 text-slate-700 dark:text-slate-300"
                 >
-                    <Badge variant="default">Enabled</Badge>
+                    Al entrar, después de tu contraseña, se te pide el código de
+                    6 números que muestra la aplicación de códigos de tu
+                    teléfono.
+                </p>
+            </section>
 
-                    <p class="text-muted-foreground">
-                        With two-factor authentication enabled, you will be
-                        prompted for a secure, random pin during login, which
-                        you can retrieve from the TOTP-supported application on
-                        your phone.
+            <template v-if="twoFactorEnabled">
+                <TwoFactorRecoveryCodes />
+
+                <section
+                    aria-labelledby="two-factor-disable"
+                    :class="[panelCard, 'space-y-3 px-5 py-5']"
+                >
+                    <h2
+                        id="two-factor-disable"
+                        class="text-lg font-bold text-slate-950 dark:text-white"
+                    >
+                        Desactivar
+                    </h2>
+                    <p
+                        class="text-[15px] leading-6 text-slate-700 dark:text-slate-300"
+                    >
+                        Si la desactivas, tu cuenta queda protegida solo con la
+                        contraseña.
                     </p>
 
-                    <TwoFactorRecoveryCodes />
+                    <button
+                        v-if="!confirmingDisable"
+                        type="button"
+                        :class="panelButton.secondary"
+                        @click="confirmingDisable = true"
+                    >
+                        Desactivar
+                    </button>
+                    <Form
+                        v-else
+                        v-bind="disable.form()"
+                        class="flex flex-wrap items-center gap-3"
+                        @success="confirmingDisable = false"
+                        #default="{ processing }"
+                    >
+                        <p
+                            class="w-full text-[15px] font-semibold text-slate-950 dark:text-white"
+                        >
+                            ¿Desactivar la verificación en dos pasos?
+                        </p>
+                        <button
+                            type="submit"
+                            :class="panelButton.primary"
+                            :disabled="processing"
+                        >
+                            {{
+                                processing ? 'Desactivando…' : 'Sí, desactivar'
+                            }}
+                        </button>
+                        <button
+                            type="button"
+                            :class="panelButton.secondary"
+                            :disabled="processing"
+                            @click="confirmingDisable = false"
+                        >
+                            No, dejarla activada
+                        </button>
+                    </Form>
+                </section>
+            </template>
 
-                    <div class="relative inline">
-                        <Form v-bind="disable.form()" #default="{ processing }">
-                            <Button
-                                variant="destructive"
-                                type="submit"
-                                :disabled="processing"
-                            >
-                                <ShieldBan />
-                                Disable 2FA
-                            </Button>
-                        </Form>
-                    </div>
-                </div>
-
-                <TwoFactorSetupModal
-                    v-model:isOpen="showSetupModal"
-                    :requiresConfirmation="requiresConfirmation"
-                    :twoFactorEnabled="twoFactorEnabled"
-                />
-            </div>
-        </SettingsLayout>
+            <TwoFactorSetupModal
+                v-model:isOpen="showSetupModal"
+                :requiresConfirmation="requiresConfirmation"
+                :twoFactorEnabled="twoFactorEnabled"
+            />
+        </PortalPage>
     </AppLayout>
 </template>

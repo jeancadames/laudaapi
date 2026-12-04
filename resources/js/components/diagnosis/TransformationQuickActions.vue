@@ -152,7 +152,7 @@ const disabledClass =
     <section class="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
         <div class="mb-5">
             <p
-                class="text-[10px] font-black tracking-[0.16em] text-primary uppercase"
+                class="text-[13px] font-black tracking-[0.08em] text-primary uppercase"
             >
                 Centro de control
             </p>
@@ -182,7 +182,7 @@ const disabledClass =
                     </div>
 
                     <span
-                        class="rounded-full border px-2.5 py-1 text-[11px] font-bold"
+                        class="rounded-full border px-2.5 py-1 text-[13px] font-bold"
                         :class="statusClass(diagnosisStatus)"
                     >
                         {{ diagnosisStatus }}
@@ -246,7 +246,7 @@ const disabledClass =
                     </div>
 
                     <span
-                        class="rounded-full border px-2.5 py-1 text-[11px] font-bold"
+                        class="rounded-full border px-2.5 py-1 text-[13px] font-bold"
                         :class="statusClass(expandedStatus)"
                     >
                         {{ expandedStatus }}
@@ -314,7 +314,7 @@ const disabledClass =
                     </div>
 
                     <span
-                        class="rounded-full border px-2.5 py-1 text-[11px] font-bold"
+                        class="rounded-full border px-2.5 py-1 text-[13px] font-bold"
                         :class="statusClass(roadmapStatus)"
                     >
                         {{ roadmapStatus }}
@@ -370,7 +370,7 @@ const disabledClass =
 
         <div class="mt-5 rounded-2xl border bg-muted/20 p-5">
             <p
-                class="text-[10px] font-black tracking-[0.16em] text-primary uppercase"
+                class="text-[13px] font-black tracking-[0.08em] text-primary uppercase"
             >
                 Siguiente fase
             </p>
@@ -414,7 +414,7 @@ const disabledClass =
 
                     <p
                         v-if="diagnosisPublished"
-                        class="mt-3 text-xs text-muted-foreground"
+                        class="mt-3 text-[13px] text-muted-foreground"
                     >
                         Crear Plan de Implementación desde el diagnóstico
                         oficial.
@@ -438,7 +438,7 @@ const disabledClass =
                 expandedReportAvailable &&
                 roadmapAvailable
             "
-            class="mt-4 flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+            class="mt-4 flex items-center gap-2 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300"
         >
             <CheckCircle2 class="size-4" />
             Informe Ampliado y Roadmap Detallado presentados.

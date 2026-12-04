@@ -757,7 +757,7 @@ function publish() {
                                     />
 
                                     <Button
-                                        class="mt-3 w-full"
+                                        class="mt-3 min-h-11 w-full"
                                         variant="outline"
                                         :disabled="statusForm.processing"
                                         @click="postStatus"
@@ -767,7 +767,7 @@ function publish() {
                                 </div>
 
                                 <Button
-                                    class="w-full bg-[#F53003] text-white hover:bg-[#D92A03]"
+                                    class="min-h-11 w-full bg-[#F53003] text-white hover:bg-[#D92A03]"
                                     :disabled="approveForm.processing"
                                     @click="approve"
                                 >
@@ -788,7 +788,7 @@ function publish() {
 
                                     <Badge
                                         v-if="workflow.invitation_accepted_at"
-                                        class="bg-emerald-600 text-white"
+                                        class="bg-emerald-600 text-[13px] text-white"
                                     >
                                         Cuenta activada
                                     </Badge>
@@ -796,11 +796,12 @@ function publish() {
                                     <Badge
                                         v-else-if="invitationExpired"
                                         variant="destructive"
+                                        class="text-[13px]"
                                     >
                                         Enlace expirado
                                     </Badge>
 
-                                    <Badge v-else variant="outline">
+                                    <Badge v-else variant="outline" class="text-[13px]">
                                         Vigente · 72h
                                     </Badge>
                                 </div>
@@ -856,7 +857,7 @@ function publish() {
                                         workflow.status,
                                     )
                                 "
-                                class="w-full"
+                                class="min-h-11 w-full"
                                 variant="outline"
                                 :disabled="resendForm.processing"
                                 @click="resend"
@@ -886,7 +887,7 @@ function publish() {
                                     class="mt-2 w-full rounded-xl border bg-background p-3 text-sm"
                                 />
                                 <Button
-                                    class="mt-3 w-full"
+                                    class="mt-3 min-h-11 w-full"
                                     variant="destructive"
                                     :disabled="
                                         rejectForm.processing ||
@@ -981,6 +982,7 @@ function publish() {
                                     :disabled="
                                         requestLifecycleBusy !== null
                                     "
+                                    class="min-h-11"
                                     @click="inactivateRequest"
                                 >
                                     {{
@@ -996,6 +998,7 @@ function publish() {
                                     :disabled="
                                         requestLifecycleBusy !== null
                                     "
+                                    class="min-h-11"
                                     @click="reactivateRequest"
                                 >
                                     {{

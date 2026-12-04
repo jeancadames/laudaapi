@@ -378,7 +378,8 @@ function readinessComplete(goLiveId: number) {
 
     <AppLayout
         :breadcrumbs="[
-            { title: 'Diagnósticos 360', href: '/admin/diagnosis-requests' },
+            { title: 'Inicio', href: '/dashboard' },
+            { title: 'Diagnósticos', href: '/admin/diagnosis-requests' },
             {
                 title: assessment.organization_name ?? 'Diagnóstico',
                 href: `/admin/diagnosis-requests/${contact.id}`,

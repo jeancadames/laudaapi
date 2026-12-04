@@ -11,6 +11,7 @@ import {
     Banknote,
     Boxes,
     Building2,
+    CircleUser,
     Compass,
     Ellipsis,
     House,
@@ -45,8 +46,33 @@ export type PanelArea = {
     primary: boolean;
     /** Va al pie del menú (Ayuda). */
     footer: boolean;
+    /** No es una entrada del menú: se abre desde el nombre de la persona. */
+    hidden?: boolean;
     /** Prefijos que también pertenecen al área aunque no sean una pestaña. */
     match: string[];
+};
+
+/**
+ * «Mi cuenta» es igual en los dos paneles. No ocupa una entrada del menú
+ * (se abre desde el nombre de la persona), pero sus páginas llevan las
+ * mismas pestañas que cualquier otra área.
+ */
+const ACCOUNT_AREA: PanelArea = {
+    key: 'cuenta',
+    title: 'Mi cuenta',
+    short: 'Cuenta',
+    icon: CircleUser,
+    href: '/settings/profile',
+    tabs: [
+        { title: 'Mis datos', href: '/settings/profile' },
+        { title: 'Contraseña', href: '/settings/password' },
+        { title: 'Verificación en dos pasos', href: '/settings/two-factor' },
+        { title: 'Apariencia', href: '/settings/appearance' },
+    ],
+    primary: false,
+    footer: false,
+    hidden: true,
+    match: [],
 };
 
 type AreaDefinition = {
@@ -353,6 +379,8 @@ export function buildPanelAreas(
             match: SUPPORT_MATCH,
         });
     }
+
+    areas.push(ACCOUNT_AREA);
 
     return areas;
 }

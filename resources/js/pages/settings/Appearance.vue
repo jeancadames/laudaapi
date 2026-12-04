@@ -1,35 +1,34 @@
 <script setup lang="ts">
+/**
+ * Mi cuenta · Apariencia: panel claro, oscuro o como el dispositivo.
+ */
 import { Head } from '@inertiajs/vue3';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
-import Heading from '@/components/Heading.vue';
+import { panelCard } from '@/components/panel/ui';
+import PortalPage from '@/components/portal/PortalPage.vue';
+import { useHomeCrumb } from '@/composables/useHomeCrumb';
 import AppLayout from '@/layouts/AppLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/appearance';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbItems: BreadcrumbItem[] = [
-    {
-        title: 'Configuración de Apariencia',
-        href: edit().url,
-    },
+const breadcrumbs: BreadcrumbItem[] = [
+    useHomeCrumb(),
+    { title: 'Apariencia', href: edit().url },
 ];
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
-        <Head title="Configuración de Apariencia" />
+    <Head title="Apariencia" />
 
-        <h1 class="sr-only">Configuración de Apariencia</h1>
-
-        <SettingsLayout>
-            <div class="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Configuración de Apariencia"
-                    description="Actualice la configuración de apariencia de su cuenta"
-                />
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <PortalPage
+            title="Apariencia"
+            description="Elige cómo quieres ver el panel. Cambia al tocar y queda guardado en este navegador."
+            width="narrow"
+        >
+            <div :class="[panelCard, 'px-5 py-5']">
                 <AppearanceTabs />
             </div>
-        </SettingsLayout>
+        </PortalPage>
     </AppLayout>
 </template>
