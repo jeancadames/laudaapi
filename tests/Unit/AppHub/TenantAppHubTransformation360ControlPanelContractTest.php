@@ -198,7 +198,7 @@ class TenantAppHubTransformation360ControlPanelContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            "app.integration !== 'managed'",
+            "app.integration === 'external'",
             $hub
         );
 

@@ -18,17 +18,12 @@ class TenantAppHubManagedServiceVisibilityContractTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            "app.integration !== 'managed'",
+            "app.integration === 'external'",
             $hub
         );
 
         $this->assertStringContainsString(
-            '&& !app.entitled',
-            $hub
-        );
-
-        $this->assertStringContainsString(
-            "&& app.state === 'available'",
+            "(!app.entitled && app.state === 'available')",
             $hub
         );
     }
@@ -129,22 +124,16 @@ class TenantAppHubManagedServiceVisibilityContractTest extends TestCase
         );
     }
 
-    public function test_pending_catalog_is_not_rendered_in_hub(): void
+    public function test_pending_external_apps_offer_information(): void
     {
-        $hub = file_get_contents(
-            $this->root().'/resources/js/pages/App/Hub.vue'
-        );
+        $hub = file_get_contents($this->root().'/resources/js/pages/App/Hub.vue');
 
         foreach ([
-            'const pendingApps = computed',
-            '{{ pendingApps.length }}',
-            'v-for="app in pendingApps"',
-            'Integración en preparación',
-        ] as $removedToken) {
-            $this->assertStringNotContainsString(
-                $removedToken,
-                $hub
-            );
+            "app.state === 'integration_pending'",
+            'Bajo solicitud',
+            'href="/app/soporte"',
+        ] as $token) {
+            $this->assertStringContainsString($token, $hub);
         }
     }
 }

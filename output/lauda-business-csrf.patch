@@ -1,0 +1,46 @@
+diff --git a/resources/js/pages/Admin/BusinessCatalog/Index.vue b/resources/js/pages/Admin/BusinessCatalog/Index.vue
+index fc12457..d8c07db 100644
+--- a/resources/js/pages/Admin/BusinessCatalog/Index.vue
++++ b/resources/js/pages/Admin/BusinessCatalog/Index.vue
+@@ -6,6 +6,7 @@ import BusinessCapacitySummary from '@/components/BusinessCapacitySummary.vue';
+ import BusinessTransitionSummary from '@/components/BusinessTransitionSummary.vue';
+ import { Button } from '@/components/ui/button';
+ import AppLayout from '@/layouts/AppLayout.vue';
++import { jsonHeaders } from '@/lib/publicRequests';
+ import type {
+     BusinessCatalog,
+     CatalogVersion,
+@@ -145,26 +146,18 @@ async function request(
+     errors.value = [];
+     notice.value = '';
+     try {
+-        const csrf = document.querySelector<HTMLMetaElement>(
+-            'meta[name="csrf-token"]',
+-        )?.content;
+-        const cookie = document.cookie
+-            .split('; ')
+-            .find((item) => item.startsWith('XSRF-TOKEN='))
+-            ?.slice(11);
+-        const headers: Record<string, string> = {
+-            Accept: 'application/json',
+-            'Content-Type': 'application/json',
+-            'X-Requested-With': 'XMLHttpRequest',
+-        };
+-        if (csrf) headers['X-CSRF-TOKEN'] = csrf;
+-        else if (cookie) headers['X-XSRF-TOKEN'] = decodeURIComponent(cookie);
+         const response = await fetch(base + path, {
+             method,
+-            headers,
++            headers: jsonHeaders(),
+             credentials: 'same-origin',
+             body: data === undefined ? undefined : JSON.stringify(data),
+         });
++        if (response.status === 419) {
++            errors.value = [
++                'La sesión cambió. Si tienes cambios sin guardar, cópialos antes de recargar la página y volver a intentarlo.',
++            ];
++            return null;
++        }
+         if (!response.headers.get('content-type')?.includes('application/json'))
+             throw new Error(
+                 'No se recibió una respuesta válida. Verifica tu sesión y vuelve a intentar.',
