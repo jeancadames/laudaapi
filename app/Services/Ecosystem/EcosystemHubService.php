@@ -25,10 +25,7 @@ final class EcosystemHubService
         User $user,
         Company $company
     ): array {
-        $groups = collect(
-            config('ecosystem_hub.groups', [])
-        )->reject(fn (array $group, string $key) => $key === 'people_operations'
-            && ! ManagedPilotAccess::includes($company, 'rrhh'));
+        $groups = collect(config('ecosystem_hub.groups', []));
 
         $serviceKeys = $groups
             ->flatMap(

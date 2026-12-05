@@ -1,0 +1,148 @@
+diff --git a/app/Services/Ecosystem/EcosystemHubService.php b/app/Services/Ecosystem/EcosystemHubService.php
+index 1e41244..3df9c86 100644
+--- a/app/Services/Ecosystem/EcosystemHubService.php
++++ b/app/Services/Ecosystem/EcosystemHubService.php
+@@ -25,10 +25,7 @@ public function groupsFor(
+         User $user,
+         Company $company
+     ): array {
+-        $groups = collect(
+-            config('ecosystem_hub.groups', [])
+-        )->reject(fn (array $group, string $key) => $key === 'people_operations'
+-            && ! ManagedPilotAccess::includes($company, 'rrhh'));
++        $groups = collect(config('ecosystem_hub.groups', []));
+ 
+         $serviceKeys = $groups
+             ->flatMap(
+diff --git a/resources/js/pages/App/Hub.vue b/resources/js/pages/App/Hub.vue
+index b0f03d9..de99714 100644
+--- a/resources/js/pages/App/Hub.vue
++++ b/resources/js/pages/App/Hub.vue
+@@ -203,14 +203,14 @@ const fiscalTools = computed(() =>
+     ),
+ );
+ 
+-const availableApps = computed(() =>
++const catalogApps = computed(() =>
+     isTenantAdmin.value
+         ? uniqueApps.value.filter(
+               (app) =>
+-                  app.integration !== 'managed'
+-                  && !app.entitled
+-                  && app.state === 'available'
+-                  && matches(app),
++                  app.integration === 'external' &&
++                  (app.state === 'integration_pending' ||
++                      (!app.entitled && app.state === 'available')) &&
++                  matches(app),
+           )
+         : [],
+ );
+@@ -231,6 +231,7 @@ const page = usePage();
+ const packageProducts = ['ecf', 'cumplimiento', 'pos', 'bys'];
+ 
+ const addsToPackage = (app: Solution) =>
++    app.state === 'available' &&
+     Boolean(page.props.canConfigureBusinessPackage) &&
+     Boolean(props.business_package) &&
+     packageProducts.includes(String(app.service_key));
+@@ -402,14 +403,14 @@ const stateLabel = (app: Solution) =>
+                         <a
+                             v-if="
+                                 isTenantAdmin &&
+-                                availableApps.length &&
++                                catalogApps.length &&
+                                 !query.trim()
+                             "
+                             href="#app-store"
+                             class="mt-5"
+                             :class="portalButton.secondary"
+                         >
+-                            Ver aplicaciones disponibles
++                            Ver catálogo de aplicaciones
+                         </a>
+                     </div>
+                 </PortalSection>
+@@ -420,20 +421,25 @@ const stateLabel = (app: Solution) =>
+             <div v-if="isTenantAdmin" id="app-store" class="scroll-mt-6">
+                 <PortalSection
+                     heading-id="app-store-title"
+-                    title="Apps disponibles"
+-                    :count="availableApps.length"
+-                    description="Agrega lo que necesite tu negocio. Verás el precio antes de contratar."
++                    title="Catálogo de aplicaciones"
++                    :count="catalogApps.length"
++                    description="Consulta los planes disponibles o solicita información para tu empresa."
+                 >
+                     <div
+-                        v-if="availableApps.length"
++                        v-if="catalogApps.length"
+                         class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                     >
+                         <AppTile
+-                            v-for="app in availableApps"
++                            v-for="app in catalogApps"
+                             :key="`available-${app.key}`"
+                             :title="app.title"
+                             :description="app.description"
+-                            status="Disponible"
++                            :status="
++                                app.state === 'integration_pending' ? 'Bajo solicitud' : 'Disponible'
++                            "
++                            :tone="
++                                app.state === 'integration_pending' ? 'pending' : 'neutral'
++                            "
+                         >
+                             <Link
+                                 v-if="addsToPackage(app)"
+@@ -443,16 +449,16 @@ const stateLabel = (app: Solution) =>
+                                 Agregar a mi paquete
+                             </Link>
+                             <a
+-                                :href="
+-                                    app.service_key === 'social' ||
+-                                    app.service_key === 'crm' ||
+-                                    app.service_key === 'pos' ||
+-                                    app.service_key === 'ecf' ||
+-                                    app.service_key === 'cumplimiento' ||
+-                                    app.service_key === 'bys'
+-                                        ? `/subscriber/apps/${app.service_key}`
+-                                        : '/subscriber/services/my'
++                                v-if="
++                                    app.state === 'available' &&
++                                    (app.service_key === 'social' ||
++                                        app.service_key === 'crm' ||
++                                        app.service_key === 'pos' ||
++                                        app.service_key === 'ecf' ||
++                                        app.service_key === 'cumplimiento' ||
++                                        app.service_key === 'bys')
+                                 "
++                                :href="`/subscriber/apps/${app.service_key}`"
+                                 :class="
+                                     addsToPackage(app)
+                                         ? portalButton.link
+@@ -465,6 +471,13 @@ const stateLabel = (app: Solution) =>
+                                         : 'Ver planes'
+                                 }}
+                             </a>
++                            <Link
++                                v-else
++                                href="/app/soporte"
++                                :class="portalButton.secondary"
++                            >
++                                Solicitar información
++                            </Link>
+                         </AppTile>
+                     </div>
+ 
+@@ -474,8 +487,8 @@ const stateLabel = (app: Solution) =>
+                     >
+                         {{
+                             query.trim()
+-                                ? 'Ninguna aplicación disponible coincide con tu búsqueda.'
+-                                : 'Ya tienes todas las aplicaciones disponibles.'
++                                ? 'Ninguna aplicación del catálogo coincide con tu búsqueda.'
++                                : 'Ya tienes todas las aplicaciones del catálogo.'
+                         }}
+                     </p>
+                 </PortalSection>

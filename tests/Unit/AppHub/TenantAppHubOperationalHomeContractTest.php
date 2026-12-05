@@ -150,9 +150,9 @@ class TenantAppHubOperationalHomeContractTest extends TestCase
         foreach ([
             'id="app-store"',
             'Mis aplicaciones',
-            'Apps disponibles',
+            'Catálogo de aplicaciones',
             'Plan consultivo y prioridades de transformación',
-            "app.integration !== 'managed'",
+            "app.integration === 'external'",
             "app.state === 'active_managed'",
             'href="/subscriber/company"',
             'href="/subscriber/subscription"',

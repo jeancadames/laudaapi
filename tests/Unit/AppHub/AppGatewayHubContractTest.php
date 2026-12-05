@@ -73,7 +73,7 @@ class AppGatewayHubContractTest extends TestCase
         }
     }
 
-    public function test_ui_exposes_installed_and_available_app_sections_without_pending_catalog(): void
+    public function test_ui_exposes_installed_apps_and_the_external_catalog(): void
     {
         $page = $this->read(
             'resources/js/pages/App/Hub.vue'
@@ -81,24 +81,14 @@ class AppGatewayHubContractTest extends TestCase
 
         foreach ([
             'const installedApps = computed',
-            'const availableApps = computed',
+            'const catalogApps = computed',
             'app.launch_url',
-            'Apps disponibles',
+            'Catálogo de aplicaciones',
+            "app.state === 'integration_pending'",
+            'Solicitar información',
         ] as $token) {
             $this->assertStringContainsString(
                 $token,
-                $page
-            );
-        }
-
-        foreach ([
-            'const pendingApps = computed',
-            '{ pendingApps.length }',
-            'v-for="app in pendingApps"',
-            'Integración en preparación',
-        ] as $removedToken) {
-            $this->assertStringNotContainsString(
-                $removedToken,
                 $page
             );
         }

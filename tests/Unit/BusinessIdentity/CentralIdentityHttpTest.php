@@ -516,6 +516,14 @@ final class CentralIdentityHttpTest extends TestCase
             'business_identity.peers.rrhh' => ['url' => 'https://rrhh.example', 'secret' => $secret],
             'business_identity.rrhh_pilot_company_ids' => [],
         ]);
+        $groups = app(EcosystemHubService::class)->groupsFor(User::findOrFail(1), Company::findOrFail(1));
+        $solutions = collect($groups)->flatMap(fn (array $group) => $group['solutions'])->keyBy('service_key');
+        foreach (['rrhh', 'crm', 'tesoreria', 'asistente'] as $key) {
+            $this->assertSame('integration_pending', $solutions[$key]['state']);
+            $this->assertNull($solutions[$key]['launch_url']);
+            $this->assertNull($solutions[$key]['connect_url']);
+        }
+
         $start = '/business/identity/companies/1/rrhh/requests';
         $this->postJson($start, ['link_company' => true])->assertForbidden();
         config(['business_identity.rrhh_pilot_company_ids' => [1]]);

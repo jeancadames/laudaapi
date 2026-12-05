@@ -45,8 +45,8 @@ class TenantAppHubCompactStoreLayoutContractTest extends TestCase
             'id="my-apps-panel"',
             'id="app-store"',
             'v-for="app in installedApps"',
-            'v-for="app in availableApps"',
-            'Apps disponibles',
+            'v-for="app in catalogApps"',
+            'Catálogo de aplicaciones',
         ] as $token) {
             $this->assertStringContainsString($token, $hub);
         }
@@ -111,25 +111,16 @@ class TenantAppHubCompactStoreLayoutContractTest extends TestCase
         }
     }
 
-    public function test_b7_and_no_pending_contracts_remain(): void
+    public function test_managed_apps_remain_distinct_from_the_external_catalog(): void
     {
         $hub = $this->hub();
 
         foreach ([
-            "app.integration !== 'managed'",
+            "app.integration === 'external'",
             "app.state === 'active_managed'",
             'Gestionada por nuestro equipo',
         ] as $token) {
             $this->assertStringContainsString($token, $hub);
-        }
-
-        foreach ([
-            'const pendingApps = computed',
-            '{{ pendingApps.length }}',
-            'v-for="app in pendingApps"',
-            'Integración en preparación',
-        ] as $removedToken) {
-            $this->assertStringNotContainsString($removedToken, $hub);
         }
     }
 
