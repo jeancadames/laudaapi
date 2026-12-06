@@ -19,7 +19,7 @@ defineProps<{
                     {{ title }}
                     <span
                         v-if="count !== null && count !== undefined"
-                        class="rounded-full bg-slate-200/70 px-2 py-0.5 text-[13px] leading-4 font-semibold text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-200"
+                        class="rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-semibold text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-200"
                     >
                         {{ count }}
                     </span>

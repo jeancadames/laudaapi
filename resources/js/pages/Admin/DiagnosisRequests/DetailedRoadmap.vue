@@ -186,8 +186,7 @@ function statusLabel(status: Roadmap['status']) {
 
     <AppLayout
         :breadcrumbs="[
-            { title: 'Inicio', href: '/dashboard' },
-            { title: 'Diagnósticos', href: '/admin/diagnosis-requests' },
+            { title: 'Diagnósticos 360', href: '/admin/diagnosis-requests' },
             { title: assessment.organization_name, href: endpoints.back },
             { title: 'Roadmap Detallado' },
         ]"

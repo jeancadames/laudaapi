@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ExternalLink, Printer } from 'lucide-vue-next';
+import { ArrowLeft } from 'lucide-vue-next';
 import { computed } from 'vue';
-import StatusPill from '@/components/panel/StatusPill.vue';
-import { panelButton, type PanelTone } from '@/components/panel/ui';
-import PortalPage from '@/components/portal/PortalPage.vue';
+import { portalButton } from '@/components/portal/buttons';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { fiscalDocumentName } from '@/lib/fiscalDocuments';
-import { SUPPORT_PATH } from '@/lib/portalApps';
-import { formatDay } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
 
 type InvoiceItem = {
@@ -104,7 +99,19 @@ function money(value: string | number | null | undefined): string {
     }).format(Number.isFinite(amount) ? amount : 0);
 }
 
-const dateLabel = (value?: string | null) => formatDay(value);
+function dateLabel(value?: string | null): string {
+    if (!value) return '—';
+
+    const parsed = new Date(`${value}T00:00:00`);
+
+    if (Number.isNaN(parsed.getTime())) return value;
+
+    return new Intl.DateTimeFormat('es-DO', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+    }).format(parsed);
+}
 
 function cycleLabel(value?: string | null): string {
     const cycle = String(value ?? '').toLowerCase();
@@ -117,70 +124,30 @@ function cycleLabel(value?: string | null): string {
     return /^[a-z_]+$/.test(cycle) ? '' : value || '';
 }
 
-const status = computed(() => String(props.invoice.status ?? '').toLowerCase());
+function statusLabel(value: string): string {
+    const status = String(value ?? '').toLowerCase();
 
-/** Las mismas palabras y colores que en el listado de facturas. */
-const statusLabel = computed(
-    () =>
-        ({
-            draft: 'Borrador',
-            issued: 'Por pagar',
-            paid: 'Pagada',
-            overdue: 'Vencida',
-            void: 'Anulada',
-        })[status.value] ??
-        (props.invoice.status || '—'),
-);
+    if (status === 'draft') return 'Borrador';
+    if (status === 'issued') return 'Pendiente de pago';
+    if (status === 'paid') return 'Pagada';
+    if (status === 'overdue') return 'Vencida';
+    if (status === 'void') return 'Anulada';
 
-const statusTone = computed<PanelTone>(() => {
-    if (status.value === 'paid') return 'good';
-    if (status.value === 'overdue') return 'bad';
-    if (status.value === 'issued') return 'waiting';
+    return value || '—';
+}
 
-    return 'neutral';
-});
+function statusClass(value: string): string {
+    const status = String(value ?? '').toLowerCase();
 
-/** Lo primero que se lee: cuánto falta y para cuándo, en una frase. */
-const summary = computed(() => {
-    const due = props.invoice.due_on ? formatDay(props.invoice.due_on) : null;
-    const owed = money(props.invoice.balance);
+    if (status === 'paid') {
+        return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+    }
 
-    if (status.value === 'void')
-        return 'Esta factura fue anulada. No tienes que pagarla.';
-    if (status.value === 'draft')
-        return 'Esta factura todavía no se ha emitido.';
-    if (status.value === 'paid' || balanceNumber.value <= 0)
-        return 'Esta factura ya está pagada.';
-    if (status.value === 'overdue')
-        return due
-            ? `Venció el ${due}. Te falta pagar ${owed}.`
-            : `Está vencida. Te falta pagar ${owed}.`;
+    if (status === 'overdue' || status === 'void') {
+        return 'border-red-200 bg-red-50 text-red-700';
+    }
 
-    return due
-        ? `Vence el ${due}. Te falta pagar ${owed}.`
-        : `Te falta pagar ${owed}.`;
-});
-
-/** Hay algo por pagar y la factura sigue vigente. */
-const owes = computed(
-    () =>
-        balanceNumber.value > 0 &&
-        status.value !== 'void' &&
-        status.value !== 'draft',
-);
-
-const documentTypeLabel = computed(() =>
-    fiscalDocumentName(props.invoice.document_type),
-);
-
-/** Plan y forma de cobro de cada línea, solo si dicen algo. */
-function itemDetail(item: InvoiceItem): string {
-    return [
-        item.plan_name ? `Plan ${item.plan_name}` : '',
-        cycleLabel(item.billing_cycle),
-    ]
-        .filter(Boolean)
-        .join(' · ');
+    return 'border-amber-200 bg-amber-50 text-amber-700';
 }
 
 function printInvoice(): void {
@@ -192,410 +159,439 @@ function printInvoice(): void {
     <Head :title="`Factura ${invoice.number}`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <PortalPage
-            class="invoice-page"
-            :eyebrow="company.name"
-            :title="`Factura ${invoice.number}`"
-            :description="summary"
-            :back="{ href: '/subscriber/invoices', label: 'Volver a facturas' }"
+        <div
+            class="invoice-page min-h-full bg-[#F7F7F5] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 dark:bg-background"
         >
-            <template #actions>
-                <StatusPill :tone="statusTone">{{ statusLabel }}</StatusPill>
-
-                <button
-                    type="button"
-                    :class="panelButton.secondary"
-                    @click="printInvoice"
+            <div class="mx-auto max-w-5xl">
+                <div
+                    class="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden"
                 >
-                    <Printer class="size-4" aria-hidden="true" />
-                    Imprimir
-                </button>
+                    <Link
+                        href="/subscriber/invoices"
+                        class="inline-flex min-h-10 items-center gap-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-400 dark:hover:text-white"
+                    >
+                        <ArrowLeft class="size-4" aria-hidden="true" />
+                        Volver a facturas
+                    </Link>
 
-                <a
-                    v-if="invoice.hosted_invoice_url"
-                    :href="invoice.hosted_invoice_url"
-                    target="_blank"
-                    rel="noopener"
-                    :class="panelButton.secondary"
-                >
-                    Abrir comprobante
-                    <ExternalLink class="size-4" aria-hidden="true" />
-                </a>
-
-                <a
-                    v-if="canPay"
-                    :href="invoice.payment_url!"
-                    target="_blank"
-                    rel="noopener"
-                    :class="panelButton.primary"
-                >
-                    Pagar {{ money(invoice.balance) }}
-                </a>
-            </template>
-
-            <p
-                v-if="owes && !canPay"
-                role="status"
-                class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[15px] leading-6 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100 print:hidden"
-            >
-                Esta factura todavía no se puede pagar en línea. Si ya la
-                pagaste o necesitas ayuda para pagarla,
-                <Link
-                    :href="SUPPORT_PATH"
-                    class="font-semibold underline underline-offset-4"
-                    >escríbenos</Link
-                >.
-            </p>
-
-            <!-- El documento es papel: blanco también con el tema oscuro, para que se imprima igual que se ve. -->
-            <article
-                class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-950 shadow-[0_1px_2px_rgba(15,23,42,0.04)] print:rounded-none print:border-0 print:shadow-none"
-            >
-                <header
-                    class="flex flex-col gap-6 border-b border-slate-200 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-8"
-                >
-                    <div>
-                        <p
-                            class="text-sm font-bold tracking-[0.2em] text-red-600"
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            :class="portalButton.secondary"
+                            @click="printInvoice"
                         >
-                            LAUDA
-                        </p>
-                        <h2 class="mt-1 text-2xl font-bold tracking-tight">
-                            Factura
-                        </h2>
-                        <p class="mt-1 text-sm text-slate-600">
-                            Servicios y soluciones digitales
-                        </p>
+                            Imprimir
+                        </button>
+
+                        <a
+                            v-if="invoice.hosted_invoice_url"
+                            :href="invoice.hosted_invoice_url"
+                            target="_blank"
+                            rel="noopener"
+                            :class="portalButton.secondary"
+                        >
+                            Abrir comprobante
+                        </a>
+
+                        <a
+                            v-if="canPay"
+                            :href="invoice.payment_url!"
+                            target="_blank"
+                            rel="noopener"
+                            :class="portalButton.primary"
+                        >
+                            Pagar {{ money(invoice.balance) }}
+                        </a>
                     </div>
+                </div>
 
-                    <dl class="sm:text-right">
-                        <dt class="text-sm font-semibold text-slate-600">
-                            Número
-                        </dt>
-                        <dd class="text-lg font-bold break-all">
-                            {{ invoice.number }}
-                        </dd>
-                        <dt class="sr-only">Estado</dt>
-                        <dd class="mt-1 text-[15px] font-semibold">
-                            {{ statusLabel }}
-                        </dd>
-                    </dl>
-                </header>
-
-                <section
-                    class="grid gap-6 border-b border-slate-200 p-5 sm:p-8 md:grid-cols-2"
+                <article
+                    class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:rounded-none print:border-0 print:shadow-none"
                 >
-                    <div>
-                        <p class="text-sm font-semibold text-slate-600">
-                            Facturado a
-                        </p>
-                        <p class="mt-1 text-lg font-bold break-words">
-                            {{ customerName }}
-                        </p>
-                        <p
-                            v-if="company.tax_id"
-                            class="mt-1 text-[15px] text-slate-700"
-                        >
-                            RNC {{ company.tax_id }}
-                        </p>
-                        <p
-                            v-if="company.country"
-                            class="text-[15px] text-slate-700"
-                        >
-                            {{ company.country }}
-                        </p>
-                    </div>
-
-                    <dl class="grid grid-cols-2 gap-5 md:text-right">
-                        <div>
-                            <dt class="text-sm font-semibold text-slate-600">
-                                Fecha de emisión
-                            </dt>
-                            <dd class="mt-1 text-base font-semibold">
-                                {{ dateLabel(invoice.issued_on) }}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-semibold text-slate-600">
-                                Vence
-                            </dt>
-                            <dd class="mt-1 text-base font-semibold">
-                                {{ dateLabel(invoice.due_on) }}
-                            </dd>
-                        </div>
-                        <div
-                            v-if="invoice.period_start || invoice.period_end"
-                            class="col-span-2"
-                        >
-                            <dt class="text-sm font-semibold text-slate-600">
-                                Período facturado
-                            </dt>
-                            <dd class="mt-1 text-base font-semibold">
-                                Del {{ dateLabel(invoice.period_start) }} al
-                                {{ dateLabel(invoice.period_end) }}
-                            </dd>
-                        </div>
-                    </dl>
-                </section>
-
-                <section class="p-5 sm:p-8">
-                    <!-- En pantallas anchas y al imprimir: tabla. -->
-                    <table
-                        class="hidden w-full border-collapse text-left text-[15px] sm:table print:table"
+                    <header
+                        class="flex flex-col gap-8 border-b border-slate-200 p-6 sm:p-8 lg:flex-row lg:items-start lg:justify-between"
                     >
-                        <thead>
-                            <tr
-                                class="border-b border-slate-300 text-sm text-slate-600"
-                            >
-                                <th scope="col" class="pr-4 pb-3 font-semibold">
-                                    Concepto
-                                </th>
-                                <th
-                                    scope="col"
-                                    class="px-3 pb-3 text-right font-semibold"
-                                >
-                                    Cantidad
-                                </th>
-                                <th
-                                    scope="col"
-                                    class="px-3 pb-3 text-right font-semibold"
-                                >
-                                    Precio
-                                </th>
-                                <th
-                                    scope="col"
-                                    class="pb-3 pl-3 text-right font-semibold"
-                                >
-                                    Total
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr
-                                v-for="item in invoice.items"
-                                :key="item.id"
-                                class="border-b border-slate-200 align-top"
-                            >
-                                <th scope="row" class="py-4 pr-4 font-normal">
-                                    <span class="block text-base font-semibold">
-                                        {{ item.description }}
-                                    </span>
-                                    <span
-                                        v-if="itemDetail(item)"
-                                        class="mt-0.5 block text-sm text-slate-600"
-                                    >
-                                        {{ itemDetail(item) }}
-                                    </span>
-                                </th>
-                                <td class="px-3 py-4 text-right tabular-nums">
-                                    {{ item.quantity }}
-                                </td>
-                                <td
-                                    class="px-3 py-4 text-right whitespace-nowrap tabular-nums"
-                                >
-                                    {{ money(item.unit_price) }}
-                                </td>
-                                <td
-                                    class="py-4 pl-3 text-right font-semibold whitespace-nowrap tabular-nums"
-                                >
-                                    {{ money(item.line_total) }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- En el teléfono: una ficha por línea, sin deslizar de lado. -->
-                    <ul
-                        class="divide-y divide-slate-200 border-b border-slate-200 sm:hidden print:hidden"
-                    >
-                        <li
-                            v-for="item in invoice.items"
-                            :key="`m-${item.id}`"
-                            class="py-4 first:pt-0"
-                        >
-                            <p class="text-base font-semibold break-words">
-                                {{ item.description }}
-                            </p>
+                        <div>
                             <p
-                                v-if="itemDetail(item)"
-                                class="text-sm text-slate-600"
+                                class="text-xs font-bold tracking-[0.24em] text-red-600 uppercase"
                             >
-                                {{ itemDetail(item) }}
+                                LAUDA
                             </p>
+                            <h1
+                                class="mt-2 text-3xl font-bold tracking-tight text-slate-950"
+                            >
+                                Factura
+                            </h1>
                             <p
-                                class="mt-1 flex items-baseline justify-between gap-3 text-[15px]"
+                                class="mt-2 text-sm font-semibold text-slate-500"
                             >
-                                <span class="text-slate-700">
-                                    {{ item.quantity }} ×
-                                    {{ money(item.unit_price) }}
-                                </span>
-                                <span class="font-semibold tabular-nums">
-                                    {{ money(item.line_total) }}
-                                </span>
+                                Servicios y soluciones digitales
                             </p>
-                        </li>
-                    </ul>
+                        </div>
 
-                    <p
-                        v-if="invoice.items.length === 0"
-                        class="py-6 text-center text-[15px] text-slate-600"
-                    >
-                        Esta factura no tiene conceptos detallados.
-                    </p>
-
-                    <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
-                        <div>
-                            <div
-                                v-if="hasFiscalData"
-                                class="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                        <div class="lg:text-right">
+                            <p
+                                class="text-xs font-bold tracking-widest text-slate-500 uppercase"
                             >
-                                <p class="text-base font-semibold">
-                                    Comprobante fiscal
+                                Número
+                            </p>
+                            <p class="mt-1 text-lg font-bold text-slate-950">
+                                {{ invoice.number }}
+                            </p>
+
+                            <span
+                                class="mt-3 inline-flex rounded-full border px-3 py-1 text-xs font-bold"
+                                :class="statusClass(invoice.status)"
+                            >
+                                {{ statusLabel(invoice.status) }}
+                            </span>
+                        </div>
+                    </header>
+
+                    <section
+                        class="grid gap-8 border-b border-slate-200 p-6 sm:p-8 md:grid-cols-2"
+                    >
+                        <div>
+                            <p
+                                class="text-xs font-bold tracking-widest text-slate-500 uppercase"
+                            >
+                                Facturado a
+                            </p>
+                            <p class="mt-3 text-lg font-bold text-slate-950">
+                                {{ customerName }}
+                            </p>
+
+                            <p
+                                v-if="company.tax_id"
+                                class="mt-1 text-sm font-medium text-slate-500"
+                            >
+                                RNC / Identificación fiscal:
+                                {{ company.tax_id }}
+                            </p>
+
+                            <p
+                                v-if="company.country"
+                                class="mt-1 text-sm font-medium text-slate-500"
+                            >
+                                {{ company.country }}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-5 md:text-right">
+                            <div>
+                                <p
+                                    class="text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                >
+                                    Fecha de emisión
                                 </p>
+                                <p
+                                    class="mt-2 text-sm font-bold text-slate-900"
+                                >
+                                    {{ dateLabel(invoice.issued_on) }}
+                                </p>
+                            </div>
 
-                                <dl class="mt-3 grid gap-4 sm:grid-cols-2">
-                                    <div v-if="documentTypeLabel">
-                                        <dt class="text-sm text-slate-600">
-                                            Tipo
-                                        </dt>
-                                        <dd class="text-[15px] font-semibold">
-                                            {{ documentTypeLabel }}
+                            <div>
+                                <p
+                                    class="text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                >
+                                    Vencimiento
+                                </p>
+                                <p
+                                    class="mt-2 text-sm font-bold text-slate-900"
+                                >
+                                    {{ dateLabel(invoice.due_on) }}
+                                </p>
+                            </div>
+
+                            <div
+                                v-if="
+                                    invoice.period_start || invoice.period_end
+                                "
+                                class="col-span-2"
+                            >
+                                <p
+                                    class="text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                >
+                                    Período facturado
+                                </p>
+                                <p
+                                    class="mt-2 text-sm font-bold text-slate-900"
+                                >
+                                    {{ dateLabel(invoice.period_start) }}
+                                    <span class="mx-1 text-slate-400">—</span>
+                                    {{ dateLabel(invoice.period_end) }}
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="p-6 sm:p-8">
+                        <div class="overflow-x-auto">
+                            <table
+                                class="w-full min-w-[640px] border-collapse text-left"
+                            >
+                                <thead>
+                                    <tr class="border-b border-slate-200">
+                                        <th
+                                            class="pr-4 pb-3 text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                        >
+                                            Concepto
+                                        </th>
+                                        <th
+                                            class="px-3 pb-3 text-right text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                        >
+                                            Cant.
+                                        </th>
+                                        <th
+                                            class="px-3 pb-3 text-right text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                        >
+                                            Precio
+                                        </th>
+                                        <th
+                                            class="pb-3 pl-3 text-right text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                        >
+                                            Total
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr
+                                        v-for="item in invoice.items"
+                                        :key="item.id"
+                                        class="border-b border-slate-100 align-top"
+                                    >
+                                        <td class="py-5 pr-4">
+                                            <p class="font-bold text-slate-950">
+                                                {{ item.description }}
+                                            </p>
+
+                                            <div
+                                                v-if="
+                                                    item.plan_name ||
+                                                    item.billing_cycle
+                                                "
+                                                class="mt-1 flex flex-wrap gap-x-2 text-xs font-semibold text-slate-500"
+                                            >
+                                                <span v-if="item.plan_name">
+                                                    Plan {{ item.plan_name }}
+                                                </span>
+                                                <span
+                                                    v-if="
+                                                        item.plan_name &&
+                                                        item.billing_cycle
+                                                    "
+                                                    aria-hidden="true"
+                                                >
+                                                    ·
+                                                </span>
+                                                <span v-if="item.billing_cycle">
+                                                    {{
+                                                        cycleLabel(
+                                                            item.billing_cycle,
+                                                        )
+                                                    }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td
+                                            class="px-3 py-5 text-right font-semibold text-slate-700"
+                                        >
+                                            {{ item.quantity }}
+                                        </td>
+                                        <td
+                                            class="px-3 py-5 text-right font-semibold text-slate-700"
+                                        >
+                                            {{ money(item.unit_price) }}
+                                        </td>
+                                        <td
+                                            class="py-5 pl-3 text-right font-bold text-slate-950"
+                                        >
+                                            {{ money(item.line_total) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr v-if="invoice.items.length === 0">
+                                        <td
+                                            colspan="4"
+                                            class="py-8 text-center text-sm font-medium text-slate-500"
+                                        >
+                                            Esta factura no tiene conceptos
+                                            detallados.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+                            <div>
+                                <div
+                                    v-if="hasFiscalData"
+                                    class="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                                >
+                                    <p
+                                        class="text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                    >
+                                        Comprobante fiscal
+                                    </p>
+
+                                    <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+                                        <div v-if="invoice.document_type">
+                                            <dt
+                                                class="text-xs font-semibold text-slate-500"
+                                            >
+                                                Tipo
+                                            </dt>
+                                            <dd
+                                                class="mt-1 text-sm font-bold text-slate-900"
+                                            >
+                                                {{ invoice.document_type }}
+                                            </dd>
+                                        </div>
+
+                                        <div v-if="invoice.fiscal_number">
+                                            <dt
+                                                class="text-xs font-semibold text-slate-500"
+                                            >
+                                                NCF / e-CF
+                                            </dt>
+                                            <dd
+                                                class="mt-1 text-sm font-bold text-slate-900"
+                                            >
+                                                {{ invoice.fiscal_number }}
+                                            </dd>
+                                        </div>
+
+                                        <div v-if="invoice.security_code">
+                                            <dt
+                                                class="text-xs font-semibold text-slate-500"
+                                            >
+                                                Código de seguridad
+                                            </dt>
+                                            <dd
+                                                class="mt-1 text-sm font-bold text-slate-900"
+                                            >
+                                                {{ invoice.security_code }}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </div>
+                            </div>
+
+                            <div
+                                class="rounded-2xl bg-slate-950 p-6 text-white"
+                            >
+                                <dl class="space-y-3">
+                                    <div
+                                        class="flex items-center justify-between gap-4 text-sm"
+                                    >
+                                        <dt class="text-slate-400">Subtotal</dt>
+                                        <dd class="font-bold">
+                                            {{ money(invoice.subtotal) }}
                                         </dd>
                                     </div>
-                                    <div v-if="invoice.fiscal_number">
-                                        <dt class="text-sm text-slate-600">
-                                            Número de comprobante (NCF)
+
+                                    <div
+                                        v-if="
+                                            Number(invoice.discount_total) > 0
+                                        "
+                                        class="flex items-center justify-between gap-4 text-sm"
+                                    >
+                                        <dt class="text-slate-400">
+                                            Descuento
                                         </dt>
-                                        <dd
-                                            class="text-[15px] font-semibold break-all"
-                                        >
-                                            {{ invoice.fiscal_number }}
+                                        <dd class="font-bold">
+                                            −
+                                            {{ money(invoice.discount_total) }}
                                         </dd>
                                     </div>
-                                    <div v-if="invoice.security_code">
-                                        <dt class="text-sm text-slate-600">
-                                            Código de seguridad
+
+                                    <div
+                                        class="flex items-center justify-between gap-4 text-sm"
+                                    >
+                                        <dt class="text-slate-400">
+                                            Impuestos
                                         </dt>
-                                        <dd
-                                            class="text-[15px] font-semibold break-all"
+                                        <dd class="font-bold">
+                                            {{ money(invoice.tax_total) }}
+                                        </dd>
+                                    </div>
+
+                                    <div class="border-t border-white/15 pt-4">
+                                        <div
+                                            class="flex items-end justify-between gap-4"
                                         >
-                                            {{ invoice.security_code }}
+                                            <dt>
+                                                <p
+                                                    class="text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                                >
+                                                    Total
+                                                </p>
+                                            </dt>
+                                            <dd class="text-2xl font-bold">
+                                                {{ money(invoice.total) }}
+                                            </dd>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        v-if="Number(invoice.amount_paid) > 0"
+                                        class="flex items-center justify-between gap-4 text-sm"
+                                    >
+                                        <dt class="text-slate-400">Pagado</dt>
+                                        <dd class="font-bold text-emerald-300">
+                                            {{ money(invoice.amount_paid) }}
                                         </dd>
                                     </div>
                                 </dl>
+
+                                <div
+                                    class="mt-5 rounded-xl border border-white/10 bg-white/5 p-4"
+                                >
+                                    <p
+                                        class="text-xs font-bold tracking-widest text-slate-500 uppercase"
+                                    >
+                                        Balance pendiente
+                                    </p>
+                                    <p class="mt-1 text-2xl font-bold">
+                                        {{ money(invoice.balance) }}
+                                    </p>
+                                </div>
+
+                                <a
+                                    v-if="canPay"
+                                    :href="invoice.payment_url!"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-slate-100 print:hidden"
+                                >
+                                    Pagar {{ money(invoice.balance) }}
+                                </a>
+
+                                <p
+                                    v-else-if="balanceNumber > 0"
+                                    class="mt-4 text-xs leading-5 font-medium text-slate-400 print:hidden"
+                                >
+                                    Esta factura está pendiente de pago. El
+                                    botón de pago aparecerá cuando exista un
+                                    enlace de pago disponible.
+                                </p>
                             </div>
                         </div>
+                    </section>
 
-                        <!-- Fondo claro: los fondos oscuros no salen al imprimir. -->
-                        <div
-                            class="rounded-2xl border border-slate-200 bg-slate-50 p-5"
-                        >
-                            <dl class="space-y-2 text-[15px]">
-                                <div
-                                    class="flex items-baseline justify-between gap-4"
-                                >
-                                    <dt class="text-slate-700">Subtotal</dt>
-                                    <dd class="font-semibold tabular-nums">
-                                        {{ money(invoice.subtotal) }}
-                                    </dd>
-                                </div>
-                                <div
-                                    v-if="Number(invoice.discount_total) > 0"
-                                    class="flex items-baseline justify-between gap-4"
-                                >
-                                    <dt class="text-slate-700">Descuento</dt>
-                                    <dd class="font-semibold tabular-nums">
-                                        − {{ money(invoice.discount_total) }}
-                                    </dd>
-                                </div>
-                                <div
-                                    class="flex items-baseline justify-between gap-4"
-                                >
-                                    <dt class="text-slate-700">Impuestos</dt>
-                                    <dd class="font-semibold tabular-nums">
-                                        {{ money(invoice.tax_total) }}
-                                    </dd>
-                                </div>
-                                <div
-                                    class="flex items-baseline justify-between gap-4 border-t border-slate-300 pt-3"
-                                >
-                                    <dt class="text-base font-semibold">
-                                        Total
-                                    </dt>
-                                    <dd
-                                        class="text-2xl font-bold tracking-tight tabular-nums"
-                                    >
-                                        {{ money(invoice.total) }}
-                                    </dd>
-                                </div>
-                                <div
-                                    v-if="Number(invoice.amount_paid) > 0"
-                                    class="flex items-baseline justify-between gap-4"
-                                >
-                                    <dt class="text-slate-700">Pagado</dt>
-                                    <dd
-                                        class="font-semibold text-emerald-800 tabular-nums"
-                                    >
-                                        {{ money(invoice.amount_paid) }}
-                                    </dd>
-                                </div>
-                            </dl>
-
-                            <div
-                                class="mt-4 rounded-xl border bg-white p-4"
-                                :class="
-                                    owes && status === 'overdue'
-                                        ? 'border-red-300'
-                                        : 'border-slate-200'
-                                "
-                            >
-                                <p class="text-sm font-semibold text-slate-600">
-                                    Balance pendiente
-                                </p>
-                                <p
-                                    class="mt-0.5 text-2xl font-bold tracking-tight tabular-nums"
-                                    :class="
-                                        owes && status === 'overdue'
-                                            ? 'text-red-700'
-                                            : ''
-                                    "
-                                >
-                                    {{ money(owes ? invoice.balance : 0) }}
-                                </p>
-                                <p
-                                    v-if="!owes"
-                                    class="mt-1 text-sm text-slate-600"
-                                >
-                                    {{
-                                        status === 'void'
-                                            ? 'Factura anulada: no hay nada que pagar.'
-                                            : 'No debes nada de esta factura.'
-                                    }}
-                                </p>
-                            </div>
-
-                            <a
-                                v-if="canPay"
-                                :href="invoice.payment_url!"
-                                target="_blank"
-                                rel="noopener"
-                                class="mt-4 w-full print:hidden"
-                                :class="panelButton.primary"
-                            >
-                                Pagar {{ money(invoice.balance) }}
-                            </a>
-                        </div>
-                    </div>
-                </section>
-
-                <footer
-                    class="border-t border-slate-200 bg-slate-50 px-5 py-4 text-center text-sm text-slate-600 sm:px-8"
-                >
-                    Esta factura corresponde a servicios contratados a través de
-                    LAUDA.
-                </footer>
-            </article>
-        </PortalPage>
+                    <footer
+                        class="border-t border-slate-200 bg-slate-50 px-6 py-5 text-center text-xs font-medium text-slate-500 sm:px-8"
+                    >
+                        Esta factura corresponde a servicios contratados a
+                        través de LAUDA.
+                    </footer>
+                </article>
+            </div>
+        </div>
     </AppLayout>
 </template>
 
@@ -610,16 +606,8 @@ function printInvoice(): void {
     }
 
     .invoice-page {
-        background: white !important;
-    }
-
-    .invoice-page > div {
         padding: 0 !important;
-    }
-
-    /* Solo se imprime el documento, no el encabezado de la pantalla. */
-    .invoice-page [data-portal-head] {
-        display: none !important;
+        background: white !important;
     }
 }
 </style>

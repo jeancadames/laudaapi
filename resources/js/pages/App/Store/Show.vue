@@ -1,20 +1,20 @@
 <script setup lang="ts">
-/**
- * Ficha de una aplicación del catálogo (portal del cliente): qué es, sus
- * planes y el paso a contratarla. Si la empresa ya la tiene, lo dice y no
- * ofrece contratar. «Continuar al pago» prepara la factura; la aplicación
- * se activa cuando ese pago se confirma.
- */
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { Check, LayoutGrid } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
-import EmptyState from '@/components/panel/EmptyState.vue';
-import StatusPill from '@/components/panel/StatusPill.vue';
-import { panelButton, panelCard } from '@/components/panel/ui';
-import PortalPage from '@/components/portal/PortalPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatMoney } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
+import { Head, router, usePage } from '@inertiajs/vue3';
+import {
+    ArrowLeft,
+    ArrowRight,
+    BadgeCheck,
+    CalendarDays,
+    Check,
+    CircleDollarSign,
+    MessageCircle,
+    ShieldCheck,
+    Sparkles,
+    Users,
+} from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 
 type BillingCycle = 'monthly' | 'yearly';
 
@@ -83,48 +83,30 @@ const props = defineProps<{
 const page = usePage();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Inicio', href: '/app' },
-    { title: 'Mis aplicaciones', href: '/app/control#app-store' },
-    {
-        title: props.service.title,
-        href: `/subscriber/apps/${props.service.service_key}`,
-    },
+    { title: 'Mi ecosistema', href: '/app' },
+    { title: 'App Store', href: '/app#app-store' },
+    { title: props.service.title, href: `/subscriber/apps/${props.service.service_key}` },
 ];
 
 const selectedPlanId = ref<number>(
-    props.plans.find((plan) => plan.is_featured)?.id ??
-        props.plans.find((plan) => !plan.is_free)?.id ??
-        props.plans[0]?.id ??
-        0,
+    props.plans.find((plan) => plan.is_featured)?.id
+        ?? props.plans.find((plan) => !plan.is_free)?.id
+        ?? props.plans[0]?.id
+        ?? 0,
 );
 
 const billingCycle = ref<BillingCycle>('monthly');
 const processing = ref(false);
 const localError = ref<string | null>(null);
 
-/**
- * Los avisos del servidor traen códigos internos y el detalle del fallo;
- * aquí solo se dice qué pasó y qué hacer.
- */
-const plainFailure = (message: string): string => {
-    if (/ya está activ/i.test(message))
-        return `${props.service.title} ya está activa para tu empresa.`;
-    if (/gratis/i.test(message))
-        return 'El plan gratis todavía no se puede activar.';
-    if (/no está disponible/i.test(message))
-        return 'Ese plan ya no está disponible. Elige otro.';
-
-    return 'No se pudo preparar la factura. Inténtalo otra vez; si sigue igual, escríbenos por Ayuda.';
-};
-
 const flashError = computed(
-    () => (page.props.flash as { error?: unknown } | undefined)?.error ?? null,
+    () => (page.props.flash as any)?.error ?? null,
 );
 
 watch(
     flashError,
     (value) => {
-        if (value) localError.value = plainFailure(String(value));
+        if (value) localError.value = String(value);
     },
     { immediate: true },
 );
@@ -139,17 +121,21 @@ const selectedPlan = computed<Plan | null>(
 const availableCycles = computed<BillingCycle[]>(() => {
     if (!selectedPlan.value) return [];
 
-    return (['monthly', 'yearly'] as BillingCycle[]).filter((cycle) =>
-        Boolean(selectedPlan.value?.billing_options?.[cycle]?.available),
-    );
+    return (['monthly', 'yearly'] as BillingCycle[])
+        .filter(
+            (cycle) =>
+                Boolean(
+                    selectedPlan.value?.billing_options?.[cycle]?.available,
+                ),
+        );
 });
 
 watch(
     selectedPlan,
     () => {
         if (
-            availableCycles.value.length > 0 &&
-            !availableCycles.value.includes(billingCycle.value)
+            availableCycles.value.length > 0
+            && !availableCycles.value.includes(billingCycle.value)
         ) {
             billingCycle.value = availableCycles.value[0];
         }
@@ -158,14 +144,14 @@ watch(
 );
 
 const selectedOption = computed<BillingOption | null>(
-    () => selectedPlan.value?.billing_options?.[billingCycle.value] ?? null,
+    () =>
+        selectedPlan.value?.billing_options?.[billingCycle.value]
+        ?? null,
 );
 
-const hasActiveEntitlement = computed(() => props.active_entitlement !== null);
-
-/** Un plan se puede elegir si la empresa aún no tiene la aplicación y el plan ya se vende. */
-const canChoose = (plan: Plan) =>
-    !hasActiveEntitlement.value && !plan.is_free && plan.activation_available;
+const hasActiveEntitlement = computed(
+    () => props.active_entitlement !== null,
+);
 
 const canCheckout = computed(() => {
     if (processing.value) return false;
@@ -173,12 +159,22 @@ const canCheckout = computed(() => {
     if (!selectedPlan.value) return false;
     if (selectedPlan.value.is_free) return false;
     if (!selectedPlan.value.activation_available) return false;
-
     return Boolean(selectedOption.value?.available);
 });
 
-const cycleName = (cycle: string | null | undefined) =>
-    cycle === 'yearly' ? 'anual' : 'mensual';
+const formatMoney = (
+    value: number | null | undefined,
+    currency = 'DOP',
+) => {
+    if (value === null || value === undefined) return '—';
+
+    return new Intl.NumberFormat('es-DO', {
+        style: 'currency',
+        currency: currency || 'DOP',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+    }).format(Number(value));
+};
 
 const limitLabel = (key: string, value: number | null) => {
     const labels: Record<string, string> = {
@@ -198,12 +194,7 @@ const limitLabel = (key: string, value: number | null) => {
         posts_per_month: 'Publicaciones / mes',
     };
 
-    const amount =
-        value === null || value === undefined
-            ? 'Sin límite'
-            : Number(value).toLocaleString('es-DO');
-
-    return `${labels[key] ?? key.replaceAll('_', ' ')}: ${amount}`;
+    return `${labels[key] ?? key.replaceAll('_', ' ')}: ${value ?? 'Sin límite'}`;
 };
 
 const featureLabel = (key: string) => {
@@ -219,15 +210,14 @@ const featureLabel = (key: string) => {
     return labels[key] ?? key.replaceAll('_', ' ');
 };
 
-/** Lo que incluye un plan: primero sus cantidades, después sus funciones. */
-const included = (plan: Plan): string[] => [
-    ...Object.entries(plan.limits ?? {}).map(([key, value]) =>
-        limitLabel(key, value),
-    ),
-    ...Object.entries(plan.features ?? {})
+const visibleFeatures = (plan: Plan) =>
+    Object.entries(plan.features ?? {})
         .filter(([, enabled]) => Boolean(enabled))
-        .map(([key]) => featureLabel(key)),
-];
+        .map(([key]) => featureLabel(key));
+
+const visibleLimits = (plan: Plan) =>
+    Object.entries(plan.limits ?? {})
+        .map(([key, value]) => limitLabel(key, value));
 
 const selectPlan = (plan: Plan) => {
     selectedPlanId.value = plan.id;
@@ -249,9 +239,8 @@ const checkout = () => {
         {
             preserveScroll: true,
             onError: (errors) => {
-                localError.value = plainFailure(
-                    String(Object.values(errors)[0] ?? ''),
-                );
+                const first = Object.values(errors)[0];
+                localError.value = first ? String(first) : 'No se pudo iniciar el checkout.';
             },
             onFinish: () => {
                 processing.value = false;
@@ -262,357 +251,353 @@ const checkout = () => {
 </script>
 
 <template>
-    <Head :title="service.title" />
+    <Head :title="`${service.title} · App Store`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <PortalPage
-            :title="service.title"
-            :eyebrow="company.name"
-            :description="
-                service.short_description || service.description || null
-            "
-            :back="{
-                href: '/app/control#app-store',
-                label: 'Mis aplicaciones',
-            }"
-        >
-            <section
-                v-if="active_entitlement"
-                aria-labelledby="app-active-title"
-                :class="[
-                    panelCard,
-                    'flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between',
-                ]"
-            >
-                <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <h2
-                            id="app-active-title"
-                            class="text-lg font-bold text-slate-950 dark:text-white"
-                        >
-                            Tu empresa ya tiene {{ service.title }}
-                        </h2>
-                        <StatusPill
-                            :tone="
-                                active_entitlement.status === 'trialing'
-                                    ? 'info'
-                                    : 'good'
-                            "
-                        >
-                            {{
-                                active_entitlement.status === 'trialing'
-                                    ? 'En prueba'
-                                    : 'Activa'
-                            }}
-                        </StatusPill>
-                    </div>
-                    <p
-                        class="mt-1 text-[15px] leading-6 text-slate-600 dark:text-slate-400"
-                    >
-                        <template v-if="active_entitlement.service_plan_name">
-                            Plan {{ active_entitlement.service_plan_name
-                            }}<template v-if="active_entitlement.billing_cycle"
-                                >, con pago
+        <div class="min-h-full bg-[#FAFAF8]">
+            <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+                <a
+                    href="/app#app-store"
+                    class="inline-flex w-fit items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-950"
+                >
+                    <ArrowLeft class="h-4 w-4" />
+                    Volver al App Store
+                </a>
+
+                <section class="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-sm">
+                    <div class="grid gap-0 lg:grid-cols-[1.15fr_0.85fr]">
+                        <div class="p-6 sm:p-8 lg:p-10">
+                            <div class="flex items-center gap-4">
+                                <div class="grid h-14 w-14 place-items-center rounded-2xl bg-[#F5333C]/10 text-[#F5333C]">
+                                    <MessageCircle class="h-7 w-7" />
+                                </div>
+
+                                <div>
+                                    <p class="text-[11px] font-black uppercase tracking-[0.2em] text-[#F5333C]">
+                                        LAUDAAPI App Store
+                                    </p>
+                                    <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                                        {{ service.title }}
+                                    </h1>
+                                </div>
+                            </div>
+
+                            <p class="mt-6 max-w-2xl text-base leading-7 text-slate-600">
                                 {{
-                                    cycleName(active_entitlement.billing_cycle)
-                                }}</template
-                            >.
-                        </template>
-                        <template v-if="store.plan_change_deferred">
-                            Por ahora el plan no se puede cambiar desde aquí.
-                        </template>
-                    </p>
-                </div>
-                <Link
-                    href="/app/control"
-                    :class="[panelButton.dark, 'shrink-0']"
-                >
-                    Ir a Mis aplicaciones
-                </Link>
-            </section>
+                                    service.short_description
+                                        || service.description
+                                        || 'Gestione su presencia social desde una solución conectada a su ecosistema LAUDAAPI.'
+                                }}
+                            </p>
 
-            <section
-                v-if="plans.length"
-                aria-labelledby="plans-title"
-                class="space-y-4"
-            >
-                <div
-                    class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
-                >
-                    <h2
-                        id="plans-title"
-                        class="text-xl font-bold text-slate-950 dark:text-white"
-                    >
-                        Seleccione cómo quiere usar {{ service.title }}
-                    </h2>
-
-                    <div
-                        v-if="
-                            !hasActiveEntitlement && availableCycles.length > 0
-                        "
-                        role="group"
-                        aria-label="Cada cuánto se paga"
-                        class="inline-flex w-fit shrink-0 rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-950"
-                    >
-                        <button
-                            v-if="availableCycles.includes('monthly')"
-                            type="button"
-                            :aria-pressed="billingCycle === 'monthly'"
-                            class="min-h-11 rounded-lg px-4 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950 dark:focus-visible:outline-white"
-                            :class="
-                                billingCycle === 'monthly'
-                                    ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
-                                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'
-                            "
-                            @click="billingCycle = 'monthly'"
-                        >
-                            Pago mensual
-                        </button>
-                        <button
-                            v-if="availableCycles.includes('yearly')"
-                            type="button"
-                            :aria-pressed="billingCycle === 'yearly'"
-                            class="min-h-11 rounded-lg px-4 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950 dark:focus-visible:outline-white"
-                            :class="
-                                billingCycle === 'yearly'
-                                    ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
-                                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'
-                            "
-                            @click="billingCycle = 'yearly'"
-                        >
-                            Pago anual
-                        </button>
-                    </div>
-                </div>
-
-                <ul class="grid items-start gap-4 lg:grid-cols-3">
-                    <li v-for="plan in plans" :key="plan.id">
-                        <component
-                            :is="canChoose(plan) ? 'button' : 'div'"
-                            :type="canChoose(plan) ? 'button' : undefined"
-                            :aria-pressed="
-                                canChoose(plan)
-                                    ? selectedPlanId === plan.id
-                                    : undefined
-                            "
-                            :data-plan="plan.code"
-                            class="flex w-full flex-col rounded-2xl border bg-white p-5 text-left transition-colors dark:bg-slate-950"
-                            :class="
-                                canChoose(plan) && selectedPlanId === plan.id
-                                    ? 'border-slate-950 ring-2 ring-slate-950 dark:border-white dark:ring-white'
-                                    : canChoose(plan)
-                                      ? 'border-slate-300 hover:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950 dark:border-slate-700 dark:focus-visible:outline-white'
-                                      : 'border-slate-200/80 dark:border-slate-800'
-                            "
-                            @click="canChoose(plan) && selectPlan(plan)"
-                        >
-                            <span class="flex flex-wrap items-center gap-2">
-                                <span
-                                    class="text-lg font-bold text-slate-950 dark:text-white"
-                                >
-                                    {{ plan.name }}
+                            <div class="mt-6 flex flex-wrap gap-2">
+                                <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
+                                    <ShieldCheck class="h-3.5 w-3.5" />
+                                    Contratación centralizada
                                 </span>
-                                <StatusPill
-                                    v-if="
-                                        active_entitlement?.service_plan_id ===
-                                        plan.id
-                                    "
-                                    tone="good"
-                                >
-                                    Tu plan
-                                </StatusPill>
-                                <StatusPill
-                                    v-else-if="plan.is_featured"
-                                    tone="info"
-                                >
-                                    Recomendado
-                                </StatusPill>
-                            </span>
-                            <span
-                                v-if="plan.description"
-                                class="mt-1 block text-[15px] leading-6 text-slate-600 dark:text-slate-400"
+                                <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
+                                    <CircleDollarSign class="h-3.5 w-3.5" />
+                                    Facturación LAUDAAPI
+                                </span>
+                                <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
+                                    <BadgeCheck class="h-3.5 w-3.5" />
+                                    Acceso por entitlement
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950 p-6 text-white sm:p-8 lg:p-10">
+                            <p class="text-xs font-black uppercase tracking-[0.18em] text-white/50">
+                                Empresa
+                            </p>
+                            <p class="mt-2 text-xl font-black">
+                                {{ company.name }}
+                            </p>
+
+                            <div
+                                v-if="active_entitlement"
+                                class="mt-6 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4"
                             >
-                                {{ plan.description }}
+                                <div class="flex items-start gap-3">
+                                    <BadgeCheck class="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                                    <div>
+                                        <p class="font-black text-emerald-100">
+                                            Social ya está activo
+                                        </p>
+                                        <p class="mt-1 text-sm leading-6 text-white/65">
+                                            Plan:
+                                            {{ active_entitlement.service_plan_name || 'Plan contratado' }}
+                                            <span v-if="active_entitlement.billing_cycle">
+                                                · {{ active_entitlement.billing_cycle === 'yearly' ? 'Anual' : 'Mensual' }}
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                v-else
+                                class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4"
+                            >
+                                <p class="text-sm font-bold text-white">
+                                    Elija el plan y ciclo que necesita.
+                                </p>
+                                <p class="mt-1 text-sm leading-6 text-white/55">
+                                    El acceso se habilita después de confirmar el pago. Cada solución mantiene su propia operación.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p class="text-[11px] font-black uppercase tracking-[0.18em] text-[#F5333C]">
+                                Planes
+                            </p>
+                            <h2 class="mt-1 text-2xl font-black tracking-tight text-slate-950">
+                                Seleccione cómo quiere usar {{ service.title }}
+                            </h2>
+                        </div>
+
+                        <div
+                            v-if="!hasActiveEntitlement && availableCycles.length > 0"
+                            class="inline-flex w-fit rounded-2xl border border-slate-200 bg-white p-1 shadow-sm"
+                        >
+                            <button
+                                v-if="availableCycles.includes('monthly')"
+                                type="button"
+                                class="rounded-xl px-4 py-2 text-sm font-bold transition"
+                                :class="
+                                    billingCycle === 'monthly'
+                                        ? 'bg-slate-950 text-white'
+                                        : 'text-slate-500 hover:text-slate-950'
+                                "
+                                @click="billingCycle = 'monthly'"
+                            >
+                                Mensual
+                            </button>
+                            <button
+                                v-if="availableCycles.includes('yearly')"
+                                type="button"
+                                class="rounded-xl px-4 py-2 text-sm font-bold transition"
+                                :class="
+                                    billingCycle === 'yearly'
+                                        ? 'bg-slate-950 text-white'
+                                        : 'text-slate-500 hover:text-slate-950'
+                                "
+                                @click="billingCycle = 'yearly'"
+                            >
+                                Anual
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 grid gap-4 lg:grid-cols-3">
+                        <button
+                            v-for="plan in plans"
+                            :key="plan.id"
+                            type="button"
+                            class="relative flex min-h-[360px] flex-col rounded-[2rem] border bg-white p-6 text-left shadow-sm transition"
+                            :class="[
+                                selectedPlanId === plan.id
+                                    ? 'border-slate-950 ring-2 ring-slate-950/5'
+                                    : 'border-slate-200 hover:border-slate-300',
+                                plan.is_featured ? 'lg:-translate-y-2' : '',
+                            ]"
+                            @click="selectPlan(plan)"
+                        >
+                            <span
+                                v-if="plan.is_featured"
+                                class="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[#F5333C] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-white"
+                            >
+                                <Sparkles class="h-3 w-3" />
+                                Recomendado
                             </span>
 
-                            <span class="mt-4 block">
+                            <div class="pr-24">
+                                <p class="text-xl font-black text-slate-950">
+                                    {{ plan.name }}
+                                </p>
+                                <p class="mt-2 min-h-12 text-sm leading-6 text-slate-500">
+                                    {{ plan.description || `Plan de ${service.title} LAUDAAPI.` }}
+                                </p>
+                            </div>
+
+                            <div class="mt-6">
                                 <template v-if="plan.is_free">
-                                    <span
-                                        class="block text-2xl font-bold text-slate-950 dark:text-white"
-                                    >
+                                    <p class="text-3xl font-black tracking-tight text-slate-950">
                                         Gratis
-                                    </span>
-                                    <span
-                                        class="block text-sm leading-6 text-slate-600 dark:text-slate-400"
-                                    >
-                                        {{
-                                            plan.activation_reason ||
-                                            'Starter gratis · Próximamente'
-                                        }}
-                                    </span>
+                                    </p>
+                                    <p class="mt-1 text-xs font-semibold text-slate-400">
+                                        Starter gratis · Próximamente
+                                    </p>
                                 </template>
-                                <template
-                                    v-else-if="
-                                        plan.billing_options[billingCycle]
-                                            ?.available
-                                    "
-                                >
-                                    <span
-                                        class="block text-2xl font-bold text-slate-950 tabular-nums dark:text-white"
-                                    >
+
+                                <template v-else>
+                                    <p class="text-3xl font-black tracking-tight text-slate-950">
                                         {{
                                             formatMoney(
-                                                plan.billing_options[
-                                                    billingCycle
-                                                ].amount_due,
-                                                plan.billing_options[
-                                                    billingCycle
-                                                ].currency || plan.currency,
+                                                plan.billing_options[billingCycle]?.amount_due,
+                                                plan.billing_options[billingCycle]?.currency || plan.currency,
                                             )
                                         }}
-                                    </span>
-                                    <span
-                                        class="block text-sm leading-6 text-slate-600 dark:text-slate-400"
-                                    >
-                                        {{
-                                            billingCycle === 'yearly'
-                                                ? 'al año'
-                                                : 'al mes'
-                                        }}
-                                    </span>
+                                    </p>
+                                    <p class="mt-1 text-xs font-semibold text-slate-400">
+                                        {{ billingCycle === 'yearly' ? 'por año' : 'por mes' }}
+                                    </p>
                                 </template>
-                                <template v-else>
-                                    <span
-                                        class="block text-lg font-bold text-slate-950 dark:text-white"
-                                    >
-                                        No disponible
-                                    </span>
-                                    <span
-                                        class="block text-sm leading-6 text-slate-600 dark:text-slate-400"
-                                    >
-                                        Este plan no se puede contratar con pago
-                                        {{ cycleName(billingCycle) }}.
-                                    </span>
-                                </template>
-                            </span>
+                            </div>
 
-                            <span
-                                v-if="included(plan).length"
-                                class="mt-4 block border-t border-slate-200/80 pt-4 dark:border-slate-800"
-                            >
-                                <span
-                                    v-for="item in included(plan)"
-                                    :key="item"
-                                    class="flex items-start gap-2 py-0.5 text-[15px] leading-6 text-slate-700 dark:text-slate-300"
+                            <div class="mt-6 space-y-2">
+                                <div
+                                    v-for="limit in visibleLimits(plan)"
+                                    :key="limit"
+                                    class="flex items-start gap-2 text-sm text-slate-600"
                                 >
-                                    <Check
-                                        class="mt-1 size-4 shrink-0 text-emerald-700 dark:text-emerald-300"
-                                        aria-hidden="true"
-                                    />
-                                    <span>{{ item }}</span>
+                                    <Users class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                                    <span>{{ limit }}</span>
+                                </div>
+
+                                <div
+                                    v-for="feature in visibleFeatures(plan).slice(0, 5)"
+                                    :key="feature"
+                                    class="flex items-start gap-2 text-sm text-slate-600"
+                                >
+                                    <Check class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                                    <span>{{ feature }}</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-auto pt-6">
+                                <div
+                                    class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold"
+                                    :class="
+                                        selectedPlanId === plan.id
+                                            ? 'bg-slate-950 text-white'
+                                            : 'bg-slate-100 text-slate-500'
+                                    "
+                                >
+                                    <span>
+                                        {{ selectedPlanId === plan.id ? 'Seleccionado' : 'Seleccionar' }}
+                                    </span>
+                                    <Check v-if="selectedPlanId === plan.id" class="h-4 w-4" />
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <div
+                        v-if="localError"
+                        class="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold leading-6 text-red-700"
+                        role="alert"
+                    >
+                        {{ localError }}
+                    </div>
+
+                    <div
+                        v-if="hasActiveEntitlement"
+                        class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <div>
+                            <p class="font-black text-slate-950">
+                                Ya tiene Social en Mis Apps
+                            </p>
+                            <p class="mt-1 text-sm leading-6 text-slate-500">
+                                Upgrade, downgrade y Starter se habilitarán con el ciclo seguro de cambio de plan.
+                            </p>
+                        </div>
+
+                        <a
+                            href="/app"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-black text-white transition hover:bg-black"
+                        >
+                            Volver a Mis Apps
+                            <ArrowRight class="h-4 w-4" />
+                        </a>
+                    </div>
+
+                    <div
+                        v-else
+                        class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between"
+                    >
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="text-lg font-black text-slate-950">
+                                    {{ selectedPlan?.name || 'Seleccione un plan' }}
+                                </p>
+                                <span
+                                    v-if="selectedPlan?.is_featured"
+                                    class="rounded-full bg-[#F5333C]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#F5333C]"
+                                >
+                                    Recomendado
                                 </span>
-                            </span>
+                            </div>
 
-                            <span
-                                v-if="canChoose(plan)"
-                                class="mt-5 flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold"
-                                :class="
-                                    selectedPlanId === plan.id
-                                        ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
-                                        : 'border border-slate-300 text-slate-900 dark:border-slate-700 dark:text-slate-100'
-                                "
+                            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <CalendarDays class="h-4 w-4" />
+                                    {{ billingCycle === 'yearly' ? 'Facturación anual' : 'Facturación mensual' }}
+                                </span>
+                                <span v-if="selectedOption?.available" class="font-bold text-slate-950">
+                                    {{
+                                        formatMoney(
+                                            selectedOption.amount_due,
+                                            selectedOption.currency || selectedPlan?.currency || 'DOP',
+                                        )
+                                    }}
+                                </span>
+                            </div>
+
+                            <p
+                                v-if="selectedPlan?.is_free"
+                                class="mt-2 text-sm font-semibold text-amber-600"
                             >
-                                <Check
-                                    v-if="selectedPlanId === plan.id"
-                                    class="size-4"
-                                    aria-hidden="true"
-                                />
-                                {{
-                                    selectedPlanId === plan.id
-                                        ? 'Elegido'
-                                        : 'Elegir este plan'
-                                }}
-                            </span>
-                        </component>
-                    </li>
-                </ul>
-            </section>
-
-            <EmptyState
-                v-else-if="!active_entitlement"
-                :icon="LayoutGrid"
-                :title="`${service.title} todavía no tiene planes para contratar`"
-                text="Cuando los haya, aparecerán aquí con su precio."
-            >
-                <Link href="/app/control" :class="panelButton.secondary">
-                    Volver a Mis aplicaciones
-                </Link>
-            </EmptyState>
-
-            <section
-                v-if="!hasActiveEntitlement && plans.length"
-                aria-labelledby="order-title"
-                :class="[panelCard, 'space-y-4 px-5 py-5']"
-            >
-                <div>
-                    <h2
-                        id="order-title"
-                        class="text-lg font-bold text-slate-950 dark:text-white"
-                    >
-                        Tu elección
-                    </h2>
-                    <p
-                        v-if="selectedPlan"
-                        class="mt-1 text-[15px] leading-6 text-slate-700 dark:text-slate-300"
-                    >
-                        Plan {{ selectedPlan.name }}
-                        <template v-if="selectedOption?.available">
-                            ·
-                            <span
-                                class="font-bold text-slate-950 tabular-nums dark:text-white"
+                                {{ selectedPlan.activation_reason }}
+                            </p>
+                            <p
+                                v-else-if="selectedOption && !selectedOption.available"
+                                class="mt-2 text-sm font-semibold text-amber-600"
                             >
-                                {{
-                                    formatMoney(
-                                        selectedOption.amount_due,
-                                        selectedOption.currency ||
-                                            selectedPlan.currency,
-                                    )
-                                }}
-                            </span>
-                            {{
-                                billingCycle === 'yearly' ? 'al año' : 'al mes'
-                            }}
-                        </template>
-                    </p>
-                    <p
-                        class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400"
-                    >
-                        Al continuar se prepara la factura. {{ service.title }}
-                        se activa cuando se confirma el pago.
+                                {{ selectedOption.reason || 'Este ciclo no está disponible.' }}
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="inline-flex min-w-52 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-black transition"
+                            :class="
+                                canCheckout
+                                    ? 'bg-[#F5333C] text-white hover:bg-[#DF2932]'
+                                    : 'cursor-not-allowed bg-slate-100 text-slate-400'
+                            "
+                            :disabled="!canCheckout"
+                            @click="checkout"
+                        >
+                            <template v-if="processing">
+                                Preparando…
+                            </template>
+                            <template v-else-if="selectedPlan?.is_free">
+                                Starter gratis · Próximamente
+                            </template>
+                            <template v-else>
+                                Continuar al pago
+                                <ArrowRight class="h-4 w-4" />
+                            </template>
+                        </button>
+                    </div>
+                </section>
+
+                <div class="flex items-start gap-3 rounded-2xl bg-slate-950 px-5 py-4 text-white">
+                    <ShieldCheck class="mt-0.5 h-5 w-5 shrink-0 text-white/70" />
+                    <p class="text-sm leading-6 text-white/60">
+                        LAUDAAPI centraliza su contratación, factura y acceso. Social mantiene su propia plataforma y operación.
                     </p>
                 </div>
-
-                <p
-                    v-if="localError"
-                    role="alert"
-                    class="rounded-xl bg-red-50 px-4 py-3 text-[15px] leading-6 font-medium text-red-800 dark:bg-red-950/40 dark:text-red-200"
-                >
-                    {{ localError }}
-                </p>
-
-                <button
-                    type="button"
-                    :class="[panelButton.primary, 'w-full sm:w-auto']"
-                    :disabled="!canCheckout"
-                    @click="checkout"
-                >
-                    <template v-if="processing">Preparando…</template>
-                    <template v-else-if="selectedPlan?.is_free">
-                        Starter gratis · Próximamente
-                    </template>
-                    <template v-else>Continuar al pago</template>
-                </button>
-            </section>
-        </PortalPage>
+            </div>
+        </div>
     </AppLayout>
 </template>

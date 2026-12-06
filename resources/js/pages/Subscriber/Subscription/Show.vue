@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { Package } from 'lucide-vue-next';
-import { computed } from 'vue';
-import DataList from '@/components/panel/DataList.vue';
-import DataRow from '@/components/panel/DataRow.vue';
-import EmptyState from '@/components/panel/EmptyState.vue';
-import StatusPill from '@/components/panel/StatusPill.vue';
-import { panelButton, panelCard, type PanelTone } from '@/components/panel/ui';
+import { Head } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
+import { portalButton } from '@/components/portal/buttons';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import PortalSection from '@/components/portal/PortalSection.vue';
+import { useDateFormatter } from '@/composables/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatDay } from '@/lib/portalFormat';
 import type { BreadcrumbItem } from '@/types';
+
+const { formatDate } = useDateFormatter();
 
 const props = defineProps<{
     company: { id: number; name: string; currency: string; timezone: string };
@@ -34,15 +31,8 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Mi suscripción', href: '/subscriber/subscription' },
 ];
 
-const norm = (status: unknown) =>
-    String(status ?? '')
-        .toLowerCase()
-        .trim();
-
-const WAITING = ['trialing', 'trial', 'past_due', 'pending', 'pending_payment'];
-
 function label(status: string) {
-    const s = norm(status);
+    const s = (status ?? '').toLowerCase();
     if (s === 'trialing' || s === 'trial') return 'En prueba';
     if (s === 'active') return 'Activa';
     if (s === 'past_due') return 'Pago pendiente';
@@ -50,83 +40,31 @@ function label(status: string) {
     if (s === 'cancelled' || s === 'canceled') return 'Cancelada';
     if (s === 'expired') return 'Vencida';
     if (s === 'suspended' || s === 'paused') return 'En pausa';
-    // Las aplicaciones de un paquete Business llegan con su propia frase.
-    if (s === 'incluido en business') return 'Incluida';
-    if (s.startsWith('business:')) return 'Por revisar';
     return 'Sin estado';
 }
 
 /** Verde = activa · ámbar = en prueba o pendiente · gris = terminada. */
-function tone(status: string): PanelTone {
-    const s = norm(status);
-    if (s === 'active' || s === 'incluido en business') return 'good';
-    if (WAITING.includes(s) || s.startsWith('business:')) return 'waiting';
-    return 'neutral';
+function tone(status: string) {
+    const s = (status ?? '').toLowerCase();
+    if (s === 'active')
+        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300';
+    if (
+        [
+            'trialing',
+            'trial',
+            'past_due',
+            'pending',
+            'pending_payment',
+        ].includes(s)
+    )
+        return 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200';
+    return 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300';
 }
 
-/** El estado dicho en una frase, para leerlo sin interpretar una etiqueta. */
-const headline = computed(() => {
-    const s = norm(props.subscription?.status);
-    if (s === 'active') return 'Tu suscripción está activa';
-    if (s === 'trialing' || s === 'trial') return 'Estás en período de prueba';
-    if (s === 'past_due') return 'Tienes un pago pendiente';
-    if (s === 'pending' || s === 'pending_payment')
-        return 'Tu suscripción está pendiente de pago';
-    if (s === 'cancelled' || s === 'canceled')
-        return 'Tu suscripción está cancelada';
-    if (s === 'expired') return 'Tu suscripción venció';
-    if (s === 'suspended' || s === 'paused')
-        return 'Tu suscripción está en pausa';
-    return 'Tu suscripción';
-});
-
-const owesPayment = computed(() =>
-    ['past_due', 'pending', 'pending_payment'].includes(
-        norm(props.subscription?.status),
-    ),
-);
-
-/** Solo los datos que existen: nunca una raya en lugar de una fecha. */
-const facts = computed(() => {
-    const sub = props.subscription;
-    if (!sub) return [];
-
-    const list: { label: string; value: string }[] = [];
-    const cycle = {
-        monthly: 'Cada mes',
-        yearly: 'Cada año',
-        annual: 'Cada año',
-    }[norm(sub.billing_cycle)];
-    if (cycle) list.push({ label: 'Se cobra', value: cycle });
-
-    if (sub.trial_ends_at_human) {
-        list.push({
-            label: 'La prueba termina',
-            value: formatDay(sub.trial_ends_at_human),
-        });
-    } else if (sub.period_start_human && sub.period_end_human) {
-        list.push({
-            label: 'Período actual',
-            value: `${formatDay(sub.period_start_human)} al ${formatDay(sub.period_end_human)}`,
-        });
-    } else if (sub.period_end_human) {
-        list.push({
-            label: 'Este período termina',
-            value: formatDay(sub.period_end_human),
-        });
-    }
-
-    if (sub.ends_at_human) {
-        list.push({ label: 'Termina', value: formatDay(sub.ends_at_human) });
-    } else if (sub.starts_at_human) {
-        list.push({
-            label: 'Empezó',
-            value: formatDay(sub.starts_at_human),
-        });
-    }
-
-    return list;
-});
+const cycle = (value: string) =>
+    ({ monthly: 'Mensual', yearly: 'Anual', annual: 'Anual' })[
+        String(value ?? '').toLowerCase()
+    ] ?? '—';
 </script>
 
 <template>
@@ -138,88 +76,91 @@ const facts = computed(() => {
             title="Mi suscripción"
             description="El estado de tu suscripción y las aplicaciones que incluye."
         >
-            <EmptyState
+            <div
                 v-if="!props.subscription"
-                :icon="Package"
-                title="Todavía no tienes una suscripción"
-                text="Arma tu paquete con las aplicaciones que necesitas y verás el precio antes de contratar."
+                class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-950"
             >
+                <h2 class="font-semibold text-slate-950 dark:text-white">
+                    Todavía no tienes una suscripción
+                </h2>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                    Arma tu paquete con las aplicaciones que necesitas y verás
+                    el precio antes de contratar.
+                </p>
                 <Link
                     href="/app/business/self-service"
-                    :class="panelButton.primary"
+                    class="mt-4"
+                    :class="portalButton.primary"
                     >Armar mi paquete</Link
                 >
-            </EmptyState>
+            </div>
 
-            <section
+            <dl
                 v-else
-                aria-labelledby="subscription-state"
-                :class="[panelCard, 'p-5 sm:p-6']"
+                class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-800"
             >
-                <div
-                    class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
-                >
-                    <div class="min-w-0">
-                        <div
-                            class="flex flex-wrap items-center gap-x-3 gap-y-2"
+                <div class="bg-white p-4 dark:bg-slate-950">
+                    <dt class="text-sm text-slate-600 dark:text-slate-400">
+                        Estado
+                    </dt>
+                    <dd class="mt-1.5">
+                        <span
+                            class="rounded-full px-2.5 py-1 text-sm font-medium"
+                            :class="tone(props.subscription.status)"
+                            >{{ label(props.subscription.status) }}</span
                         >
-                            <h2
-                                id="subscription-state"
-                                class="text-xl leading-7 font-bold text-slate-950 dark:text-white"
-                            >
-                                {{ headline }}
-                            </h2>
-                            <StatusPill :tone="tone(props.subscription.status)">
-                                {{ label(props.subscription.status) }}
-                            </StatusPill>
-                        </div>
-                        <p
-                            v-if="owesPayment"
-                            class="mt-1.5 text-[15px] leading-6 text-slate-700 dark:text-slate-300"
-                        >
-                            Paga la factura pendiente para seguir usando tus
-                            aplicaciones sin interrupciones.
-                        </p>
-                    </div>
-                    <Link
-                        :href="
-                            owesPayment
-                                ? '/subscriber/invoices?status=issued'
-                                : '/subscriber/invoices'
-                        "
-                        class="w-full shrink-0 sm:w-auto"
-                        :class="
-                            owesPayment
-                                ? panelButton.primary
-                                : panelButton.secondary
-                        "
-                    >
-                        {{
-                            owesPayment
-                                ? 'Ver facturas por pagar'
-                                : 'Ver facturas'
-                        }}
-                    </Link>
+                    </dd>
                 </div>
-
-                <dl
-                    v-if="facts.length"
-                    class="mt-5 grid gap-x-10 gap-y-4 border-t border-slate-200/80 pt-5 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800"
-                >
-                    <div v-for="fact in facts" :key="fact.label">
-                        <dt
-                            class="text-sm font-semibold text-slate-600 dark:text-slate-400"
+                <div class="bg-white p-4 dark:bg-slate-950">
+                    <dt class="text-sm text-slate-600 dark:text-slate-400">
+                        Facturación
+                    </dt>
+                    <dd
+                        class="mt-1 font-semibold text-slate-950 dark:text-white"
+                    >
+                        {{ cycle(props.subscription.billing_cycle) }}
+                    </dd>
+                </div>
+                <div class="bg-white p-4 dark:bg-slate-950">
+                    <dt class="text-sm text-slate-600 dark:text-slate-400">
+                        {{
+                            props.subscription.trial_ends_at_human
+                                ? 'La prueba termina'
+                                : 'Período actual'
+                        }}
+                    </dt>
+                    <dd
+                        class="mt-1 font-semibold text-slate-950 dark:text-white"
+                    >
+                        <template v-if="props.subscription.trial_ends_at_human">
+                            {{
+                                formatDate(
+                                    props.subscription.trial_ends_at_human,
+                                )
+                            }}
+                        </template>
+                        <template
+                            v-else-if="
+                                props.subscription.period_start_human ||
+                                props.subscription.period_end_human
+                            "
                         >
-                            {{ fact.label }}
-                        </dt>
-                        <dd
-                            class="mt-0.5 text-base font-semibold text-slate-950 dark:text-white"
-                        >
-                            {{ fact.value }}
-                        </dd>
-                    </div>
-                </dl>
-            </section>
+                            {{
+                                formatDate(
+                                    props.subscription.period_start_human,
+                                ) ?? '—'
+                            }}
+                            al
+                            {{
+                                formatDate(
+                                    props.subscription.period_end_human,
+                                ) ?? '—'
+                            }}
+                        </template>
+                        <template v-else>—</template>
+                    </dd>
+                </div>
+            </dl>
 
             <PortalSection
                 v-if="props.subscription"
@@ -228,38 +169,45 @@ const facts = computed(() => {
                 :count="props.items.length"
                 description="Las aplicaciones de tu suscripción."
             >
-                <EmptyState
+                <p
                     v-if="props.items.length === 0"
-                    :icon="Package"
-                    title="Tu suscripción todavía no tiene aplicaciones"
-                />
-                <DataList v-else>
-                    <DataRow v-for="it in props.items" :key="it.id">
-                        <template #title>{{
-                            it.service?.title ?? 'Aplicación'
-                        }}</template>
-                        <template
-                            v-if="
-                                it.service?.short_description ||
-                                (it.quantity ?? 1) > 1
-                            "
-                            #meta
+                    class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
+                >
+                    Tu suscripción todavía no tiene aplicaciones.
+                </p>
+                <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <li
+                        v-for="it in props.items"
+                        :key="it.id"
+                        class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950"
+                    >
+                        <div class="flex items-start justify-between gap-2">
+                            <h3
+                                class="font-semibold break-words text-slate-950 dark:text-white"
+                            >
+                                {{ it.service?.title ?? 'Aplicación' }}
+                            </h3>
+                            <span
+                                v-if="it.status"
+                                class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
+                                :class="tone(it.status)"
+                                >{{ label(it.status) }}</span
+                            >
+                        </div>
+                        <p
+                            v-if="it.service?.short_description"
+                            class="text-sm text-slate-600 dark:text-slate-400"
                         >
-                            {{ it.service?.short_description }}
-                            <template v-if="(it.quantity ?? 1) > 1">
-                                <template v-if="it.service?.short_description">
-                                    ·
-                                </template>
-                                Cantidad: {{ it.quantity }}
-                            </template>
-                        </template>
-                        <template v-if="it.status" #aside>
-                            <StatusPill :tone="tone(it.status)">
-                                {{ label(it.status) }}
-                            </StatusPill>
-                        </template>
-                    </DataRow>
-                </DataList>
+                            {{ it.service.short_description }}
+                        </p>
+                        <p
+                            v-if="(it.quantity ?? 1) > 1"
+                            class="text-sm text-slate-600 dark:text-slate-400"
+                        >
+                            Cantidad: {{ it.quantity }}
+                        </p>
+                    </li>
+                </ul>
             </PortalSection>
         </PortalPage>
     </AppLayout>

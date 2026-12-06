@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ChartNoAxesCombined } from 'lucide-vue-next';
 
-import EmptyState from '@/components/panel/EmptyState.vue';
-import StatTile from '@/components/panel/StatTile.vue';
-import PortalPage from '@/components/portal/PortalPage.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +11,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { dashboard } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
 type DataPreparationStatus = {
@@ -152,11 +147,15 @@ const props = defineProps<{
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Inicio',
-        href: dashboard().url,
+        title: 'Dashboard',
+        href: '/dashboard',
     },
     {
-        title: 'Datos y BI',
+        title: 'Transformación 360',
+        href: '/admin/transformation-360',
+    },
+    {
+        title: 'Datos e Inteligencia BI',
         href: '/admin/transformation-360/data-bi',
     },
 ];
@@ -222,23 +221,73 @@ const businessImprovementGroups = [
 </script>
 
 <template>
-    <Head title="Datos e Inteligencia BI" />
+    <Head title="Datos e Inteligencia BI · Supervisor" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <PortalPage
-            title="Datos e Inteligencia BI"
-            description="Gestiona solicitudes y supervisa el avance de las empresas con BI en su Plan 360."
+        <div
+            class="mx-auto w-full max-w-[1500px] space-y-6 p-4 md:p-6"
         >
-            <div class="grid gap-3 sm:grid-cols-3">
-                <StatTile label="Empresas con BI en Plan 360">
-                    {{ props.stats.total }}
-                </StatTile>
-                <StatTile label="Solicitudes activas">
-                    {{ props.stats.active_requests }}
-                </StatTile>
-                <StatTile label="Definiciones listas">
-                    {{ props.stats.ready }}
-                </StatTile>
+            <div
+                class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"
+            >
+                <div>
+                    <p
+                        class="text-[10px] font-black tracking-[0.18em] text-[#F53003] uppercase"
+                    >
+                        LAUDA 360 · Administración
+                    </p>
+
+                    <h1
+                        class="mt-1 text-2xl font-black tracking-tight md:text-3xl"
+                    >
+                        Datos e Inteligencia BI
+                    </h1>
+
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                        Gestiona solicitudes y supervisa el avance de las empresas con BI en su Plan 360.
+                    </p>
+                </div>
+
+                <Button as-child variant="outline">
+                    <Link href="/admin/transformation-360">
+                        Volver a Transformación 360
+                    </Link>
+                </Button>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Empresas con BI en Plan 360
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.total }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
+
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Solicitudes activas
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.active_requests }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
+
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Definiciones listas
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.ready }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
             </div>
 
             <Card>
@@ -253,12 +302,12 @@ const businessImprovementGroups = [
                 </CardHeader>
 
                 <CardContent>
-                    <EmptyState
+                    <div
                         v-if="props.rows.length === 0"
-                        :icon="ChartNoAxesCombined"
-                        title="Todavía no hay empresas con BI en su Plan 360"
-                        text="Cuando el plan de una empresa incluya Datos e Inteligencia BI, la verás aquí."
-                    />
+                        class="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground"
+                    >
+                        No hay empresas con BI identificado en sus Planes 360.
+                    </div>
 
                     <div
                         v-else
@@ -306,7 +355,7 @@ const businessImprovementGroups = [
 
                                     <p
                                         v-if="row.plan"
-                                        class="mt-2 text-[13px] text-muted-foreground"
+                                        class="mt-2 text-xs text-muted-foreground"
                                     >
                                         Plan 360 V{{ row.plan.version }}
                                         ·
@@ -314,7 +363,7 @@ const businessImprovementGroups = [
                                     </p>
 
                                     <details v-if="row.implementation_request" class="group mt-3 rounded-lg border bg-muted/20 p-3">
-                                        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-medium">
+                                        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium">
                                             <span>Datos · {{ row.data_preparation?.stage_label ?? 'Sin procesamiento' }}</span>
                                             <span class="text-muted-foreground group-open:hidden">Ver detalles</span>
                                             <span class="hidden text-muted-foreground group-open:inline">Ocultar detalles</span>
@@ -388,7 +437,7 @@ const businessImprovementGroups = [
 
                                         <span
                                             v-if="row.data_preparation"
-                                            class="text-[13px] text-muted-foreground"
+                                            class="text-xs text-muted-foreground"
                                         >
                                             Batch #{{
                                                 row.data_preparation
@@ -425,7 +474,7 @@ const businessImprovementGroups = [
                                                     .domain_summary
                                                     .total > 0
                                             "
-                                            class="text-[13px] text-muted-foreground"
+                                            class="text-xs text-muted-foreground"
                                         >
                                             {{
                                                 row.data_preparation
@@ -478,7 +527,7 @@ const businessImprovementGroups = [
                                                     .field_summary
                                                     .total > 0
                                             "
-                                            class="text-[13px] text-muted-foreground"
+                                            class="text-xs text-muted-foreground"
                                         >
                                             {{
                                                 row.data_preparation
@@ -527,7 +576,7 @@ const businessImprovementGroups = [
                                     <Button v-if="row.implementation_request" as-child size="sm">
                                         <Link :href="row.implementation_request.detail_url">Ver solicitud BI</Link>
                                     </Button>
-                                    <span v-else class="rounded-md border bg-muted/40 px-3 py-2 text-[13px] text-muted-foreground">
+                                    <span v-else class="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                                         Esperando solicitud del cliente
                                     </span>
                                     <Button as-child size="sm" variant="outline">
@@ -564,7 +613,7 @@ const businessImprovementGroups = [
                         >
                             <div class="flex items-start gap-3">
                                 <span
-                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background text-[13px] font-bold text-muted-foreground"
+                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background text-xs font-bold text-muted-foreground"
                                 >
                                     {{ group.number }}
                                 </span>
@@ -573,7 +622,7 @@ const businessImprovementGroups = [
                                     <h3 class="font-semibold">
                                         {{ group.title }}
                                     </h3>
-                                    <p class="mt-1 text-[13px] leading-5 text-muted-foreground">
+                                    <p class="mt-1 text-xs leading-5 text-muted-foreground">
                                         {{ group.purpose }}
                                     </p>
                                 </div>
@@ -595,7 +644,7 @@ const businessImprovementGroups = [
                         </section>
                     </div>
 
-                    <p class="text-[13px] leading-5 text-muted-foreground">
+                    <p class="text-xs leading-5 text-muted-foreground">
                         Estas mejoras son orientativas. Su pertinencia,
                         alcance y requisitos se determinarán durante
                         la definición funcional de cada empresa.
@@ -612,19 +661,19 @@ const businessImprovementGroups = [
                                 <span class="block text-sm font-medium">
                                     Ejemplos de capacidades técnicas
                                 </span>
-                                <span class="text-[13px] text-muted-foreground">
+                                <span class="text-xs text-muted-foreground">
                                     {{ props.capability.scope_items.length }}
                                     referencias del catálogo existente
                                 </span>
                             </span>
 
                             <span
-                                class="text-[13px] text-muted-foreground group-open:hidden"
+                                class="text-xs text-muted-foreground group-open:hidden"
                             >
                                 Ver detalle
                             </span>
                             <span
-                                class="hidden text-[13px] text-muted-foreground group-open:inline"
+                                class="hidden text-xs text-muted-foreground group-open:inline"
                             >
                                 Ocultar detalle
                             </span>
@@ -638,7 +687,7 @@ const businessImprovementGroups = [
                                 {{ props.capability.purpose }}
                             </p>
 
-                            <p class="mb-3 text-[13px] leading-5 text-muted-foreground">
+                            <p class="mb-3 text-xs leading-5 text-muted-foreground">
                                 Estas son capacidades de referencia.
                                 No todas aplican a cada tipo de empresa.
                                 Su pertinencia se determina durante
@@ -665,6 +714,6 @@ const businessImprovementGroups = [
                 No contiene precios, facturación, pagos,
                 suscripciones ni acciones de ejecución.
             </div>
-        </PortalPage>
+        </div>
     </AppLayout>
 </template>

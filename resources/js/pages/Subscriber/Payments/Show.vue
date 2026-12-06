@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import StatusPill from '@/components/panel/StatusPill.vue';
 import { portalButton } from '@/components/portal/buttons';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -92,24 +91,31 @@ const facts = [
             :back="{ href: '/subscriber/payments', label: 'Volver a pagos' }"
         >
             <template #actions>
-                <StatusPill :tone="props.payment.paid_at ? 'good' : 'waiting'">
+                <span
+                    class="rounded-full px-3 py-1 text-sm font-medium"
+                    :class="
+                        props.payment.paid_at
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                            : 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+                    "
+                >
                     {{ props.payment.paid_at ? 'Recibido' : 'En revisión' }}
-                </StatusPill>
+                </span>
             </template>
 
             <dl
-                class="grid gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-800"
+                class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-800"
             >
                 <div
                     v-for="fact in facts"
                     :key="fact.label"
-                    class="bg-white p-5 dark:bg-slate-950"
+                    class="bg-white p-4 dark:bg-slate-950"
                 >
                     <dt class="text-sm text-slate-600 dark:text-slate-400">
                         {{ fact.label }}
                     </dt>
                     <dd
-                        class="mt-1 text-base font-semibold break-all text-slate-950 dark:text-white"
+                        class="mt-1 font-semibold break-all text-slate-950 dark:text-white"
                     >
                         {{ fact.value }}
                     </dd>

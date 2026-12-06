@@ -1,19 +1,16 @@
 <script setup lang="ts">
-/**
- * Transformación (administración). El recorrido de cada empresa en LAUDA
- * 360: en qué etapa va, si ya tiene plan y definición, y un enlace a cada
- * documento. Solo sirve para seguir el avance; aquí no se cambia nada.
- */
 import { Head, Link } from '@inertiajs/vue3';
-import { Compass } from 'lucide-vue-next';
-import EmptyState from '@/components/panel/EmptyState.vue';
-import StatTile from '@/components/panel/StatTile.vue';
-import StatusPill from '@/components/panel/StatusPill.vue';
-import { panelCard, type PanelTone } from '@/components/panel/ui';
-import PortalPage from '@/components/portal/PortalPage.vue';
-import PortalSection from '@/components/portal/PortalSection.vue';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { dashboard } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
 type Capability = {
@@ -64,184 +61,303 @@ const props = defineProps<{
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Inicio', href: dashboard().url },
-    { title: 'Transformación', href: '/admin/transformation-360' },
+    {
+        title: 'Dashboard',
+        href: '/dashboard',
+    },
+    {
+        title: 'Transformación 360',
+        href: '/admin/transformation-360',
+    },
 ];
 
-const planStatus: Record<string, string> = {
-    draft: 'en preparación',
-    under_review: 'en revisión',
-    presented: 'presentado',
-    accepted: 'aceptado',
-    active: 'activo',
-    completed: 'completado',
-    cancelled: 'cancelado',
-};
-
-const definitionStatus: Record<string, string> = {
-    draft: 'en borrador',
-    under_review: 'en revisión',
-    ready: 'lista',
-};
-
 function planLabel(row: Row): string {
-    if (!row.plan) return 'Sin plan';
+    if (!row.plan) return 'Sin Plan';
 
-    return `Plan versión ${row.plan.version}, ${
-        planStatus[row.plan.status] ?? row.plan.status
-    }`;
+    return `Plan V${row.plan.version} · ${row.plan.status}`;
 }
 
 function definitionLabel(row: Row): string {
-    if (!row.definition) return 'Sin definición';
+    if (!row.definition) {
+        return 'Sin Definición';
+    }
 
-    return `Definición versión ${row.definition.version}, ${
-        definitionStatus[row.definition.status] ?? row.definition.status
+    const labels: Record<string, string> = {
+        draft: 'Borrador',
+        under_review: 'En revisión',
+        ready: 'Lista',
+    };
+
+    return `Definición V${row.definition.version} · ${
+        labels[row.definition.status]
+            ?? row.definition.status
     }`;
 }
-
-/** Verde cuando la definición está lista; ámbar cuando el diagnóstico espera revisión. */
-function stageTone(row: Row): PanelTone {
-    if (row.definition?.status === 'ready') return 'good';
-    if (!row.plan && row.assessment_status === 'submitted') return 'waiting';
-
-    return 'info';
-}
-
-/** Los documentos de la empresa, en el orden en que se producen. */
-function documents(row: Row): { label: string; href: string }[] {
-    return [
-        { label: 'Diagnóstico', href: row.urls.diagnosis },
-        { label: 'Informe ampliado', href: row.urls.expanded_report },
-        { label: 'Roadmap', href: row.urls.detailed_roadmap },
-        { label: 'Plan', href: row.urls.implementation_plan },
-        ...(row.urls.definition
-            ? [{ label: 'Definición', href: row.urls.definition }]
-            : []),
-    ];
-}
-
-const linkClass =
-    'inline-flex min-h-11 items-center rounded-md text-[15px] font-semibold text-slate-950 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:text-white dark:hover:decoration-white';
 </script>
 
 <template>
-    <Head title="Transformación" />
+    <Head title="Transformación 360 · Supervisor" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <PortalPage
-            title="Transformación"
-            description="El recorrido de cada empresa en LAUDA 360: diagnóstico, informe ampliado, roadmap, plan y definición de la implementación."
+        <div
+            class="mx-auto w-full max-w-[1600px] space-y-6 p-4 md:p-6"
         >
-            <div class="space-y-6">
-                <div
-                    class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
-                >
-                    <StatTile label="Empresas">
-                        {{ props.stats.total }}
-                    </StatTile>
-                    <StatTile label="Con plan">
-                        {{ props.stats.with_plan }}
-                    </StatTile>
-                    <StatTile label="Con definición">
-                        {{ props.stats.with_definition }}
-                    </StatTile>
-                    <StatTile label="Definición lista">
-                        {{ props.stats.definitions_ready }}
-                    </StatTile>
-                    <StatTile label="Con Datos y BI">
-                        {{ props.stats.bi }}
-                    </StatTile>
+            <div
+                class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"
+            >
+                <div>
+                    <p
+                        class="text-[10px] font-black tracking-[0.18em] text-[#F53003] uppercase"
+                    >
+                        LAUDA 360 · Supervisor
+                    </p>
+
+                    <h1
+                        class="mt-1 text-2xl font-black tracking-tight md:text-3xl"
+                    >
+                        Transformación 360
+                    </h1>
+
+                    <p
+                        class="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground"
+                    >
+                        Seguimiento transversal del ciclo
+                        Diagnóstico → Informe → Roadmap → Plan
+                        → Definición de Implementación.
+                    </p>
                 </div>
 
-                <PortalSection
-                    heading-id="transformation-companies"
-                    title="Empresas"
-                    :count="props.rows.length"
-                >
-                    <EmptyState
-                        v-if="props.rows.length === 0"
-                        :icon="Compass"
-                        title="Todavía no hay empresas en LAUDA 360"
-                        text="Cuando una empresa tenga su diagnóstico, aparecerá aquí con su avance."
-                    />
+                <Button as-child variant="outline">
+                    <Link href="/admin/diagnosis-requests">
+                        Diagnósticos 360
+                    </Link>
+                </Button>
+            </div>
 
-                    <ul
-                        v-else
-                        :class="[
-                            panelCard,
-                            'divide-y divide-slate-200/80 dark:divide-slate-800',
-                        ]"
+            <div
+                class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
+            >
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Empresas
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.total }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
+
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Con Plan
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.with_plan }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
+
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Con Definición
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.with_definition }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
+
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Definición lista
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.definitions_ready }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
+
+                <Card>
+                    <CardHeader class="pb-2">
+                        <CardDescription>
+                            Datos BI
+                        </CardDescription>
+                        <CardTitle class="text-3xl">
+                            {{ props.stats.bi }}
+                        </CardTitle>
+                    </CardHeader>
+                </Card>
+            </div>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>
+                        Empresas en Transformación 360
+                    </CardTitle>
+
+                    <CardDescription>
+                        Supervisión funcional del journey actual.
+                    </CardDescription>
+                </CardHeader>
+
+                <CardContent>
+                    <div
+                        v-if="props.rows.length === 0"
+                        class="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground"
                     >
-                        <li
+                        No hay workflows de Transformación 360.
+                    </div>
+
+                    <div
+                        v-else
+                        class="space-y-4"
+                    >
+                        <div
                             v-for="row in props.rows"
                             :key="row.assessment_id"
-                            class="px-4 py-4 sm:px-5"
+                            class="rounded-xl border p-4"
                         >
                             <div
-                                class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
+                                class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between"
                             >
                                 <div class="min-w-0">
-                                    <h3
-                                        class="text-base leading-6 font-semibold break-words text-slate-950 dark:text-white"
+                                    <div
+                                        class="flex flex-wrap items-center gap-2"
                                     >
-                                        {{ row.company }}
-                                    </h3>
+                                        <h2
+                                            class="font-black"
+                                        >
+                                            {{ row.company }}
+                                        </h2>
+
+                                        <Badge variant="secondary">
+                                            {{ row.current_stage }}
+                                        </Badge>
+
+                                        <Badge
+                                            v-if="row.bi_present"
+                                            variant="outline"
+                                        >
+                                            Datos BI
+                                        </Badge>
+                                    </div>
+
                                     <p
-                                        class="mt-0.5 text-sm leading-6 break-words text-slate-600 dark:text-slate-400"
+                                        class="mt-1 text-sm text-muted-foreground"
                                     >
-                                        {{ row.contact.name }} ·
+                                        {{ row.contact.name }}
+                                        ·
                                         {{ row.contact.email }}
                                     </p>
-                                    <p
-                                        class="text-sm leading-6 break-words text-slate-600 dark:text-slate-400"
+
+                                    <div
+                                        class="mt-3 flex flex-wrap gap-2"
                                     >
-                                        {{ planLabel(row) }} ·
-                                        {{ definitionLabel(row) }}
-                                    </p>
-                                    <p
+                                        <Badge variant="outline">
+                                            Assessment
+                                            #{{ row.assessment_id }}
+                                        </Badge>
+
+                                        <Badge variant="outline">
+                                            {{ planLabel(row) }}
+                                        </Badge>
+
+                                        <Badge variant="outline">
+                                            {{ definitionLabel(row) }}
+                                        </Badge>
+                                    </div>
+
+                                    <div
                                         v-if="row.capabilities.length"
-                                        class="text-sm leading-6 break-words text-slate-600 dark:text-slate-400"
+                                        class="mt-3 flex flex-wrap gap-2"
                                     >
-                                        Incluye:
-                                        {{
-                                            row.capabilities
-                                                .map((item) => item.label)
-                                                .join(', ')
-                                        }}
-                                    </p>
+                                        <Badge
+                                            v-for="capability in row.capabilities"
+                                            :key="capability.key"
+                                            variant="outline"
+                                        >
+                                            {{ capability.label }}
+                                        </Badge>
+                                    </div>
                                 </div>
+
                                 <div
-                                    class="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end"
+                                    class="flex flex-wrap gap-2 xl:max-w-[650px] xl:justify-end"
                                 >
-                                    <StatusPill
-                                        v-if="row.bi_present"
-                                        tone="neutral"
+                                    <Button
+                                        as-child
+                                        size="sm"
+                                        variant="outline"
                                     >
-                                        Datos y BI
-                                    </StatusPill>
-                                    <StatusPill :tone="stageTone(row)">
-                                        {{ row.current_stage }}
-                                    </StatusPill>
+                                        <Link :href="row.urls.diagnosis">
+                                            Diagnóstico
+                                        </Link>
+                                    </Button>
+
+                                    <Button
+                                        as-child
+                                        size="sm"
+                                        variant="outline"
+                                    >
+                                        <Link
+                                            :href="row.urls.expanded_report"
+                                        >
+                                            Informe
+                                        </Link>
+                                    </Button>
+
+                                    <Button
+                                        as-child
+                                        size="sm"
+                                        variant="outline"
+                                    >
+                                        <Link
+                                            :href="row.urls.detailed_roadmap"
+                                        >
+                                            Roadmap
+                                        </Link>
+                                    </Button>
+
+                                    <Button
+                                        as-child
+                                        size="sm"
+                                        variant="outline"
+                                    >
+                                        <Link
+                                            :href="row.urls.implementation_plan"
+                                        >
+                                            Plan
+                                        </Link>
+                                    </Button>
+
+                                    <Button
+                                        v-if="row.urls.definition"
+                                        as-child
+                                        size="sm"
+                                    >
+                                        <Link
+                                            :href="row.urls.definition"
+                                        >
+                                            Definición
+                                        </Link>
+                                    </Button>
                                 </div>
                             </div>
-                            <nav
-                                :aria-label="`Documentos de ${row.company}`"
-                                class="mt-1 flex flex-wrap items-center gap-x-5"
-                            >
-                                <Link
-                                    v-for="item in documents(row)"
-                                    :key="item.label"
-                                    :href="item.href"
-                                    :class="linkClass"
-                                >
-                                    {{ item.label }}
-                                </Link>
-                            </nav>
-                        </li>
-                    </ul>
-                </PortalSection>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <div
+                class="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground"
+            >
+                Esta superficie termina en Definición de Implementación.
+                No inicia ejecución ni expone la capa comercial.
             </div>
-        </PortalPage>
+        </div>
     </AppLayout>
 </template>

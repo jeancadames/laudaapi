@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 
+import NavFooter from '@/components/NavFooter.vue';
+import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
-import NavAreas from '@/components/panel/NavAreas.vue';
 import CompanySwitcher from '@/components/portal/CompanySwitcher.vue';
 import {
     Sidebar,
@@ -14,12 +15,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import {
-    publishPanelNavigation,
-    usePanelNavigation,
-} from '@/composables/usePanelNavigation';
 import { navigationByRole } from '@/config/navigationByRole';
-import { buildPanelAreas, type PanelLane } from '@/lib/panelAreas';
 import type { NavItem } from '@/types';
 import { mapToNavItems } from '@/utils/mapToNavItems';
 
@@ -214,32 +210,9 @@ const footerNavItems = computed<NavItem[]>(() => {
 const homeHref = computed(() => (isAdmin.value ? '/dashboard' : '/app'));
 
 const brandCaption = computed(() => {
-    if (isAdmin.value) return 'ADMINISTRACIÓN';
+    if (isAdmin.value) return 'CONTROL CENTER';
     return 'MI EMPRESA';
 });
-
-/*
- * El menú muestra áreas, no páginas sueltas. Las páginas que ve cada persona
- * siguen saliendo de `sections` (arriba); aquí solo se agrupan y se publican
- * para las pestañas de cada área y la barra inferior del móvil.
- */
-const lane = computed<PanelLane>(() => {
-    if (isAdmin.value) return 'admin';
-    return tenantMode.value === 'subscriber.admin'
-        ? 'tenant_admin'
-        : 'tenant_user';
-});
-
-const areas = computed(() =>
-    buildPanelAreas(lane.value, sections.value, footerNavItems.value),
-);
-
-watch(areas, (value) => publishPanelNavigation(lane.value, value), {
-    immediate: true,
-    flush: 'sync',
-});
-
-const { mainAreas, footerAreas, activeArea } = usePanelNavigation();
 </script>
 
 <template>
@@ -309,7 +282,7 @@ const { mainAreas, footerAreas, activeArea } = usePanelNavigation();
                     Empresa
                 </p>
                 <p
-                    class="mt-0.5 text-sm font-semibold break-words text-white/95"
+                    class="mt-0.5 text-xs font-semibold break-words text-white/90"
                 >
                     {{ companyName }}
                 </p>
@@ -345,21 +318,24 @@ const { mainAreas, footerAreas, activeArea } = usePanelNavigation();
         <SidebarContent
             class="bg-slate-900 text-white group-data-[collapsible=icon]:overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10 hover:[&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-track]:bg-transparent"
         >
-            <NavAreas
-                class="mt-2"
-                :areas="mainAreas"
-                :active-key="activeArea?.key"
-                label="Menú principal"
-            />
+            <template
+                v-for="section in sections"
+                :key="section.title ?? 'inicio'"
+            >
+                <div
+                    v-if="section.title && section.items.length"
+                    class="mt-4 mb-1 px-4 text-[10px] font-semibold tracking-[0.12em] text-white/45 uppercase group-data-[collapsible=icon]:hidden"
+                >
+                    {{ section.title }}
+                </div>
+                <NavMain v-if="section.items.length" :items="section.items" />
+            </template>
         </SidebarContent>
 
         <SidebarFooter class="bg-slate-900 text-white">
-            <NavAreas
-                v-if="footerAreas.length"
-                :areas="footerAreas"
-                :active-key="activeArea?.key"
-                label="Ayuda"
-                class="px-0"
+            <NavFooter
+                :items="footerNavItems"
+                class="[&_[data-sidebar=menu-button]]:text-white/70 [&_[data-sidebar=menu-button]:hover]:bg-white/8 [&_[data-sidebar=menu-button]:hover]:text-white"
             />
             <NavUser />
         </SidebarFooter>

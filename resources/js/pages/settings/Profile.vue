@@ -1,163 +1,128 @@
 <script setup lang="ts">
-/**
- * Mi cuenta · Mis datos: el nombre y el correo con los que la persona entra.
- */
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import { panelButton, panelCard } from '@/components/panel/ui';
-import PortalPage from '@/components/portal/PortalPage.vue';
-import { useHomeCrumb } from '@/composables/useHomeCrumb';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { plainError } from '@/lib/portalErrors';
+import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 import { type BreadcrumbItem } from '@/types';
 
-const props = defineProps<{
+type Props = {
     mustVerifyEmail: boolean;
     status?: string;
-}>();
+};
 
-const page = usePage();
-const user = computed(() => page.props.auth.user);
+defineProps<Props>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    useHomeCrumb(),
-    { title: 'Mis datos', href: edit().url },
+const breadcrumbItems: BreadcrumbItem[] = [
+    {
+        title: 'Profile settings',
+        href: edit().url,
+    },
 ];
 
-const form = useForm({
-    name: user.value.name,
-    email: user.value.email,
-});
-
-/**
- * El aviso de correo sin confirmar solo sale cuando el servidor lo dice.
- * Hoy no envía ese dato junto con la persona, así que no aparece: antes se
- * le mostraba a todo el mundo, también a quien ya lo había confirmado.
- */
-const emailUnverified = computed(
-    () =>
-        props.mustVerifyEmail &&
-        'email_verified_at' in user.value &&
-        !user.value.email_verified_at,
-);
-
-function save() {
-    form.patch(ProfileController.update().url, { preserveScroll: true });
-}
+const page = usePage();
+const user = page.props.auth.user;
 </script>
 
 <template>
-    <Head title="Mis datos" />
+    <AppLayout :breadcrumbs="breadcrumbItems">
+        <Head title="Configuración del Perfil" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <PortalPage
-            title="Mis datos"
-            description="El nombre y el correo con los que entras al panel."
-            width="narrow"
-        >
-            <form class="panel-form" novalidate @submit.prevent="save">
-                <div :class="[panelCard, 'space-y-5 px-5 py-5']">
-                    <div>
-                        <label for="name">Nombre</label>
-                        <input
+        <h1 class="sr-only">Configuración del Perfil</h1>
+
+        <SettingsLayout>
+            <div class="flex flex-col space-y-6">
+                <Heading
+                    variant="small"
+                    title="Información del Perfil"
+                    description="Actualiza tu nombre y dirección de correo electrónico"
+                />
+
+                <Form
+                    v-bind="ProfileController.update.form()"
+                    class="space-y-6"
+                    v-slot="{ errors, processing, recentlySuccessful }"
+                >
+                    <div class="grid gap-2">
+                        <Label for="name">Nombre</Label>
+                        <Input
                             id="name"
-                            v-model="form.name"
-                            type="text"
+                            class="mt-1 block w-full"
                             name="name"
+                            :default-value="user.name"
+                            required
                             autocomplete="name"
-                            required
-                            :aria-invalid="
-                                form.errors.name ? 'true' : undefined
-                            "
-                            :aria-describedby="
-                                form.errors.name ? 'name-error' : undefined
-                            "
+                            placeholder="Nombre completo"
                         />
-                        <p
-                            v-if="form.errors.name"
-                            id="name-error"
-                            class="field-error"
-                        >
-                            {{ plainError(form.errors.name) }}
-                        </p>
+                        <InputError class="mt-2" :message="errors.name" />
                     </div>
 
-                    <div>
-                        <label for="email">Correo</label>
-                        <input
+                    <div class="grid gap-2">
+                        <Label for="email">Correo Electrónico</Label>
+                        <Input
                             id="email"
-                            v-model="form.email"
                             type="email"
+                            class="mt-1 block w-full"
                             name="email"
-                            inputmode="email"
-                            autocomplete="username"
+                            :default-value="user.email"
                             required
-                            :aria-invalid="
-                                form.errors.email ? 'true' : undefined
-                            "
-                            :aria-describedby="
-                                form.errors.email
-                                    ? 'email-error email-hint'
-                                    : 'email-hint'
-                            "
+                            autocomplete="username"
+                            placeholder="Correo electrónico"
                         />
-                        <p
-                            v-if="form.errors.email"
-                            id="email-error"
-                            class="field-error"
-                        >
-                            {{ plainError(form.errors.email) }}
-                        </p>
-                        <p id="email-hint" class="hint mt-1">
-                            Con este correo entras. Si lo cambias, el panel te
-                            pedirá confirmar el correo nuevo.
-                        </p>
+                        <InputError class="mt-2" :message="errors.email" />
                     </div>
 
-                    <div
-                        v-if="emailUnverified"
-                        class="rounded-xl bg-amber-50 px-4 py-3 text-[15px] leading-6 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"
-                    >
-                        <p>Todavía no has confirmado tu correo.</p>
-                        <Link
-                            :href="send()"
-                            as="button"
-                            class="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-                        >
-                            Enviarme el enlace de confirmación
-                        </Link>
-                        <p
+                    <div v-if="mustVerifyEmail && !user.email_verified_at">
+                        <p class="-mt-4 text-sm text-muted-foreground">
+                            Tu correo electrónico no está verificado.
+                            <Link
+                                :href="send()"
+                                as="button"
+                                class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                            >
+                                Haz clic aquí para reenvíar verificación al correo electrónico.
+                            </Link>
+                        </p>
+
+                        <div
                             v-if="status === 'verification-link-sent'"
-                            role="status"
-                            class="font-semibold"
+                            class="mt-2 text-sm font-medium text-green-600"
                         >
-                            Te enviamos un enlace nuevo a tu correo.
-                        </p>
+                            Un nuevo enlace de verificación ha sido enviado a tu correo electrónico
+                        </div>
                     </div>
 
-                    <div
-                        class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200/80 pt-4 dark:border-slate-800"
-                    >
-                        <button
-                            type="submit"
-                            :class="panelButton.dark"
-                            :disabled="form.processing || !form.isDirty"
+                    <div class="flex items-center gap-4">
+                        <Button
+                            :disabled="processing"
                             data-test="update-profile-button"
+                            >Guardar</Button
                         >
-                            {{ form.processing ? 'Guardando…' : 'Guardar' }}
-                        </button>
-                        <p
-                            role="status"
-                            class="text-[15px] font-semibold text-emerald-800 dark:text-emerald-300"
+
+                        <Transition
+                            enter-active-class="transition ease-in-out"
+                            enter-from-class="opacity-0"
+                            leave-active-class="transition ease-in-out"
+                            leave-to-class="opacity-0"
                         >
-                            {{ form.recentlySuccessful ? 'Guardado.' : '' }}
-                        </p>
+                            <p
+                                v-show="recentlySuccessful"
+                                class="text-sm text-neutral-600"
+                            >
+                                Guardado.
+                            </p>
+                        </Transition>
                     </div>
-                </div>
-            </form>
-        </PortalPage>
+                </Form>
+            </div>
+
+            <!-- <DeleteUser /> -->
+        </SettingsLayout>
     </AppLayout>
 </template>

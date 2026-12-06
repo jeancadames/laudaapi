@@ -3,8 +3,6 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
-import BottomNav from '@/components/panel/BottomNav.vue';
-import SectionTabs from '@/components/panel/SectionTabs.vue';
 import type { BreadcrumbItem } from '@/types';
 
 type Props = {
@@ -28,14 +26,7 @@ withDefaults(defineProps<Props>(), {
                     <slot name="header-actions" />
                 </template>
             </AppSidebarHeader>
-            <SectionTabs />
             <slot />
-            <!-- Hueco para que la barra inferior del móvil no tape el final. -->
-            <div
-                class="h-[calc(3.75rem+env(safe-area-inset-bottom))] shrink-0 md:hidden"
-                aria-hidden="true"
-            />
-            <BottomNav />
         </AppContent>
     </AppShell>
 </template>

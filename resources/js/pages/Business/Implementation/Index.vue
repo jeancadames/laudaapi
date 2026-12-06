@@ -21,9 +21,8 @@ defineProps<{
     <Head title="Implementaciones Business" />
     <AppLayout
         :breadcrumbs="[
-            { title: 'Inicio', href: '/dashboard' },
             {
-                title: 'Implementaciones',
+                title: 'Implementaciones Business',
                 href: '/admin/business-implementations',
             },
         ]"

@@ -28,13 +28,7 @@ import {
     StepperTitle,
     StepperTrigger,
 } from '@/components/ui/stepper';
-import {
-    COUNTRY_CHOICES,
-    TIMEZONE_CHOICES,
-    countryName,
-    timezoneName,
-    withSaved,
-} from '@/lib/regionChoices';
+import { timezoneLabel } from '@/lib/timezoneLabel';
 
 export type CompanyProfilePayload = {
     company_name: string;
@@ -268,13 +262,63 @@ function taxpayerLabel(value: string): string {
     return 'Sin especificar';
 }
 
-/** País y zona horaria se eligen por nombre; un valor guardado fuera de la lista se conserva. */
+/** País y zona horaria se eligen por nombre; el valor guardado no cambia de formato. */
+const countryOptions = [
+    ['DO', 'República Dominicana'],
+    ['PR', 'Puerto Rico'],
+    ['US', 'Estados Unidos'],
+    ['PA', 'Panamá'],
+    ['CO', 'Colombia'],
+    ['MX', 'México'],
+    ['ES', 'España'],
+] as const;
+
+const timezoneOptions = [
+    ['America/Santo_Domingo', 'República Dominicana'],
+    ['America/Puerto_Rico', 'Puerto Rico'],
+    ['America/New_York', 'EE. UU., costa este (Miami)'],
+    ['America/Chicago', 'EE. UU., centro (Chicago)'],
+    ['America/Los_Angeles', 'EE. UU., costa oeste'],
+    ['America/Panama', 'Panamá'],
+    ['America/Bogota', 'Colombia (Bogotá)'],
+    ['America/Mexico_City', 'México (Ciudad de México)'],
+    ['Europe/Madrid', 'España (Madrid)'],
+] as const;
+
+function countryName(code: string): string {
+    const known = countryOptions.find(([value]) => value === code)?.[1];
+    if (known) return known;
+    try {
+        return (
+            new Intl.DisplayNames(['es'], { type: 'region' }).of(code) ?? code
+        );
+    } catch {
+        return code;
+    }
+}
+
+/** Un valor guardado fuera de la lista se conserva y se muestra por su nombre. */
 const countryChoices = computed(() =>
-    withSaved(COUNTRY_CHOICES, formState.country_code, countryName),
+    !formState.country_code ||
+    countryOptions.some(([value]) => value === formState.country_code)
+        ? countryOptions
+        : [
+              ...countryOptions,
+              [formState.country_code, countryName(formState.country_code)] as const,
+          ],
 );
 
 const timezoneChoices = computed(() =>
-    withSaved(TIMEZONE_CHOICES, formState.timezone, timezoneName),
+    !formState.timezone ||
+    timezoneOptions.some(([value]) => value === formState.timezone)
+        ? timezoneOptions
+        : [
+              ...timezoneOptions,
+              [
+                  formState.timezone,
+                  `Otra zona (${timezoneLabel(formState.timezone)})`,
+              ] as const,
+          ],
 );
 
 function companySizeLabel(value: string): string {
@@ -426,7 +470,7 @@ function companySizeLabel(value: string): string {
             <div
                 class="border-t border-slate-200 bg-slate-50/70 px-5 py-3 dark:border-slate-800 dark:bg-slate-950/30"
             >
-                <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                <p class="text-xs text-slate-500">
                     Puedes regresar a cualquier etapa ya alcanzada.
                     Para avanzar, completa los datos obligatorios de
                     la etapa actual.
@@ -451,7 +495,7 @@ function companySizeLabel(value: string): string {
                         Tu cuenta
                     </p>
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-slate-500">
                         Identidad personal para iniciar sesión en LAUDAAPI.
                     </p>
                 </div>
@@ -469,7 +513,7 @@ function companySizeLabel(value: string): string {
                         maxlength="255"
                         autocomplete="name"
                         required
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                     />
 
                     <InputError :message="errors.name" />
@@ -483,7 +527,7 @@ function companySizeLabel(value: string): string {
                         disabled
                     />
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-xs text-slate-500">
                         Este correo pertenece a tu usuario, no al perfil de la empresa.
                     </p>
                 </div>
@@ -506,7 +550,7 @@ function companySizeLabel(value: string): string {
                         Identidad de la empresa
                     </p>
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-slate-500">
                         Información fiscal y comercial de tu empresa.
                     </p>
                 </div>
@@ -527,7 +571,7 @@ function companySizeLabel(value: string): string {
                         autocomplete="organization"
                         required
                         placeholder="Nombre de tu empresa"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                     />
 
                     <InputError :message="errors.company_name" />
@@ -546,7 +590,7 @@ function companySizeLabel(value: string): string {
                         maxlength="255"
                         autocomplete="organization"
                         placeholder="Razón social registrada"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                     />
 
                     <InputError :message="errors.legal_name" />
@@ -565,7 +609,7 @@ function companySizeLabel(value: string): string {
                         maxlength="50"
                         autocomplete="off"
                         placeholder="Ej. 101000000"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                     />
 
                     <InputError :message="errors.tax_id" />
@@ -580,7 +624,7 @@ function companySizeLabel(value: string): string {
                         id="taxpayer_type"
                         v-model="formState.taxpayer_type"
                         name="taxpayer_type"
-                        class="h-11 w-full rounded-xl border border-input bg-background px-3 text-[15px]"
+                        class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
                         <option value="">
                             Sin especificar
@@ -616,7 +660,7 @@ function companySizeLabel(value: string): string {
                         Contexto empresarial
                     </p>
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-slate-500">
                         Nos ayuda a mostrarte precios, horarios y moneda correctos.
                     </p>
                 </div>
@@ -633,7 +677,7 @@ function companySizeLabel(value: string): string {
                         v-model="formState.company_size"
                         name="company_size"
                         required
-                        class="h-11 w-full rounded-xl border border-input bg-background px-3 text-[15px]"
+                        class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
                         <option value="" disabled>
                             Selecciona una opción
@@ -669,7 +713,7 @@ function companySizeLabel(value: string): string {
                         v-model="formState.country_code"
                         name="country_code"
                         required
-                        class="h-11 w-full rounded-xl border border-input bg-background px-3 text-[15px]"
+                        class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
                         <option value="" disabled>Elige el país</option>
                         <option
@@ -694,7 +738,7 @@ function companySizeLabel(value: string): string {
                         v-model="formState.currency"
                         name="currency"
                         required
-                        class="h-11 w-full rounded-xl border border-input bg-background px-3 text-[15px]"
+                        class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
                         <option value="DOP">
                             DOP · Peso dominicano
@@ -722,7 +766,7 @@ function companySizeLabel(value: string): string {
                         v-model="formState.timezone"
                         name="timezone"
                         required
-                        class="h-11 w-full rounded-xl border border-input bg-background px-3 text-[15px]"
+                        class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
                         <option
                             v-for="[value, label] in timezoneChoices"
@@ -754,7 +798,7 @@ function companySizeLabel(value: string): string {
                         Contacto empresarial
                     </p>
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-slate-500">
                         Datos de contacto propios de la empresa.
                     </p>
                 </div>
@@ -778,7 +822,7 @@ function companySizeLabel(value: string): string {
                         autocomplete="email"
                         required
                         placeholder="empresa@dominio.com"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.billing_email" />
@@ -795,7 +839,7 @@ function companySizeLabel(value: string): string {
                         disabled
                     />
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-xs text-slate-500">
                         Usaremos el mismo correo de tu cuenta como correo inicial de la empresa. Podrás cambiarlo después desde Perfil de Empresa.
                     </p>
                 </div>
@@ -813,7 +857,7 @@ function companySizeLabel(value: string): string {
                         maxlength="50"
                         autocomplete="tel"
                         placeholder="809-555-0000"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.billing_phone" />
@@ -831,7 +875,7 @@ function companySizeLabel(value: string): string {
                         type="text"
                         maxlength="255"
                         autocomplete="name"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.billing_contact_name" />
@@ -855,7 +899,7 @@ function companySizeLabel(value: string): string {
                         Ubicación
                     </p>
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-slate-500">
                         Dirección declarada de la empresa.
                     </p>
                 </div>
@@ -875,7 +919,7 @@ function companySizeLabel(value: string): string {
                         maxlength="255"
                         autocomplete="street-address"
                         placeholder="Calle, número, sector"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.address_line1" />
@@ -892,7 +936,7 @@ function companySizeLabel(value: string): string {
                         name="address_line2"
                         type="text"
                         maxlength="255"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.address_line2" />
@@ -910,7 +954,7 @@ function companySizeLabel(value: string): string {
                         type="text"
                         maxlength="255"
                         autocomplete="address-level1"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.state" />
@@ -928,7 +972,7 @@ function companySizeLabel(value: string): string {
                         type="text"
                         maxlength="255"
                         autocomplete="address-level2"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.city" />
@@ -946,7 +990,7 @@ function companySizeLabel(value: string): string {
                         type="text"
                         maxlength="50"
                         autocomplete="postal-code"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError :message="errors.postal_code" />
@@ -970,7 +1014,7 @@ function companySizeLabel(value: string): string {
                         Actividad económica
                     </p>
 
-                    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-slate-500">
                         Actividad principal declarada de la empresa.
                     </p>
                 </div>
@@ -990,7 +1034,7 @@ function companySizeLabel(value: string): string {
                         name="economic_activity_primary_code"
                         type="text"
                         maxlength="20"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError
@@ -1014,7 +1058,7 @@ function companySizeLabel(value: string): string {
                         type="text"
                         maxlength="255"
                         placeholder="Descripción de la actividad principal"
-                        class="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-[15px] shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
 
                     <InputError
@@ -1035,14 +1079,14 @@ function companySizeLabel(value: string): string {
                     Revisa antes de continuar
                 </p>
 
-                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                <p class="mt-1 text-sm text-slate-500">
                     Estos serán los datos principales de tu empresa en LAUDA.
                 </p>
             </div>
 
             <div class="grid gap-3 sm:grid-cols-2">
                 <div class="rounded-xl border bg-background p-4">
-                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
                         Empresa
                     </p>
 
@@ -1050,13 +1094,13 @@ function companySizeLabel(value: string): string {
                         {{ displayValue(formState.company_name) }}
                     </p>
 
-                    <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="mt-1 text-sm text-slate-500">
                         {{ displayValue(formState.legal_name) }}
                     </p>
                 </div>
 
                 <div class="rounded-xl border bg-background p-4">
-                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
                         RNC / contribuyente
                     </p>
 
@@ -1064,13 +1108,13 @@ function companySizeLabel(value: string): string {
                         {{ displayValue(formState.tax_id) }}
                     </p>
 
-                    <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="mt-1 text-sm text-slate-500">
                         {{ taxpayerLabel(formState.taxpayer_type) }}
                     </p>
                 </div>
 
                 <div class="rounded-xl border bg-background p-4">
-                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
                         Contexto
                     </p>
 
@@ -1078,14 +1122,14 @@ function companySizeLabel(value: string): string {
                         {{ companySizeLabel(formState.company_size) }}
                     </p>
 
-                    <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="mt-1 text-sm text-slate-500">
                         {{ countryName(formState.country_code) }} ·
                         {{ formState.currency }}
                     </p>
                 </div>
 
                 <div class="rounded-xl border bg-background p-4">
-                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
                         Contacto
                     </p>
 
@@ -1093,13 +1137,13 @@ function companySizeLabel(value: string): string {
                         {{ displayValue(formState.billing_email) }}
                     </p>
 
-                    <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="mt-1 text-sm text-slate-500">
                         {{ displayValue(formState.billing_phone) }}
                     </p>
                 </div>
 
                 <div class="rounded-xl border bg-background p-4 sm:col-span-2">
-                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
                         Ubicación
                     </p>
 
@@ -1107,7 +1151,7 @@ function companySizeLabel(value: string): string {
                         {{ displayValue(formState.address_line1) }}
                     </p>
 
-                    <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                    <p class="mt-1 text-sm text-slate-500">
                         {{ displayValue(formState.city) }}
                         ·
                         {{ displayValue(formState.state) }}
@@ -1173,7 +1217,7 @@ function companySizeLabel(value: string): string {
         <Button
             v-else
             type="submit"
-            class="h-11 w-full rounded-xl px-5 text-[15px] font-semibold sm:w-auto sm:self-start"
+            class="h-11 w-full font-bold"
             :disabled="processing"
         >
             <Spinner v-if="processing" />
@@ -1194,7 +1238,7 @@ function companySizeLabel(value: string): string {
                 Revisa los campos indicados.
             </p>
 
-            <p class="mt-1 text-sm">
+            <p class="mt-1 text-xs">
                 Las etapas con errores aparecen marcadas en el indicador superior.
             </p>
         </div>

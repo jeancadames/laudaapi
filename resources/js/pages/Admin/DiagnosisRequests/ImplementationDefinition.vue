@@ -187,17 +187,10 @@ const reviewForm = useForm({
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Inicio',
-        href: '/dashboard',
+        href: '/app',
     },
     {
-        title: 'Diagnósticos',
-        href: '/admin/diagnosis-requests',
-    },
-    {
-        title:
-            props.contact.company
-            || props.contact.name
-            || 'Diagnóstico',
+        title: 'Diagnóstico 360',
         href:
             `/admin/diagnosis-requests/${props.contact.id}`,
     },

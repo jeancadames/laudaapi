@@ -404,11 +404,11 @@ const props = defineProps<{
 
 const breadcrumbs = [
     {
-        title: 'Inicio',
-        href: '/dashboard',
+        title: 'Transformación 360',
+        href: '/admin/transformation-360',
     },
     {
-        title: 'Implementación',
+        title: 'Solicitudes de Implementación',
         href: '/admin/transformation-360/implementation-requests',
     },
     {

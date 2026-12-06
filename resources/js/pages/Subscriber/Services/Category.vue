@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { LayoutGrid } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import DataList from '@/components/panel/DataList.vue';
-import DataRow from '@/components/panel/DataRow.vue';
-import EmptyState from '@/components/panel/EmptyState.vue';
-import StatusPill from '@/components/panel/StatusPill.vue';
-import { panelButton, type PanelTone } from '@/components/panel/ui';
+import { portalButton } from '@/components/portal/buttons';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import { useToast } from '@/components/ui/toast/use-toast';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -15,6 +10,8 @@ import servicesRoutes from '@/routes/subscriber/services';
 import type { BreadcrumbItem } from '@/types';
 
 const { toast } = useToast();
+
+const DEFAULT_CATEGORY = 'api-facturacion-electronica';
 
 const props = defineProps<{
     company: null | {
@@ -60,7 +57,7 @@ const props = defineProps<{
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Inicio', href: '/app' },
-    { title: 'Mis servicios', href: '/subscriber/services/my' },
+    { title: 'Servicios', href: servicesRoutes.category(DEFAULT_CATEGORY).url },
     {
         title: props.category.title,
         href: servicesRoutes.category(props.category.slug).url,
@@ -116,7 +113,7 @@ function priceLabel(s: any) {
  * - pending/pending_payment => solicitado/pendiente
  */
 function statusLabel(s: any) {
-    if (s.active) return 'Activa';
+    if (s.active) return 'Activo';
 
     const st = String(s.request_status ?? '').toLowerCase();
 
@@ -124,26 +121,28 @@ function statusLabel(s: any) {
     if (st === 'cancelled') return 'Disponible';
 
     if (!s.requested) return 'Disponible';
-    if (st === 'pending_payment') return 'Por pagar';
+    if (st === 'pending_payment') return 'Pendiente de pago';
+    if (st === 'pending') return 'Solicitado';
 
-    return 'Solicitada';
+    return 'Solicitado';
 }
 
 const headerDescription = computed(() => {
     return (
         props.category.short_description?.trim() ||
         props.category.description?.trim() ||
-        'Lo que puedes sumar a tu suscripción en esta categoría.'
+        'Servicios disponibles en esta categoría'
     );
 });
 
 /** Verde = activa · ámbar = solicitada o por pagar · gris = disponible. */
-function statusTone(s: any): PanelTone {
+function statusTone(s: any) {
     const st = statusLabel(s);
-    if (st === 'Activa') return 'good';
-    if (st === 'Disponible') return 'neutral';
-
-    return 'waiting';
+    if (st === 'Activo')
+        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300';
+    if (st === 'Disponible')
+        return 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300';
+    return 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200';
 }
 
 /**
@@ -163,30 +162,18 @@ function canToggle(s: any) {
     return true;
 }
 
-/** «Quitar» solo cuando ya está pedida; en los demás casos se pide. */
-function isRemoving(s: any) {
-    return !!s.requested && !isCancelledRequest(s);
-}
-
 function buttonLabel(s: any) {
-    return isRemoving(s) ? 'Quitar solicitud' : 'Solicitar';
+    if (s.active) return 'Activo';
+    if (!canSelect.value) return 'Requiere suscripción';
+
+    // ✅ cancelled => vuelve a ser "Solicitar"
+    if (isCancelledRequest(s)) return 'Solicitar';
+
+    // requested (no cancelled) => Quitar
+    if (s.requested) return 'Quitar';
+
+    return 'Solicitar';
 }
-
-/** Por qué no se puede pedir ahora; una sola nota para toda la lista. */
-const blockedReason = computed(() => {
-    // Si todo lo de la categoría ya está activo, no hay nada que pedir.
-    if (!props.services.some((service) => !service.active)) return null;
-
-    if (!props.activation_request)
-        return 'Para pedir aplicaciones, primero activa tu cuenta.';
-    if (!canSelect.value)
-        return (
-            props.can_select_services_reason ??
-            'Por ahora no puedes pedir aplicaciones desde aquí.'
-        );
-
-    return null;
-});
 
 // búsqueda opcional
 const q = ref('');
@@ -210,84 +197,93 @@ const filtered = computed(() => {
             :eyebrow="props.company?.name ?? null"
             :title="props.category.title"
             :description="headerDescription"
-            :back="{
-                href: '/subscriber/services/my',
-                label: 'Volver a mis servicios',
-            }"
         >
             <p
-                v-if="blockedReason"
+                v-if="!props.activation_request"
                 role="status"
-                class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[15px] leading-6 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+                class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
             >
-                {{ blockedReason }}
+                Para pedir aplicaciones, primero activa tu cuenta.
+            </p>
+            <p
+                v-else-if="!canSelect"
+                role="status"
+                class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+            >
+                {{
+                    props.can_select_services_reason ??
+                    'Por ahora no puedes pedir aplicaciones desde aquí.'
+                }}
             </p>
 
-            <label
-                v-if="props.services.length > 6"
-                class="panel-form block max-w-md"
-            >
+            <label v-if="props.services.length > 4" class="block max-w-md">
                 <span class="sr-only">Buscar aplicación</span>
                 <input
                     v-model="q"
                     type="search"
-                    class="!mt-0"
+                    class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
                     placeholder="Buscar aplicación"
                 />
             </label>
 
-            <EmptyState
-                v-if="props.services.length === 0"
-                :icon="LayoutGrid"
-                title="Todavía no hay nada en esta categoría"
-                text="Cuando haya aplicaciones para sumar, aparecerán aquí."
-            />
-            <EmptyState
-                v-else-if="filtered.length === 0"
-                :icon="LayoutGrid"
-                title="No encontramos esa aplicación"
-                text="Prueba con otra palabra."
-            />
+            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <li
+                    v-for="s in filtered"
+                    :key="s.id"
+                    class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950"
+                >
+                    <div class="flex items-start justify-between gap-3">
+                        <h2
+                            class="font-semibold break-words text-slate-950 dark:text-white"
+                        >
+                            {{ s.title }}
+                        </h2>
+                        <span
+                            class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
+                            :class="statusTone(s)"
+                            >{{ statusLabel(s) }}</span
+                        >
+                    </div>
+                    <p
+                        v-if="s.short_description || s.description"
+                        class="line-clamp-3 text-sm text-slate-600 dark:text-slate-400"
+                    >
+                        {{ s.short_description || s.description }}
+                    </p>
+                    <p
+                        class="text-sm font-medium text-slate-800 dark:text-slate-200"
+                    >
+                        {{ priceLabel(s) }}
+                    </p>
+                    <p
+                        v-if="s.badge"
+                        class="text-xs text-slate-600 dark:text-slate-400"
+                    >
+                        {{ s.badge }}
+                    </p>
+                    <button
+                        type="button"
+                        class="mt-auto w-full"
+                        :class="
+                            canToggle(s) &&
+                            !(s.requested && !isCancelledRequest(s))
+                                ? portalButton.primary
+                                : portalButton.secondary
+                        "
+                        :disabled="!canToggle(s)"
+                        @click="toggleService(s.id)"
+                    >
+                        {{ buttonLabel(s) }}
+                    </button>
+                </li>
+            </ul>
 
-            <DataList v-else>
-                <DataRow v-for="s in filtered" :key="s.id">
-                    <template #title>{{ s.title }}</template>
-                    <template #meta>
-                        <span
-                            v-if="s.short_description || s.description"
-                            class="line-clamp-2"
-                        >
-                            {{ s.short_description || s.description }}
-                        </span>
-                        <span
-                            class="block font-medium text-slate-800 dark:text-slate-200"
-                        >
-                            {{ priceLabel(s)
-                            }}<template v-if="s.badge">
-                                · {{ s.badge }}</template
-                            >
-                        </span>
-                    </template>
-                    <template #aside>
-                        <StatusPill :tone="statusTone(s)">
-                            {{ statusLabel(s) }}
-                        </StatusPill>
-                        <button
-                            v-if="canToggle(s)"
-                            type="button"
-                            :class="
-                                isRemoving(s)
-                                    ? panelButton.secondary
-                                    : panelButton.dark
-                            "
-                            :aria-label="`${buttonLabel(s)}: ${s.title}`"
-                            @click="toggleService(s.id)"
-                        >
-                            {{ buttonLabel(s) }}
-                        </button>
-                    </template>
-                </DataRow>
-            </DataList>
+            <p
+                v-if="filtered.length === 0"
+                class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
+            >
+                No hay aplicaciones que coincidan con tu búsqueda.
+            </p>
         </PortalPage>
     </AppLayout>
 </template>

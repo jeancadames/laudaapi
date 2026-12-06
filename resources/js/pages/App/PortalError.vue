@@ -65,7 +65,7 @@ const icon = computed(
 const guidance = computed<string | null>(() => {
     if (props.code === 'access_denied') {
         return isTenantAdmin.value
-            ? 'Puedes revisar las aplicaciones disponibles para tu empresa desde Mis aplicaciones.'
+            ? 'Puedes revisar las aplicaciones disponibles para tu empresa desde el Panel de control.'
             : `Pídele acceso a quien administra la cuenta${companyName.value ? ` de ${companyName.value}` : ''}.`;
     }
 
@@ -87,7 +87,7 @@ const guidance = computed<string | null>(() => {
 /** Acción principal según el caso y el rol; el resto queda como secundaria. */
 const primary = computed(() => {
     if (props.code === 'access_denied' && isTenantAdmin.value) {
-        return { href: '/app/control', label: 'Ir a Mis aplicaciones' };
+        return { href: '/app/control', label: 'Ir al Panel de control' };
     }
 
     if (props.code === 'subscription_required' && isTenantAdmin.value) {

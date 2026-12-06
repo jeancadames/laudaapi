@@ -23,25 +23,6 @@ function message(value: unknown): string | null {
     return normalized !== '' ? normalized : null
 }
 
-/** Rastros de un fallo interno: nunca se le enseñan a la persona. */
-const INTERNAL_DETAIL = /SQLSTATE|Integrity constraint|Connection:|Stack trace|Exception|vendor\/|\.php\b|\bSQL:/i
-
-/**
- * Un aviso de error debe poder leerse. Si el servidor adjunta el detalle
- * técnico («No se pudo actualizar: SQLSTATE[23000]…»), se conserva la frase
- * inicial y el resto pasa a la consola, donde sirve a quien da soporte.
- */
-function readable(text: string): string {
-    if (!INTERNAL_DETAIL.test(text)) return text
-
-    console.warn('[aviso del servidor]', text)
-
-    const lead = text.split(':')[0].trim()
-    const start = lead.length <= 60 && !INTERNAL_DETAIL.test(lead) ? `${lead}. ` : 'No se pudo completar. '
-
-    return `${start}Inténtalo de nuevo; si sigue igual, escríbenos a soporte.`
-}
-
 function showFlash(raw: unknown): void {
     const flash = (raw ?? {}) as FlashPayload
 
@@ -61,7 +42,7 @@ function showFlash(raw: unknown): void {
     const titles: Record<FlashKind, string> = {
         success: 'Listo',
         warning: 'Atención',
-        error: 'No se pudo completar',
+        error: 'Error',
         info: 'Información',
     }
 
@@ -74,7 +55,7 @@ function showFlash(raw: unknown): void {
 
     toast({
         title: titles[kind],
-        description: description ? readable(description) : undefined,
+        description: description ?? undefined,
         variant: variants[kind],
         duration: 5000,
     })

@@ -139,7 +139,7 @@ const props = defineProps<{
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Inicio', href: '/app' },
-    { title: 'Mis aplicaciones', href: '/app/control' },
+    { title: 'Panel de control', href: '/app/control' },
 ];
 
 const query = ref('');
@@ -215,7 +215,9 @@ const catalogApps = computed(() =>
         : [],
 );
 
-const pageTitle = 'Mis aplicaciones';
+const pageTitle = computed(() =>
+    isTenantAdmin.value ? 'Panel de control' : 'Mis aplicaciones',
+);
 
 const pageDescription = computed(() =>
     isTenantAdmin.value
@@ -299,7 +301,7 @@ const stateLabel = (app: Solution) =>
             <div id="my-apps-panel" class="scroll-mt-6">
                 <PortalSection
                     heading-id="my-apps-title"
-                    title="Las que ya tienes"
+                    title="Mis aplicaciones"
                     :count="installedApps.length"
                     description="Las aplicaciones activas de tu empresa."
                 >

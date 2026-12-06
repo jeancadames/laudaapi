@@ -47,10 +47,10 @@ const showCompany = computed(
 
 <template>
     <header
-        class="flex h-14 shrink-0 items-center gap-2 border-b border-black/5 bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8 dark:border-white/5 dark:bg-[#0a0a0a]/95"
+        class="flex h-11 shrink-0 items-center gap-2 border-b border-black/5 bg-white/95 px-4 backdrop-blur-sm dark:border-white/5 dark:bg-[#0a0a0a]/95"
     >
         <SidebarTrigger
-            class="-ml-2 hidden size-10 text-slate-600 hover:text-slate-950 md:inline-flex dark:text-slate-300 dark:hover:text-white [&_svg]:size-5"
+            class="-ml-1 text-slate-500 hover:text-slate-800 dark:hover:text-white"
             aria-label="Abrir o cerrar el menú"
         />
 

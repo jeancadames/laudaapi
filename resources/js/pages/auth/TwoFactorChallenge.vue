@@ -10,25 +10,24 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { plainError } from '@/lib/portalErrors';
 import { store } from '@/routes/two-factor/login';
 import type { TwoFactorConfigContent } from '@/types';
 
 const authConfigContent = computed<TwoFactorConfigContent>(() => {
     if (showRecoveryInput.value) {
         return {
-            title: 'Código de respaldo',
+            title: 'Recovery Code',
             description:
-                'Escribe uno de los códigos de respaldo que guardaste al activar la verificación en dos pasos.',
-            buttonText: 'Usar el código de mi teléfono',
+                'Please confirm access to your account by entering one of your emergency recovery codes.',
+            buttonText: 'login using an authentication code',
         };
     }
 
     return {
-        title: 'Código de verificación',
+        title: 'Authentication Code',
         description:
-            'Escribe el código de 6 números que muestra la aplicación de códigos de tu teléfono.',
-        buttonText: 'Usar un código de respaldo',
+            'Enter the authentication code provided by your authenticator application.',
+        buttonText: 'login using a recovery code',
     };
 });
 
@@ -48,7 +47,7 @@ const code = ref<string>('');
         :title="authConfigContent.title"
         :description="authConfigContent.description"
     >
-        <Head title="Verificación en dos pasos" />
+        <Head title="Two-Factor Authentication" />
 
         <div class="space-y-6">
             <template v-if="!showRecoveryInput">
@@ -80,12 +79,13 @@ const code = ref<string>('');
                                 </InputOTPGroup>
                             </InputOTP>
                         </div>
-                        <InputError :message="plainError(errors.code)" />
+                        <InputError :message="errors.code" />
                     </div>
                     <Button type="submit" class="w-full" :disabled="processing"
-                        >Entrar</Button
+                        >Continue</Button
                     >
                     <div class="text-center text-sm text-muted-foreground">
+                        <span>or you can </span>
                         <button
                             type="button"
                             class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
@@ -107,17 +107,17 @@ const code = ref<string>('');
                     <Input
                         name="recovery_code"
                         type="text"
-                        aria-label="Código de respaldo"
-                        placeholder="Código de respaldo"
+                        placeholder="Enter recovery code"
                         :autofocus="showRecoveryInput"
                         required
                     />
-                    <InputError :message="plainError(errors.recovery_code)" />
+                    <InputError :message="errors.recovery_code" />
                     <Button type="submit" class="w-full" :disabled="processing"
-                        >Entrar</Button
+                        >Continue</Button
                     >
 
                     <div class="text-center text-sm text-muted-foreground">
+                        <span>or you can </span>
                         <button
                             type="button"
                             class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     CheckCircle2,
@@ -10,8 +10,6 @@ import {
 import { computed, ref } from 'vue';
 import TransformationProgressChecklist from '@/components/diagnosis/TransformationProgressChecklist.vue';
 import TransformationQuickActions from '@/components/diagnosis/TransformationQuickActions.vue';
-import StatusPill from '@/components/panel/StatusPill.vue';
-import { type PanelTone } from '@/components/panel/ui';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,7 +20,6 @@ import {
     maturityDimensions,
     urgencyQuestions,
 } from '@/lib/diagnostico-lauda360-v1';
-import { dashboard } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
 type Assessment = {
@@ -126,35 +123,14 @@ const props = defineProps<{
 
 }>();
 
-const page = usePage();
-
-/** Vuelve a la lista con el mismo filtro, búsqueda y página. */
-const backUrl = computed(() => {
-    const q = page.url.split('?')[1];
-
-    return q ? `/admin/diagnosis-requests?${q}` : '/admin/diagnosis-requests';
-});
-
-const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: 'Inicio', href: dashboard().url },
-    { title: 'Diagnósticos', href: backUrl.value },
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Diagnósticos 360', href: '/admin/diagnosis-requests' },
     {
         title: props.contact.company || props.contact.name,
-        href: page.url,
+        href: `/admin/diagnosis-requests/${props.contact.id}`,
     },
-]);
-
-/** Ámbar donde la empresa espera a LAUDA; lo demás, informativo o cerrado. */
-const accessTones: Record<string, PanelTone> = {
-    pending: 'waiting',
-    under_review: 'info',
-    more_info_required: 'info',
-    approved: 'info',
-    invited: 'info',
-    active: 'good',
-    inactive: 'neutral',
-    rejected: 'neutral',
-};
+];
 
 const assessment = computed(() => props.workflow?.assessment ?? null);
 
@@ -271,7 +247,7 @@ function statusLabel(status: string): string {
         {
             pending: 'Pendiente',
             under_review: 'En revisión',
-            more_info_required: 'Requiere información',
+            more_info_required: 'Más información',
             approved: 'Aprobada',
             invited: 'Invitación enviada',
             active: 'Acceso activo',
@@ -601,47 +577,44 @@ function publish() {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="mx-auto w-full max-w-[1600px] space-y-6 p-4 md:p-6">
-            <header
-                class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+            <div
+                class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"
             >
-                <div class="min-w-0">
+                <div>
                     <Link
-                        :href="backUrl"
-                        class="mb-2 inline-flex min-h-10 items-center gap-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:text-slate-400 dark:hover:text-white"
+                        href="/admin/diagnosis-requests"
+                        class="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground"
                     >
-                        <ArrowLeft class="size-4" aria-hidden="true" />
-                        Diagnósticos
+                        <ArrowLeft class="h-3.5 w-3.5" />
+                        Volver a Diagnósticos 360
                     </Link>
-                    <h1
-                        class="text-2xl font-bold tracking-tight break-words text-slate-950 sm:text-[28px] dark:text-white"
-                    >
-                        {{ contact.company || 'Empresa no indicada' }}
-                    </h1>
+
                     <p
-                        class="mt-1.5 text-[15px] leading-6 break-words text-slate-600 dark:text-slate-400"
+                        class="mt-4 text-[10px] font-black tracking-[0.18em] text-[#F53003] uppercase"
                     >
+                        LAUDA Transformación Digital 360
+                    </p>
+                    <h1
+                        class="mt-1 text-2xl font-black tracking-tight md:text-3xl"
+                    >
+                        {{ contact.company || 'Empresa por definir' }}
+                    </h1>
+                    <p class="mt-1 text-sm text-muted-foreground">
                         {{ contact.name }} · {{ contact.email }}
                     </p>
                 </div>
 
-                <div
-                    class="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end"
-                >
-                    <StatusPill
-                        :tone="
-                            accessTones[workflow?.status ?? 'pending'] ??
-                            'neutral'
-                        "
-                    >
-                        Solicitud:
+                <div class="flex flex-wrap gap-2">
+                    <Badge variant="outline">
+                        Acceso:
                         {{ statusLabel(workflow?.status ?? 'pending') }}
-                    </StatusPill>
-                    <StatusPill v-if="assessment" tone="neutral">
+                    </Badge>
+                    <Badge v-if="assessment" variant="outline">
                         Diagnóstico:
                         {{ assessmentStatusLabel(assessment.status) }}
-                    </StatusPill>
+                    </Badge>
                 </div>
-            </header>
+            </div>
 
             <!-- DIAGNOSIS360_ADMIN_QUICK_ACTIONS_TOP -->
             <TransformationQuickActions
@@ -652,18 +625,10 @@ function publish() {
 
             <!-- DIAGNOSIS360_ADMIN_TWO_COLUMN_LAYOUT -->
             <div
-                class="grid items-start gap-6"
-                :class="
-                    transformation_progress
-                        ? 'lg:grid-cols-[minmax(340px,0.8fr)_minmax(0,1.2fr)]'
-                        : 'max-w-3xl'
-                "
+                class="grid items-start gap-6 lg:grid-cols-[minmax(340px,0.8fr)_minmax(0,1.2fr)]"
             >
                 <!-- DIAGNOSIS360_ADMIN_CHECKLIST_LEFT -->
-                <aside
-                    v-if="transformation_progress"
-                    class="min-w-0 lg:sticky lg:top-6"
-                >
+                <aside class="min-w-0 lg:sticky lg:top-6">
                     <TransformationProgressChecklist
                         :progress="transformation_progress"
                         :admin="true"
@@ -679,7 +644,7 @@ function publish() {
                         <CardContent class="space-y-4">
                             <div class="grid gap-3 text-sm">
                                 <div>
-                                    <p class="text-[13px] text-muted-foreground">
+                                    <p class="text-xs text-muted-foreground">
                                         Empresa
                                     </p>
                                     <p class="font-semibold">
@@ -687,7 +652,7 @@ function publish() {
                                     </p>
                                 </div>
                                 <div>
-                                    <p class="text-[13px] text-muted-foreground">
+                                    <p class="text-xs text-muted-foreground">
                                         Contacto
                                     </p>
                                     <p class="font-semibold">
@@ -701,7 +666,7 @@ function publish() {
                                     </p>
                                 </div>
                                 <div v-if="contact.message">
-                                    <p class="text-[13px] text-muted-foreground">
+                                    <p class="text-xs text-muted-foreground">
                                         Mensaje
                                     </p>
                                     <p class="leading-6">
@@ -721,14 +686,10 @@ function publish() {
                                 "
                             >
                                 <div class="border-t pt-4">
-                                    <label
-                                        for="diagnosis-review-status"
-                                        class="text-[13px] font-bold"
-                                    >
+                                    <label class="text-xs font-bold">
                                         Estado de revisión
                                     </label>
                                     <select
-                                        id="diagnosis-review-status"
                                         v-model="statusForm.status"
                                         class="mt-2 h-10 w-full rounded-xl border bg-background px-3 text-sm"
                                     >
@@ -739,25 +700,21 @@ function publish() {
                                             En revisión
                                         </option>
                                         <option value="more_info_required">
-                                            Requiere información
+                                            Más información
                                         </option>
                                     </select>
 
-                                    <label
-                                        for="diagnosis-review-notes"
-                                        class="mt-3 block text-[13px] font-bold"
-                                    >
+                                    <label class="mt-3 block text-xs font-bold">
                                         Notas internas
                                     </label>
                                     <textarea
-                                        id="diagnosis-review-notes"
                                         v-model="statusForm.review_notes"
                                         rows="4"
                                         class="mt-2 w-full rounded-xl border bg-background p-3 text-sm"
                                     />
 
                                     <Button
-                                        class="mt-3 min-h-11 w-full"
+                                        class="mt-3 w-full"
                                         variant="outline"
                                         :disabled="statusForm.processing"
                                         @click="postStatus"
@@ -767,17 +724,17 @@ function publish() {
                                 </div>
 
                                 <Button
-                                    class="min-h-11 w-full bg-[#F53003] text-white hover:bg-[#D92A03]"
+                                    class="w-full bg-[#F53003] text-white hover:bg-[#D92A03]"
                                     :disabled="approveForm.processing"
                                     @click="approve"
                                 >
-                                    Aprobar y dar acceso al diagnóstico
+                                    Aprobar / habilitar diagnóstico
                                 </Button>
                             </template>
 
                             <div
                                 v-if="workflow?.invitation_sent_at"
-                                class="space-y-2 rounded-xl border bg-muted/20 p-3 text-[13px]"
+                                class="space-y-2 rounded-xl border bg-muted/20 p-3 text-xs"
                             >
                                 <div
                                     class="flex flex-wrap items-center justify-between gap-2"
@@ -788,7 +745,7 @@ function publish() {
 
                                     <Badge
                                         v-if="workflow.invitation_accepted_at"
-                                        class="bg-emerald-600 text-[13px] text-white"
+                                        class="bg-emerald-600 text-white"
                                     >
                                         Cuenta activada
                                     </Badge>
@@ -796,12 +753,11 @@ function publish() {
                                     <Badge
                                         v-else-if="invitationExpired"
                                         variant="destructive"
-                                        class="text-[13px]"
                                     >
                                         Enlace expirado
                                     </Badge>
 
-                                    <Badge v-else variant="outline" class="text-[13px]">
+                                    <Badge v-else variant="outline">
                                         Vigente · 72h
                                     </Badge>
                                 </div>
@@ -857,7 +813,7 @@ function publish() {
                                         workflow.status,
                                     )
                                 "
-                                class="min-h-11 w-full"
+                                class="w-full"
                                 variant="outline"
                                 :disabled="resendForm.processing"
                                 @click="resend"
@@ -875,19 +831,17 @@ function publish() {
                                 class="border-t pt-4"
                             >
                                 <label
-                                    for="diagnosis-reject-reason"
-                                    class="text-[13px] font-bold text-destructive"
+                                    class="text-xs font-bold text-destructive"
                                 >
                                     Motivo de rechazo
                                 </label>
                                 <textarea
-                                    id="diagnosis-reject-reason"
                                     v-model="rejectForm.reason"
                                     rows="3"
                                     class="mt-2 w-full rounded-xl border bg-background p-3 text-sm"
                                 />
                                 <Button
-                                    class="mt-3 min-h-11 w-full"
+                                    class="mt-3 w-full"
                                     variant="destructive"
                                     :disabled="
                                         rejectForm.processing ||
@@ -912,7 +866,7 @@ function publish() {
                             <p class="text-muted-foreground">
                                 {{ workflow.user.email }}
                             </p>
-                            <p class="text-[13px] text-muted-foreground">
+                            <p class="text-xs text-muted-foreground">
                                 Rol: {{ workflow.user.role }}
                             </p>
                         </CardContent>
@@ -929,7 +883,7 @@ function publish() {
                                         Estado administrativo de la solicitud
                                     </CardTitle>
                                     <p
-                                        class="mt-1 text-[13px] text-muted-foreground"
+                                        class="mt-1 text-xs text-muted-foreground"
                                     >
                                         Este estado controla la solicitud
                                         administrativa. No modifica por sí solo
@@ -937,10 +891,11 @@ function publish() {
                                     </p>
                                 </div>
 
-                                <StatusPill
-                                    :tone="
-                                        accessTones[workflow.status] ??
-                                        'neutral'
+                                <Badge
+                                    :class="
+                                        workflow.status === 'inactive'
+                                            ? 'bg-slate-600 text-white'
+                                            : 'bg-emerald-600 text-white'
                                     "
                                 >
                                     {{
@@ -948,14 +903,14 @@ function publish() {
                                             ? 'Inactiva'
                                             : statusLabel(workflow.status)
                                     }}
-                                </StatusPill>
+                                </Badge>
                             </div>
                         </CardHeader>
 
                         <CardContent class="space-y-4">
                             <div
                                 v-if="workflow.inactivated_at"
-                                class="rounded-xl border bg-muted/20 p-3 text-[13px] text-muted-foreground"
+                                class="rounded-xl border bg-muted/20 p-3 text-xs text-muted-foreground"
                             >
                                 <p>
                                     Inactivada:
@@ -982,7 +937,6 @@ function publish() {
                                     :disabled="
                                         requestLifecycleBusy !== null
                                     "
-                                    class="min-h-11"
                                     @click="inactivateRequest"
                                 >
                                     {{
@@ -998,7 +952,6 @@ function publish() {
                                     :disabled="
                                         requestLifecycleBusy !== null
                                     "
-                                    class="min-h-11"
                                     @click="reactivateRequest"
                                 >
                                     {{
@@ -1022,7 +975,7 @@ function publish() {
                                         Nuevas solicitudes del tenant
                                     </CardTitle>
                                     <p
-                                        class="mt-1 text-[13px] text-muted-foreground"
+                                        class="mt-1 text-xs text-muted-foreground"
                                     >
                                         Control comercial a nivel de empresa.
                                         El diagnóstico vigente permanece
@@ -1055,7 +1008,7 @@ function publish() {
                                     diagnosis_request_control
                                         .new_requests_blocked
                                 "
-                                class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-800 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-300"
+                                class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-300"
                             >
                                 <p
                                     v-if="
@@ -1127,7 +1080,7 @@ function publish() {
                                         Vigencia del diagnóstico
                                     </CardTitle>
                                     <p
-                                        class="mt-1 text-[13px] text-muted-foreground"
+                                        class="mt-1 text-xs text-muted-foreground"
                                     >
                                         Control administrativo del acceso del
                                         tenant a este diagnóstico.
@@ -1155,7 +1108,7 @@ function publish() {
                                 v-if="
                                     assessmentLifecycle?.inactivated_at
                                 "
-                                class="rounded-xl border bg-muted/20 p-3 text-[13px] text-muted-foreground"
+                                class="rounded-xl border bg-muted/20 p-3 text-xs text-muted-foreground"
                             >
                                 Inactivada:
                                 {{
@@ -1170,7 +1123,7 @@ function publish() {
                                     assessmentLifecycle
                                         ?.superseded_by_assessment_id
                                 "
-                                class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-800"
+                                class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800"
                             >
                                 Sustituida por diagnóstico
                                 #{{
@@ -1230,7 +1183,7 @@ function publish() {
                             </div>
 
                             <p
-                                class="text-[13px] leading-5 text-muted-foreground"
+                                class="text-xs leading-5 text-muted-foreground"
                             >
                                 La eliminación está protegida por el backend.
                                 Si el diagnóstico ya tiene historial,
@@ -1267,7 +1220,7 @@ function publish() {
                                 <div class="grid gap-4 sm:grid-cols-3">
                                     <div class="rounded-2xl border p-4">
                                         <p
-                                            class="text-[13px] font-bold tracking-wide text-muted-foreground uppercase"
+                                            class="text-[10px] font-black tracking-widest text-muted-foreground uppercase"
                                         >
                                             Madurez
                                         </p>
@@ -1277,7 +1230,7 @@ function publish() {
                                             }}
                                         </p>
                                         <p
-                                            class="mt-1 text-[13px] text-muted-foreground"
+                                            class="mt-1 text-xs text-muted-foreground"
                                         >
                                             {{
                                                 assessment.maturity_level || '—'
@@ -1287,7 +1240,7 @@ function publish() {
 
                                     <div class="rounded-2xl border p-4">
                                         <p
-                                            class="text-[13px] font-bold tracking-wide text-muted-foreground uppercase"
+                                            class="text-[10px] font-black tracking-widest text-muted-foreground uppercase"
                                         >
                                             Capacidad
                                         </p>
@@ -1297,7 +1250,7 @@ function publish() {
                                             }}
                                         </p>
                                         <p
-                                            class="mt-1 text-[13px] text-muted-foreground"
+                                            class="mt-1 text-xs text-muted-foreground"
                                         >
                                             /100
                                         </p>
@@ -1305,7 +1258,7 @@ function publish() {
 
                                     <div class="rounded-2xl border p-4">
                                         <p
-                                            class="text-[13px] font-bold tracking-wide text-muted-foreground uppercase"
+                                            class="text-[10px] font-black tracking-widest text-muted-foreground uppercase"
                                         >
                                             Urgencia
                                         </p>
@@ -1315,7 +1268,7 @@ function publish() {
                                             }}
                                         </p>
                                         <p
-                                            class="mt-1 text-[13px] text-muted-foreground"
+                                            class="mt-1 text-xs text-muted-foreground"
                                         >
                                             {{
                                                 assessment.urgency_level || '—'
@@ -1328,7 +1281,7 @@ function publish() {
                                     class="mt-4 rounded-2xl border bg-muted/20 p-4"
                                 >
                                     <p
-                                        class="text-[13px] font-bold text-muted-foreground"
+                                        class="text-xs font-bold text-muted-foreground"
                                     >
                                         Lectura de capacidad
                                     </p>
@@ -1350,7 +1303,7 @@ function publish() {
                                     {{ assessment.business_profile_complete ? 'Completo' : 'Incompleto' }}
                                 </Badge>
                                 <p
-                                    class="text-[13px] leading-5 text-muted-foreground"
+                                    class="text-xs leading-5 text-muted-foreground"
                                 >
                                     Contexto declarado por el cliente. No forma
                                     parte de la puntuación del diagnóstico.
@@ -1363,7 +1316,7 @@ function publish() {
                                 >
                                     <div class="rounded-xl border p-3">
                                         <p
-                                            class="text-[13px] font-bold tracking-wide text-muted-foreground uppercase"
+                                            class="text-[10px] font-black tracking-widest text-muted-foreground uppercase"
                                         >
                                             Actividad
                                         </p>
@@ -1379,7 +1332,7 @@ function publish() {
 
                                     <div class="rounded-xl border p-3">
                                         <p
-                                            class="text-[13px] font-bold tracking-wide text-muted-foreground uppercase"
+                                            class="text-[10px] font-black tracking-widest text-muted-foreground uppercase"
                                         >
                                             Sector
                                         </p>
@@ -1399,7 +1352,7 @@ function publish() {
 
                                     <div class="rounded-xl border p-3">
                                         <p
-                                            class="text-[13px] font-bold tracking-wide text-muted-foreground uppercase"
+                                            class="text-[10px] font-black tracking-widest text-muted-foreground uppercase"
                                         >
                                             Mercado
                                         </p>
@@ -1416,7 +1369,7 @@ function publish() {
 
                                 <div>
                                     <p
-                                        class="text-[13px] font-black tracking-widest text-muted-foreground uppercase"
+                                        class="text-xs font-black tracking-widest text-muted-foreground uppercase"
                                     >
                                         Canales comerciales
                                     </p>
@@ -1451,7 +1404,7 @@ function publish() {
                                     class="rounded-xl border bg-muted/20 p-3"
                                 >
                                     <p
-                                        class="text-[13px] font-black tracking-widest text-muted-foreground uppercase"
+                                        class="text-xs font-black tracking-widest text-muted-foreground uppercase"
                                     >
                                         Operación logística
                                     </p>
@@ -1482,7 +1435,7 @@ function publish() {
 
                                 <div>
                                     <p
-                                        class="text-[13px] font-black tracking-widest text-muted-foreground uppercase"
+                                        class="text-xs font-black tracking-widest text-muted-foreground uppercase"
                                     >
                                         Actividad principal
                                     </p>
@@ -1546,7 +1499,7 @@ function publish() {
                                     </p>
                                 </div>
                                 <div>
-                                    <label class="text-[13px] font-bold">
+                                    <label class="text-xs font-bold">
                                         Conclusión ejecutiva
                                     </label>
                                     <textarea
@@ -1557,14 +1510,14 @@ function publish() {
                                     />
                                     <p
                                         v-if="publishForm.errors.review_summary"
-                                        class="mt-1 text-[13px] text-destructive"
+                                        class="mt-1 text-xs text-destructive"
                                     >
                                         {{ publishForm.errors.review_summary }}
                                     </p>
                                 </div>
 
                                 <div>
-                                    <label class="text-[13px] font-bold">
+                                    <label class="text-xs font-bold">
                                         Prioridades
                                     </label>
                                     <textarea
@@ -1574,7 +1527,7 @@ function publish() {
                                         placeholder="Una prioridad por línea. Máximo 5."
                                     />
                                     <p
-                                        class="mt-1 text-[13px] text-muted-foreground"
+                                        class="mt-1 text-xs text-muted-foreground"
                                     >
                                         Una prioridad por línea; el cliente las
                                         verá en este mismo orden.
@@ -1583,7 +1536,7 @@ function publish() {
                                         v-if="
                                             publishForm.errors.review_priorities
                                         "
-                                        class="mt-1 text-[13px] text-destructive"
+                                        class="mt-1 text-xs text-destructive"
                                     >
                                         {{
                                             publishForm.errors.review_priorities
@@ -1593,7 +1546,7 @@ function publish() {
 
                                 <div
                                     v-if="assessment.published_at"
-                                    class="rounded-xl border bg-muted/20 p-3 text-[13px] text-muted-foreground"
+                                    class="rounded-xl border bg-muted/20 p-3 text-xs text-muted-foreground"
                                 >
                                     Publicado por
                                     <strong>
@@ -1644,7 +1597,7 @@ function publish() {
 
                                 <p
                                     v-if="assessment.status === 'submitted'"
-                                    class="text-[13px] leading-5 text-muted-foreground"
+                                    class="text-xs leading-5 text-muted-foreground"
                                 >
                                     Guardar borrador no cambia el estado del
                                     diagnóstico, no muestra el resultado al
@@ -1657,7 +1610,7 @@ function publish() {
                             <CardHeader>
                                 <CardTitle>Detalle de respuestas</CardTitle>
                                 <p
-                                    class="text-[13px] leading-5 text-muted-foreground"
+                                    class="text-xs leading-5 text-muted-foreground"
                                 >
                                     Abra solo la dimensión que necesite revisar.
                                     Los resultados permanecen visibles sin
@@ -1678,7 +1631,7 @@ function publish() {
                                                 {{ group.title }}
                                             </p>
                                             <p
-                                                class="mt-1 text-[13px] text-muted-foreground"
+                                                class="mt-1 text-xs text-muted-foreground"
                                             >
                                                 {{ group.questions.length }}
                                                 preguntas
@@ -1709,7 +1662,7 @@ function publish() {
                                                 {{ question.text }}
                                             </p>
                                             <p
-                                                class="mt-1 text-[13px] font-bold text-[#F53003]"
+                                                class="mt-1 text-xs font-bold text-[#F53003]"
                                             >
                                                 Nivel
                                                 {{
@@ -1719,7 +1672,7 @@ function publish() {
                                                 }}
                                             </p>
                                             <p
-                                                class="mt-1 text-[13px] leading-5 text-muted-foreground"
+                                                class="mt-1 text-xs leading-5 text-muted-foreground"
                                             >
                                                 {{
                                                     answerLabel(
@@ -1736,7 +1689,7 @@ function publish() {
                                                         question.id
                                                     ]
                                                 "
-                                                class="mt-2 rounded-lg bg-muted/40 p-2 text-[13px]"
+                                                class="mt-2 rounded-lg bg-muted/40 p-2 text-xs"
                                             >
                                                 Nota del cliente:
                                                 {{

@@ -31,8 +31,6 @@ y pagar, sin lenguaje interno ni saltos a «otro sitio».
   alturas distintas.
 - **Menú lateral por tarea:** (sin título) Inicio, Panel de control, Conexiones ·
   Mi paquete · Pagos · Mi empresa · LAUDA 360.
-  Desde el 4 dic 2026 el menú muestra áreas con pestañas; ver
-  [`diseno-paneles.md`](diseno-paneles.md).
 
 ## Color y estados
 
@@ -84,10 +82,6 @@ cuenta. Fechas y montos con `lib/portalFormat.ts` («24 nov 2026»,
 redirige al Inicio del portal en `/app`.
 
 ## Panel de administración (superadmin)
-
-Desde el 4 dic 2026 usa el mismo marco y las mismas piezas que el portal; ver
-[`diseno-paneles.md`](diseno-paneles.md), que sustituye las reglas siguientes en
-las pantallas ya rehechas.
 
 Herramienta de trabajo: conserva su estructura densa (tarjetas, filtros y
 paginación). Reglas mínimas:

@@ -104,51 +104,37 @@ export function portalAppAction(
 }
 
 /**
- * Una sola nota sobre la cuadrícula: una frase por cada tipo de pendiente
- * presente, que nombra las aplicaciones; nunca repetida en cada tarjeta ni
- * explicada con etiquetas entre comillas.
+ * Una sola nota sobre la cuadrícula: una línea por cada tipo de pendiente
+ * presente, nunca repetida en cada tarjeta.
  */
 export function connectionNotes(
     apps: PortalAppLike[],
     isTenantAdmin: boolean,
 ): string[] {
-    const titlesFor = (kind: ConnectionAction) =>
-        apps
-            .filter((app) => connectionAction(app, isTenantAdmin) === kind)
-            .map((app) => app.title);
+    const kinds = new Set(
+        apps.map((app) => connectionAction(app, isTenantAdmin)),
+    );
     const notes: string[] = [];
 
-    const account = titlesFor('connect_account');
-    if (account.length) {
+    if (kinds.has('connect_account')) {
         notes.push(
-            `Para abrir ${listNames(account)} solo falta conectar tu cuenta. Toma un minuto.`,
+            '«Conecta tu cuenta»: la aplicación ya está conectada con tu empresa; falta vincular tu usuario. Toma un minuto.',
         );
     }
 
-    const company = titlesFor('connect_company');
-    if (company.length) {
+    if (kinds.has('connect_company')) {
         notes.push(
-            company.length === 1
-                ? `${company[0]} aún no está conectada con tu empresa. Conéctala una vez y quedará lista para tu equipo.`
-                : `${listNames(company)} aún no están conectadas con tu empresa. Conéctalas una vez y quedarán listas para tu equipo.`,
+            '«Por conectar»: conéctala una vez con tu empresa y quedará lista para tu equipo.',
         );
     }
 
-    const admin = titlesFor('ask_admin');
-    if (admin.length) {
+    if (kinds.has('ask_admin')) {
         notes.push(
-            `Quien administra la cuenta debe conectar ${listNames(admin)} primero. Pídeselo; después podrás conectar tu cuenta.`,
+            '«Pendiente de la empresa»: quien administra la cuenta debe conectarla primero. Pídeselo; después podrás conectar tu cuenta.',
         );
     }
 
     return notes;
-}
-
-/** «POS», «POS y e-CF», «POS, e-CF y BYS». */
-function listNames(names: string[]): string {
-    if (names.length <= 1) return names[0] ?? '';
-
-    return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
 export const SUPPORT_PATH = '/app/soporte';

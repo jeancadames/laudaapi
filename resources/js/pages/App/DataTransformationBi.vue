@@ -775,10 +775,6 @@ function publishedFindingPriorityLabel(
 
 const breadcrumbs = [
     {
-        title: 'Inicio',
-        href: '/app',
-    },
-    {
         title: 'Transformación 360',
         href: '/app/transformacion-360',
     },
@@ -3095,7 +3091,7 @@ function tenantCommercialTerms(
             <div>
                 <Link
                     href="/app/transformacion-360"
-                    class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                    class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                 >
                     <ArrowLeft class="h-4 w-4" />
                     Volver a Transformación 360
@@ -3127,13 +3123,13 @@ function tenantCommercialTerms(
                                 </div>
 
                                 <span
-                                    class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[13px] font-black tracking-wide text-blue-700 uppercase dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
+                                    class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-black tracking-wide text-blue-700 uppercase dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
                                 >
                                     Servicio profesional
                                 </span>
 
                                 <span
-                                    class="rounded-full bg-red-50 px-2.5 py-1 text-[13px] font-black tracking-wide text-red-700 uppercase dark:bg-red-950/30 dark:text-red-300"
+                                    class="rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-black tracking-wide text-red-700 uppercase dark:bg-red-950/30 dark:text-red-300"
                                 >
                                     Opcional
                                 </span>
@@ -3164,7 +3160,7 @@ function tenantCommercialTerms(
                             class="w-full rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 xl:w-72 dark:border-slate-800 dark:bg-slate-900/30"
                         >
                             <p
-                                class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                                class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                             >
                                 Estado de la capacidad
                             </p>
@@ -3206,7 +3202,7 @@ function tenantCommercialTerms(
                             class="flex min-h-36 flex-col rounded-2xl border border-slate-200/70 bg-white p-5 dark:border-slate-800 dark:bg-slate-950"
                         >
                             <p
-                                class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                                class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                             >
                                 Diagnóstico · Datos e Inteligencia
                             </p>
@@ -3232,14 +3228,14 @@ function tenantCommercialTerms(
                                 </p>
 
                                 <p
-                                    class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                    class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                 >
                                     Resultado de la dimensión Datos e
                                     Inteligencia.
                                 </p>
 
                                     <p
-                                        class="mt-2 max-w-md text-[13px] leading-5 text-muted-foreground"
+                                        class="mt-2 max-w-md text-[11px] leading-5 text-muted-foreground"
                                     >
                                         Resultado del Diagnóstico 360 inicial.
                                         No representa el nivel de preparación
@@ -3254,7 +3250,7 @@ function tenantCommercialTerms(
                             class="flex min-h-36 flex-col rounded-2xl border border-slate-200/70 bg-white p-5 dark:border-slate-800 dark:bg-slate-950"
                         >
                             <p
-                                class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                                class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                             >
                                 Prioridad
                             </p>
@@ -3270,7 +3266,7 @@ function tenantCommercialTerms(
                                 </p>
 
                                 <p
-                                    class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                    class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                 >
                                     Nivel de atención derivado del
                                     Diagnóstico 360.
@@ -3283,7 +3279,7 @@ function tenantCommercialTerms(
                             class="flex min-h-36 flex-col rounded-2xl border border-blue-200/70 bg-blue-50/40 p-5 dark:border-blue-950 dark:bg-blue-950/10"
                         >
                             <p
-                                class="text-[13px] font-black tracking-widest text-blue-600/70 uppercase dark:text-blue-400"
+                                class="text-[10px] font-black tracking-widest text-blue-600/70 uppercase dark:text-blue-400"
                             >
                                 Plan de Implementación
                             </p>
@@ -3344,7 +3340,7 @@ function tenantCommercialTerms(
 
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                                    class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                                 >
                                     Diagnóstico 360
                                 </p>
@@ -3396,7 +3392,7 @@ function tenantCommercialTerms(
     <!-- UX01_T17B_SCOPE_OUTSIDE_ROW -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <p class="text-[13px] font-black tracking-widest text-blue-600 uppercase dark:text-blue-400">
+            <p class="text-[10px] font-black tracking-widest text-blue-600 uppercase dark:text-blue-400">
                 Datos BI
             </p>
 
@@ -3404,7 +3400,7 @@ function tenantCommercialTerms(
                 Alcance potencial del servicio
             </h2>
 
-            <p class="mt-2 text-[13px] leading-5 text-slate-500 dark:text-slate-400">
+            <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
                 {{ capabilityIncludesForDisplay.length }}
                 {{ capabilityIncludesForDisplay.length === 1 ? 'área contemplada' : 'áreas contempladas' }}
                 · Consulta el alcance considerado para una implementación futura.
@@ -3422,7 +3418,7 @@ function tenantCommercialTerms(
 
         <button
             type="button"
-            class="cursor-pointer inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-blue-200 bg-blue-50 min-h-11 px-4 py-2 text-[13px] font-black text-blue-700 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
+            class="cursor-pointer inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-black text-blue-700 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
             :aria-expanded="ux01ScopeExpanded"
             aria-controls="ux01-bi-scope-details"
             @click="ux01ScopeExpanded = !ux01ScopeExpanded"
@@ -3495,7 +3491,7 @@ function tenantCommercialTerms(
                                 >
                                     <div>
                                         <p
-                                            class="text-[13px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
+                                            class="text-[10px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
                                         >
                                             Definición funcional
                                         </p>
@@ -3507,7 +3503,7 @@ function tenantCommercialTerms(
                                         </h2>
 
                                         <p
-                                            class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                            class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                         >
                                             Versión V{{ tenantDefinitionReview.version }}
                                             · Definición acordada
@@ -3523,7 +3519,7 @@ function tenantCommercialTerms(
                                     </div>
 
                                     <span
-                                        class="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[13px] font-black text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                        class="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"
                                     >
                                         Ver detalle
                                         <span aria-hidden="true">↓</span>
@@ -3543,7 +3539,7 @@ function tenantCommercialTerms(
                         >
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
+                                    class="text-[10px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
                                 >
                                     Revisión de tu empresa
                                 </p>
@@ -3568,7 +3564,7 @@ function tenantCommercialTerms(
                                 class="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-right dark:border-emerald-900 dark:bg-emerald-950/20"
                             >
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
+                                    class="text-[10px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
                                 >
                                     Versión presentada
                                 </p>
@@ -3583,7 +3579,7 @@ function tenantCommercialTerms(
 
                         <p
                             v-if="tenantDefinitionReview.submitted_at"
-                            class="mt-4 text-[13px] text-slate-500 dark:text-slate-400"
+                            class="mt-4 text-xs text-slate-500 dark:text-slate-400"
                         >
                             Enviada a revisión:
                             {{ tenantDefinitionReview.submitted_at }}
@@ -3634,7 +3630,7 @@ function tenantCommercialTerms(
                                                 phase,
                                             )
                                         "
-                                        class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                        class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                     >
                                         {{
                                             tenantDefinitionReview
@@ -3659,7 +3655,7 @@ function tenantCommercialTerms(
                                                 phase,
                                             )"
                                             :key="item"
-                                            class="flex gap-2 text-[13px] leading-5 text-slate-600 dark:text-slate-300"
+                                            class="flex gap-2 text-xs leading-5 text-slate-600 dark:text-slate-300"
                                         >
                                             <CheckCircle2
                                                 class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
@@ -3682,7 +3678,7 @@ function tenantCommercialTerms(
                             class="mt-5 rounded-2xl border border-slate-200/70 bg-slate-50/40 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                         >
                             <p
-                                class="text-[13px] font-black tracking-widest text-slate-500 uppercase dark:text-slate-400"
+                                class="text-[10px] font-black tracking-widest text-slate-500 uppercase dark:text-slate-400"
                             >
                                 No incluye esta etapa
                             </p>
@@ -3749,7 +3745,7 @@ function tenantCommercialTerms(
                                                 item,
                                             )
                                         "
-                                        class="mt-2 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                        class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                     >
                                         {{
                                             definitionItemDescription(
@@ -3803,7 +3799,7 @@ function tenantCommercialTerms(
                                                 item,
                                             )
                                         "
-                                        class="mt-2 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                        class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                     >
                                         {{
                                             definitionItemDescription(
@@ -3833,7 +3829,7 @@ function tenantCommercialTerms(
                             </h3>
 
                             <p
-                                class="mt-2 max-w-3xl text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                class="mt-2 max-w-3xl text-xs leading-5 text-slate-500 dark:text-slate-400"
                             >
                                 La definición funcional confirma el reparto
                                 general entre tu empresa y LAUDA. El responsable
@@ -3925,7 +3921,7 @@ function tenantCommercialTerms(
                                 </h3>
 
                                 <span
-                                    class="text-[13px] font-bold"
+                                    class="text-xs font-bold"
                                     :class="
                                         tenantDefinitionReview
                                             .human_review
@@ -3950,7 +3946,7 @@ function tenantCommercialTerms(
                                 <div
                                     v-for="item in humanReviewChecks"
                                     :key="item.label"
-                                    class="flex items-center gap-2 rounded-xl border border-slate-200/70 p-3 text-[13px] font-semibold dark:border-slate-800"
+                                    class="flex items-center gap-2 rounded-xl border border-slate-200/70 p-3 text-xs font-semibold dark:border-slate-800"
                                 >
                                     <CheckCircle2
                                         class="h-4 w-4 shrink-0"
@@ -3967,7 +3963,7 @@ function tenantCommercialTerms(
                         </div>
 
                         <div
-                            class="mt-7 rounded-2xl border border-blue-200/70 bg-blue-50/50 p-4 text-[13px] leading-5 text-slate-600 dark:border-blue-950 dark:bg-blue-950/10 dark:text-slate-300"
+                            class="mt-7 rounded-2xl border border-blue-200/70 bg-blue-50/50 p-4 text-xs leading-5 text-slate-600 dark:border-blue-950 dark:bg-blue-950/10 dark:text-slate-300"
                         >
                             Esta definición corresponde únicamente
                             al alcance funcional y técnico de esta
@@ -3997,7 +3993,7 @@ function tenantCommercialTerms(
 
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
+                                    class="text-[10px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
                                 >
                                     Definición acordada
                                 </p>
@@ -4027,7 +4023,7 @@ function tenantCommercialTerms(
                         class="rounded-[2rem] border border-emerald-200/70 bg-white p-6 shadow-sm sm:p-8 dark:border-emerald-950 dark:bg-slate-950"
                     >
                         <p
-                            class="text-[13px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
+                            class="text-[10px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
                         >
                             Tu decisión
                         </p>
@@ -4049,7 +4045,7 @@ function tenantCommercialTerms(
                         </p>
 
                         <div
-                            class="mt-5 rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-4 text-[13px] leading-5 text-slate-600 dark:border-emerald-950 dark:bg-emerald-950/10 dark:text-slate-300"
+                            class="mt-5 rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-4 text-xs leading-5 text-slate-600 dark:border-emerald-950 dark:bg-emerald-950/10 dark:text-slate-300"
                         >
                             Acordar esta definición no activa el
                             servicio, no inicia implementación o
@@ -4080,7 +4076,7 @@ function tenantCommercialTerms(
                         class="rounded-[2rem] border border-amber-200/70 bg-white p-6 shadow-sm sm:p-8 dark:border-amber-950 dark:bg-slate-950"
                     >
                         <p
-                            class="text-[13px] font-black tracking-widest text-amber-600 uppercase dark:text-amber-400"
+                            class="text-[10px] font-black tracking-widest text-amber-600 uppercase dark:text-amber-400"
                         >
                             Tu revisión
                         </p>
@@ -4116,20 +4112,20 @@ function tenantCommercialTerms(
                             >
                                 <p
                                     v-if="changesRequestForm.errors.reason"
-                                    class="text-[13px] font-semibold text-red-600 dark:text-red-400"
+                                    class="text-xs font-semibold text-red-600 dark:text-red-400"
                                 >
                                     {{ changesRequestForm.errors.reason }}
                                 </p>
 
                                 <p
                                     v-else
-                                    class="text-[13px] text-slate-400"
+                                    class="text-xs text-slate-400"
                                 >
                                     Mínimo 10 caracteres.
                                 </p>
 
                                 <span
-                                    class="shrink-0 text-[13px] text-slate-400"
+                                    class="shrink-0 text-xs text-slate-400"
                                 >
                                     {{ changesRequestForm.reason.length }}/4000
                                 </span>
@@ -4137,7 +4133,7 @@ function tenantCommercialTerms(
                         </div>
 
                         <div
-                            class="mt-5 rounded-2xl border border-amber-200/70 bg-amber-50/60 p-4 text-[13px] leading-5 text-slate-600 dark:border-amber-950 dark:bg-amber-950/10 dark:text-slate-300"
+                            class="mt-5 rounded-2xl border border-amber-200/70 bg-amber-50/60 p-4 text-xs leading-5 text-slate-600 dark:border-amber-950 dark:bg-amber-950/10 dark:text-slate-300"
                         >
                             Solicitar cambios no modifica esta versión
                             presentada y no inicia contratación,
@@ -4169,7 +4165,7 @@ function tenantCommercialTerms(
                         class="rounded-[2rem] border border-amber-200/70 bg-amber-50/40 p-6 shadow-sm sm:p-8 dark:border-amber-900/70 dark:bg-amber-950/10"
                     >
                         <p
-                            class="text-[13px] font-black tracking-widest text-amber-700 uppercase dark:text-amber-400"
+                            class="text-[10px] font-black tracking-widest text-amber-700 uppercase dark:text-amber-400"
                         >
                             Entrega de información
                         </p>
@@ -4187,7 +4183,7 @@ function tenantCommercialTerms(
                         </p>
 
                         <div
-                            class="mt-4 inline-flex rounded-full border border-amber-200 bg-white px-3 py-1.5 text-[13px] font-bold text-amber-800 dark:border-amber-900 dark:bg-slate-950 dark:text-amber-300"
+                            class="mt-4 inline-flex rounded-full border border-amber-200 bg-white px-3 py-1.5 text-xs font-bold text-amber-800 dark:border-amber-900 dark:bg-slate-950 dark:text-amber-300"
                         >
                             Estado:
                             {{ implementation_request.status_label }}
@@ -4226,7 +4222,7 @@ function tenantCommercialTerms(
                                 >
                                     <div>
                                         <p
-                                            class="text-[13px] font-black tracking-widest text-cyan-700 uppercase dark:text-cyan-400"
+                                            class="text-[10px] font-black tracking-widest text-cyan-700 uppercase dark:text-cyan-400"
                                         >
                                             Entrega de información
                                         </p>
@@ -4238,7 +4234,7 @@ function tenantCommercialTerms(
                                         </h2>
 
                                         <p
-                                            class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                            class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                         >
                                             <span
                                                 v-if="source_workspace.session"
@@ -4269,7 +4265,7 @@ function tenantCommercialTerms(
                                     </div>
 
                                     <span
-                                        class="inline-flex shrink-0 items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-[13px] font-black text-cyan-700 dark:border-cyan-900 dark:bg-cyan-950/30 dark:text-cyan-300"
+                                        class="inline-flex shrink-0 items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-black text-cyan-700 dark:border-cyan-900 dark:bg-cyan-950/30 dark:text-cyan-300"
                                     >
                                         Ver detalle
                                         <span aria-hidden="true">↓</span>
@@ -4289,7 +4285,7 @@ function tenantCommercialTerms(
                         >
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-cyan-700 uppercase dark:text-cyan-400"
+                                    class="text-[10px] font-black tracking-widest text-cyan-700 uppercase dark:text-cyan-400"
                                 >
                                     Entrega de información
                                 </p>
@@ -4314,7 +4310,7 @@ function tenantCommercialTerms(
                                 class="shrink-0 rounded-2xl border border-slate-200/70 bg-slate-50/60 px-4 py-3 text-right dark:border-slate-800 dark:bg-slate-900/30"
                             >
                                 <p
-                                    class="text-[13px] font-black tracking-wide text-slate-400 uppercase"
+                                    class="text-[10px] font-black tracking-wide text-slate-400 uppercase"
                                 >
                                     Entrega de fuentes
                                 </p>
@@ -4335,7 +4331,7 @@ function tenantCommercialTerms(
                                 </p>
 
                                 <p
-                                    class="mt-1 text-[13px]"
+                                    class="mt-1 text-[11px]"
                                     :class="
                                         source_workspace
                                             .readiness
@@ -4411,7 +4407,7 @@ function tenantCommercialTerms(
 
                         <template v-else-if="source_workspace.session">
                             <div
-                                class="mt-6 flex flex-wrap items-center gap-2 text-[13px]"
+                                class="mt-6 flex flex-wrap items-center gap-2 text-xs"
                             >
                                 <span
                                     class="rounded-full border border-slate-200 px-3 py-1.5 font-bold text-slate-600 dark:border-slate-800 dark:text-slate-300"
@@ -4451,7 +4447,7 @@ function tenantCommercialTerms(
 
                                 <p
                                     v-if="sourceWorkspaceSubmittedAtLabel"
-                                    class="mt-3 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300"
+                                    class="mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
                                 >
                                     Enviada:
                                     {{ sourceWorkspaceSubmittedAtLabel }}
@@ -4478,7 +4474,7 @@ function tenantCommercialTerms(
 
                                         <p
                                             v-if="sourceWorkspaceDeliveryComplete"
-                                            class="mt-1 max-w-2xl text-[13px] leading-5 text-slate-600 dark:text-slate-300"
+                                            class="mt-1 max-w-2xl text-xs leading-5 text-slate-600 dark:text-slate-300"
                                         >
                                             Todas las fuentes activas tienen
                                             su archivo vigente. Al enviar, la
@@ -4488,7 +4484,7 @@ function tenantCommercialTerms(
 
                                         <p
                                             v-else
-                                            class="mt-1 max-w-2xl text-[13px] leading-5 text-amber-700 dark:text-amber-300"
+                                            class="mt-1 max-w-2xl text-xs leading-5 text-amber-700 dark:text-amber-300"
                                         >
                                             Completa la entrega de todas las
                                             fuentes activas antes de enviarla
@@ -4534,7 +4530,7 @@ function tenantCommercialTerms(
                                 >
                                     <label class="block">
                                         <span
-                                            class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                            class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                         >
                                             Nombre de la fuente *
                                         </span>
@@ -4551,7 +4547,7 @@ function tenantCommercialTerms(
 
                                     <label class="block">
                                         <span
-                                            class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                            class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                         >
                                             Tabla u objeto origen *
                                         </span>
@@ -4568,7 +4564,7 @@ function tenantCommercialTerms(
 
                                     <label class="block">
                                         <span
-                                            class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                            class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                         >
                                             Sistema / ERP origen
                                         </span>
@@ -4584,7 +4580,7 @@ function tenantCommercialTerms(
 
                                     <label class="block">
                                         <span
-                                            class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                            class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                         >
                                             Responsable de la fuente
                                         </span>
@@ -4598,7 +4594,7 @@ function tenantCommercialTerms(
                                         />
 
                                         <span
-                                            class="mt-1 block text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                            class="mt-1 block text-[11px] leading-5 text-slate-500 dark:text-slate-400"
                                         >
                                             Persona o área que conoce la fuente
                                             y puede coordinar su entrega.
@@ -4620,7 +4616,7 @@ function tenantCommercialTerms(
                                                 </p>
 
                                                 <p
-                                                    class="mt-1 max-w-2xl text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                                    class="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400"
                                                 >
                                                     Opcional. Identifica las áreas de información que contiene esta fuente y clasifica cada una como Operaciones, Gestión o Finanzas. Los dominios son libres y dependen de tu negocio.
                                                 </p>
@@ -4628,7 +4624,7 @@ function tenantCommercialTerms(
 
                                             <button
                                                 type="button"
-                                                class="cursor-pointer rounded-xl border border-slate-200 px-3 py-2 text-[13px] font-black text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                class="cursor-pointer rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
                                                 @click="
                                                     addBusinessDomain(
                                                         createSourceForm.business_domains,
@@ -4644,7 +4640,7 @@ function tenantCommercialTerms(
                                                 createSourceForm.business_domains
                                                     .length === 0
                                             "
-                                            class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-[13px] leading-5 text-slate-500 dark:bg-slate-900/60 dark:text-slate-400"
+                                            class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-500 dark:bg-slate-900/60 dark:text-slate-400"
                                         >
                                             Puedes dejar esta clasificación pendiente y completarla antes de enviar la entrega a evaluación.
                                         </div>
@@ -4663,7 +4659,7 @@ function tenantCommercialTerms(
                                             >
                                                 <label class="block">
                                                     <span
-                                                        class="text-[13px] font-bold text-slate-500 dark:text-slate-400"
+                                                        class="text-[11px] font-bold text-slate-500 dark:text-slate-400"
                                                     >
                                                         Dominio de información
                                                     </span>
@@ -4680,7 +4676,7 @@ function tenantCommercialTerms(
 
                                                 <label class="block">
                                                     <span
-                                                        class="text-[13px] font-bold text-slate-500 dark:text-slate-400"
+                                                        class="text-[11px] font-bold text-slate-500 dark:text-slate-400"
                                                     >
                                                         Grupo
                                                     </span>
@@ -4712,7 +4708,7 @@ function tenantCommercialTerms(
                                                 >
                                                     <button
                                                         type="button"
-                                                        class="cursor-pointer rounded-xl border border-red-200 px-3 py-2.5 text-[13px] font-black text-red-600 transition hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/20"
+                                                        class="cursor-pointer rounded-xl border border-red-200 px-3 py-2.5 text-xs font-black text-red-600 transition hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/20"
                                                         @click="
                                                             removeBusinessDomain(
                                                                 createSourceForm.business_domains,
@@ -4729,7 +4725,7 @@ function tenantCommercialTerms(
 
                                     <label class="block">
                                         <span
-                                            class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                            class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                         >
                                             Formato previsto
                                         </span>
@@ -4749,7 +4745,7 @@ function tenantCommercialTerms(
 
                                     <label class="block md:col-span-2">
                                         <span
-                                            class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                            class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                         >
                                             Descripción
                                         </span>
@@ -4789,7 +4785,7 @@ function tenantCommercialTerms(
                                 class="mt-6"
                             >
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                                    class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                                 >
                                     Fuentes activas
                                 </p>
@@ -4826,7 +4822,7 @@ function tenantCommercialTerms(
                                             </p>
 
                                             <p
-                                                class="mt-1 truncate text-[13px] text-slate-500 dark:text-slate-400"
+                                                class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400"
                                             >
                                                 {{
                                                     sourceAsset.origin_system
@@ -4841,7 +4837,7 @@ function tenantCommercialTerms(
 
                                             <p
                                                 v-if="sourceAsset.owner"
-                                                class="mt-1 truncate text-[13px] text-slate-500 dark:text-slate-400"
+                                                class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400"
                                             >
                                                 Responsable:
                                                 <strong>
@@ -4850,7 +4846,7 @@ function tenantCommercialTerms(
                                             </p>
 
                                             <p
-                                                class="mt-2 text-[13px] font-bold tracking-wide text-cyan-700 uppercase dark:text-cyan-400"
+                                                class="mt-2 text-[10px] font-bold tracking-wide text-cyan-700 uppercase dark:text-cyan-400"
                                             >
                                                 {{
                                                     sourceStatusLabel(
@@ -4872,7 +4868,7 @@ function tenantCommercialTerms(
                                         >
                                             <button
                                                 type="button"
-                                                class="cursor-pointer rounded-lg border border-slate-200 px-2.5 py-1.5 text-[13px] font-bold disabled:opacity-30 dark:border-slate-800 disabled:cursor-not-allowed"
+                                                class="cursor-pointer rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold disabled:opacity-30 dark:border-slate-800 disabled:cursor-not-allowed"
                                                 :disabled="
                                                     sourceIndex === 0
                                                     || sourceWorkspaceBusy !== null
@@ -4889,7 +4885,7 @@ function tenantCommercialTerms(
 
                                             <button
                                                 type="button"
-                                                class="cursor-pointer rounded-lg border border-slate-200 px-2.5 py-1.5 text-[13px] font-bold disabled:opacity-30 dark:border-slate-800 disabled:cursor-not-allowed"
+                                                class="cursor-pointer rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold disabled:opacity-30 dark:border-slate-800 disabled:cursor-not-allowed"
                                                 :disabled="
                                                     sourceIndex === source_assets.length - 1
                                                     || sourceWorkspaceBusy !== null
@@ -4984,7 +4980,7 @@ function tenantCommercialTerms(
                                                     </span>
 
                                                     <span
-                                                        class="mt-2 text-[13px] font-black"
+                                                        class="mt-2 text-xs font-black"
                                                         :class="
                                                             activeSourceTab ===
                                                             tab.key
@@ -4996,7 +4992,7 @@ function tenantCommercialTerms(
                                                     </span>
 
                                                     <span
-                                                        class="mt-0.5 text-[13px] font-medium"
+                                                        class="mt-0.5 text-[11px] font-medium"
                                                         :class="
                                                             activeSourceTab ===
                                                             tab.key
@@ -5025,7 +5021,7 @@ function tenantCommercialTerms(
                                             v-for="tab in readOnlySourceTabs"
                                             :key="tab.key"
                                             type="button"
-                                            class="cursor-pointer rounded-lg border px-3 py-2 text-[13px] font-black transition"
+                                            class="cursor-pointer rounded-lg border px-3 py-2 text-xs font-black transition"
                                             :class="
                                                 activeSourceTab === tab.key
                                                     ? 'border-cyan-600 bg-cyan-600 text-white'
@@ -5046,7 +5042,7 @@ function tenantCommercialTerms(
                                         class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950"
                                     >
                                         <p
-                                            class="text-[13px] text-slate-600 dark:text-slate-300"
+                                            class="text-xs text-slate-600 dark:text-slate-300"
                                         >
                                             Paso
                                             <strong>
@@ -5072,7 +5068,7 @@ function tenantCommercialTerms(
                                             class="flex flex-wrap items-center gap-2"
                                         >
                                             <span
-                                                class="text-[13px] text-slate-500 dark:text-slate-400"
+                                                class="text-xs text-slate-500 dark:text-slate-400"
                                             >
                                                 Siguiente paso:
                                                 <strong
@@ -5086,7 +5082,7 @@ function tenantCommercialTerms(
 
                                             <button
                                                 type="button"
-                                                class="cursor-pointer rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-[13px] font-black text-cyan-700 transition hover:bg-cyan-100 dark:border-cyan-900 dark:bg-cyan-950/30 dark:text-cyan-300 dark:hover:bg-cyan-950/50"
+                                                class="cursor-pointer rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-black text-cyan-700 transition hover:bg-cyan-100 dark:border-cyan-900 dark:bg-cyan-950/30 dark:text-cyan-300 dark:hover:bg-cyan-950/50"
                                                 @click="goToNextSourceStep"
                                             >
                                                 Continuar a
@@ -5099,7 +5095,7 @@ function tenantCommercialTerms(
 
                                         <p
                                             v-else
-                                            class="text-[13px] font-bold text-emerald-700 dark:text-emerald-400"
+                                            class="text-xs font-bold text-emerald-700 dark:text-emerald-400"
                                         >
                                             Último paso del flujo.
                                         </p>
@@ -5118,7 +5114,7 @@ function tenantCommercialTerms(
                                     >
                                         <label class="block">
                                             <span
-                                                class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                             >
                                                 Nombre
                                             </span>
@@ -5135,7 +5131,7 @@ function tenantCommercialTerms(
 
                                         <label class="block">
                                             <span
-                                                class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                             >
                                                 Tabla u objeto origen
                                             </span>
@@ -5152,7 +5148,7 @@ function tenantCommercialTerms(
 
                                         <label class="block">
                                             <span
-                                                class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                             >
                                                 Sistema / ERP
                                             </span>
@@ -5168,7 +5164,7 @@ function tenantCommercialTerms(
 
                                         <label class="block">
                                             <span
-                                                class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                             >
                                                 Responsable de la fuente
                                             </span>
@@ -5198,7 +5194,7 @@ function tenantCommercialTerms(
                                                     </p>
 
                                                     <p
-                                                        class="mt-1 max-w-2xl text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                                        class="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400"
                                                     >
                                                         Identifica qué información representa esta fuente. Cada dominio puede clasificarse como Operaciones, Gestión o Finanzas.
                                                     </p>
@@ -5207,7 +5203,7 @@ function tenantCommercialTerms(
                                                 <button
                                                     v-if="canManageSources"
                                                     type="button"
-                                                    class="cursor-pointer rounded-xl border border-slate-200 px-3 py-2 text-[13px] font-black text-slate-700 transition hover:bg-white dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                    class="cursor-pointer rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-700 transition hover:bg-white dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
                                                     @click="
                                                         addBusinessDomain(
                                                             editSourceForm.business_domains,
@@ -5223,7 +5219,7 @@ function tenantCommercialTerms(
                                                     editSourceForm.business_domains
                                                         .length === 0
                                                 "
-                                                class="mt-4 rounded-xl bg-white px-4 py-3 text-[13px] leading-5 text-slate-500 dark:bg-slate-950/40 dark:text-slate-400"
+                                                class="mt-4 rounded-xl bg-white px-4 py-3 text-xs leading-5 text-slate-500 dark:bg-slate-950/40 dark:text-slate-400"
                                             >
                                                 Sin dominios declarados para esta fuente.
                                             </div>
@@ -5242,7 +5238,7 @@ function tenantCommercialTerms(
                                                 >
                                                     <label class="block">
                                                         <span
-                                                            class="text-[13px] font-bold text-slate-500 dark:text-slate-400"
+                                                            class="text-[11px] font-bold text-slate-500 dark:text-slate-400"
                                                         >
                                                             Dominio de información
                                                         </span>
@@ -5260,7 +5256,7 @@ function tenantCommercialTerms(
 
                                                     <label class="block">
                                                         <span
-                                                            class="text-[13px] font-bold text-slate-500 dark:text-slate-400"
+                                                            class="text-[11px] font-bold text-slate-500 dark:text-slate-400"
                                                         >
                                                             Grupo
                                                         </span>
@@ -5294,7 +5290,7 @@ function tenantCommercialTerms(
                                                     >
                                                         <button
                                                             type="button"
-                                                            class="cursor-pointer rounded-xl border border-red-200 px-3 py-2.5 text-[13px] font-black text-red-600 transition hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/20"
+                                                            class="cursor-pointer rounded-xl border border-red-200 px-3 py-2.5 text-xs font-black text-red-600 transition hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/20"
                                                             @click="
                                                                 removeBusinessDomain(
                                                                     editSourceForm.business_domains,
@@ -5311,7 +5307,7 @@ function tenantCommercialTerms(
 
                                         <label class="block">
                                             <span
-                                                class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                             >
                                                 Formato
                                             </span>
@@ -5332,7 +5328,7 @@ function tenantCommercialTerms(
 
                                         <label class="block md:col-span-2">
                                             <span
-                                                class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                             >
                                                 Descripción
                                             </span>
@@ -5385,7 +5381,7 @@ function tenantCommercialTerms(
                                         "
                                     >
                                         <div
-                                            class="rounded-xl border border-blue-200 bg-blue-50/50 p-4 text-[13px] leading-5 text-slate-600 dark:border-blue-950 dark:bg-blue-950/10 dark:text-slate-300"
+                                            class="rounded-xl border border-blue-200 bg-blue-50/50 p-4 text-xs leading-5 text-slate-600 dark:border-blue-950 dark:bg-blue-950/10 dark:text-slate-300"
                                         >
                                             La estructura es opcional para subir
                                             un archivo. Puedes registrarla para
@@ -5396,7 +5392,7 @@ function tenantCommercialTerms(
                                         <div class="mt-5">
                                             <label class="block">
                                                 <span
-                                                    class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                    class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                                 >
                                                     Formato de estructura
                                                 </span>
@@ -5420,7 +5416,7 @@ function tenantCommercialTerms(
 
                                             <label class="mt-4 block">
                                                 <span
-                                                    class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                    class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                                 >
                                                     Definición
                                                 </span>
@@ -5429,7 +5425,7 @@ function tenantCommercialTerms(
                                                     v-model="structureForm.structure_text"
                                                     rows="12"
                                                     maxlength="50000"
-                                                    class="mt-2 w-full rounded-xl border border-slate-200 bg-background px-3 py-3 font-mono text-[13px] leading-5 disabled:opacity-60 dark:border-slate-800"
+                                                    class="mt-2 w-full rounded-xl border border-slate-200 bg-background px-3 py-3 font-mono text-xs leading-5 disabled:opacity-60 dark:border-slate-800"
                                                     :disabled="!canManageSources"
                                                     placeholder="Ej. IdCliente INT&#10;Nombre VARCHAR(200)&#10;FechaCreacion DATETIME"
                                                 />
@@ -5483,7 +5479,7 @@ function tenantCommercialTerms(
                                         >
                                             <label class="block">
                                                 <span
-                                                    class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                    class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                                 >
                                                     Esquema
                                                 </span>
@@ -5500,7 +5496,7 @@ function tenantCommercialTerms(
 
                                             <label class="block">
                                                 <span
-                                                    class="text-[13px] font-bold text-slate-600 dark:text-slate-300"
+                                                    class="text-xs font-bold text-slate-600 dark:text-slate-300"
                                                 >
                                                     Tabla
                                                 </span>
@@ -5560,7 +5556,7 @@ function tenantCommercialTerms(
                                                             extractionCopyState ===
                                                             'copied'
                                                         "
-                                                        class="text-[13px] font-bold text-emerald-700 dark:text-emerald-400"
+                                                        class="text-xs font-bold text-emerald-700 dark:text-emerald-400"
                                                     >
                                                         ✓ Consulta copiada
                                                     </span>
@@ -5570,14 +5566,14 @@ function tenantCommercialTerms(
                                                             extractionCopyState ===
                                                             'error'
                                                         "
-                                                        class="text-[13px] font-bold text-red-600 dark:text-red-400"
+                                                        class="text-xs font-bold text-red-600 dark:text-red-400"
                                                     >
                                                         No se pudo copiar
                                                     </span>
 
                                                     <button
                                                         type="button"
-                                                        class="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-[13px] font-bold dark:border-slate-800"
+                                                        class="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold dark:border-slate-800"
                                                         @click="copyExtractionQuery"
                                                     >
                                                         Copiar consulta
@@ -5589,7 +5585,7 @@ function tenantCommercialTerms(
                                                 :value="extractionPreview.query"
                                                 rows="10"
                                                 readonly
-                                                class="w-full rounded-xl border border-slate-200 bg-slate-950 px-4 py-3 font-mono text-[13px] leading-5 text-slate-100 dark:border-slate-800"
+                                                class="w-full rounded-xl border border-slate-200 bg-slate-950 px-4 py-3 font-mono text-xs leading-5 text-slate-100 dark:border-slate-800"
                                             />
 
                                             <div
@@ -5597,14 +5593,14 @@ function tenantCommercialTerms(
                                                 class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-800"
                                             >
                                                 <p
-                                                    class="text-[13px] font-black text-slate-900 dark:text-white"
+                                                    class="text-xs font-black text-slate-900 dark:text-white"
                                                 >
                                                     Exportar como
                                                     {{ selectedExtractionExport.label }}
                                                 </p>
 
                                                 <ol
-                                                    class="mt-3 list-decimal space-y-2 pl-5 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                                    class="mt-3 list-decimal space-y-2 pl-5 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                                 >
                                                     <li
                                                         v-for="instruction in selectedExtractionExport.instructions"
@@ -5625,7 +5621,7 @@ function tenantCommercialTerms(
                                         "
                                     >
                                         <div
-                                            class="rounded-xl border border-blue-200 bg-blue-50/50 p-4 text-[13px] leading-5 text-slate-600 dark:border-blue-950 dark:bg-blue-950/10 dark:text-slate-300"
+                                            class="rounded-xl border border-blue-200 bg-blue-50/50 p-4 text-xs leading-5 text-slate-600 dark:border-blue-950 dark:bg-blue-950/10 dark:text-slate-300"
                                         >
                                             Sube el resultado completo en CSV o
                                             XLSX. La estructura previa no es
@@ -5646,7 +5642,7 @@ function tenantCommercialTerms(
                                             </p>
 
                                             <p
-                                                class="mt-1 text-[13px] text-slate-500 dark:text-slate-400"
+                                                class="mt-1 text-xs text-slate-500 dark:text-slate-400"
                                             >
                                                 {{
                                                     selectedSource.data_file
@@ -5718,7 +5714,7 @@ function tenantCommercialTerms(
                                                 class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-800"
                                             >
                                                 <p
-                                                    class="text-[13px] font-black tracking-wide text-slate-400 uppercase"
+                                                    class="text-[10px] font-black tracking-wide text-slate-400 uppercase"
                                                 >
                                                     Fuente
                                                 </p>
@@ -5737,7 +5733,7 @@ function tenantCommercialTerms(
                                                 class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-800"
                                             >
                                                 <p
-                                                    class="text-[13px] font-black tracking-wide text-slate-400 uppercase"
+                                                    class="text-[10px] font-black tracking-wide text-slate-400 uppercase"
                                                 >
                                                     Estructura
                                                 </p>
@@ -5756,7 +5752,7 @@ function tenantCommercialTerms(
                                                 class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-800"
                                             >
                                                 <p
-                                                    class="text-[13px] font-black tracking-wide text-slate-400 uppercase"
+                                                    class="text-[10px] font-black tracking-wide text-slate-400 uppercase"
                                                 >
                                                     Datos
                                                 </p>
@@ -5829,7 +5825,7 @@ function tenantCommercialTerms(
                                         </div>
 
                                         <p
-                                            class="mt-4 border-t border-slate-200/70 pt-4 text-[13px] leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                                            class="mt-4 border-t border-slate-200/70 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
                                         >
                                             El estado técnico es calculado por
                                             LAUDA. No se puede marcar manualmente
@@ -5841,7 +5837,7 @@ function tenantCommercialTerms(
                         </template>
 
                         <p
-                            class="mt-6 border-t border-slate-200/70 pt-4 text-[13px] leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                            class="mt-6 border-t border-slate-200/70 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
                         >
                             Tu empresa administra la información y sus entregas.
                             LAUDA utiliza la información recibida para profiling
@@ -5866,7 +5862,7 @@ function tenantCommercialTerms(
                         >
                             <div>
                                 <p
-                                    class="text-[13px] font-black uppercase tracking-[0.08em] text-muted-foreground"
+                                    class="text-[11px] font-black uppercase tracking-[0.16em] text-muted-foreground"
                                 >
                                     Resultado publicado
                                 </p>
@@ -5890,7 +5886,7 @@ function tenantCommercialTerms(
                                 class="rounded-xl border bg-muted/30 px-4 py-3 text-right"
                             >
                                 <p
-                                    class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                    class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                 >
                                     Publicado
                                 </p>
@@ -5912,7 +5908,7 @@ function tenantCommercialTerms(
                                 class="rounded-xl border border-rose-200/70 bg-rose-50/40 p-4 dark:border-rose-950 dark:bg-rose-950/10"
                             >
                                 <p
-                                    class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                    class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                 >
                                     Debilidades
                                 </p>
@@ -5932,7 +5928,7 @@ function tenantCommercialTerms(
                                 class="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-4 dark:border-emerald-950 dark:bg-emerald-950/10"
                             >
                                 <p
-                                    class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                    class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                 >
                                     Oportunidades
                                 </p>
@@ -5952,7 +5948,7 @@ function tenantCommercialTerms(
                                 class="rounded-xl border bg-muted/20 p-4"
                             >
                                 <p
-                                    class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                    class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                 >
                                     Observaciones
                                 </p>
@@ -5973,7 +5969,7 @@ function tenantCommercialTerms(
                             class="mt-4 rounded-xl border border-dashed bg-muted/20 p-4"
                         >
                             <p
-                                class="text-[13px] leading-5 text-muted-foreground"
+                                class="text-xs leading-5 text-muted-foreground"
                             >
                                 El alcance corresponde únicamente a la entrega
                                 evaluada y publicada. La ausencia de evidencia en
@@ -5994,7 +5990,7 @@ function tenantCommercialTerms(
                         class="mb-6 rounded-2xl border bg-card p-5 shadow-sm"
                     >
                         <div>
-                            <p class="text-[13px] font-black uppercase tracking-wide text-muted-foreground">
+                            <p class="text-[11px] font-black uppercase tracking-wide text-muted-foreground">
                                 Resumen ejecutivo
                             </p>
                             <h3 class="mt-1 text-lg font-black">
@@ -6044,7 +6040,7 @@ function tenantCommercialTerms(
                                 :key="item.key"
                                 class="rounded-xl border bg-muted/20 p-4"
                             >
-                                <p class="text-[13px] font-semibold text-muted-foreground">
+                                <p class="text-xs font-semibold text-muted-foreground">
                                     {{ item.label }}
                                 </p>
                                 <p class="mt-2 text-2xl font-black">
@@ -6053,7 +6049,7 @@ function tenantCommercialTerms(
                             </article>
                         </div>
 
-                        <p class="mt-4 text-[13px] leading-5 text-muted-foreground">
+                        <p class="mt-4 text-xs leading-5 text-muted-foreground">
                             Los resultados describen únicamente la evidencia congelada
                             de esta entrega. Una ausencia de evidencia no demuestra
                             que la empresa carezca de esa información.
@@ -6068,7 +6064,7 @@ function tenantCommercialTerms(
                     >
                         <div>
                             <p
-                                class="text-[13px] font-black uppercase tracking-[0.08em] text-muted-foreground"
+                                class="text-[11px] font-black uppercase tracking-[0.16em] text-muted-foreground"
                             >
                                 Diagnóstico de datos e inteligencia BI
                             </p>
@@ -6111,7 +6107,7 @@ function tenantCommercialTerms(
                                         </h4>
 
                                         <p
-                                            class="mt-1 text-[13px] leading-5 text-muted-foreground"
+                                            class="mt-1 text-xs leading-5 text-muted-foreground"
                                         >
                                             {{
                                                 analysis.supporting_source_count
@@ -6125,7 +6121,7 @@ function tenantCommercialTerms(
                                     </div>
 
                                     <span
-                                        class="inline-flex w-fit rounded-full border px-2.5 py-1 text-[13px] font-black"
+                                        class="inline-flex w-fit rounded-full border px-2.5 py-1 text-[10px] font-black"
                                         :class="
                                             tenantPublishedDiagnosticStatusClass(
                                                 analysis.status,
@@ -6144,12 +6140,12 @@ function tenantCommercialTerms(
                                     class="mt-4 rounded-lg bg-muted/30 p-3"
                                 >
                                     <p
-                                        class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                        class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                     >
                                         Cobertura observada
                                     </p>
 
-                                    <p class="mt-1 text-[13px] font-semibold">
+                                    <p class="mt-1 text-xs font-semibold">
                                         {{
                                             tenantPublishedDiagnosticCoverageSummary(
                                                 analysis.coverage_counts,
@@ -6166,7 +6162,7 @@ function tenantCommercialTerms(
                                     class="mt-4"
                                 >
                                     <p
-                                        class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                        class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                     >
                                         Señales estructurales observadas
                                     </p>
@@ -6177,7 +6173,7 @@ function tenantCommercialTerms(
                                         <span
                                             v-for="signal in analysis.observed_signal_keys"
                                             :key="`${analysis.key}-signal-${signal}`"
-                                            class="rounded-full border bg-muted/20 px-2 py-1 text-[13px] font-bold"
+                                            class="rounded-full border bg-muted/20 px-2 py-1 text-[10px] font-bold"
                                         >
                                             {{
                                                 tenantPublishedDiagnosticSignalLabel(
@@ -6196,7 +6192,7 @@ function tenantCommercialTerms(
                                     class="mt-4"
                                 >
                                     <p
-                                        class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                        class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                     >
                                         Contexto de dominios declarados
                                     </p>
@@ -6207,7 +6203,7 @@ function tenantCommercialTerms(
                                         <span
                                             v-for="domain in analysis.declared_domain_context"
                                             :key="`${analysis.key}-domain-${domain.domain}-${domain.group ?? 'none'}`"
-                                            class="rounded-full border px-2 py-1 text-[13px] font-bold"
+                                            class="rounded-full border px-2 py-1 text-[10px] font-bold"
                                         >
                                             {{
                                                 tenantPublishedDiagnosticDomainLabel(
@@ -6218,7 +6214,7 @@ function tenantCommercialTerms(
                                     </div>
 
                                     <p
-                                        class="mt-2 text-[13px] leading-5 text-muted-foreground"
+                                        class="mt-2 text-[11px] leading-5 text-muted-foreground"
                                     >
                                         Los dominios se muestran como contexto de las
                                         fuentes y no asignan columnas a dominios
@@ -6234,7 +6230,7 @@ function tenantCommercialTerms(
                                     class="mt-4 space-y-3"
                                 >
                                     <p
-                                        class="text-[13px] font-black uppercase tracking-wide text-muted-foreground"
+                                        class="text-[10px] font-black uppercase tracking-wide text-muted-foreground"
                                     >
                                         Evidencia que sustenta este análisis
                                     </p>
@@ -6251,7 +6247,7 @@ function tenantCommercialTerms(
                                             class="flex flex-wrap items-start justify-between gap-2"
                                         >
                                             <div>
-                                                <p class="text-[13px] font-black">
+                                                <p class="text-xs font-black">
                                                     {{
                                                         evidence.display_name
                                                         ?? 'Fuente evaluada'
@@ -6261,7 +6257,7 @@ function tenantCommercialTerms(
                                                                                             </div>
 
                                             <span
-                                                class="text-[13px] font-bold text-muted-foreground"
+                                                class="text-[10px] font-bold text-muted-foreground"
                                             >
                                                 {{
                                                     evidence.matched_column_count
@@ -6305,7 +6301,7 @@ function tenantCommercialTerms(
                                                 class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-background px-2.5 py-2"
                                             >
                                                 <span
-                                                    class="text-[13px] font-bold"
+                                                    class="text-[11px] font-bold"
                                                 >
                                                     {{
                                                         column.header
@@ -6315,7 +6311,7 @@ function tenantCommercialTerms(
                                                 </span>
 
                                                 <span
-                                                    class="text-[13px] font-semibold text-muted-foreground"
+                                                    class="text-[10px] font-semibold text-muted-foreground"
                                                 >
                                                     {{
                                                         column.coverage_status
@@ -6341,7 +6337,7 @@ function tenantCommercialTerms(
                             </p>
 
                             <p
-                                class="mt-1 text-[13px] leading-5 text-muted-foreground"
+                                class="mt-1 text-xs leading-5 text-muted-foreground"
                             >
                                 Esta evaluación fue publicada antes de incorporar los análisis estructurales versionados. Los hallazgos profesionales publicados se mantienen disponibles. LAUDA no reconstruye resultados históricos utilizando evidencia o reglas actuales.
                             </p>
@@ -6357,7 +6353,7 @@ function tenantCommercialTerms(
                             <!-- D2G_TENANT_PUBLISHED_FINDINGS -->
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
+                                    class="text-[10px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
                                 >
                                     Hallazgos profesionales
                                 </p>
@@ -6393,7 +6389,7 @@ function tenantCommercialTerms(
                                     </h3>
 
                                     <p
-                                        class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                        class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                     >
                                         {{ group.description }}
                                     </p>
@@ -6416,7 +6412,7 @@ function tenantCommercialTerms(
                                                         finding.priority,
                                                     )
                                                 "
-                                                class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[13px] font-black tracking-wide text-slate-600 uppercase dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                                                class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-black tracking-wide text-slate-600 uppercase dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
                                             >
                                                 Prioridad
                                                 {{
@@ -6428,7 +6424,7 @@ function tenantCommercialTerms(
 
                                             <span
                                                 v-if="finding.sources.length === 0"
-                                                class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[13px] font-black tracking-wide text-slate-500 uppercase dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
+                                                class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-black tracking-wide text-slate-500 uppercase dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
                                             >
                                                 Hallazgo general
                                             </span>
@@ -6451,7 +6447,7 @@ function tenantCommercialTerms(
                                             class="mt-4 rounded-xl border border-emerald-200/70 bg-emerald-50/50 p-4 dark:border-emerald-950 dark:bg-emerald-950/10"
                                         >
                                             <p
-                                                class="text-[13px] font-black tracking-wide text-emerald-700 uppercase dark:text-emerald-400"
+                                                class="text-[10px] font-black tracking-wide text-emerald-700 uppercase dark:text-emerald-400"
                                             >
                                                 Recomendación
                                             </p>
@@ -6468,7 +6464,7 @@ function tenantCommercialTerms(
                                             class="mt-4 flex flex-wrap items-center gap-2"
                                         >
                                             <span
-                                                class="text-[13px] font-black tracking-wide text-slate-400 uppercase"
+                                                class="text-[10px] font-black tracking-wide text-slate-400 uppercase"
                                             >
                                                 Fuentes
                                             </span>
@@ -6476,7 +6472,7 @@ function tenantCommercialTerms(
                                             <span
                                                 v-for="source in finding.sources"
                                                 :key="source"
-                                                class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[13px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                                                class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
                                             >
                                                 {{ source }}
                                             </span>
@@ -6487,7 +6483,7 @@ function tenantCommercialTerms(
                         </div>
 
                         <p
-                            class="mt-7 border-t border-slate-200/70 pt-4 text-[13px] leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                            class="mt-7 border-t border-slate-200/70 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
                         >
                             Este resultado corresponde a la evaluación
                             publicada por LAUDA sobre la entrega recibida.
@@ -6503,7 +6499,7 @@ function tenantCommercialTerms(
                         class="mb-6 rounded-2xl border border-slate-200 p-5 dark:border-slate-800"
                     >
                         <div class="mb-4">
-                            <p class="text-[13px] font-bold uppercase tracking-wide text-slate-500">
+                            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
                                 Historial diagnóstico
                             </p>
                             <h3 class="mt-1 text-lg font-bold">
@@ -6594,7 +6590,7 @@ function tenantCommercialTerms(
                         >
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-indigo-600 uppercase dark:text-indigo-400"
+                                    class="text-[10px] font-black tracking-widest text-indigo-600 uppercase dark:text-indigo-400"
                                 >
                                     Preparación de datos
                                 </p>
@@ -6614,7 +6610,7 @@ function tenantCommercialTerms(
                             </div>
 
                             <span
-                                class="shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[13px] font-black tracking-wide text-indigo-700 uppercase dark:border-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-300"
+                                class="shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[10px] font-black tracking-wide text-indigo-700 uppercase dark:border-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-300"
                             >
                                 {{ data_preparation.stage_label }}
                             </span>
@@ -6627,7 +6623,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Dominios
                                 </p>
@@ -6642,7 +6638,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Filas en staging
                                 </p>
@@ -6661,7 +6657,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Filas perfiladas
                                 </p>
@@ -6681,7 +6677,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Filas normalizadas
                                 </p>
@@ -6705,7 +6701,7 @@ function tenantCommercialTerms(
                             <div
                                 class="rounded-xl border border-slate-200/70 p-3 dark:border-slate-800"
                             >
-                                <p class="text-[13px] text-slate-500">
+                                <p class="text-xs text-slate-500">
                                     Incidencias
                                 </p>
                                 <p class="mt-1 text-lg font-black">
@@ -6720,7 +6716,7 @@ function tenantCommercialTerms(
                             <div
                                 class="rounded-xl border border-slate-200/70 p-3 dark:border-slate-800"
                             >
-                                <p class="text-[13px] text-slate-500">
+                                <p class="text-xs text-slate-500">
                                     Bloqueantes
                                 </p>
                                 <p class="mt-1 text-lg font-black">
@@ -6735,7 +6731,7 @@ function tenantCommercialTerms(
                             <div
                                 class="rounded-xl border border-slate-200/70 p-3 dark:border-slate-800"
                             >
-                                <p class="text-[13px] text-slate-500">
+                                <p class="text-xs text-slate-500">
                                     Advertencias
                                 </p>
                                 <p class="mt-1 text-lg font-black">
@@ -6750,7 +6746,7 @@ function tenantCommercialTerms(
                             <div
                                 class="rounded-xl border border-slate-200/70 p-3 dark:border-slate-800"
                             >
-                                <p class="text-[13px] text-slate-500">
+                                <p class="text-xs text-slate-500">
                                     Informativas
                                 </p>
                                 <p class="mt-1 text-lg font-black">
@@ -6775,7 +6771,7 @@ function tenantCommercialTerms(
                             >
                                 <div>
                                     <p
-                                        class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                                        class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                                     >
                                         Estado por dominio
                                     </p>
@@ -6788,7 +6784,7 @@ function tenantCommercialTerms(
                                 </div>
 
                                 <p
-                                    class="text-[13px] font-semibold text-slate-500 dark:text-slate-400"
+                                    class="text-xs font-semibold text-slate-500 dark:text-slate-400"
                                 >
                                     {{
                                         data_preparation
@@ -6824,7 +6820,7 @@ function tenantCommercialTerms(
                                             </p>
 
                                             <p
-                                                class="mt-1 text-[13px] text-slate-500 dark:text-slate-400"
+                                                class="mt-1 text-xs text-slate-500 dark:text-slate-400"
                                             >
                                                 {{
                                                     domain.row_count
@@ -6838,7 +6834,7 @@ function tenantCommercialTerms(
                                         </div>
 
                                         <span
-                                            class="shrink-0 rounded-full border px-2.5 py-1 text-[13px] font-black uppercase"
+                                            class="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase"
                                         >
                                             {{
                                                 domain.preparation_label
@@ -6847,7 +6843,7 @@ function tenantCommercialTerms(
                                     </div>
 
                                     <div
-                                        class="mt-4 grid grid-cols-2 gap-2 text-[13px]"
+                                        class="mt-4 grid grid-cols-2 gap-2 text-xs"
                                     >
                                         <div
                                             class="rounded-xl border border-slate-200/70 bg-white p-3 dark:border-slate-800 dark:bg-slate-950/50"
@@ -6888,7 +6884,7 @@ function tenantCommercialTerms(
 
                                     <p
                                         v-if="domain.issue_count > 0"
-                                        class="mt-3 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                        class="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                     >
                                         {{
                                             domain.blocking_issue_count
@@ -6906,7 +6902,7 @@ function tenantCommercialTerms(
 
                                     <p
                                         v-else
-                                        class="mt-3 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300"
+                                        class="mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
                                     >
                                         Sin incidencias registradas.
                                     </p>
@@ -6916,7 +6912,7 @@ function tenantCommercialTerms(
                                             domain
                                                 .duplicate_identity_count > 0
                                         "
-                                        class="mt-2 text-[13px] font-semibold text-amber-700 dark:text-amber-300"
+                                        class="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300"
                                     >
                                         {{
                                             domain
@@ -6944,7 +6940,7 @@ function tenantCommercialTerms(
                                                 class="flex flex-wrap items-center gap-2"
                                             >
                                                 <p
-                                                    class="text-[13px] font-black text-slate-900 dark:text-white"
+                                                    class="text-xs font-black text-slate-900 dark:text-white"
                                                 >
                                                     {{
                                                         issue.label
@@ -6960,7 +6956,7 @@ function tenantCommercialTerms(
                                                 </span>
 
                                                 <span
-                                                    class="text-[13px] font-semibold text-slate-400"
+                                                    class="text-[10px] font-semibold text-slate-400"
                                                 >
                                                     {{
                                                         issue.count
@@ -6974,7 +6970,7 @@ function tenantCommercialTerms(
                                             </div>
 
                                             <p
-                                                class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                                class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                             >
                                                 {{
                                                     issue.guidance
@@ -6989,7 +6985,7 @@ function tenantCommercialTerms(
                                         class="mt-4 rounded-xl border border-slate-200/70 bg-white/70 dark:border-slate-800 dark:bg-slate-950/40"
                                     >
                                         <summary
-                                            class="cursor-pointer list-none px-4 py-3 text-[13px] font-black text-slate-700 dark:text-slate-200"
+                                            class="cursor-pointer list-none px-4 py-3 text-xs font-black text-slate-700 dark:text-slate-200"
                                         >
                                             Campos ·
                                             {{
@@ -7051,7 +7047,7 @@ function tenantCommercialTerms(
                                                             class="flex flex-wrap items-center gap-2"
                                                         >
                                                             <code
-                                                                class="text-[13px] font-black text-slate-950 dark:text-white"
+                                                                class="text-xs font-black text-slate-950 dark:text-white"
                                                             >
                                                                 {{
                                                                     field.key
@@ -7068,7 +7064,7 @@ function tenantCommercialTerms(
                                                             </span>
 
                                                             <span
-                                                                class="text-[13px] font-semibold text-slate-400"
+                                                                class="text-[10px] font-semibold text-slate-400"
                                                             >
                                                                 {{
                                                                     field.data_type
@@ -7080,7 +7076,7 @@ function tenantCommercialTerms(
                                                             v-if="
                                                                 field.description
                                                             "
-                                                            class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                                            class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
                                                         >
                                                             {{
                                                                 field.description
@@ -7101,7 +7097,7 @@ function tenantCommercialTerms(
                                                     class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
                                                 >
                                                     <div
-                                                        class="rounded-lg bg-slate-50 p-2.5 text-[13px] dark:bg-slate-900/40"
+                                                        class="rounded-lg bg-slate-50 p-2.5 text-xs dark:bg-slate-900/40"
                                                     >
                                                         <p
                                                             class="text-slate-400"
@@ -7119,7 +7115,7 @@ function tenantCommercialTerms(
                                                     </div>
 
                                                     <div
-                                                        class="rounded-lg bg-slate-50 p-2.5 text-[13px] dark:bg-slate-900/40"
+                                                        class="rounded-lg bg-slate-50 p-2.5 text-xs dark:bg-slate-900/40"
                                                     >
                                                         <p
                                                             class="text-slate-400"
@@ -7137,7 +7133,7 @@ function tenantCommercialTerms(
                                                     </div>
 
                                                     <div
-                                                        class="rounded-lg bg-slate-50 p-2.5 text-[13px] dark:bg-slate-900/40"
+                                                        class="rounded-lg bg-slate-50 p-2.5 text-xs dark:bg-slate-900/40"
                                                     >
                                                         <p
                                                             class="text-slate-400"
@@ -7155,7 +7151,7 @@ function tenantCommercialTerms(
                                                     </div>
 
                                                     <div
-                                                        class="rounded-lg bg-slate-50 p-2.5 text-[13px] dark:bg-slate-900/40"
+                                                        class="rounded-lg bg-slate-50 p-2.5 text-xs dark:bg-slate-900/40"
                                                     >
                                                         <p
                                                             class="text-slate-400"
@@ -7177,7 +7173,7 @@ function tenantCommercialTerms(
                                                     v-if="
                                                         field.issue_count > 0
                                                     "
-                                                    class="mt-3 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                                    class="mt-3 text-[11px] leading-5 text-slate-500 dark:text-slate-400"
                                                 >
                                                     {{
                                                         field.blocking_issue_count
@@ -7212,7 +7208,7 @@ function tenantCommercialTerms(
                                                             class="flex flex-wrap items-center gap-2"
                                                         >
                                                             <p
-                                                                class="text-[13px] font-black text-slate-800 dark:text-slate-100"
+                                                                class="text-[11px] font-black text-slate-800 dark:text-slate-100"
                                                             >
                                                                 {{
                                                                     issue.label
@@ -7242,7 +7238,7 @@ function tenantCommercialTerms(
                                                         </div>
 
                                                         <p
-                                                            class="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                                            class="mt-1 text-[11px] leading-5 text-slate-500 dark:text-slate-400"
                                                         >
                                                             {{
                                                                 issue.guidance
@@ -7260,7 +7256,7 @@ function tenantCommercialTerms(
                         </div>
 
                         <p
-                            class="mt-5 border-t border-slate-200/70 pt-4 text-[13px] leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                            class="mt-5 border-t border-slate-200/70 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
                         >
                             Esta vista muestra únicamente estado y conteos de
                             preparación. No expone registros de origen, datos
@@ -7278,7 +7274,7 @@ function tenantCommercialTerms(
                         >
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
+                                    class="text-[10px] font-black tracking-widest text-emerald-600 uppercase dark:text-emerald-400"
                                 >
                                     Dataset preparado
                                 </p>
@@ -7301,7 +7297,7 @@ function tenantCommercialTerms(
                             </div>
 
                             <span
-                                class="shrink-0 rounded-full border px-3 py-1.5 text-[13px] font-black tracking-wide uppercase"
+                                class="shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-black tracking-wide uppercase"
                             >
                                 {{
                                     usable_dataset.available
@@ -7322,7 +7318,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Ejecución
                                 </p>
@@ -7340,7 +7336,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Batch
                                 </p>
@@ -7358,7 +7354,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Filas normalizadas
                                 </p>
@@ -7376,7 +7372,7 @@ function tenantCommercialTerms(
                                 class="rounded-2xl border border-slate-200/70 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/20"
                             >
                                 <p
-                                    class="text-[13px] text-slate-500 dark:text-slate-400"
+                                    class="text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     Completado
                                 </p>
@@ -7404,7 +7400,7 @@ function tenantCommercialTerms(
                         </div>
 
                         <p
-                            class="mt-5 border-t border-slate-200/70 pt-4 text-[13px] leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                            class="mt-5 border-t border-slate-200/70 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
                         >
                             Esta vista muestra únicamente la identidad técnica y
                             conteos agregados del dataset preparado. No expone
@@ -7422,7 +7418,7 @@ function tenantCommercialTerms(
                         >
                             <div>
                                 <p
-                                    class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                                    class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                                 >
                                     Trazabilidad de datos
                                 </p>
@@ -7444,7 +7440,7 @@ function tenantCommercialTerms(
 
                             <div class="flex flex-wrap gap-2">
                                 <span
-                                    class="rounded-full border border-slate-200 px-3 py-1.5 text-[13px] font-black dark:border-slate-800"
+                                    class="rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-black dark:border-slate-800"
                                 >
                                     {{
                                         processing_history.summary
@@ -7454,7 +7450,7 @@ function tenantCommercialTerms(
                                 </span>
 
                                 <span
-                                    class="rounded-full border border-slate-200 px-3 py-1.5 text-[13px] font-black dark:border-slate-800"
+                                    class="rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-black dark:border-slate-800"
                                 >
                                     {{
                                         processing_history.summary
@@ -7507,7 +7503,7 @@ function tenantCommercialTerms(
                                             </div>
 
                                             <p
-                                                class="mt-1 text-[13px] text-slate-500 dark:text-slate-400"
+                                                class="mt-1 text-xs text-slate-500 dark:text-slate-400"
                                             >
                                                 {{
                                                     processingHistoryStatusLabel(
@@ -7525,7 +7521,7 @@ function tenantCommercialTerms(
                                         </div>
 
                                         <span
-                                            class="text-[13px] font-semibold text-slate-500 dark:text-slate-400"
+                                            class="text-xs font-semibold text-slate-500 dark:text-slate-400"
                                         >
                                             {{ batch.run_count }}
                                             run<span
@@ -7538,7 +7534,7 @@ function tenantCommercialTerms(
                                         class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
                                     >
                                         <div
-                                            class="rounded-xl bg-slate-50 p-3 text-[13px] dark:bg-slate-900/50"
+                                            class="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900/50"
                                         >
                                             <p class="text-slate-400">
                                                 Dominios
@@ -7549,7 +7545,7 @@ function tenantCommercialTerms(
                                         </div>
 
                                         <div
-                                            class="rounded-xl bg-slate-50 p-3 text-[13px] dark:bg-slate-900/50"
+                                            class="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900/50"
                                         >
                                             <p class="text-slate-400">
                                                 Filas origen
@@ -7560,7 +7556,7 @@ function tenantCommercialTerms(
                                         </div>
 
                                         <div
-                                            class="rounded-xl bg-slate-50 p-3 text-[13px] dark:bg-slate-900/50"
+                                            class="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900/50"
                                         >
                                             <p class="text-slate-400">
                                                 Staging
@@ -7571,7 +7567,7 @@ function tenantCommercialTerms(
                                         </div>
 
                                         <div
-                                            class="rounded-xl bg-slate-50 p-3 text-[13px] dark:bg-slate-900/50"
+                                            class="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900/50"
                                         >
                                             <p class="text-slate-400">
                                                 Rechazadas
@@ -7595,7 +7591,7 @@ function tenantCommercialTerms(
                                                 class="flex flex-wrap items-center justify-between gap-2"
                                             >
                                                 <p
-                                                    class="text-[13px] font-black text-slate-800 dark:text-slate-100"
+                                                    class="text-xs font-black text-slate-800 dark:text-slate-100"
                                                 >
                                                     Run #{{ run.run_id }}
                                                     ·
@@ -7607,7 +7603,7 @@ function tenantCommercialTerms(
                                                 </p>
 
                                                 <p
-                                                    class="text-[13px] text-slate-400"
+                                                    class="text-[10px] text-slate-400"
                                                 >
                                                     {{
                                                         processingHistoryDate(
@@ -7619,7 +7615,7 @@ function tenantCommercialTerms(
                                             </div>
 
                                             <div
-                                                class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-slate-500 dark:text-slate-400"
+                                                class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400"
                                             >
                                                 <span>
                                                     {{
@@ -7681,7 +7677,7 @@ function tenantCommercialTerms(
 
                                     <p
                                         v-else
-                                        class="mt-4 text-[13px] text-slate-400"
+                                        class="mt-4 text-xs text-slate-400"
                                     >
                                         Este batch todavía no tiene una ejecución
                                         de procesamiento registrada.
@@ -7690,7 +7686,7 @@ function tenantCommercialTerms(
 
                                 <p
                                     v-if="processing_history.summary.has_more"
-                                    class="text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                    class="text-xs leading-5 text-slate-500 dark:text-slate-400"
                                 >
                                     Se muestran los
                                     {{
@@ -7720,7 +7716,7 @@ function tenantCommercialTerms(
                         class="rounded-[2rem] border border-blue-200/70 bg-blue-50/50 p-6 shadow-sm dark:border-blue-950 dark:bg-blue-950/10"
                     >
                         <p
-                            class="text-[13px] font-black tracking-widest text-blue-600 uppercase dark:text-blue-400"
+                            class="text-[10px] font-black tracking-widest text-blue-600 uppercase dark:text-blue-400"
                         >
                             Próximo paso
                         </p>
@@ -7731,7 +7727,7 @@ function tenantCommercialTerms(
                             v-if="props.modern_commercial"
                             class="mt-5 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm dark:border-blue-900 dark:bg-slate-950"
                         >
-                            <p class="text-[13px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-300">
+                            <p class="text-xs font-bold uppercase tracking-widest text-blue-700 dark:text-blue-300">
                                 Propuesta comercial · LAUDA
                             </p>
 
@@ -7751,7 +7747,7 @@ function tenantCommercialTerms(
 
                             <div class="mt-5 grid gap-3 sm:grid-cols-2">
                                 <div class="rounded-xl border p-4">
-                                    <p class="text-[13px] text-muted-foreground">
+                                    <p class="text-xs text-muted-foreground">
                                         Precio de implementación
                                     </p>
                                     <p class="mt-1 text-xl font-bold">
@@ -7761,7 +7757,7 @@ function tenantCommercialTerms(
                                 </div>
 
                                 <div class="rounded-xl border p-4">
-                                    <p class="text-[13px] text-muted-foreground">
+                                    <p class="text-xs text-muted-foreground">
                                         Duración estimada
                                     </p>
                                     <p class="mt-1 text-xl font-bold">
@@ -7810,7 +7806,7 @@ function tenantCommercialTerms(
                                 Propuesta de esquema anterior: no dispone de selección contractual estructurada.
                                 Verifica cuidadosamente las condiciones y la definición original antes de aceptarla.
                             </p>
-                            <p class="mt-4 text-[13px] text-muted-foreground">
+                            <p class="mt-4 text-xs text-muted-foreground">
                                 La información general que sigue es la definición funcional de referencia.
                                 No amplía los entregables expresamente contratados en esta propuesta.
                             </p>
@@ -7819,14 +7815,14 @@ function tenantCommercialTerms(
                                     <h4 class="text-sm font-semibold">
                                         Alcance general de referencia
                                     </h4>
-                                    <pre class="mt-3 overflow-auto whitespace-pre-wrap break-words text-[13px] leading-6">{{ tenantCommercialSnapshot(props.modern_commercial.engagement.scope_snapshot) }}</pre>
+                                    <pre class="mt-3 overflow-auto whitespace-pre-wrap break-words text-xs leading-6">{{ tenantCommercialSnapshot(props.modern_commercial.engagement.scope_snapshot) }}</pre>
                                 </div>
 
                                 <div class="rounded-xl border p-4">
                                     <h4 class="text-sm font-semibold">
                                         Entregables generales de referencia
                                     </h4>
-                                    <pre class="mt-3 overflow-auto whitespace-pre-wrap break-words text-[13px] leading-6">{{ tenantCommercialSnapshot(props.modern_commercial.engagement.deliverables_snapshot) }}</pre>
+                                    <pre class="mt-3 overflow-auto whitespace-pre-wrap break-words text-xs leading-6">{{ tenantCommercialSnapshot(props.modern_commercial.engagement.deliverables_snapshot) }}</pre>
                                 </div>
 
                                 <div class="rounded-xl border p-4">
@@ -7922,7 +7918,7 @@ function tenantCommercialTerms(
                             >
                                 <div>
                                     <p
-                                        class="text-[13px] font-bold text-slate-500 dark:text-slate-400"
+                                        class="text-xs font-bold text-slate-500 dark:text-slate-400"
                                     >
                                         Estado de la solicitud
                                     </p>
@@ -7937,7 +7933,7 @@ function tenantCommercialTerms(
                                 </div>
 
                                 <span
-                                    class="shrink-0 rounded-full border border-blue-200 bg-white px-3 py-1 text-[13px] font-black tracking-wide text-blue-700 uppercase dark:border-blue-900 dark:bg-slate-950/40 dark:text-blue-300"
+                                    class="shrink-0 rounded-full border border-blue-200 bg-white px-3 py-1 text-[10px] font-black tracking-wide text-blue-700 uppercase dark:border-blue-900 dark:bg-slate-950/40 dark:text-blue-300"
                                 >
                                     En proceso
                                 </span>
@@ -7947,7 +7943,7 @@ function tenantCommercialTerms(
                                 v-if="
                                     implementation_request.requested_at
                                 "
-                                class="mt-3 text-[13px] leading-5 text-slate-500 dark:text-slate-400"
+                                class="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400"
                             >
                                 Solicitud enviada:
                                 {{
@@ -7967,7 +7963,7 @@ function tenantCommercialTerms(
                                     class="flex items-center gap-3"
                                 >
                                     <div
-                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[13px] font-black"
+                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-black"
                                         :class="
                                             item.reached
                                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300'
@@ -8002,7 +7998,7 @@ function tenantCommercialTerms(
                                     implementation_request.status ===
                                     'ready_for_commercial'
                                 "
-                                class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-[13px] leading-5 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-300"
+                                class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs leading-5 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-300"
                             >
                                 La definición funcional y técnica está
                                 completada. El siguiente proceso se
@@ -8011,7 +8007,7 @@ function tenantCommercialTerms(
 
                             <div
                                 v-else
-                                class="mt-5 rounded-xl border border-blue-200/70 bg-white/70 p-4 text-[13px] leading-5 text-slate-600 dark:border-blue-950 dark:bg-slate-950/40 dark:text-slate-400"
+                                class="mt-5 rounded-xl border border-blue-200/70 bg-white/70 p-4 text-xs leading-5 text-slate-600 dark:border-blue-950 dark:bg-slate-950/40 dark:text-slate-400"
                             >
                                 La solicitud no activa servicios, no
                                 inicia ejecución y no genera cargos,
@@ -8054,7 +8050,7 @@ function tenantCommercialTerms(
                                         :aria-expanded="showNeedsAssistant" @click="showNeedsAssistant = !showNeedsAssistant">
                                         <span>
                                             <span class="block text-sm font-bold text-slate-950 dark:text-white">Ayúdame a elegir</span>
-                                            <span class="mt-1 block text-[13px] leading-5 text-slate-600 dark:text-slate-300">Responde por áreas y marca todas las situaciones que correspondan a tu empresa.</span>
+                                            <span class="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">Responde por áreas y marca todas las situaciones que correspondan a tu empresa.</span>
                                         </span>
                                         <span aria-hidden="true" class="text-lg text-blue-700 dark:text-blue-300">{{ showNeedsAssistant ? '−' : '+' }}</span>
                                     </button>
@@ -8068,9 +8064,9 @@ function tenantCommercialTerms(
                                                 @click="toggleOrientationSection(section.key)">
                                                 <span class="min-w-0">
                                                     <span class="block text-sm font-bold text-slate-950 dark:text-white">{{ section.title }}</span>
-                                                    <span class="block text-[13px] text-slate-500 dark:text-slate-400">{{ section.purpose }}</span>
+                                                    <span class="block text-xs text-slate-500 dark:text-slate-400">{{ section.purpose }}</span>
                                                 </span>
-                                                <span class="flex shrink-0 items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300">
+                                                <span class="flex shrink-0 items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                                                     <span>{{ section.options.filter(option => orientationAnswers.includes(option.key)).length }} seleccionadas</span>
                                                     <span aria-hidden="true">{{ openOrientationSection === section.key ? '⌃' : '⌄' }}</span>
                                                 </span>
@@ -8098,13 +8094,13 @@ function tenantCommercialTerms(
                                             @click="applyBusinessNeedsRecommendations">
                                             Generar recomendaciones y puntajes
                                         </button>
-                                        <p v-if="orientationChangedSinceApply" class="text-[13px] font-medium text-amber-800 dark:text-amber-300" role="status">
+                                        <p v-if="orientationChangedSinceApply" class="text-xs font-medium text-amber-800 dark:text-amber-300" role="status">
                                             Cambiaste tus respuestas. Genera nuevamente el resultado para actualizar los puntajes y las sugerencias.
                                         </p>
                                         <div v-if="orientationApplied" class="space-y-4 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-950/50">
                                             <div>
                                                 <p class="text-sm font-bold text-slate-950 dark:text-white">Prioridad orientativa por área</p>
-                                                <p class="mt-1 text-[13px] text-slate-600 dark:text-slate-300">Según lo que indicaste, no según una evaluación de tus fuentes de datos.</p>
+                                                <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Según lo que indicaste, no según una evaluación de tus fuentes de datos.</p>
                                             </div>
                                             <div class="grid grid-cols-3 gap-2">
                                                 <div v-for="section in orientationSections" :key="section.key" class="flex min-w-0 flex-col items-center gap-1 text-center">
@@ -8116,20 +8112,20 @@ function tenantCommercialTerms(
                                                             transform="rotate(-90 60 60)" />
                                                         <text x="60" y="67" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor">{{ orientationScoreFor(section) === null ? '—' : orientationScoreFor(section) }}</text>
                                                     </svg>
-                                                    <span class="text-[13px] font-bold text-slate-950 dark:text-white">{{ section.title }}</span>
-                                                    <span class="text-[13px] leading-4 text-slate-600 dark:text-slate-300">{{ orientationPriorityFor(section) }}</span>
+                                                    <span class="text-xs font-bold text-slate-950 dark:text-white">{{ section.title }}</span>
+                                                    <span class="text-[11px] leading-4 text-slate-600 dark:text-slate-300">{{ orientationPriorityFor(section) }}</span>
                                                 </div>
                                             </div>
-                                            <p class="text-[13px] leading-5 text-slate-600 dark:text-slate-300">Rojo: prioridad alta · Amarillo: media · Verde: baja declarada · Gris: sin evaluar. Puntajes aproximados en tramos de 5: orientan la prioridad de revisión, no califican la calidad real de los datos.</p>
+                                            <p class="text-xs leading-5 text-slate-600 dark:text-slate-300">Rojo: prioridad alta · Amarillo: media · Verde: baja declarada · Gris: sin evaluar. Puntajes aproximados en tramos de 5: orientan la prioridad de revisión, no califican la calidad real de los datos.</p>
                                             <div aria-live="polite" class="border-t border-slate-200 pt-3 dark:border-slate-700">
-                                                <p class="text-[13px] font-bold text-slate-800 dark:text-slate-100">{{ recommendedNeeds.length }} necesidades recomendadas</p>
-                                                <p class="mt-1 text-[13px] leading-5 text-slate-600 dark:text-slate-300">Revisa y modifica las casillas en los acordeones de abajo. Si cambias las respuestas, vuelve a generar el resultado.</p>
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">{{ recommendedNeeds.length }} necesidades recomendadas</p>
+                                                <p class="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Revisa y modifica las casillas en los acordeones de abajo. Si cambias las respuestas, vuelve a generar el resultado.</p>
                                                 <button v-if="recommendedNeeds.length > 0" type="button"
-                                                    class="cursor-pointer mt-3 text-[13px] font-semibold text-blue-700 underline underline-offset-2 dark:text-blue-300"
+                                                    class="cursor-pointer mt-3 text-xs font-semibold text-blue-700 underline underline-offset-2 dark:text-blue-300"
                                                     @click="suggestBusinessNeedsDescription(true)">Reescribir los dos textos (reemplaza mis cambios)</button>
                                             </div>
                                         </div>
-                                        <p class="text-[13px] leading-5 text-slate-600 dark:text-slate-300">Puedes seleccionar necesidades directamente sin responder este asistente. Las recomendaciones no generan cargos ni compromisos.</p>
+                                        <p class="text-xs leading-5 text-slate-600 dark:text-slate-300">Puedes seleccionar necesidades directamente sin responder este asistente. Las recomendaciones no generan cargos ni compromisos.</p>
                                     </div>
                                 </div>
 
@@ -8148,10 +8144,10 @@ function tenantCommercialTerms(
                                         >
                                             <span class="min-w-0">
                                                 <span class="block text-base font-bold text-slate-950 dark:text-white">{{ group.title }}</span>
-                                                <span class="mt-1 block text-[13px] leading-5 text-slate-600 dark:text-slate-300">{{ group.purpose }}</span>
+                                                <span class="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">{{ group.purpose }}</span>
                                             </span>
                                             <span class="flex shrink-0 items-center gap-3">
-                                                <span class="rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ group.improvements.filter(item => requestNeedsForm.selected_improvements.includes(item.key)).length }} / {{ group.improvements.length }}</span>
+                                                <span class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ group.improvements.filter(item => requestNeedsForm.selected_improvements.includes(item.key)).length }} / {{ group.improvements.length }}</span>
                                                 <span aria-hidden="true" class="text-lg text-slate-500">{{ openBusinessNeedsGroup === group.key ? '⌃' : '⌄' }}</span>
                                             </span>
                                         </button>
@@ -8203,16 +8199,16 @@ function tenantCommercialTerms(
                                                                                             </span>
                                                                                             <span
                                                     v-if="recommendedNeeds.includes(item.key) && requestNeedsForm.selected_improvements.includes(item.key)"
-                                                    class="ml-auto shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[13px] font-semibold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                                    class="ml-auto shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
                                                 >
                                                     Sugerida
-                                                    <span class="mt-1 block max-w-48 text-[13px] font-normal leading-4 text-emerald-800 dark:text-emerald-200">{{ (recommendationReasons[item.key] || []).slice(0, 2).join(' · ') }}</span>
+                                                    <span class="mt-1 block max-w-48 text-[10px] font-normal leading-4 text-emerald-800 dark:text-emerald-200">{{ (recommendationReasons[item.key] || []).slice(0, 2).join(' · ') }}</span>
                                                 </span>
                                             </label>
                                         </div>
                                     </section>
                                 </div>
-                                <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">{{ requestNeedsForm.selected_improvements.length }} de 15 necesidades seleccionadas</p>
+                                <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ requestNeedsForm.selected_improvements.length }} de 15 necesidades seleccionadas</p>
                                 <p v-if="requestSelectionError || requestNeedsForm.errors.selected_improvements" class="text-sm text-red-600" role="alert">{{ requestSelectionError || requestNeedsForm.errors.selected_improvements }}</p>
                                 <div>
                                     <label for="bi-request-need" class="block text-sm font-semibold text-slate-950 dark:text-white">¿Qué problema o necesidad deseas resolver? *</label>
@@ -8229,7 +8225,7 @@ function tenantCommercialTerms(
                                     <textarea id="bi-request-extra" v-model="requestNeedsForm.additional_info" maxlength="1000" rows="2" class="mt-2 w-full rounded-xl border bg-white p-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Cualquier otra necesidad que quieras comentar..."></textarea>
                                     <p v-if="requestNeedsForm.errors.additional_info" class="mt-1 text-sm text-red-600" role="alert">{{ requestNeedsForm.errors.additional_info }}</p>
                                 </div>
-                                <p class="text-[13px] leading-5 text-slate-500 dark:text-slate-400">Esta solicitud inicia la revisión para un diagnóstico básico gratuito. No genera cargos, no constituye contratación ni inicia una implementación.</p>
+                                <p class="text-xs leading-5 text-slate-500 dark:text-slate-400">Esta solicitud inicia la revisión para un diagnóstico básico gratuito. No genera cargos, no constituye contratación ni inicia una implementación.</p>
                                 <button type="submit" :disabled="requestSubmitting || requestNeedsForm.processing || !canSendBusinessNeeds" class="cursor-pointer inline-flex w-full items-center justify-center rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-slate-950">
                                     {{ requestSubmitting ? 'Enviando solicitud...' : 'Enviar solicitud de diagnóstico' }}
                                 </button>
@@ -8260,7 +8256,7 @@ function tenantCommercialTerms(
                         class="rounded-[2rem] border border-slate-200/70 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950"
                     >
                         <p
-                            class="text-[13px] font-black tracking-widest text-slate-400 uppercase"
+                            class="text-[10px] font-black tracking-widest text-slate-400 uppercase"
                         >
                             Sobre esta etapa
                         </p>
@@ -8272,7 +8268,7 @@ function tenantCommercialTerms(
                         </p>
 
                         <p
-                            class="mt-4 border-t border-slate-200/70 pt-4 text-[13px] leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                            class="mt-4 border-t border-slate-200/70 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400"
                         >
                             El diagnóstico básico es sin costo. Si posteriormente decides implementar las mejoras recomendadas, LAUDA podrá presentar una propuesta comercial independiente.
                         </p>

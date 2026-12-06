@@ -3,7 +3,6 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowUpRight,
     Boxes,
-    Building2,
     ChevronRight,
     Clock3,
     LayoutGrid,
@@ -15,11 +14,8 @@ import {
     Users,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
-import AttentionList, {
-    type AttentionItem,
-} from '@/components/panel/AttentionList.vue';
-import { panelButton } from '@/components/panel/ui';
 import AppTile from '@/components/portal/AppTile.vue';
+import { portalButton } from '@/components/portal/buttons';
 import FiscalToolsSection from '@/components/portal/FiscalToolsSection.vue';
 import PortalPage from '@/components/portal/PortalPage.vue';
 import PortalSection from '@/components/portal/PortalSection.vue';
@@ -171,180 +167,59 @@ const managedServices = computed(() =>
 
 const page = usePage();
 
-/** La compra en curso ya aparece en Pendientes; la tarjeta queda para armar o ver el paquete. */
-const showPackageCard = computed(
-    () => !!props.business_self_service && packageEntry.value.kind !== 'pending',
-);
-
-const firstName = computed(() => {
-    const name = String(
-        (page.props.auth as { user?: { name?: string } } | undefined)?.user
-            ?.name ?? '',
-    ).trim();
-
-    return name.split(/\s+/)[0] ?? '';
-});
-
-/** Aplicaciones que esta persona puede conectar ahora mismo. */
-const appsToConnect = computed(() =>
-    launchableApps.value.filter((app) =>
-        ['connect_account', 'connect_company'].includes(
-            portalAppAction(app, isTenantAdmin.value).kind,
-        ),
-    ),
-);
-
-/** Las que dependen de que la empresa las conecte primero: solo se explica. */
-const appsWaitingForCompany = computed(() =>
-    launchableApps.value.filter(
-        (app) => portalAppAction(app, isTenantAdmin.value).kind === 'ask_admin',
-    ),
-);
-
-/**
- * En las tarjetas, negro abre la aplicación y blanco la prepara: el llamado
- * a conectar ya está arriba, en Pendientes, y el rojo queda para una sola
- * acción por pantalla.
- */
-const tileEmphasis = (app: Solution) =>
-    portalAppAction(app, isTenantAdmin.value).kind === 'open'
-        ? 'dark'
-        : 'secondary';
-
-const joinNames = (names: string[]) =>
-    new Intl.ListFormat('es', { type: 'conjunction' }).format(names);
-
-/**
- * Pendientes: lo que la persona puede resolver hoy, con un botón por cosa.
- * Todo sale de lo que el servidor ya envía a Inicio y al menú.
- */
-const attention = computed<AttentionItem[]>(() => {
-    const items: AttentionItem[] = [];
-
-    if (packageEntry.value.kind === 'pending')
-        items.push({
-            key: 'purchase',
-            tone: 'urgent',
-            icon: Clock3,
-            title: packageEntry.value.title,
-            text: packageEntry.value.message,
-            action: {
-                label: packageEntry.value.label,
-                href: packageEntry.value.url,
-                external: !isInternal(packageEntry.value.url),
-            },
-        });
-
-    const pending = appsToConnect.value;
-    if (pending.length === 1) {
-        const app = pending[0];
-        const action = portalAppAction(app, isTenantAdmin.value);
-        items.push({
-            key: 'connect',
-            tone: 'todo',
-            icon: PlugZap,
-            title:
-                action.kind === 'connect_account'
-                    ? `Conecta tu cuenta de ${app.title}`
-                    : `Conecta ${app.title} con tu empresa`,
-            text:
-                action.kind === 'connect_account'
-                    ? 'La aplicación ya está lista para tu empresa; falta vincular tu usuario. Toma un minuto.'
-                    : 'Se hace una sola vez y queda lista para todo tu equipo.',
-            action: {
-                label: 'Conectar',
-                href: action.href ?? '/business/identity',
-                external: true,
-            },
-        });
-    } else if (pending.length > 1) {
-        items.push({
-            key: 'connect',
-            tone: 'todo',
-            icon: PlugZap,
-            title: `Tienes ${pending.length} aplicaciones por conectar`,
-            text: `${joinNames(pending.map((app) => app.title))}. Conéctalas para empezar a usarlas.`,
-            action: {
-                label: 'Conectar',
-                href: page.props.businessIdentityEnabled
-                    ? '/business/identity'
-                    : (portalAppAction(pending[0], isTenantAdmin.value)
-                          .href ?? '/app/control'),
-                external: true,
-            },
-        });
-    }
-
-    const company = page.props.activeCompany as
-        | { tax_id?: string | number | null }
-        | null
-        | undefined;
-    if (isTenantAdmin.value && company && !company.tax_id)
-        items.push({
-            key: 'tax_id',
-            tone: 'todo',
-            icon: Building2,
-            title: 'Agrega el RNC de tu empresa',
-            text: 'Tu empresa todavía no tiene su RNC registrado.',
-            action: { label: 'Completar datos', href: '/subscriber/company' },
-        });
-
-    return items;
-});
-
 /** Atajos del administrador: lo que más se busca después de abrir una app. */
-const shortcuts = computed(() => [
-    {
-        href: '/app/control',
-        title: 'Agregar aplicaciones',
-        text: 'Mira las que tienes y las que puedes sumar',
-        icon: LayoutGrid,
-    },
-    {
-        href: '/subscriber/invoices',
-        title: 'Facturas y pagos',
-        text: 'Lo que has pagado y lo que falta',
-        icon: ReceiptText,
-    },
-    {
-        href: '/subscriber/users',
-        title: 'Usuarios',
-        text: 'Quién entra y a qué',
-        icon: Users,
-    },
-    {
-        href: SUPPORT_PATH,
-        title: 'Ayuda',
-        text: 'Escríbenos si algo no funciona',
-        icon: LifeBuoy,
-    },
-]);
+const shortcuts = computed(() =>
+    [
+        {
+            href: '/app/control',
+            title: 'Panel de control',
+            text: 'Tus apps y las que puedes agregar',
+            icon: LayoutGrid,
+        },
+        page.props.businessIdentityEnabled
+            ? {
+                  href: '/business/identity',
+                  title: 'Conexiones Business',
+                  text: 'Conecta tus apps con tu empresa',
+                  icon: PlugZap,
+              }
+            : null,
+        {
+            href: '/subscriber/invoices',
+            title: 'Facturas',
+            text: 'Lo que has pagado y lo pendiente',
+            icon: ReceiptText,
+        },
+        {
+            href: '/subscriber/users',
+            title: 'Usuarios',
+            text: 'Quién entra y a qué',
+            icon: Users,
+        },
+    ].filter((item) => item !== null),
+);
 </script>
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <PortalPage
             :eyebrow="props.company.name"
-            :title="firstName ? `Hola, ${firstName}` : 'Inicio'"
+            title="Inicio"
             :description="
                 isTenantAdmin
-                    ? 'Aquí ves lo que tienes pendiente y abres tus aplicaciones.'
+                    ? 'Abre tus aplicaciones y revisa tu paquete desde un solo lugar.'
                     : 'Abre las aplicaciones que tienes asignadas.'
             "
         >
-            <PortalSection
-                heading-id="home-attention-title"
-                title="Pendientes"
-                :count="attention.length || null"
-            >
-                <AttentionList
-                    :items="attention"
-                    done-text="No tienes nada pendiente. Abre tus aplicaciones cuando quieras."
-                />
-            </PortalSection>
+            <template v-if="isTenantAdmin" #actions>
+                <Link href="/app/control" :class="portalButton.secondary">
+                    <LayoutGrid class="h-4 w-4" aria-hidden="true" />
+                    Panel de control
+                </Link>
+            </template>
 
             <section
-                v-if="showPackageCard"
+                v-if="props.business_self_service"
                 aria-labelledby="package-builder-title"
                 class="relative overflow-hidden rounded-2xl border bg-white p-5 sm:p-6 dark:bg-slate-950"
                 :class="
@@ -411,8 +286,8 @@ const shortcuts = computed(() => [
                         class="w-full shrink-0 sm:w-auto"
                         :class="
                             packageEntry.kind === 'build'
-                                ? panelButton.primary
-                                : panelButton.dark
+                                ? portalButton.primary
+                                : portalButton.dark
                         "
                     >
                         {{ packageEntry.label }}
@@ -430,21 +305,14 @@ const shortcuts = computed(() => [
                         : 'Solo aparecen las soluciones que tienes asignadas.'
                 "
             >
-                <template v-if="isTenantAdmin" #aside>
-                    <Link href="/app/control" :class="panelButton.secondary">
-                        <LayoutGrid class="h-4 w-4" aria-hidden="true" />
-                        Agregar aplicaciones
-                    </Link>
-                </template>
-
                 <div
-                    v-if="appsWaitingForCompany.length"
+                    v-if="connectionNotes(launchableApps, isTenantAdmin).length"
                     class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
                 >
                     <PlugZap class="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
                     <ul class="space-y-1">
                         <li
-                            v-for="note in connectionNotes(appsWaitingForCompany, isTenantAdmin)"
+                            v-for="note in connectionNotes(launchableApps, isTenantAdmin)"
                             :key="note"
                         >
                             {{ note }}
@@ -467,7 +335,7 @@ const shortcuts = computed(() => [
                         <a
                             :href="app.connect_url || app.launch_url || undefined"
                             class="w-full"
-                            :class="panelButton[tileEmphasis(app)]"
+                            :class="portalButton[portalAppAction(app, isTenantAdmin).emphasis]"
                         >
                             {{ portalAppAction(app, isTenantAdmin).label }}
                             <ArrowUpRight
@@ -512,7 +380,8 @@ const shortcuts = computed(() => [
                             aplicaciones aparecerán aquí.
                         </template>
                         <template v-else-if="isTenantAdmin">
-                            Agrega una aplicación y aparecerá aquí.
+                            Agrega una aplicación desde el Panel de control y
+                            aparecerá aquí.
                         </template>
                         <template v-else>
                             Cuando el administrador te asigne una aplicación,
@@ -524,9 +393,9 @@ const shortcuts = computed(() => [
                         v-if="isTenantAdmin && !props.business_self_service"
                         href="/app/control"
                         class="mt-5"
-                        :class="panelButton.secondary"
+                        :class="portalButton.secondary"
                     >
-                        Agregar aplicaciones
+                        Ir al Panel de control
                     </Link>
                 </div>
             </PortalSection>
@@ -563,7 +432,7 @@ const shortcuts = computed(() => [
                 <Link
                     :href="SUPPORT_PATH"
                     class="w-full shrink-0 sm:w-auto"
-                    :class="panelButton.secondary"
+                    :class="portalButton.secondary"
                 >
                     Escribir a Soporte
                 </Link>
